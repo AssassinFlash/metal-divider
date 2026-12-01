@@ -169,6 +169,20 @@ final class Shortcodes {
 	public const EYEBROW = 'md_pdp_eyebrow';
 
 	/**
+	 * Pure-data value shortcodes driving the PDP Variant A engineering selector
+	 * (Open Area Privacy & Daylight Scale, Visual Density, Repeat Behavior, and
+	 * PVD Finish Studio real pattern plate URL).
+	 */
+	public const OPEN_AREA_NUM   = 'md_pdp_open_area_num';
+	public const OPEN_AREA_ZONE  = 'md_pdp_open_area_zone';
+	public const PRIVACY_PCT     = 'md_pdp_privacy_pct';
+	public const DAYLIGHT_PCT    = 'md_pdp_daylight_pct';
+	public const RIGIDITY_PCT    = 'md_pdp_rigidity_pct';
+	public const VISUAL_DENSITY  = 'md_pdp_visual_density';
+	public const REPEAT_BEHAVIOR = 'md_pdp_repeat_behavior';
+	public const PLATE_URL       = 'md_pdp_plate_url';
+
+	/**
 	 * The site-wide hero sentence, with the product's best-fit word (spec
 	 * 08 D2: every series shares the sentence, only the word varies) and
 	 * the same sentence without it, for a pattern whose `best_fit` field
@@ -258,6 +272,14 @@ final class Shortcodes {
 		add_shortcode( self::SERIES_GRID, array( $this, 'series_grid' ) );
 		add_shortcode( self::LANG_SWITCHER, array( $this, 'lang_switcher' ) );
 		add_shortcode( self::EYEBROW, array( $this, 'eyebrow' ) );
+		add_shortcode( self::OPEN_AREA_NUM, array( $this, 'open_area_num' ) );
+		add_shortcode( self::OPEN_AREA_ZONE, array( $this, 'open_area_zone' ) );
+		add_shortcode( self::PRIVACY_PCT, array( $this, 'privacy_pct' ) );
+		add_shortcode( self::DAYLIGHT_PCT, array( $this, 'daylight_pct' ) );
+		add_shortcode( self::RIGIDITY_PCT, array( $this, 'rigidity_pct' ) );
+		add_shortcode( self::VISUAL_DENSITY, array( $this, 'visual_density' ) );
+		add_shortcode( self::REPEAT_BEHAVIOR, array( $this, 'repeat_behavior' ) );
+		add_shortcode( self::PLATE_URL, array( $this, 'plate_url' ) );
 	}
 
 	/**
@@ -447,6 +469,167 @@ final class Shortcodes {
 		$number = (float) $value;
 		$digits = floor( $number ) === $number ? 0 : 2;
 		return number_format( $number, $digits ) . '%';
+	}
+
+	/**
+	 * The numeric open-area value clamped to 0..100, or null for the 16 "On request"
+	 * patterns (spec 08 O1: never invent a 0% placeholder).
+	 *
+	 * @return float|null
+	 */
+	public function open_area_numeric(): ?float {
+		$value = trim( $this->pattern_meta( 'open_area' ) );
+		if ( '' === $value || ! is_numeric( $value ) ) {
+			return null;
+		}
+		return max( 0.0, min( 100.0, (float) $value ) );
+	}
+
+	/**
+	 * Integer open-area percentage (`0`..`100`) or `custom` for "On request" patterns.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function open_area_num( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$num = $this->open_area_numeric();
+		return null === $num ? 'custom' : (string) (int) round( $num );
+	}
+
+	/**
+	 * Canonical open-area band (`dense`, `balanced`, `open`, or `custom`).
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function open_area_zone( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$num = $this->open_area_numeric();
+		if ( null === $num ) {
+			return 'custom';
+		}
+		if ( $num < 25.0 ) {
+			return 'dense';
+		}
+		if ( $num <= 55.0 ) {
+			return 'balanced';
+		}
+		return 'open';
+	}
+
+	/**
+	 * Visual screening / privacy percentage (`round(100 - open_area)`), or `—` when custom.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function privacy_pct( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$num = $this->open_area_numeric();
+		return null === $num ? '—' : (string) (int) round( 100.0 - $num );
+	}
+
+	/**
+	 * Daylight & airflow pass-through percentage (`round(open_area)`), or `—` when custom.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function daylight_pct( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$num = $this->open_area_numeric();
+		return null === $num ? '—' : (string) (int) round( $num );
+	}
+
+	/**
+	 * Relative panel structural rigidity index derived from solid metal ratio (`35`..`95`),
+	 * or `—` when open area is custom/on request.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function rigidity_pct( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$num = $this->open_area_numeric();
+		if ( null === $num ) {
+			return '—';
+		}
+		return (string) max( 35, min( 95, (int) round( 100.0 - ( $num * 0.55 ) ) ) );
+	}
+
+	/**
+	 * Localized visual-density wording from ACF `visual_density`.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function visual_density( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$key = strtolower( trim( $this->pattern_meta( 'visual_density' ) ) );
+		if ( '' === $key ) {
+			$zone = $this->open_area_zone();
+			$key  = $zone;
+		}
+		$lang  = \MetalDivider\Site\I18n\Languages::current();
+		$dkey  = 'visual_density.' . $key;
+		$label = \MetalDivider\Site\I18n\Dictionary::text( $dkey, $lang );
+		if ( $label === $dkey ) {
+			$label = ucwords( str_replace( '-', ' ', $key ) );
+		}
+		return esc_html( $label );
+	}
+
+	/**
+	 * Localized repeat-behavior wording from ACF `repeat_behavior`.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function repeat_behavior( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$key = strtolower( trim( $this->pattern_meta( 'repeat_behavior' ) ) );
+		if ( '' === $key ) {
+			return esc_html(
+				'en' === \MetalDivider\Site\I18n\Languages::current()
+					? self::OPEN_AREA_ON_REQUEST
+					: \MetalDivider\Site\I18n\Dictionary::text( 'on_request' )
+			);
+		}
+		$lang  = \MetalDivider\Site\I18n\Languages::current();
+		$dkey  = 'repeat_behavior.' . $key;
+		$label = \MetalDivider\Site\I18n\Dictionary::text( $dkey, $lang );
+		if ( $label === $dkey ) {
+			$label = ucwords( str_replace( '-', ' ', $key ) );
+		}
+		return esc_html( $label );
+	}
+
+	/**
+	 * Escaped URL of the current pattern's best swatch/plate photo for the PVD Finish Studio
+	 * preview (`plate` slot first, falling back to featured thumbnail). Empty when unavailable.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function plate_url( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$id = $this->slot_attachment( 'plate' );
+		if ( null === $id ) {
+			$post = get_post();
+			if ( null !== $post && 'product' === $post->post_type ) {
+				$thumb = (int) get_post_thumbnail_id( $post->ID );
+				$id    = $thumb > 0 ? $thumb : null;
+			}
+		}
+		if ( null === $id ) {
+			return '';
+		}
+		$url = (string) wp_get_attachment_image_url( $id, 'large' );
+		if ( '' === $url ) {
+			$url = (string) wp_get_attachment_image_url( $id, 'full' );
+		}
+		return '' === $url ? '' : esc_url( $url );
 	}
 
 	/**

@@ -48,19 +48,13 @@ html #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-
   padding-left: 20px !important;
   padding-right: 20px !important;
 }
-@media (min-width: 768px) {
-  #contact.md-closing-band .contact-quote {
-    padding-left: 24px !important;
-    padding-right: 24px !important;
-  }
+#contact.md-closing-band {
+  padding-bottom: 112px;
 }
 #contact.md-closing-band .md-closing-wrap {
-  padding-right: max(0px, calc(64px - max(0px, (100vw - 1248px) / 2)));
-}
-@media (max-width: 767px) {
-  #contact.md-closing-band .md-closing-wrap {
-    padding-right: 52px;
-  }
+  max-width: 1360px !important;
+  padding-inline: 0 !important;
+  box-sizing: border-box;
 }
 .md-closing-well .md-inquiry-cta {
   width: 100%;
@@ -87,13 +81,15 @@ html #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-
   }
 }
 
-/* Card corners vs the fixed back-to-top. The inset lives inside the centered
-   1400px container: padding on the section would only recenter that container
-   and put the corner back under the control. 88px is the control's footprint
-   (right 30px + 40px + 18px gap) above 990px; 72px below (right 16px + 44px + 12px).
-   The section's own 20px padding is already outside this box. */
+/* Unified 1360px/350px ruler: keep project gallery cards centered symmetrically
+   with bottom clearance for the floating back-to-top control instead of shifting
+   the right edge inward by 52px-68px. */
+html #project-gallery-template--21844034846973__project_gallery_8jJr6t {
+  padding-bottom: 112px;
+}
 html #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-gallery-container {
-  padding-right: max(0px, calc(68px - max(0px, (100vw - 1440px) / 2)));
+  max-width: 1360px;
+  padding-right: 0;
 }
 @media (max-width: 990px) {
   html #project-gallery-template--21844034846973__project_gallery_8jJr6t {
@@ -101,6 +97,6 @@ html #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-
     padding-right: 20px;
   }
   html #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-gallery-container {
-    padding-right: 52px;
+    padding-right: 0;
   }
 }

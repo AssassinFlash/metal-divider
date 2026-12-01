@@ -254,6 +254,30 @@ final class ThankYouTest extends TestCase {
 	}
 
 	/**
+	 * A verified general inquiry with no attached pattern name or code renders
+	 * empty string instead of an empty bordered `<p>` box on /inquiry/thank-you/.
+	 */
+	public function test_render_pattern_returns_empty_when_pattern_fields_are_blank(): void {
+		$this->mock_passthroughs();
+		WP_Mock::userFunction( 'wp_hash' )->andReturn( 'the-key' );
+		$_GET = array(
+			'md_inquiry' => '456',
+			'key'        => 'the-key',
+		);
+		$post = new \WP_Post(
+			(object) array(
+				'ID'        => 456,
+				'post_type' => 'md_inquiry',
+			)
+		);
+		WP_Mock::userFunction( 'get_post' )->once()->andReturn( $post );
+		WP_Mock::userFunction( 'get_post_meta' )->andReturn( '   ' );
+
+		$thank_you = new ThankYou();
+		$this->assertSame( '', $thank_you->render_pattern() );
+	}
+
+	/**
 	 * Housekeeping: the superglobal the tests borrowed goes back.
 	 */
 	public static function tearDownAfterClass(): void {

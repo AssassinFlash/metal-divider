@@ -49,6 +49,193 @@ final class CacheHeaders {
 	public const PUBLIC_VARY = 'Accept, Accept-Encoding';
 
 	/**
+	 * `.htaccess` marker delimiters for static workshop video & media caching.
+	 */
+	public const STATIC_MEDIA_HTACCESS_BEGIN = '# BEGIN MD_STATIC_MEDIA_CACHE';
+	public const STATIC_MEDIA_HTACCESS_END   = '# END MD_STATIC_MEDIA_CACHE';
+
+	/**
+	 * Returns the canonical `.htaccess` block giving static `.mp4`, `.webm`,
+	 * `.webp`, and `.jpg`/`.jpeg` assets 1-year immutable caching and explicit
+	 * `Accept-Ranges: bytes` support for HTTP 206 video streaming.
+	 */
+	public static function static_media_htaccess_block(): string {
+		return implode(
+			"\n",
+			array(
+				self::STATIC_MEDIA_HTACCESS_BEGIN,
+				'<IfModule mod_expires.c>',
+				'ExpiresActive On',
+				'ExpiresByType video/mp4 "access plus 1 year"',
+				'ExpiresByType video/webm "access plus 1 year"',
+				'ExpiresByType image/webp "access plus 1 year"',
+				'ExpiresByType image/jpeg "access plus 1 year"',
+				'</IfModule>',
+				'<IfModule mod_headers.c>',
+				'<FilesMatch "\.(?:mp4|webm|webp|jpe?g)$">',
+				'Header set Cache-Control "public, max-age=31536000, immutable"',
+				'Header set Accept-Ranges "bytes"',
+				'</FilesMatch>',
+				'</IfModule>',
+				self::STATIC_MEDIA_HTACCESS_END,
+			)
+		);
+	}
+
+	/**
+	 * Pure transformation inserting or updating `MD_STATIC_MEDIA_CACHE` in `.htaccess`.
+	 *
+	 * @param string $contents Existing `.htaccess` contents.
+	 */
+	public static function apply_static_media_htaccess_block( string $contents ): string {
+		$eol        = str_contains( $contents, "\r\n" ) ? "\r\n" : "\n";
+		$normalized = str_replace( "\r\n", "\n", $contents );
+		$block      = self::static_media_htaccess_block();
+		$pattern    = '/^' . preg_quote( self::STATIC_MEDIA_HTACCESS_BEGIN, '/' ) . '.*?^' . preg_quote( self::STATIC_MEDIA_HTACCESS_END, '/' ) . '/ms';
+
+		if ( 1 === preg_match( $pattern, $normalized ) ) {
+			$result = (string) preg_replace( $pattern, $block, $normalized, 1 );
+		} elseif ( 1 === preg_match( '/^# BEGIN WordPress/m', $normalized ) ) {
+			$result = (string) preg_replace( '/^# BEGIN WordPress/m', $block . "\n# BEGIN WordPress", $normalized, 1 );
+		} else {
+			$result = $block . "\n" . ltrim( $normalized, "\n" );
+		}
+
+		return "\r\n" === $eol ? str_replace( "\n", "\r\n", $result ) : $result;
+	}
+
+	/**
+	 * Idempotently syncs the `MD_STATIC_MEDIA_CACHE` block into `<abspath>/.htaccess`.
+	 *
+	 * @param string $abspath WordPress root directory path (`ABSPATH`).
+	 * @return array{status: string, file_path: string, error: string} Sync report.
+	 */
+	public static function ensure_static_media_cache( string $abspath ): array {
+		$trimmed = rtrim( trim( $abspath ), '/\\' );
+		if ( '' === $trimmed ) {
+			return array(
+				'status'    => 'skipped',
+				'file_path' => '',
+				'error'     => '',
+			);
+		}
+
+		$file_path = $trimmed . '/.htaccess';
+		clearstatcache( true, $file_path );
+		if ( ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+			return array(
+				'status'    => 'absent',
+				'file_path' => $file_path,
+				'error'     => '',
+			);
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local site .htaccess sync.
+		$current = file_get_contents( $file_path );
+		if ( false === $current ) {
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed reading %s', $file_path ),
+			);
+		}
+
+		$updated = self::apply_static_media_htaccess_block( $current );
+		if ( $updated === $current ) {
+			return array(
+				'status'    => 'unchanged',
+				'file_path' => $file_path,
+				'error'     => '',
+			);
+		}
+
+		if ( ! is_writable( $file_path ) || ! is_writable( $trimmed ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Guard before atomic temp rename.
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'not writable: %s', $file_path ),
+			);
+		}
+
+		$perms    = fileperms( $file_path );
+		$tmp_path = $trimmed . '/.md-media-htaccess-' . bin2hex( random_bytes( 6 ) ) . '.tmp';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Atomic temp write before rename.
+		$written = file_put_contents( $tmp_path, $updated, LOCK_EX );
+		if ( false === $written || strlen( $updated ) !== $written ) {
+			if ( file_exists( $tmp_path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged -- Temp cleanup after failed write.
+				@unlink( $tmp_path );
+			}
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed writing temp file for %s', $file_path ),
+			);
+		}
+
+		if ( false !== $perms ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.PHP.NoSilencedErrors.Discouraged -- Preserve original .htaccess permissions.
+			@chmod( $tmp_path, $perms & 0777 );
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic POSIX rename into ABSPATH/.htaccess.
+		if ( ! rename( $tmp_path, $file_path ) ) {
+			if ( file_exists( $tmp_path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged -- Temp cleanup after failed rename.
+				@unlink( $tmp_path );
+			}
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed renaming temp file into %s', $file_path ),
+			);
+		}
+
+		clearstatcache( true, $file_path );
+		return array(
+			'status'    => 'written',
+			'file_path' => $file_path,
+			'error'     => '',
+		);
+	}
+
+	/**
+	 * Read-only drift check for the `MD_STATIC_MEDIA_CACHE` `.htaccess` block.
+	 *
+	 * @param string $abspath WordPress root directory path (`ABSPATH`).
+	 * @return list<string> Drift rows (empty when synced or when `.htaccess` is absent).
+	 */
+	public static function static_media_cache_drift( string $abspath ): array {
+		$trimmed = rtrim( trim( $abspath ), '/\\' );
+		if ( '' === $trimmed ) {
+			return array();
+		}
+
+		$file_path = $trimmed . '/.htaccess';
+		clearstatcache( true, $file_path );
+		if ( ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read-only drift inspection of .htaccess.
+		$current = file_get_contents( $file_path );
+		if ( false === $current ) {
+			return array( sprintf( 'static-media .htaccess: unreadable at %s', $file_path ) );
+		}
+
+		if ( self::apply_static_media_htaccess_block( $current ) !== $current ) {
+			return array(
+				sprintf(
+					'static-media .htaccess: static media cache block missing or stale in %s (run wp md-site seo to repair)',
+					$file_path
+				),
+			);
+		}
+
+		return array();
+	}
+
+	/**
 	 * Cookie name prefixes indicating an authenticated, protected, or cart session.
 	 *
 	 * @var list<string>

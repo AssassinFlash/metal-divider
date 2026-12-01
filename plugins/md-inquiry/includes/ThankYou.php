@@ -116,9 +116,14 @@ final class ThankYou {
 		if ( null === $context ) {
 			return '';
 		}
-		$line = \esc_html( $context['pattern_name'] );
-		if ( '' !== $context['pattern_code'] ) {
-			$line .= ' <span class="md-inquiry-thank-you-code">' . \esc_html( $context['pattern_code'] ) . '</span>';
+		$name = trim( $context['pattern_name'] );
+		$code = trim( $context['pattern_code'] );
+		if ( '' === $name && '' === $code ) {
+			return '';
+		}
+		$line = \esc_html( $name );
+		if ( '' !== $code ) {
+			$line .= ( '' !== $line ? ' ' : '' ) . '<span class="md-inquiry-thank-you-code">' . \esc_html( $code ) . '</span>';
 		}
 		return '<p class="md-inquiry-thank-you-pattern">' . $line . '</p>';
 	}

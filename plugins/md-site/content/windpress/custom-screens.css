@@ -223,7 +223,7 @@ overflow: hidden;
 position: relative; /* 确保内部锚点定位准确 */
 }
 #why-us-template--22465876033789__why_us_a7TA6d .why-us-container {
-max-width: 1400px;
+max-width: 1360px;
 margin: 0 auto;
 }
 /* =========== 头部布局 =========== */
@@ -493,6 +493,7 @@ display: flex;
 overflow: hidden;
 user-select: none;
 gap: 60px;
+direction: ltr;
 mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
@@ -668,7 +669,8 @@ z-index: 10;
 width: 100%;
 max-width: 1400px;
 margin: 0 auto;
-padding: 0 40px;
+padding: 0 20px;
+box-sizing: border-box;
 display: grid;
 grid-template-columns: 1fr 1fr;
 gap: 60px;
@@ -741,8 +743,8 @@ background: rgba(0, 0, 0, 0.75);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
 padding: 8px 16px;
-border: 1px solid rgba(255, 255, 255, 0.12);
-border-radius: 99px;
+border: 1px solid rgba(255, 255, 255, 0.14);
+border-radius: 3px;
 color: #fff;
 font-size: 10px;
 font-weight: 600;

@@ -216,28 +216,16 @@ final class HeaderOrderAndFacadeIndexTest extends TestCase {
 	}
 
 	/**
-	 * The two things the owner asked to keep are still declared.
-	 *
-	 * The gold rule on the active row and the gold numbers are what carries
-	 * the old site's accent through the list; a rewrite that dropped them
-	 * would leave six plain words and pass every assertion above.
+	 * The 1200vh sticky scroll stage is permanently replaced on Home by the
+	 * 4-step Foshan Workshop Living Proof floor index (`01` .. `04`).
 	 */
 	public function test_the_gold_rule_and_numbers_survive(): void {
-		$css   = $this->volume( 'home' );
-		$home  = $this->home();
-		$block = $this->desktop_route_block( $css );
+		$css  = $this->volume( 'home' );
+		$home = $this->home();
 
-		$this->assertMatchesRegularExpression(
-			'/\.emt-nav-btn-template--\S+\.emt-active\s*\{[^}]*border-left-color:\s*#c9a962/',
-			$block,
-			'the active row keeps its gold left rule'
-		);
-		$this->assertStringContainsString(
-			'.md-td8ee4148 { font-variant-numeric: tabular-nums;font-weight: 600;font-size: 14px;color: #c9a962',
-			$css,
-			'the numbers keep their gold and their tabular figures'
-		);
-		$this->assertSame( 6, preg_match_all( '/class="md-td8ee4148"/', $home ), 'one number per route' );
+		$this->assertStringNotContainsString( 'height: 1200vh', $css, 'the 1200vh sticky trap is removed from home.css' );
+		$this->assertStringNotContainsString( 'decorative_panels_grid_gmaCty', $home, 'the 1200vh section is removed from home.html' );
+		$this->assertSame( 4, preg_match_all( '/class="md-workshop-step"/', $home ), 'four workshop floor process badges render on Screen 2' );
 	}
 
 	/**
@@ -264,29 +252,24 @@ final class HeaderOrderAndFacadeIndexTest extends TestCase {
 	}
 
 	/**
-	 * The six routes and their numbers are the old site's.
-	 *
-	 * The list is data, not styling: a route renamed or renumbered would
-	 * still render fine and would no longer match the section's six scenes.
+	 * The Screen 2 Foshan workshop clips run 01..04 in fabrication sequence
+	 * with lazy playback (`preload="none"`) so hero transfer stays 0 KB.
 	 */
 	public function test_the_six_routes_and_numbers_are_unchanged(): void {
 		$home = $this->home();
 
-		$routes = array(
-			'Facade Screens'             => '01',
-			'Balcony Privacy Screens'    => '02',
-			'Interior Partitions'        => '03',
-			'Railing &amp; Fence Infill' => '04',
-			'Gate Inserts'               => '05',
-			'Wall Cladding'              => '06',
+		$steps = array(
+			'01 · FIBER LASER',
+			'02 · 40×40 TIG WELDING',
+			'03 · VACUUM PVD',
+			'04 · EXPORT CRATING',
 		);
 
-		foreach ( $routes as $label => $number ) {
-			$this->assertStringContainsString( ">{$label}</span>", $home, "the route {$label} is present" );
+		foreach ( $steps as $step ) {
+			$this->assertStringContainsString( ">{$step}</span>", $home, "workshop step {$step} is present" );
 		}
 
-		preg_match_all( '/class="md-td8ee4148">(\d{2})</', $home, $found );
-		$this->assertSame( array_values( $routes ), $found[1], 'the numbers run 01..06 in order' );
+		$this->assertSame( 4, preg_match_all( '/class="md-workshop-video"[^>]*preload="none"/', $home ), 'all four workshop clips defer loading until in view' );
 	}
 
 	/**

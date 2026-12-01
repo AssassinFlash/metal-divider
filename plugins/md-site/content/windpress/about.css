@@ -25,6 +25,7 @@
 .project-card-hover span.rounded-full {
   color: #fff !important;
   background: rgba(0, 0, 0, 0.72) !important;
+  border-radius: 3px !important;
 }
 
 /* Photo captions sat on a scrim that died before the type did. Sampled
@@ -64,16 +65,14 @@
   }
 }
 
-/* Back-to-top (chrome.css: right 30px / 40px above 990px, right 16px / 44px
-   below) lands on this band's card corner when the 1400px container meets
-   the viewport. Extra right padding only for that overlap.
-   !important because md:px-10 is a utilities-layer rule. */
-.md-closing-band--wide .md-closing-wrap {
-  padding-right: max(40px, calc(100px - max(0px, (100vw - 1400px) / 2))) !important;
+/* Unified 1360px/350px ruler: keep closing wrap symmetrically aligned to
+   the header/breadcrumb edges and clear the fixed back-to-top vertically
+   instead of shifting the right edge off-grid. */
+.md-closing-band--wide {
+  padding-bottom: 112px;
 }
-@media (max-width: 767px) {
-  .md-closing-band--wide .md-closing-wrap {
-    padding-left: 20px !important;
-    padding-right: 72px !important;
-  }
+.md-closing-band--wide .md-closing-wrap {
+  max-width: 1400px !important;
+  padding-inline: 20px !important;
+  box-sizing: border-box;
 }

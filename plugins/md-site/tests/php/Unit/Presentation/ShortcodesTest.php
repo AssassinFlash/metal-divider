@@ -104,6 +104,14 @@ final class ShortcodesTest extends TestCase {
 				Shortcodes::SERIES_GRID,
 				Shortcodes::LANG_SWITCHER,
 				Shortcodes::EYEBROW,
+				Shortcodes::OPEN_AREA_NUM,
+				Shortcodes::OPEN_AREA_ZONE,
+				Shortcodes::PRIVACY_PCT,
+				Shortcodes::DAYLIGHT_PCT,
+				Shortcodes::RIGIDITY_PCT,
+				Shortcodes::VISUAL_DENSITY,
+				Shortcodes::REPEAT_BEHAVIOR,
+				Shortcodes::PLATE_URL,
 			),
 			array_keys( $GLOBALS['shortcode_tags'] ),
 			'every shortcode registers, and nothing else'
@@ -712,6 +720,7 @@ final class ShortcodesTest extends TestCase {
 	 */
 	public function test_related_renders_the_cards(): void {
 		WP_Mock::userFunction( 'get_post' )->zeroOrMoreTimes()->andReturn( $this->product_post() );
+		WP_Mock::userFunction( 'get_post_meta' )->zeroOrMoreTimes()->andReturn( '' );
 		WP_Mock::userFunction( 'get_the_terms' )->zeroOrMoreTimes()->andReturn( array( self::term( 'pattern-abstract' ) ) );
 		// Two callers reach get_posts here: the family's membership query
 		// (asks for ids) and the partial lookup (asks for a lc_partial post).
@@ -741,6 +750,7 @@ final class ShortcodesTest extends TestCase {
 	 */
 	public function test_related_lists_the_family_capped_at_four(): void {
 		WP_Mock::userFunction( 'get_post' )->zeroOrMoreTimes()->andReturn( $this->product_post() );
+		WP_Mock::userFunction( 'get_post_meta' )->zeroOrMoreTimes()->andReturn( '' );
 		WP_Mock::userFunction( 'get_the_terms' )->zeroOrMoreTimes()->andReturn( array( self::term( 'pattern-abstract' ) ) );
 		WP_Mock::userFunction( 'get_the_title' )->andReturn( 'Akira | Architectural Metal Screen Pattern' );
 		WP_Mock::userFunction( 'get_posts' )->zeroOrMoreTimes()->andReturnUsing(
@@ -775,6 +785,7 @@ final class ShortcodesTest extends TestCase {
 	 */
 	public function test_related_draws_a_short_list_as_it_is(): void {
 		WP_Mock::userFunction( 'get_post' )->zeroOrMoreTimes()->andReturn( $this->product_post() );
+		WP_Mock::userFunction( 'get_post_meta' )->zeroOrMoreTimes()->andReturn( '' );
 		WP_Mock::userFunction( 'get_the_terms' )->zeroOrMoreTimes()->andReturn( array( self::term( 'pattern-abstract' ) ) );
 		WP_Mock::userFunction( 'get_the_title' )->andReturn( 'Akira | Architectural Metal Screen Pattern' );
 		WP_Mock::userFunction( 'get_posts' )->zeroOrMoreTimes()->andReturnUsing(
@@ -790,6 +801,60 @@ final class ShortcodesTest extends TestCase {
 			substr_count( $cards, 'class="pdp-related-card gs-reveal"' ),
 			'three neighbours draw three cards: no fourth card is invented to fill the row'
 		);
+	}
+
+	/**
+	 * When the current pattern carries a numeric open_area, Catalog::adjacent()
+	 * ranks same-series neighbours by ascending open-area proximity so buyers
+	 * compare genuinely adjacent visual density.
+	 */
+	public function test_adjacent_ranks_neighbours_by_open_area_proximity(): void {
+		$open_areas = array(
+			7  => '42',
+			11 => '15',
+			12 => '40',
+			13 => '45',
+			14 => '70',
+			15 => '42',
+		);
+		WP_Mock::userFunction( 'get_the_terms' )->zeroOrMoreTimes()->andReturn( array( self::term( 'pattern-abstract' ) ) );
+		WP_Mock::userFunction( 'get_posts' )->zeroOrMoreTimes()->andReturn( array( 7, 11, 12, 13, 14, 15 ) );
+		WP_Mock::userFunction( 'get_post_meta' )->zeroOrMoreTimes()->andReturnUsing(
+			static fn( int $id, string $key ): string => 'open_area' === $key ? ( $open_areas[ $id ] ?? '' ) : ''
+		);
+
+		$family = ( new \MetalDivider\Site\Catalog() )->adjacent( 7, 4 );
+		$this->assertSame( array( 15, 12, 13, 11 ), $family );
+	}
+
+	/**
+	 * Variant A PDP engineering shortcodes derive accurate numeric scale metrics.
+	 */
+	public function test_pdp_engineering_shortcodes_derive_numeric_scale_metrics(): void {
+		$this->mock_product_meta( 'open_area', '42' );
+		$shortcodes = new Shortcodes();
+		$this->assertSame( '42', $shortcodes->open_area_num() );
+		$this->assertSame( 'balanced', $shortcodes->open_area_zone() );
+		$this->assertSame( '58', $shortcodes->privacy_pct() );
+		$this->assertSame( '42', $shortcodes->daylight_pct() );
+		$this->assertSame( '77', $shortcodes->rigidity_pct() );
+		$this->assertSame( 'Balanced', $shortcodes->visual_density() );
+		$this->assertSame( 'On request', $shortcodes->repeat_behavior() );
+	}
+
+	/**
+	 * Variant A PDP engineering shortcodes never invent fake 0% values for the
+	 * 16 On-request patterns.
+	 */
+	public function test_pdp_engineering_shortcodes_handle_on_request_without_fake_zero(): void {
+		$this->mock_product_meta( 'open_area', '' );
+		$shortcodes = new Shortcodes();
+		$this->assertSame( 'custom', $shortcodes->open_area_num() );
+		$this->assertNotSame( '0', $shortcodes->open_area_num() );
+		$this->assertSame( 'custom', $shortcodes->open_area_zone() );
+		$this->assertSame( '—', $shortcodes->privacy_pct() );
+		$this->assertSame( '—', $shortcodes->daylight_pct() );
+		$this->assertSame( '—', $shortcodes->rigidity_pct() );
 	}
 
 	/**

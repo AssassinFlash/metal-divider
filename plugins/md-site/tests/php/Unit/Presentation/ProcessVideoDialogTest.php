@@ -235,7 +235,7 @@ final class ProcessVideoDialogTest extends TestCase {
 	 */
 	public function test_stripping_loading_leaves_the_posters_in_place(): void {
 		$posters = array(
-			'laser-cut-panels'  => '/wp-content/uploads/2026/10/00af6f1ec2da47bfbb8e296ba63de4f1-thumbnail-0000000000-2200x-398w.webp',
+			'laser-cut-panels'  => '/wp-content/plugins/md-site/assets/workshop/workshop-01-laser-poster.jpg',
 			'perforated-panels' => '/wp-content/uploads/2026/10/09254a60368d4d1e87ddf4bec24378d8-thumbnail-0000000000-1100x-720w.webp',
 		);
 

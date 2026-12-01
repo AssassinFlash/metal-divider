@@ -685,8 +685,8 @@ font-weight: 700;
 }
 @media (max-width: 1023px) {
   #faqs-download-template--21844278411517__faqs_download .px-5 {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
   }
   #faq-download-questions nav[aria-label="FAQ categories"] {
     display: flex !important;

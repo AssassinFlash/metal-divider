@@ -145,7 +145,7 @@ final class LandingControlsTest extends TestCase {
 	 */
 	public function test_the_merged_class_lists_keep_their_component_classes(): void {
 		$expectations = array(
-			'home'                    => array( 'md-ta5ddcc35', 'md-tf4f8deb9', 'md-t312247e4', 'md-ta2e71e3d' ),
+			'home'                    => array( 'md-ta5ddcc35', 'md-t312247e4', 'md-ta2e71e3d' ),
 			'faqs'                    => array( 'md-t2a320089' ),
 			'family-expanded-metal'   => array( 'md-tf4f8deb9' ),
 			'family-laser-cut-panels' => array( 'md-te05c0d99' ),

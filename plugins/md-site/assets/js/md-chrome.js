@@ -5396,11 +5396,23 @@
       }
     });
 
+    var sortForm = root.querySelector('.pattern-catalog__sort');
+    var toolsBar = root.querySelector('.pattern-catalog__tools');
+    var sheetBar = panel.querySelector('.pattern-catalog__sheet-bar');
+
     var onViewport = function () {
       if (!mq.matches) {
         setOpen(false);
-      } else if (!panel.classList.contains('is-open')) {
-        panel.setAttribute('aria-hidden', 'true');
+        if (sortForm && toolsBar && sortForm.parentNode !== toolsBar) {
+          toolsBar.appendChild(sortForm);
+        }
+      } else {
+        if (sortForm && sheetBar && sortForm.parentNode !== panel) {
+          panel.insertBefore(sortForm, sheetBar.nextSibling);
+        }
+        if (!panel.classList.contains('is-open')) {
+          panel.setAttribute('aria-hidden', 'true');
+        }
       }
     };
     if (mq.addEventListener) {
@@ -5809,6 +5821,166 @@
     });
   }
 
+  function setupPdpEngineering() {
+    // 1. Dynamic Open Area Privacy & Daylight Scale pin & meters (zero inline HTML style=).
+    each(document.querySelectorAll('[data-pdp-scale-pin][data-pct], [data-pdp-bar][data-pct]'), function (el) {
+      var raw = parseFloat(el.getAttribute('data-pct') || '');
+      if (!isNaN(raw)) {
+        var clamped = Math.max(0, Math.min(100, Math.round(raw)));
+        el.style.setProperty('--md-pct', clamped + '%');
+      }
+    });
+
+    // 2. 6-Finish Vacuum PVD Studio (swatch buttons + 3000K / 5000K lighting toggle).
+    each(document.querySelectorAll('[data-pvd-studio]'), function (studio) {
+      var stage = studio.querySelector('[data-pvd-stage]');
+      var finishBtns = studio.querySelectorAll('[data-pvd-finish-btn]');
+      var finishPanels = studio.querySelectorAll('[data-pvd-panel]');
+      var lightBtns = studio.querySelectorAll('[data-pvd-light-btn]');
+
+      each(finishBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-pvd-finish-btn') || '';
+          if (!key) {
+            return;
+          }
+          if (stage) {
+            stage.setAttribute('data-finish', key);
+          }
+          each(finishBtns, function (other) {
+            var active = other === btn;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          each(finishPanels, function (panel) {
+            panel.classList.toggle('is-active', panel.getAttribute('data-pvd-panel') === key);
+          });
+        });
+      });
+
+      each(lightBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          var light = btn.getAttribute('data-pvd-light-btn') || '3000k';
+          if (stage) {
+            stage.setAttribute('data-light', light);
+          }
+          each(lightBtns, function (other) {
+            var active = other === btn;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+    });
+
+    // 3. 4-Node Concealed Mounting CAD Detail Tabs.
+    each(document.querySelectorAll('[data-cad-studio]'), function (cad) {
+      var tabs = cad.querySelectorAll('[data-cad-tab]');
+      var panels = cad.querySelectorAll('[data-cad-panel]');
+      var activate = function (key) {
+        each(tabs, function (tab) {
+          var active = tab.getAttribute('data-cad-tab') === key;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        each(panels, function (panel) {
+          panel.classList.toggle('is-active', panel.getAttribute('data-cad-panel') === key);
+        });
+      };
+
+      each(tabs, function (tab, idx) {
+        tab.addEventListener('click', function () {
+          var key = tab.getAttribute('data-cad-tab') || '';
+          if (key) {
+            activate(key);
+          }
+        });
+        tab.addEventListener('keydown', function (event) {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+            return;
+          }
+          event.preventDefault();
+          var isRtl = document.documentElement.getAttribute('dir') === 'rtl';
+          var dir = event.key === 'ArrowRight' ? (isRtl ? -1 : 1) : (isRtl ? 1 : -1);
+          var nextIdx = (idx + dir + tabs.length) % tabs.length;
+          var nextTab = tabs[nextIdx];
+          if (nextTab) {
+            var nextKey = nextTab.getAttribute('data-cad-tab') || '';
+            if (nextKey) {
+              activate(nextKey);
+            }
+            nextTab.focus();
+          }
+        });
+      });
+    });
+  }
+
+  function setupWorkshopVideos() {
+    var videos = document.querySelectorAll('video[data-md-workshop-video]');
+    if (!videos.length) {
+      return;
+    }
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    each(videos, function (video) {
+      var card = video.closest('[data-md-workshop-card]');
+      var toggle = card ? card.querySelector('[data-md-workshop-toggle]') : null;
+      var syncToggle = function () {
+        if (!toggle) {
+          return;
+        }
+        var playing = !video.paused && !video.ended;
+        toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        toggle.classList.toggle('is-playing', playing);
+      };
+      video.addEventListener('play', syncToggle);
+      video.addEventListener('pause', syncToggle);
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          if (video.paused) {
+            video.setAttribute('data-md-user-paused', '0');
+            var p = video.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {});
+            }
+          } else {
+            video.setAttribute('data-md-user-paused', '1');
+            video.pause();
+          }
+        });
+      }
+    });
+
+    if (reduceMotion || typeof window.IntersectionObserver !== 'function') {
+      return;
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          var video = entry.target;
+          if (entry.isIntersecting) {
+            if (video.getAttribute('data-md-user-paused') === '1') {
+              return;
+            }
+            var playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {});
+            }
+          } else if (!video.paused) {
+            video.pause();
+          }
+        });
+      },
+      { rootMargin: '120px 0px', threshold: 0.25 }
+    );
+
+    each(videos, function (video) {
+      io.observe(video);
+    });
+  }
+
   function start() {
     // `md-js` is what makes `x-cloak` mean anything: the CSS only hides a
     // cloaked block once this class is on the root, so a visitor without
@@ -5875,6 +6047,8 @@
     setupLandingNav();
 
     setupCatalogFilter();
+    setupPdpEngineering();
+    setupWorkshopVideos();
 
     setupMetricCounters();
 

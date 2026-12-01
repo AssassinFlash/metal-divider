@@ -70,7 +70,6 @@ final class ImageSizesTest extends TestCase {
 	 * @var list<string> uploads file names.
 	 */
 	private const VIDEO_POSTER_FALLBACKS = array(
-		'00af6f1ec2da47bfbb8e296ba63de4f1-thumbnail-0000000000-2200x-398w.webp',
 		'09254a60368d4d1e87ddf4bec24378d8-thumbnail-0000000000-1100x-720w.webp',
 		'63ec62970a9a4ffebeaa1befe9ace3c8-thumbnail-0000000000-1100x-720w.webp',
 		'9163b183271e41c698d020c9412e2945-thumbnail-0000000000-1100x-720w.webp',
@@ -510,21 +509,22 @@ final class ImageSizesTest extends TestCase {
 		$home = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 
 		$expected = array(
-			// Full-bleed hero backgrounds: the layer is inset:0 over the
+			// Full-bleed hero background: the layer is inset:0 over the
 			// viewport, so 100vw is exactly right.
-			'ext-perforated-triangle-gate-screens' => '100vw',
-			'our-aspen-villa-garden-screen-hero'   => '100vw',
+			'our-rose-gold-deco-screen-lobby'    => '100vw',
+			// Screen 2 workshop commercial proof card (4 columns desktop, 2 tablet, 1 mobile).
+			'our-paris-lounge-brass-screen-hero' => '(max-width: 749px) calc(100vw - 40px)',
 			// The spec-map card: 4 columns at 1280+, 2 at 768+, one below.
-			'our-park-hyatt-mesh-screen-hero'      => '(min-width: 1400px) 330px',
+			'our-park-hyatt-mesh-screen-hero'    => '(min-width: 1400px) 330px',
 			// The proof section: 4 columns on desktop (`>=1024px`), one card per
 			// screen in the horizontal snap carousel below 1024px.
-			'ext-pp-cnc-turret-punching'           => '(min-width: 1600px) 365px',
+			'ext-pp-cnc-turret-punching'         => '(min-width: 1600px) 365px',
 			// The fixed-width factory scroller — and the same asset reused in
 			// the restored Proof grid, which draws a 258px cell. Both slots are
 			// real, so the assertion is satisfied by either measured width.
-			'laser-cutter-working'                 => '(min-width: 768px) 320px',
+			'laser-cutter-working'               => '(min-width: 768px) 320px',
 			// Marks the 24px process carousel thumbs.
-			'ext-shop-drawing-review-480w'         => '(min-width: 768px) 56px',
+			'ext-shop-drawing-review-480w'       => '(min-width: 768px) 56px',
 		);
 
 		// One asset can serve two slots with different measured widths: the

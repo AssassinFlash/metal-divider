@@ -130,10 +130,360 @@ class="xo-container--box"
           <h2>Visual rhythm and light behavior</h2>
           [lc_if condition="md_pdp_has_design_intent" param="lead"]<p class="pdp-body">[md_pdp_design_intent slot="lead"]</p>[/lc_if]
           [lc_if condition="md_pdp_has_design_intent" param="supplemental"]<p class="pdp-body">[md_pdp_design_intent slot="supplemental"]</p>[/lc_if]
-          
+          <dl class="pdp-intent-meta">
+            <div><dt>Visual density</dt><dd>[md_pdp_visual_density]</dd></div>
+            <div><dt>Repeat behavior</dt><dd>[md_pdp_repeat_behavior]</dd></div>
+            <div><dt>Open area</dt><dd>[md_pdp_open_area]</dd></div>
+          </dl>
         </div>
         [lc_if condition="md_pdp_slot_has_image" param="square"]<figure class="pdp-square gs-reveal">[md_pdp_image slot="square"]</figure>[/lc_if]
-        
+      </div>
+    </div>
+  </section>
+
+  <section class="pdp-panel pdp-eng-section" id="engineering-scale" data-oa-zone="[md_pdp_open_area_zone]">
+    <div class="pdp-container">
+      <div class="pdp-eng-head gs-reveal">
+        <span class="pdp-eyebrow">Optical &amp; Structural Performance</span>
+        <h2>Open area privacy &amp; daylight scale</h2>
+        <p class="pdp-body">How this cut geometry balances sightline screening, daylight pass-through, airflow, and stainless sheet stiffness before framing.</p>
+      </div>
+
+      [lc_if condition="md_pdp_has_numeric_open_area"]
+      <div class="pdp-scale-card gs-reveal" data-pdp-scale data-oa="[md_pdp_open_area_num]">
+        <div class="pdp-scale-top">
+          <div class="pdp-scale-reading">
+            <span class="pdp-scale-num">[md_pdp_open_area]</span>
+            <span class="pdp-scale-caption">Measured cut open area · [md_pdp_visual_density]</span>
+          </div>
+          <div class="pdp-scale-tags">
+            <span class="pdp-arch-chip">SS 304 / 316</span>
+            <span class="pdp-arch-chip">[md_pdp_repeat_behavior]</span>
+          </div>
+        </div>
+
+        <div class="pdp-scale-ruler">
+          <div class="pdp-scale-track" aria-hidden="true">
+            <span class="pdp-scale-band pdp-scale-band--dense"></span>
+            <span class="pdp-scale-band pdp-scale-band--balanced"></span>
+            <span class="pdp-scale-band pdp-scale-band--open"></span>
+            <span class="pdp-scale-pin" data-pdp-scale-pin data-pct="[md_pdp_open_area_num]">
+              <span class="pdp-scale-pin-label">[md_pdp_open_area]</span>
+            </span>
+          </div>
+          <div class="pdp-scale-zones">
+            <div class="pdp-scale-zone"><strong>0%–24% Dense Privacy</strong><span>High sightline block for VIP suites &amp; back-of-house zones</span></div>
+            <div class="pdp-scale-zone"><strong>25%–55% Balanced Filter</strong><span>Architectural screening for lobbies, dining &amp; corridors</span></div>
+            <div class="pdp-scale-zone"><strong>56%–100% Open Ventilation</strong><span>High daylight &amp; HVAC airflow for facades &amp; atriums</span></div>
+          </div>
+        </div>
+
+        <div class="pdp-meters">
+          <div class="pdp-meter">
+            <div class="pdp-meter-head"><span>Visual screening (privacy)</span><strong>[md_pdp_privacy_pct]%</strong></div>
+            <div class="pdp-meter-rail"><span class="pdp-meter-fill" data-pdp-bar data-pct="[md_pdp_privacy_pct]"></span></div>
+          </div>
+          <div class="pdp-meter">
+            <div class="pdp-meter-head"><span>Daylight &amp; airflow pass-through</span><strong>[md_pdp_daylight_pct]%</strong></div>
+            <div class="pdp-meter-rail"><span class="pdp-meter-fill pdp-meter-fill--soft" data-pdp-bar data-pct="[md_pdp_daylight_pct]"></span></div>
+          </div>
+          <div class="pdp-meter">
+            <div class="pdp-meter-head"><span>Sheet structural rigidity index</span><strong>[md_pdp_rigidity_pct]%</strong></div>
+            <div class="pdp-meter-rail"><span class="pdp-meter-fill pdp-meter-fill--steel" data-pdp-bar data-pct="[md_pdp_rigidity_pct]"></span></div>
+          </div>
+        </div>
+      </div>
+      [/lc_if]
+
+      [lc_if condition="md_pdp_is_custom_open_area"]
+      <div class="pdp-scale-card pdp-scale-card--custom gs-reveal">
+        <div class="pdp-scale-top">
+          <div class="pdp-scale-reading">
+            <span class="pdp-scale-num">[md_pdp_open_area]</span>
+            <span class="pdp-scale-caption">Open area calibrated to your opening dimensions</span>
+          </div>
+          <div class="pdp-scale-tags">
+            <span class="pdp-arch-chip">Custom Ratio Scaling</span>
+            <span class="pdp-arch-chip">Shop Drawing Verified</span>
+          </div>
+        </div>
+        <p class="pdp-body">This pattern adjusts its perforation density, solid web width, and sightline privacy ratio directly against your panel height, width, and viewing distance. Send rough dimensions and we calculate the exact open-area percentage and recommended Stainless Steel (304 / 316) gauge during drawing review.</p>
+        <div class="pdp-scale-custom-cta">
+          <a href="#open-quote" class="pdp-btn-ghost" data-quote-source="pattern_pdp_custom_ratio" data-source-page="pattern-pdp" data-source-module="open-area" data-source-button="calculate_ratio" data-pattern-slug="[md_pattern_slug]" data-pattern-code="[md_pattern_code]" data-pattern-name="[md_pattern_code]">Request Open-Area Calculation</a>
+        </div>
+      </div>
+      [/lc_if]
+    </div>
+  </section>
+
+  <section class="pdp-panel pdp-panel-alt pdp-pvd-section" id="pvd-studio" data-pvd-studio>
+    <div class="pdp-container">
+      <div class="pdp-pvd-head gs-reveal">
+        <div>
+          <span class="pdp-eyebrow">In-House Vacuum PVD Coating</span>
+          <h2>6 vacuum PVD surface finish studio</h2>
+          <p class="pdp-body">Preview how this pattern shifts across brushed and mirror Stainless Steel (304 / 316) finishes under warm hospitality lighting or neutral daylight.</p>
+        </div>
+        <div class="pdp-light-toggle" role="group" aria-label="Lighting temperature">
+          <button type="button" class="pdp-light-btn is-active" data-pvd-light-btn="3000k" aria-pressed="true">3000K Warm</button>
+          <button type="button" class="pdp-light-btn" data-pvd-light-btn="5000k" aria-pressed="false">5000K Daylight</button>
+        </div>
+      </div>
+
+      <div class="pdp-pvd-grid gs-reveal">
+        <div class="pdp-pvd-stage" data-pvd-stage data-finish="champagne-gold" data-light="3000k">
+          <div class="pdp-pvd-metal" aria-hidden="true"></div>
+          <div class="pdp-pvd-sheen" aria-hidden="true"></div>
+          <div class="pdp-pvd-stage-inner">
+            [lc_if condition="md_pdp_has_plate_url"]<figure class="pdp-pvd-plate-wrap"><img class="pdp-pvd-plate-img" src="[md_pdp_plate_url]" alt="[md_pattern_code]" loading="lazy"></figure>[/lc_if]
+            <div class="pdp-pvd-stage-meta">
+              <span class="pdp-arch-chip">Vacuum Ion-Plated PVD</span>
+              <span class="pdp-arch-chip">Colorimeter Batch Check</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdp-pvd-controls">
+          <div class="pdp-swatch-grid" role="group" aria-label="Surface finish selection">
+            <button type="button" class="pdp-swatch-btn is-active" data-pvd-finish-btn="champagne-gold" aria-pressed="true">
+              <span class="pdp-swatch-chip pdp-swatch-chip--champagne-gold" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">Brushed Champagne Gold</span>
+            </button>
+            <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="black-titanium" aria-pressed="false">
+              <span class="pdp-swatch-chip pdp-swatch-chip--black-titanium" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">Black Titanium</span>
+            </button>
+            <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="antique-bronze" aria-pressed="false">
+              <span class="pdp-swatch-chip pdp-swatch-chip--antique-bronze" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">Antique Bronze</span>
+            </button>
+            <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="rose-gold" aria-pressed="false">
+              <span class="pdp-swatch-chip pdp-swatch-chip--rose-gold" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">Rose Gold</span>
+            </button>
+            <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="satin-stainless" aria-pressed="false">
+              <span class="pdp-swatch-chip pdp-swatch-chip--satin-stainless" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">Satin Hairline 304 / 316</span>
+            </button>
+            <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="mirror-8k" aria-pressed="false">
+              <span class="pdp-swatch-chip pdp-swatch-chip--mirror-8k" aria-hidden="true"></span>
+              <span class="pdp-swatch-name">8K Mirror Polish</span>
+            </button>
+          </div>
+
+          <div class="pdp-pvd-details">
+            <article class="pdp-pvd-detail is-active" data-pvd-panel="champagne-gold">
+              <h3>Brushed Champagne Gold · Hairline PVD</h3>
+              <p>Muted architectural gold over #4 directional hairline stainless steel. Diffuses glare under 3000K downlights and pairs with walnut, travertine, and smoked glass.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>#4 Directional Hairline</dd></div>
+                <div><dt>Anti-Fingerprint</dt><dd>Optional matte nano-coat</dd></div>
+                <div><dt>Best Application</dt><dd>Hotel lobbies, dining partitions</dd></div>
+              </dl>
+            </article>
+            <article class="pdp-pvd-detail" data-pvd-panel="black-titanium">
+              <h3>Black Titanium · Deep Obsidian PVD</h3>
+              <p>Low-sheen dark graphite-black ion plating that sharpens laser-cut silhouettes against backlit alabaster, concrete, or daylight-flooded curtain walls.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>#4 Hairline or Bead-Blast Matte</dd></div>
+                <div><dt>Anti-Fingerprint</dt><dd>Recommended for high-touch areas</dd></div>
+                <div><dt>Best Application</dt><dd>Executive offices, modern facades</dd></div>
+              </dl>
+            </article>
+            <article class="pdp-pvd-detail" data-pvd-panel="antique-bronze">
+              <h3>Antique Bronze · Brushed Heritage PVD</h3>
+              <p>Warm dark umber bronze with linear brushed depth. Delivers aged-metal character without the oxidation maintenance or patina drift of raw bronze.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>Linear Brushed / Vibration</dd></div>
+                <div><dt>Anti-Fingerprint</dt><dd>Matte protective seal available</dd></div>
+                <div><dt>Best Application</dt><dd>Hospitality lounges, heritage interiors</dd></div>
+              </dl>
+            </article>
+            <article class="pdp-pvd-detail" data-pvd-panel="rose-gold">
+              <h3>Rose Gold · Satin Architectural PVD</h3>
+              <p>Controlled warm metallic tone calibrated to read refined rather than bright. Verified with spectrophotometer batch checks across multi-panel walls.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>#4 Hairline or 8K Mirror</dd></div>
+                <div><dt>Anti-Fingerprint</dt><dd>Recommended for retail fixtures</dd></div>
+                <div><dt>Best Application</dt><dd>Boutique retail, luxury reception</dd></div>
+              </dl>
+            </article>
+            <article class="pdp-pvd-detail" data-pvd-panel="satin-stainless">
+              <h3>Satin Hairline 304 / 316 · Raw Brushed Stainless</h3>
+              <p>Uncoated brushed architectural stainless steel in AISI 304 or marine-grade 316. Clean industrial neutrality with maximum scratch recoverability.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>#4 Architectural Satin</dd></div>
+                <div><dt>Anti-Fingerprint</dt><dd>Optional clear matte seal</dd></div>
+                <div><dt>Best Application</dt><dd>Coastal exteriors, transit &amp; offices</dd></div>
+              </dl>
+            </article>
+            <article class="pdp-pvd-detail" data-pvd-panel="mirror-8k">
+              <h3>8K Mirror Polish · Optical Reflective Stainless</h3>
+              <p>High-clarity polished stainless steel available in raw silver or vacuum PVD gold, black, and bronze. Multiplies room depth and chandelier reflections.</p>
+              <dl class="pdp-pvd-specs">
+                <div><dt>Base Polish</dt><dd>8K Optical Mirror</dd></div>
+                <div><dt>Surface Care</dt><dd>Shipped with protective laser film</dd></div>
+                <div><dt>Best Application</dt><dd>Feature ceilings, atrium columns</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="pdp-swatch-note">
+            <p><strong>200 × 200 mm Physical Finish Swatch Kit:</strong> Paid physical sample swatches ship worldwide for on-site lighting sign-off and are credited in full toward your production order.</p>
+            <a href="#open-quote" class="pdp-btn-ghost" data-quote-source="pattern_pdp_pvd_swatches" data-source-page="pattern-pdp" data-source-module="pvd-studio" data-source-button="request_swatches" data-pattern-slug="[md_pattern_slug]" data-pattern-code="[md_pattern_code]" data-pattern-name="[md_pattern_code]">Order Physical PVD Swatches</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pdp-panel pdp-matrix-section" id="fabrication-matrix">
+    <div class="pdp-container">
+      <div class="pdp-eng-head gs-reveal">
+        <span class="pdp-eyebrow">Foshan Factory Engineering Standards</span>
+        <h2>Grade, gauge &amp; concealed mounting systems</h2>
+        <p class="pdp-body">Select Stainless Steel (304 / 316) grade by site exposure and match one of four field-proven structural mounting assemblies.</p>
+      </div>
+
+      <div class="pdp-matrix-wrap gs-reveal">
+        <table class="pdp-matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Engineering Parameter</th>
+              <th scope="col">AISI 304 Stainless Steel (Interior)</th>
+              <th scope="col">AISI 316 Stainless Steel (Exterior &amp; Coastal)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Site Environment</th>
+              <td>Climate-controlled hotel lobbies, restaurants, offices, residences</td>
+              <td>Coastal zones, pool decks, humid spas, rain-exposed exterior facades</td>
+            </tr>
+            <tr>
+              <th scope="row">Recommended Sheet Gauge</th>
+              <td>1.5–2.0 mm framed interior screen · 2.5–3.0 mm tall divider</td>
+              <td>2.5–3.0 mm exterior privacy panel · 3.0–4.0 mm high wind-load facade</td>
+            </tr>
+            <tr>
+              <th scope="row">Perimeter Structural Frame</th>
+              <td>40 × 40 × 1.5 mm full-seam TIG welded frame, flush ground corners</td>
+              <td>40 × 40 × 2.0 mm AISI 316 full-seam TIG welded frame, passivated welds</td>
+            </tr>
+            <tr>
+              <th scope="row">Surface &amp; Batch Control</th>
+              <td>Vacuum PVD coating verified by colorimeter across entire room elevation</td>
+              <td>316 base + exterior-grade PVD or raw #4 satin brush for salt-mist durability</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pdp-cad-studio gs-reveal" data-cad-studio>
+        <div class="pdp-cad-tabs" role="tablist" aria-label="Mounting CAD detail assemblies">
+          <button type="button" class="pdp-cad-tab is-active" role="tab" aria-selected="true" data-cad-tab="tig-frame">01 · 40×40 Full-TIG Frame</button>
+          <button type="button" class="pdp-cad-tab" role="tab" aria-selected="false" data-cad-tab="floor-track">02 · Floor-to-Ceiling Track</button>
+          <button type="button" class="pdp-cad-tab" role="tab" aria-selected="false" data-cad-tab="wall-zclip">03 · Concealed Wall Z-Clip</button>
+          <button type="button" class="pdp-cad-tab" role="tab" aria-selected="false" data-cad-tab="standoff">04 · Pre-Cut Standoff</button>
+        </div>
+
+        <div class="pdp-cad-panels">
+          <article class="pdp-cad-panel is-active" role="tabpanel" data-cad-panel="tig-frame">
+            <div class="pdp-cad-drawing" aria-hidden="true">
+              <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="34" y="28" width="292" height="164" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/>
+                <rect x="74" y="48" width="212" height="124" stroke="#c9a962" stroke-width="2.5"/>
+                <rect x="90" y="64" width="180" height="92" stroke="rgba(255,255,255,0.7)" stroke-width="1.4"/>
+                <line x1="74" y1="48" x2="90" y2="64" stroke="#c9a962" stroke-width="1.4"/>
+                <line x1="286" y1="48" x2="270" y2="64" stroke="#c9a962" stroke-width="1.4"/>
+                <line x1="74" y1="172" x2="90" y2="156" stroke="#c9a962" stroke-width="1.4"/>
+                <line x1="286" y1="172" x2="270" y2="156" stroke="#c9a962" stroke-width="1.4"/>
+                <line x1="74" y1="192" x2="286" y2="192" stroke="rgba(201,169,98,0.55)" stroke-width="1"/>
+                <line x1="74" y1="186" x2="74" y2="198" stroke="#c9a962" stroke-width="1.2"/>
+                <line x1="286" y1="186" x2="286" y2="198" stroke="#c9a962" stroke-width="1.2"/>
+                <circle cx="90" cy="64" r="4" stroke="#c9a962" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="pdp-cad-copy">
+              <span class="pdp-arch-chip">40 × 40 mm Tube · Zero Visible Weld Seam</span>
+              <h3>40×40 Full-Seam TIG Welded Perimeter Frame</h3>
+              <p>Laser-cut pattern plate slots cleanly inside a 45° mitered 40 × 40 mm stainless tube frame, continuously TIG welded, ground flush, and brushed prior to vacuum PVD plating.</p>
+              <ul class="pdp-cad-list">
+                <li>Zero exposed rivets, screw heads, or corner gaps on either face</li>
+                <li>Factory-plumbed squareness ready for floor/ceiling anchors</li>
+                <li>Standard depth: 40 mm (custom 25–60 mm structural box sections available)</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="pdp-cad-panel" role="tabpanel" data-cad-panel="floor-track">
+            <div class="pdp-cad-drawing" aria-hidden="true">
+              <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="40" y1="36" x2="320" y2="36" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <path d="M132 36V62H148V46H212V62H228V36" stroke="#c9a962" stroke-width="2"/>
+                <rect x="154" y="48" width="52" height="122" stroke="rgba(255,255,255,0.8)" stroke-width="1.6"/>
+                <line x1="180" y1="170" x2="180" y2="190" stroke="#c9a962" stroke-width="2.5"/>
+                <line x1="40" y1="184" x2="320" y2="184" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <rect x="164" y="184" width="32" height="10" stroke="#c9a962" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="pdp-cad-copy">
+              <span class="pdp-arch-chip">Top Recessed U-Channel · Concealed Floor Pin</span>
+              <h3>Floor-to-Ceiling Architectural Partition Track</h3>
+              <p>Engineered for free-standing hotel lobby and dining dividers spanning up to 3.6 m high without side wall support. Top slip channel absorbs ceiling slab variance.</p>
+              <ul class="pdp-cad-list">
+                <li>±12 mm vertical site-leveling tolerance inside recessed top U-channel</li>
+                <li>Concealed stainless floor dowel or flush baseplate fixes directly into marble or concrete</li>
+                <li>Multi-panel elevations align seamlessly via hidden side spline pins</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="pdp-cad-panel" role="tabpanel" data-cad-panel="wall-zclip">
+            <div class="pdp-cad-drawing" aria-hidden="true">
+              <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="88" y1="28" x2="88" y2="192" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+                <path d="M88 64H118V96H134" stroke="#c9a962" stroke-width="2"/>
+                <path d="M168 80H134V112H168" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+                <rect x="168" y="42" width="108" height="136" stroke="#c9a962" stroke-width="2"/>
+                <line x1="88" y1="186" x2="168" y2="186" stroke="rgba(201,169,98,0.6)" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="pdp-cad-copy">
+              <span class="pdp-arch-chip">15 mm Shadow Reveal · Lift-Off Serviceable</span>
+              <h3>Concealed Interlocking Wall Z-Clip System</h3>
+              <p>Ideal for feature wall cladding and backlit decorative panels over stone, millwork, or drywall. Panels hook onto factory-matched wall cleats with zero face fasteners.</p>
+              <ul class="pdp-cad-list">
+                <li>15–25 mm rear cavity accommodates diffused LED strip backlighting</li>
+                <li>Individual panels lift off cleanly for lighting maintenance</li>
+                <li>Supplied with pre-drilled stainless wall rail and elevation layout map</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="pdp-cad-panel" role="tabpanel" data-cad-panel="standoff">
+            <div class="pdp-cad-drawing" aria-hidden="true">
+              <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="86" y="40" width="188" height="140" stroke="rgba(255,255,255,0.8)" stroke-width="1.8"/>
+                <circle cx="106" cy="60" r="8" stroke="#c9a962" stroke-width="2"/>
+                <circle cx="254" cy="60" r="8" stroke="#c9a962" stroke-width="2"/>
+                <circle cx="106" cy="160" r="8" stroke="#c9a962" stroke-width="2"/>
+                <circle cx="254" cy="160" r="8" stroke="#c9a962" stroke-width="2"/>
+                <line x1="86" y1="196" x2="274" y2="196" stroke="rgba(201,169,98,0.55)" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="pdp-cad-copy">
+              <span class="pdp-arch-chip">CNC Laser-Cut Holes · PVD-Matched Barrels</span>
+              <h3>Pre-Cut Perimeter Standoff &amp; Return-Fold Mounting</h3>
+              <p>Frameless 2.0–4.0 mm architectural stainless panels with precision laser-cut mounting holes or 90° CNC return bends for exterior balustrade infills and façade sub-frames.</p>
+              <ul class="pdp-cad-list">
+                <li>Solid border margin calibrated around the pattern for clean bolt clearance</li>
+                <li>Optional PVD-matched stainless barrel standoffs shipped in the same crate</li>
+                <li>CNC 20–40 mm folded return edges add stiffness for tall exterior spans</li>
+              </ul>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>

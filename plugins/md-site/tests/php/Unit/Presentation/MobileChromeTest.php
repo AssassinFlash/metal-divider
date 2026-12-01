@@ -377,9 +377,9 @@ final class MobileChromeTest extends TestCase {
 			'the inner 88svh floor and the 96px top pad are the other two utilities that pushed the CTA below the fold'
 		);
 		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 767px\)[\s\S]*?\.home-hero-stats[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\) !important/',
+			'/@media \(max-width: 767px\)[\s\S]*?\.home-hero-stats[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/',
 			$css,
-			'three short figures fit three across at any width; the 640px breakpoint was the wrong threshold'
+			'four verified factory figures pair cleanly in a 2x2 mobile grid'
 		);
 		$this->assertStringContainsString(
 			'@media (max-width: 359px)',

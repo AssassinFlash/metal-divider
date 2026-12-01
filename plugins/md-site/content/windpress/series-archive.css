@@ -14,7 +14,7 @@ text-decoration: none;
 }
 #pattern-application-guide-template--21844031570173__pattern-application-guide .pag__container {
 margin: 0 auto;
-max-width: 1400px;
+max-width: 1360px;
 min-width: 0;
 }
 #pattern-application-guide-template--21844031570173__pattern-application-guide .pag__header {
@@ -292,8 +292,8 @@ text-align: center;
 }
 @media (min-width: 760px) {
 #pattern-application-guide-template--21844031570173__pattern-application-guide {
-padding-left: 40px;
-padding-right: 40px;
+padding-left: 20px;
+padding-right: 20px;
 }
 #pattern-application-guide-template--21844031570173__pattern-application-guide .pag__header {
 grid-template-columns: minmax(0, 0.95fr) minmax(320px, 0.55fr);
@@ -360,7 +360,7 @@ text-decoration: none;
 }
 #pattern-project-proof-template--21844031570173__pattern-project-proof .ppp__container {
 margin: 0 auto;
-max-width: 1400px;
+max-width: 1360px;
 }
 #pattern-project-proof-template--21844031570173__pattern-project-proof .ppp__header {
 margin: 0 auto 38px;
@@ -596,8 +596,8 @@ text-transform: uppercase;
 }
 @media (min-width: 760px) {
 #pattern-project-proof-template--21844031570173__pattern-project-proof {
-padding-left: 40px;
-padding-right: 40px;
+padding-left: 20px;
+padding-right: 20px;
 }
 #pattern-project-proof-template--21844031570173__pattern-project-proof .ppp__nav {
 display: flex;

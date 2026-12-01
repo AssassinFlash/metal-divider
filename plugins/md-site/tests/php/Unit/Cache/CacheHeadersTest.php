@@ -402,6 +402,48 @@ final class CacheHeadersTest extends TestCase {
 	}
 
 	/**
+	 * Static media .htaccess block sets 1-year immutable caching and Accept-Ranges: bytes
+	 * for .mp4, .webm, .webp, and .jpg/.jpeg assets and applies idempotently before WordPress.
+	 */
+	public function test_static_media_htaccess_block_is_idempotent_and_detects_drift(): void {
+		$sample = "# BEGIN LSCACHE\n# END LSCACHE\n# BEGIN WordPress\nRewriteEngine On\n# END WordPress\n";
+
+		$applied = CacheHeaders::apply_static_media_htaccess_block( $sample );
+		$this->assertStringContainsString( CacheHeaders::STATIC_MEDIA_HTACCESS_BEGIN, $applied );
+		$this->assertStringContainsString( 'ExpiresByType video/mp4 "access plus 1 year"', $applied );
+		$this->assertStringContainsString( 'Header set Cache-Control "public, max-age=31536000, immutable"', $applied );
+		$this->assertStringContainsString( 'Header set Accept-Ranges "bytes"', $applied );
+		$this->assertLessThan(
+			strpos( $applied, '# BEGIN WordPress' ),
+			strpos( $applied, CacheHeaders::STATIC_MEDIA_HTACCESS_BEGIN )
+		);
+		$this->assertSame( $applied, CacheHeaders::apply_static_media_htaccess_block( $applied ) );
+
+		$tmp_dir = sys_get_temp_dir() . '/md-media-cache-test-' . bin2hex( random_bytes( 4 ) );
+		mkdir( $tmp_dir, 0755, true );
+		$htaccess = $tmp_dir . '/.htaccess';
+		file_put_contents( $htaccess, $sample );
+
+		try {
+			$this->assertNotEmpty( CacheHeaders::static_media_cache_drift( $tmp_dir ) );
+			$written = CacheHeaders::ensure_static_media_cache( $tmp_dir );
+			$this->assertSame( 'written', $written['status'] );
+			$this->assertSame( '', $written['error'] );
+			$this->assertSame( array(), CacheHeaders::static_media_cache_drift( $tmp_dir ) );
+
+			$second = CacheHeaders::ensure_static_media_cache( $tmp_dir );
+			$this->assertSame( 'unchanged', $second['status'] );
+		} finally {
+			if ( is_file( $htaccess ) ) {
+				unlink( $htaccess );
+			}
+			if ( is_dir( $tmp_dir ) ) {
+				rmdir( $tmp_dir );
+			}
+		}
+	}
+
+	/**
 	 * Builds a clean anonymous public GET request context.
 	 *
 	 * @return array<string, mixed>

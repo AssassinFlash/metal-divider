@@ -259,11 +259,18 @@ final class TemplateAssetsTest extends TestCase {
 						"{$file} names '{$address}' as a video source, which is not a video file — a poster frame here plays nothing"
 					);
 
-					$this->assertDoesNotMatchRegularExpression(
-						'#^/wp-content/plugins/#',
-						$address,
-						"{$file} plays '{$address}' from the plugin bundle; uploads is where the media plane writes films"
-					);
+					if ( 0 === strpos( $address, '/wp-content/plugins/md-site/assets/workshop/' ) ) {
+						$this->assertFileExists(
+							dirname( __DIR__, 4 ) . '/assets/workshop/' . basename( $address ),
+							"{$file} plays workshop clip '{$address}', which must exist in plugins/md-site/assets/workshop/"
+						);
+					} else {
+						$this->assertDoesNotMatchRegularExpression(
+							'#^/wp-content/plugins/#',
+							$address,
+							"{$file} plays '{$address}' from outside the managed workshop bundle; uploads or assets/workshop is where films live"
+						);
+					}
 
 					if ( null !== $uploads && 0 === strpos( $address, '/wp-content/uploads/' ) ) {
 						$this->assertFileExists(

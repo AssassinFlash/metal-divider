@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Site\Seo;
 
+use MetalDivider\Site\Cache\CacheHeaders;
 use MetalDivider\Site\Presentation\Templates;
 
 /**
@@ -465,6 +466,10 @@ final class Config {
 			$lines[]  = '' !== $bypass['error']
 				? sprintf( 'agent-markdown .htaccess: error (%s)', $bypass['error'] )
 				: sprintf( 'agent-markdown .htaccess: %s', $bypass['status'] );
+			$media    = CacheHeaders::ensure_static_media_cache( $abspath );
+			$lines[]  = '' !== $media['error']
+				? sprintf( 'static-media .htaccess: error (%s)', $media['error'] )
+				: sprintf( 'static-media .htaccess: %s', $media['status'] );
 		}
 
 		return $lines;
@@ -546,6 +551,7 @@ final class Config {
 		if ( '' !== trim( $abspath ) ) {
 			$rows = array_merge( $rows, IndexNow::drift( $abspath ) );
 			$rows = array_merge( $rows, AgentMarkdown::litespeed_bypass_drift( $abspath ) );
+			$rows = array_merge( $rows, CacheHeaders::static_media_cache_drift( $abspath ) );
 		}
 
 		return $rows;

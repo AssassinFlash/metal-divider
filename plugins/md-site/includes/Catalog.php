@@ -826,19 +826,55 @@ final class Catalog {
 	 * @return int[] The neighbouring product ids, empty when the pattern has no series.
 	 */
 	public function adjacent( int $post_id, int $limit ): array {
-		$out = array();
+		$candidates = array();
 		foreach ( $this->series_slugs( $post_id ) as $slug ) {
 			foreach ( $this->series_member_ids( $slug ) as $id ) {
-				if ( $id === $post_id || in_array( $id, $out, true ) ) {
+				if ( $id === $post_id || in_array( $id, $candidates, true ) ) {
 					continue;
 				}
-				$out[] = $id;
-				if ( $limit > 0 && count( $out ) >= $limit ) {
-					return $out;
-				}
+				$candidates[] = $id;
 			}
 		}
-		return $out;
+
+		if ( array() === $candidates ) {
+			return array();
+		}
+
+		// When the current pattern carries a numeric open_area (130 of 146
+		// patterns), rank same-series neighbours by ascending open-area
+		// proximity so architects compare similar privacy/daylight ratios,
+		// breaking ties by curated menu_order. The 16 "On request" patterns
+		// keep the curated series menu_order directly.
+		$self_raw = \function_exists( 'get_post_meta' ) ? \get_post_meta( $post_id, 'open_area', true ) : '';
+		if ( is_scalar( $self_raw ) && '' !== trim( (string) $self_raw ) && is_numeric( $self_raw ) ) {
+			$self_oa = (float) $self_raw;
+			$scored  = array();
+			foreach ( $candidates as $index => $cand_id ) {
+				$cand_raw = \get_post_meta( $cand_id, 'open_area', true );
+				$has_num  = is_scalar( $cand_raw ) && '' !== trim( (string) $cand_raw ) && is_numeric( $cand_raw );
+				$scored[] = array(
+					'id'      => $cand_id,
+					'missing' => $has_num ? 0 : 1,
+					'diff'    => $has_num ? abs( (float) $cand_raw - $self_oa ) : PHP_FLOAT_MAX,
+					'index'   => $index,
+				);
+			}
+			usort(
+				$scored,
+				static function ( array $a, array $b ): int {
+					if ( $a['missing'] !== $b['missing'] ) {
+						return $a['missing'] <=> $b['missing'];
+					}
+					if ( $a['diff'] !== $b['diff'] ) {
+						return $a['diff'] <=> $b['diff'];
+					}
+					return $a['index'] <=> $b['index'];
+				}
+			);
+			$candidates = array_map( static fn( array $row ): int => $row['id'], $scored );
+		}
+
+		return $limit > 0 ? array_slice( $candidates, 0, $limit ) : $candidates;
 	}
 
 	/**

@@ -16,7 +16,7 @@ text-decoration: none;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__container {
 margin: 0 auto;
-max-width: 1400px;
+max-width: 1360px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__hero {
 display: grid;
@@ -238,8 +238,8 @@ color: rgba(255, 255, 255, 0.75);
 }
 @media (min-width: 750px) {
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub {
-padding-left: 40px;
-padding-right: 40px;
+padding-left: 20px;
+padding-right: 20px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__hero {
 gap: 20px;

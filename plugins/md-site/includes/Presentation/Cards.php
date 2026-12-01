@@ -359,10 +359,11 @@ final class Cards {
 			$out .= $this->partials->render(
 				self::RELATED,
 				array(
-					'link' => (string) \get_permalink( $id ),
-					'url'  => $url,
-					'alt'  => (string) \get_the_title( $id ),
-					'name' => PatternFacts::code( $id ),
+					'link'      => (string) \get_permalink( $id ),
+					'url'       => $url,
+					'alt'       => (string) \get_the_title( $id ),
+					'name'      => PatternFacts::code( $id ),
+					'open_area' => PatternFacts::open_area( $id ),
 				)
 			);
 		}

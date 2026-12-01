@@ -669,7 +669,12 @@ background: rgba(255,255,255,0.05);
  * (2026-10-26 table-defect round). Desktop rhythm unchanged. */
 @media (max-width: 749px) {
 .contact-quote {
-padding-left: 16px !important;
-padding-right: 16px !important;
+padding-left: 20px !important;
+padding-right: 20px !important;
 }
+}
+[dir="rtl"] .md-inquiry-cta__note {
+padding-left: 0;
+padding-right: 8px;
+text-align: right;
 }

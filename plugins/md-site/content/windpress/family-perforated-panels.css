@@ -290,8 +290,8 @@ letter-spacing: 0.08em !important;
 [id*="21844034814205"] > .px-4,
 [id*="21844034814205"] .max-w-\[1400px\].px-5,
 [id*="21844034814205"] .max-w-\[1400px\].px-6 {
-padding-left: 16px !important;
-padding-right: 16px !important;
+padding-left: 20px !important;
+padding-right: 20px !important;
 }
 [id*="21844034814205"] p.pointer-events-none.absolute { display: none !important; }
 [id*="21844034814205"] [data-pa-marker] {

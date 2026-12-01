@@ -17,9 +17,7 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
-}
-@media (min-width: 750px) {
-  .md-inquiry .container-narrow { padding: 0 40px; }
+  box-sizing: border-box;
 }
 .inquiry-head { margin-bottom: 32px; }
 .inquiry-eyebrow {

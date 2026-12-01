@@ -102,8 +102,8 @@ final class HomeRestoredSectionsTest extends TestCase {
 
 		$order = array(
 			'<!-- md-section: hero_banner_custom_Yy8fzp -->',
+			'<!-- md-section: workshop_living_proof -->',
 			'<!-- md-section: home_specification_map -->',
-			'<!-- md-section: decorative_panels_grid_gmaCty -->',
 			'<!-- md-section: why_choose_us_DeyqPH -->',
 			'<!-- md-section: home_pattern_library -->',
 			'<!-- md-section: manufacture_excellence_fEVjGG -->',
@@ -112,6 +112,12 @@ final class HomeRestoredSectionsTest extends TestCase {
 			'<!-- md-section: technical-specifications -->',
 			'<!-- md-section: faq_v1_wQVCUV -->',
 			'<!-- md-section: contact_v5_yCw9Wf -->',
+		);
+
+		$this->assertStringNotContainsString(
+			'decorative_panels_grid_gmaCty',
+			$home,
+			'the 1200vh sticky section stays permanently removed from Home'
 		);
 
 		$positions = array();

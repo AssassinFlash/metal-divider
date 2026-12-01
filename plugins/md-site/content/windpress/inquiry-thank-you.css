@@ -8,13 +8,12 @@
   padding: 64px 0 104px;
 }
 .md-inquiry-ty .container-narrow {
-  max-width: 1040px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
+  box-sizing: border-box;
 }
-@media (min-width: 750px) {
-  .md-inquiry-ty .container-narrow { padding: 0 40px; }
-}
+.md-inquiry-thank-you-pattern:empty { display: none; }
 .md-inquiry-ty .ty { max-width: 720px; }
 .md-inquiry-ty .check {
   align-items: center;

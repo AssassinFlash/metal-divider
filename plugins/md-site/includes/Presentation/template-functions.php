@@ -97,6 +97,39 @@ if ( ! function_exists( 'md_pdp_has_style' ) ) {
 	}
 }
 
+if ( ! function_exists( 'md_pdp_has_numeric_open_area' ) ) {
+	/**
+	 * Whether the current pattern has a numeric open_area value (130 of 146 patterns).
+	 *
+	 * @return bool
+	 */
+	function md_pdp_has_numeric_open_area(): bool {
+		return null !== ( new \MetalDivider\Site\Presentation\Shortcodes() )->open_area_numeric();
+	}
+}
+
+if ( ! function_exists( 'md_pdp_is_custom_open_area' ) ) {
+	/**
+	 * Whether the current pattern has an "On request" custom open area (16 of 146 patterns).
+	 *
+	 * @return bool
+	 */
+	function md_pdp_is_custom_open_area(): bool {
+		return null === ( new \MetalDivider\Site\Presentation\Shortcodes() )->open_area_numeric();
+	}
+}
+
+if ( ! function_exists( 'md_pdp_has_plate_url' ) ) {
+	/**
+	 * Whether the current pattern has a resolvable swatch/plate image URL for the PVD studio.
+	 *
+	 * @return bool
+	 */
+	function md_pdp_has_plate_url(): bool {
+		return '' !== ( new \MetalDivider\Site\Presentation\Shortcodes() )->plate_url();
+	}
+}
+
 if ( ! function_exists( 'md_is_series' ) ) {
 	/**
 	 * Whether the current queried object is a series archive (product_cat),

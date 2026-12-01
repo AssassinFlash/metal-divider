@@ -286,6 +286,13 @@ animation-play-state: paused;
 animation: none;
 }
 }
+[dir="rtl"] #manufacturing-projects-template--21844034879741__manufacturing_projects .mfg-projects-marquee-wrap {
+direction: ltr;
+}
+[dir="rtl"] #manufacturing-projects-template--21844034879741__manufacturing_projects .mfg-projects-marquee-track > * {
+direction: rtl;
+text-align: right;
+}
 /* ===== Project Gallery - Black & Gold ===== */
 #project-gallery-template--21844034846973__project_gallery_8jJr6t {
 background: #000;
@@ -294,7 +301,7 @@ padding: 80px 20px;
 min-height: 100vh;
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-gallery-container {
-max-width: 1400px;
+max-width: 1360px;
 margin: 0 auto;
 }
 /* Header */
@@ -768,7 +775,7 @@ white-space: nowrap;
 }
 /* Responsive */
 @media (max-width: 767px) {
-#project-gallery-template--21844034846973__project_gallery_8jJr6t { padding: 50px 16px; }
+#project-gallery-template--21844034846973__project_gallery_8jJr6t { padding: 50px 20px 104px; }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .projects-grid {
 grid-template-columns: 1fr;
 gap: 24px;

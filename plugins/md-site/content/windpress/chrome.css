@@ -3138,3 +3138,35 @@ details.md-lang-switcher--mobile[open] .md-lang-switcher__chevron {
   outline-offset: 3px;
   border-radius: 6px;
 }
+
+/* Unified sitewide container ruler matching header/breadcrumb (1360px net on
+   >=1440px desktop, 350px net on 390px mobile — 0.0px horizontal edge drift). */
+.md-shell {
+  width: 100%;
+  max-width: 1400px !important;
+  margin-inline: auto !important;
+  padding-inline: 20px !important;
+  box-sizing: border-box;
+}
+.md-shell-band {
+  padding-inline: 20px !important;
+  box-sizing: border-box;
+}
+.md-shell-inner {
+  width: 100%;
+  max-width: 1360px !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+  box-sizing: border-box;
+}
+
+/* Non-interactive architectural parameter tag (replaces pill-button look). */
+.md-arch-tag {
+  border-radius: 3px !important;
+  cursor: default;
+}
+
+/* Directional arrow icons mirror automatically in Arabic RTL. */
+[dir="rtl"] .md-icon-directional {
+  transform: scaleX(-1);
+}

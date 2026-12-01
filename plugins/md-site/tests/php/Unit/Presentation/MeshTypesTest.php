@@ -43,7 +43,6 @@ final class MeshTypesTest extends TestCase {
 	 */
 	private function sections(): array {
 		return array(
-			'home'                  => 6,
 			'family-expanded-metal' => 4,
 		);
 	}
