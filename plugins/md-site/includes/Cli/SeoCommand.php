@@ -57,7 +57,11 @@ final class SeoCommand {
 		foreach ( $config->apply() as $line ) {
 			WP_CLI::log( $line );
 		}
+		if ( ! \defined( 'ABSPATH' ) || '' === trim( (string) ABSPATH ) ) {
+			WP_CLI::log( 'indexnow: skipped (ABSPATH not defined)' );
+		}
 		( new LlmsTxt() )->invalidate_cache();
+		WP_CLI::log( 'llms.txt cache: invalidated (llms.txt + llms-full.txt)' );
 		$lastmod = SitemapLastmod::sync_post_modified_from_templates();
 		WP_CLI::log(
 			sprintf(

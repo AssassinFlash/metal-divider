@@ -30,29 +30,58 @@ final class SchemaFilters {
 	private const MATERIAL = 'Stainless Steel (304 / 316)';
 
 	/**
-	 * The ACF fields of the Product schema's additionalProperty list
-	 * (spec 22 §3.3): the spec bar's facts, as the data model stores
-	 * them, under the names the spec's skeleton gives them. Open area
-	 * is absent for the sixteen "On request" patterns — a property
-	 * without a sourced value is omitted, never guessed.
+	 * Canonical Foshan direct-factory Organization identity constants.
 	 */
-	private const PROPERTIES = array(
-		'open_area'       => 'Open area',
+	private const ORG_NAME        = 'Metal Divider';
+	private const ORG_ALT_NAME    = 'MetalDivider';
+	private const ORG_DESCRIPTION = 'Direct architectural 304 / 316 stainless steel decorative screen and custom metalwork factory in Foshan, Guangdong, China.';
+	private const ORG_EMAIL       = 'info@metal-divider.com';
+	private const ORG_PHONE       = '+8613068660419';
+
+	/**
+	 * The nine languages supported across the Organization's ContactPoints.
+	 *
+	 * @var list<string>
+	 */
+	private const ORG_LANGUAGES = array(
+		'English',
+		'Chinese',
+		'Spanish',
+		'Portuguese',
+		'German',
+		'French',
+		'Arabic',
+		'Indonesian',
+		'Vietnamese',
+	);
+
+	/**
+	 * The ACF specification keys carried as Schema.org `Thing.identifier`
+	 * `PropertyValue` entries on pattern pages (`open_area` is handled
+	 * separately so missing values emit localized `On request`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const ENUM_PROPERTIES = array(
 		'visual_density'  => 'Visual density',
 		'repeat_behavior' => 'Repeat behavior',
 		'best_fit'        => 'Best fit',
 	);
 
 	/**
-	 * Adds the filters. Every callback guards on the SEOPress service
-	 * it reads, so a site without SEOPress simply never assembles a
-	 * schema — no error, no output.
+	 * Adds the filters and actions. Locks out WooCommerce and SEOPress retail
+	 * `Product` / `OnlineStore` structured data, suppresses split SEOPress
+	 * breadcrumb JSON-LD on pattern and series pages, and prints a single
+	 * acyclic `@graph` (`#md-schema-graph`) on those routes.
 	 */
 	public function register(): void {
 		add_filter( 'seopress_schemas_website', array( $this, 'website' ) );
 		add_filter( 'seopress_get_json_data_organization', array( $this, 'organization' ) );
-		add_filter( 'seopress_schemas_auto_product_json', array( $this, 'product' ) );
 		add_filter( 'seopress_schemas_auto_article_json', array( $this, 'article' ) );
+		add_filter( 'seopress_schemas_auto_product_html', '__return_empty_string' );
+		add_filter( 'woocommerce_structured_data_product', '__return_false' );
+		add_filter( 'woocommerce_structured_data_online_store', '__return_false' );
+		add_filter( 'woocommerce_structured_data_type_for_page', array( $this, 'strip_retail_wc_types' ) );
 		add_filter( 'seopress_pro_breadcrumbs_crumbs', array( $this, 'crumbs' ) );
 		add_filter( 'seopress_titles_title', array( $this, 'title' ) );
 		add_filter( 'seopress_titles_desc', array( $this, 'description' ) );
@@ -61,13 +90,76 @@ final class SchemaFilters {
 		add_filter( 'pre_get_document_title', array( $this, 'title' ), 20 );
 		add_filter( 'seopress_pro_breadcrumbs_json_remove_home', '__return_false' );
 
+		add_action( 'wp_head', array( $this, 'suppress_split_breadcrumbs_json' ), 1 );
+		add_action( 'wp_head', array( $this, 'unified_graph' ), 99 );
+
 		// The catalogue is a page listing 146 patterns, and no SEOPress builder
-		// emits an ItemList for a page: its Product schema is per-product and
-		// its CollectionPage is a WooCommerce archive, which /patterns/ is not (it
-		// is page #6 with the default template). Without this block a search
-		// engine sees a WebPage and no list at all.
+		// emits an ItemList for a page: its CollectionPage is a WooCommerce
+		// archive, which /patterns/ needs its own ItemList for.
 		add_action( 'wp_head', array( $this, 'catalog_item_list' ), 99 );
 		add_action( 'wp_head', array( $this, 'localized_faq_schema' ), 99 );
+	}
+
+	/**
+	 * Strips WooCommerce retail structured-data entity types (`product` and
+	 * `onlinestore`) so WooCommerce core never emits a retail Product node.
+	 *
+	 * @param array<int, string> $types Structured data types WooCommerce plans to emit.
+	 * @return list<string> Filtered types without retail entities.
+	 */
+	public function strip_retail_wc_types( array $types ): array {
+		return array_values(
+			array_filter(
+				$types,
+				static fn( string $type ): bool => ! in_array( strtolower( $type ), array( 'product', 'onlinestore' ), true )
+			)
+		);
+	}
+
+	/**
+	 * Unhooks SEOPress PRO's standalone breadcrumb JSON-LD on pattern single pages
+	 * and series archive pages so each route prints exactly one unified `@graph`
+	 * `<script type="application/ld+json" id="md-schema-graph">` block.
+	 */
+	public function suppress_split_breadcrumbs_json(): void {
+		$is_pattern = \function_exists( 'is_singular' ) && \is_singular( 'product' );
+		$is_series  = \function_exists( 'is_tax' ) && \is_tax( 'product_cat' );
+		if ( ! $is_pattern && ! $is_series ) {
+			return;
+		}
+		if ( \function_exists( 'remove_action' ) ) {
+			\remove_action( 'wp_head', 'seopress_jsonld_breadcrumbs', 2 );
+		}
+	}
+
+	/**
+	 * Emits a single unified acyclic JSON-LD `@graph` (`#md-schema-graph`) on
+	 * pattern single pages (`is_singular('product')`) and series archive pages
+	 * (`is_tax('product_cat')`).
+	 */
+	public function unified_graph(): void {
+		$graph = array();
+
+		if ( \function_exists( 'is_singular' ) && \is_singular( 'product' ) ) {
+			$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
+			if ( $post_id <= 0 && \function_exists( 'get_the_ID' ) ) {
+				$post_id = (int) \get_the_ID();
+			}
+			if ( $post_id > 0 ) {
+				$graph = $this->build_pattern_graph( $post_id );
+			}
+		} elseif ( \function_exists( 'is_tax' ) && \is_tax( 'product_cat' ) ) {
+			$term = \function_exists( 'get_queried_object' ) ? \get_queried_object() : null;
+			if ( $term instanceof \WP_Term ) {
+				$graph = $this->build_series_graph( $term );
+			}
+		}
+
+		if ( array() === $graph ) {
+			return;
+		}
+
+		echo "\n<script type=\"application/ld+json\" id=\"md-schema-graph\">" . (string) \wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode output inside a script tag.
 	}
 
 	/**
@@ -181,65 +273,104 @@ final class SchemaFilters {
 	}
 
 	/**
-	 * The Organization block: converges to one global singleton entity at the
-	 * root domain across all WPML languages, upgrades any empty or 240w logo
-	 * to the 512×512 PNG brand mark over https, and carries the two contact
-	 * points (sales email and WhatsApp) read from Knowledge Graph config.
+	 * The Organization block: converges to one global singleton Foshan direct
+	 * factory entity at the root domain across all WPML languages, upgrades any
+	 * empty or 240w logo to the 512×512 PNG brand mark over https, attaches the
+	 * PostalAddress and both official ContactPoints, omits empty `sameAs`, and
+	 * removes top-level `telephone`.
 	 *
-	 * @param array<string, mixed> $schema The Organization schema.
+	 * @param array<string, mixed> $schema The incoming Organization schema.
 	 * @return array<string, mixed> The converged Organization schema.
 	 */
 	public function organization( array $schema ): array {
-		$schema['@id'] = $this->entity_id( 'organization' );
-		$schema['url'] = $this->root_home_url();
+		return $this->build_organization_node( $schema );
+	}
+
+	/**
+	 * Builds the canonical Foshan direct-factory `Organization` node reused by
+	 * both SEOPress's front-page filter and `unified_graph()`.
+	 *
+	 * @param array<string, mixed> $schema Optional existing Organization fields to merge over.
+	 * @return array<string, mixed> Complete clean Organization node.
+	 */
+	public function build_organization_node( array $schema = array() ): array {
+		$schema['@type']         = 'Organization';
+		$schema['@id']           = $this->entity_id( 'organization' );
+		$schema['url']           = $this->root_home_url();
+		$schema['name']          = self::ORG_NAME;
+		$schema['alternateName'] = self::ORG_ALT_NAME;
+		$schema['description']   = self::ORG_DESCRIPTION;
+		$schema['address']       = array(
+			'@type'           => 'PostalAddress',
+			'addressLocality' => 'Foshan',
+			'addressRegion'   => 'Guangdong',
+			'addressCountry'  => 'CN',
+		);
 
 		$email = '';
 		$phone = '';
 		if ( function_exists( 'seopress_get_service' ) ) {
 			$social = seopress_get_service( 'SocialOption' );
 			if ( is_object( $social ) && method_exists( $social, 'getSocialKnowledgeEmail' ) ) {
-				$email = (string) $social->getSocialKnowledgeEmail();
+				$email = trim( (string) $social->getSocialKnowledgeEmail() );
 			}
 			if ( is_object( $social ) && method_exists( $social, 'getSocialKnowledgePhone' ) ) {
-				$phone = (string) $social->getSocialKnowledgePhone();
+				$phone = trim( (string) $social->getSocialKnowledgePhone() );
 			}
 		}
-		$languages = array( 'English', 'Chinese', 'Spanish', 'Portuguese', 'German', 'French', 'Arabic', 'Indonesian', 'Vietnamese' );
-		$points    = array();
-		if ( '' !== $email ) {
-			$points[] = array(
+		if ( '' === $email ) {
+			$email = self::ORG_EMAIL;
+		}
+		if ( '' === $phone ) {
+			$phone = self::ORG_PHONE;
+		}
+
+		$schema['contactPoint'] = array(
+			array(
 				'@type'             => 'ContactPoint',
 				'contactType'       => 'sales',
 				'email'             => $email,
-				'availableLanguage' => $languages,
-			);
-		}
-		if ( '' !== $phone ) {
-			$points[] = array(
+				'availableLanguage' => self::ORG_LANGUAGES,
+			),
+			array(
 				'@type'             => 'ContactPoint',
 				'contactType'       => 'WhatsApp',
 				'telephone'         => $phone,
-				'availableLanguage' => $languages,
-			);
-		}
-		if ( array() !== $points ) {
-			$schema['contactPoint'] = $points;
-		}
+				'availableLanguage' => self::ORG_LANGUAGES,
+			),
+		);
+
 		$same_as = $this->same_as();
 		if ( array() !== $same_as ) {
 			$schema['sameAs'] = $same_as;
 		} else {
 			unset( $schema['sameAs'] );
 		}
+
 		// Upgrade an empty or legacy 240w logo to the native 512×512 PNG brand
 		// mark and force https on all URL fields so structured data never emits
 		// http or an undersized 240w image.
 		$schema['logo'] = $this->normalize_logo( $schema['logo'] ?? null );
-		// The builder copies the phone into a top-level telephone as
-		// well; the spec's skeleton carries it on the contact point
-		// only.
+
+		// Contact telephone lives on ContactPoint only; never emit top-level telephone.
 		unset( $schema['telephone'] );
 		return $schema;
+	}
+
+	/**
+	 * Builds the canonical root `WebSite` node referenced inside `unified_graph()`.
+	 *
+	 * @return array<string, mixed> Root WebSite node.
+	 */
+	private function build_website_node(): array {
+		return array(
+			'@type'         => 'WebSite',
+			'@id'           => $this->entity_id( 'website' ),
+			'name'          => self::ORG_NAME,
+			'alternateName' => self::ORG_ALT_NAME,
+			'url'           => $this->root_home_url(),
+			'publisher'     => array( '@id' => $this->entity_id( 'organization' ) ),
+		);
 	}
 
 	/**
@@ -360,52 +491,233 @@ final class SchemaFilters {
 	}
 
 	/**
-	 * The Product schema SEOPress's builder cannot complete (spec 22
-	 * §3.1/§3.2): the material constant, the series name, the ACF
-	 * facts as additionalProperty, the gallery behind the featured
-	 * image, the absolute @id — and the conversion path as a
-	 * QuoteAction, because the price is empty by ruling and offers is
-	 * therefore never asserted.
+	 * Builds the 5-node acyclic JSON-LD `@graph` for a single pattern page:
+	 * `Organization` + `WebSite` + `["ItemPage", "WebPage"]` + `Thing` + `BreadcrumbList`.
 	 *
-	 * @param array<string, mixed> $json The builder's Product schema.
-	 * @return array<string, mixed> The completed schema.
+	 * Strictly conforms to Schema.org `Thing` domain/range rules:
+	 * - `Thing.mainEntityOfPage` is the plain canonical URL string (never an `@id`
+	 *   reference back to `#webpage`, keeping the graph strictly acyclic).
+	 * - Zero `Product` or `ProductGroup` types and zero Product-only top-level keys
+	 *   (`offers`, `price`, `sku`, `brand`, `material`, `category`, `additionalProperty`).
+	 * - All pattern facts are carried inside `Thing.identifier` (`PropertyValue[]`)
+	 *   alongside `Thing.potentialAction` (`QuoteAction`).
+	 *
+	 * @param int $post_id Pattern post ID.
+	 * @return array<string, mixed> Complete `@graph` document, or empty array when permalink is absent.
 	 */
-	public function product( array $json ): array {
-		$post_id = (int) get_the_ID();
-		if ( 0 === $post_id ) {
-			return $json;
+	public function build_pattern_graph( int $post_id ): array {
+		$url = (string) \get_permalink( $post_id );
+		if ( '' === $url ) {
+			return array();
 		}
-		$json['@id'] = (string) get_permalink( $post_id ) . '#product';
-		$description = (string) get_post_meta( $post_id, '_seopress_titles_desc', true );
-		if ( '' !== $description ) {
-			// The migrated per-pattern description, untrimmed — the
-			// builder's own resolution would cut it to 50 words — with
-			// its entities decoded, the way the schema encoder resolves
-			// every other field it carries.
-			$json['description'] = html_entity_decode( $description, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5 );
+
+		$lang        = \MetalDivider\Site\I18n\Languages::current();
+		$all_langs   = \MetalDivider\Site\I18n\Languages::all();
+		$in_language = $all_langs[ $lang ]['hreflang'] ?? 'en';
+
+		$raw_title  = (string) \get_the_title( $post_id );
+		$clean_name = LlmsTxt::sanitize_label( $raw_title );
+		if ( '' === $clean_name ) {
+			$clean_name = trim( self::decode_title_entities( wp_strip_all_tags( $raw_title ) ) );
 		}
-		$current_lang     = \MetalDivider\Site\I18n\Languages::current();
-		$json['image']    = $this->images( $post_id, is_array( $json['image'] ?? null ) ? $json['image'] : array() );
-		$json['material'] = 'en' === $current_lang
-			? self::MATERIAL
-			: \MetalDivider\Site\I18n\Dictionary::text( 'material_wording', $current_lang );
-		$series           = $this->series_name( $post_id );
-		if ( '' !== $series ) {
-			$json['category'] = $series;
+
+		$seo_title  = (string) \get_post_meta( $post_id, '_seopress_titles_title', true );
+		$page_title = '' !== trim( $seo_title ) && ! str_contains( $seo_title, '%%' )
+			? trim( (string) preg_replace( '/ {2,}/u', ' ', self::decode_title_entities( $seo_title ) ) )
+			: $clean_name;
+
+		$material    = 'en' === $lang ? self::MATERIAL : \MetalDivider\Site\I18n\Dictionary::text( 'material_wording', $lang );
+		$description = $this->pattern_description( $post_id, $clean_name, $material );
+
+		$thing = array(
+			'@type'            => 'Thing',
+			'@id'              => $url . '#pattern',
+			'name'             => $clean_name,
+			'url'              => $url,
+			'mainEntityOfPage' => $url,
+			'description'      => $description,
+		);
+
+		$images = $this->images( $post_id, array() );
+		if ( array() !== $images ) {
+			$thing['image'] = $images;
 		}
-		$properties = $this->properties( $post_id );
-		if ( array() !== $properties ) {
-			$json['additionalProperty'] = $properties;
+
+		$identifiers = $this->pattern_identifiers( $post_id, $clean_name, $material, $lang );
+		if ( array() !== $identifiers ) {
+			$thing['identifier'] = $identifiers;
 		}
-		$json['potentialAction'] = array(
+
+		$thing['potentialAction'] = array(
 			'@type'  => 'QuoteAction',
-			'name'   => \MetalDivider\Site\I18n\Dictionary::text( 'request_a_quote', $current_lang ),
+			'name'   => \MetalDivider\Site\I18n\Dictionary::text( 'request_a_quote', $lang ),
 			'target' => array(
 				'@type'       => 'EntryPoint',
-				'urlTemplate' => \MetalDivider\Site\I18n\Languages::home_url( '/inquiry/', $current_lang ),
+				'urlTemplate' => \MetalDivider\Site\I18n\Languages::home_url( '/inquiry/', $lang ),
 			),
 		);
-		return $json;
+
+		$webpage = array(
+			'@type'       => array( 'ItemPage', 'WebPage' ),
+			'@id'         => $url . '#webpage',
+			'url'         => $url,
+			'name'        => $page_title,
+			'description' => $description,
+			'inLanguage'  => $in_language,
+			'isPartOf'    => array( '@id' => $this->entity_id( 'website' ) ),
+			'publisher'   => array( '@id' => $this->entity_id( 'organization' ) ),
+			'mainEntity'  => array( '@id' => $url . '#pattern' ),
+			'breadcrumb'  => array( '@id' => $url . '#breadcrumb' ),
+		);
+
+		$breadcrumb = $this->build_three_level_breadcrumb( $url, $clean_name, $lang );
+
+		return array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array(
+				$this->build_organization_node(),
+				$this->build_website_node(),
+				$webpage,
+				$thing,
+				$breadcrumb,
+			),
+		);
+	}
+
+	/**
+	 * Builds the unified acyclic JSON-LD `@graph` for a pattern series archive
+	 * (`is_tax('product_cat')`): `Organization` + `WebSite` +
+	 * `["CollectionPage", "WebPage"]` (with `mainEntity` `ItemList`) + 3-level
+	 * `BreadcrumbList`.
+	 *
+	 * @param \WP_Term $term Queried `product_cat` series term.
+	 * @return array<string, mixed> Complete `@graph` document, or empty array when URL is absent.
+	 */
+	public function build_series_graph( \WP_Term $term ): array {
+		$link = \function_exists( 'get_term_link' ) ? \get_term_link( $term ) : '';
+		if ( ! is_string( $link ) || '' === $link ) {
+			return array();
+		}
+
+		$lang        = \MetalDivider\Site\I18n\Languages::current();
+		$all_langs   = \MetalDivider\Site\I18n\Languages::all();
+		$in_language = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$series_name = trim( self::decode_title_entities( (string) $term->name ) );
+
+		$description = '';
+		if ( \function_exists( 'get_term_meta' ) ) {
+			$meta_desc = \get_term_meta( (int) $term->term_id, '_seopress_titles_desc', true );
+			if ( is_string( $meta_desc ) && '' !== trim( $meta_desc ) ) {
+				$description = trim( self::decode_title_entities( $meta_desc ) );
+			}
+		}
+		if ( '' === $description && '' !== trim( (string) $term->description ) ) {
+			$description = trim( self::decode_title_entities( wp_strip_all_tags( (string) $term->description ) ) );
+		}
+		if ( '' === $description && \function_exists( 'get_term_meta' ) ) {
+			$blurb = \get_term_meta( (int) $term->term_id, 'style_blurb', true );
+			if ( is_string( $blurb ) && '' !== trim( $blurb ) ) {
+				$description = trim( self::decode_title_entities( $blurb ) );
+			}
+		}
+		if ( '' === $description ) {
+			$material    = 'en' === $lang ? self::MATERIAL : \MetalDivider\Site\I18n\Dictionary::text( 'material_wording', $lang );
+			$description = $series_name . ' — ' . $material;
+		}
+
+		$items    = array();
+		$position = 0;
+		$query    = isset( $GLOBALS['wp_query'] ) && $GLOBALS['wp_query'] instanceof \WP_Query ? $GLOBALS['wp_query'] : null;
+		if ( null !== $query && is_array( $query->posts ) ) {
+			foreach ( $query->posts as $post ) {
+				$pid = is_object( $post ) ? (int) $post->ID : (int) $post;
+				if ( $pid <= 0 ) {
+					continue;
+				}
+				$purl = (string) \get_permalink( $pid );
+				if ( '' === $purl ) {
+					continue;
+				}
+				$pname = LlmsTxt::sanitize_label( (string) \get_the_title( $pid ) );
+				if ( '' === $pname ) {
+					$pname = trim( self::decode_title_entities( (string) \get_the_title( $pid ) ) );
+				}
+				++$position;
+				$items[] = array(
+					'@type'    => 'ListItem',
+					'position' => $position,
+					'url'      => $purl,
+					'name'     => $pname,
+				);
+			}
+		}
+
+		$collection = array(
+			'@type'       => array( 'CollectionPage', 'WebPage' ),
+			'@id'         => $link . '#webpage',
+			'url'         => $link,
+			'name'        => $series_name,
+			'description' => $description,
+			'inLanguage'  => $in_language,
+			'isPartOf'    => array( '@id' => $this->entity_id( 'website' ) ),
+			'publisher'   => array( '@id' => $this->entity_id( 'organization' ) ),
+			'mainEntity'  => array(
+				'@type'           => 'ItemList',
+				'@id'             => $link . '#itemlist',
+				'name'            => $series_name,
+				'numberOfItems'   => count( $items ),
+				'itemListOrder'   => 'https://schema.org/ItemListOrderAscending',
+				'itemListElement' => $items,
+			),
+			'breadcrumb'  => array( '@id' => $link . '#breadcrumb' ),
+		);
+
+		$breadcrumb = $this->build_three_level_breadcrumb( $link, $series_name, $lang );
+
+		return array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array(
+				$this->build_organization_node(),
+				$this->build_website_node(),
+				$collection,
+				$breadcrumb,
+			),
+		);
+	}
+
+	/**
+	 * Builds a localized 3-level `BreadcrumbList` (`Home -> Patterns -> Current Item`).
+	 *
+	 * @param string $url        Canonical URL of the current page.
+	 * @param string $item_label Clean display name of the current pattern or series.
+	 * @param string $lang       Canonical language code.
+	 * @return array<string, mixed> BreadcrumbList node.
+	 */
+	private function build_three_level_breadcrumb( string $url, string $item_label, string $lang ): array {
+		return array(
+			'@type'           => 'BreadcrumbList',
+			'@id'             => $url . '#breadcrumb',
+			'itemListElement' => array(
+				array(
+					'@type'    => 'ListItem',
+					'position' => 1,
+					'name'     => \MetalDivider\Site\I18n\Dictionary::text( 'home_breadcrumb', $lang ),
+					'item'     => \MetalDivider\Site\I18n\Languages::home_url( '/', $lang ),
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 2,
+					'name'     => \MetalDivider\Site\I18n\Dictionary::text( 'patterns_breadcrumb', $lang ),
+					'item'     => \MetalDivider\Site\I18n\Languages::home_url( '/patterns/', $lang ),
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 3,
+					'name'     => $item_label,
+					'item'     => $url,
+				),
+			),
+		);
 	}
 
 	/**
@@ -734,7 +1046,40 @@ final class SchemaFilters {
 				}
 			}
 		}
-		return array_values( array_unique( $images ) );
+		$https_images = array();
+		foreach ( array_unique( $images ) as $img ) {
+			$normalized = $this->https( $img );
+			if ( is_string( $normalized ) && '' !== $normalized ) {
+				$https_images[] = $normalized;
+			}
+		}
+		return $https_images;
+	}
+
+	/**
+	 * Resolves the pattern description from SEOPress meta, ACF summary, post
+	 * excerpt, or a factual name + material fallback.
+	 *
+	 * @param int    $post_id    Pattern post ID.
+	 * @param string $clean_name Clean pattern name.
+	 * @param string $material   Localized material wording.
+	 */
+	private function pattern_description( int $post_id, string $clean_name, string $material ): string {
+		$meta_desc = trim( (string) \get_post_meta( $post_id, '_seopress_titles_desc', true ) );
+		if ( '' !== $meta_desc ) {
+			return html_entity_decode( $meta_desc, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+		}
+		$summary = trim( (string) \get_post_meta( $post_id, 'summary', true ) );
+		if ( '' !== $summary ) {
+			return html_entity_decode( $summary, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+		}
+		if ( \function_exists( 'get_post' ) ) {
+			$post = \get_post( $post_id );
+			if ( $post instanceof \WP_Post && '' !== trim( (string) $post->post_excerpt ) ) {
+				return trim( self::decode_title_entities( wp_strip_all_tags( (string) $post->post_excerpt ) ) );
+			}
+		}
+		return $clean_name . ' — ' . $material;
 	}
 
 	/**
@@ -749,42 +1094,117 @@ final class SchemaFilters {
 		if ( is_wp_error( $terms ) || array() === $terms ) {
 			return '';
 		}
-		return (string) $terms[0];
+		return trim( self::decode_title_entities( (string) $terms[0] ) );
 	}
 
 	/**
-	 * The ACF facts as PropertyValue entries; a field without a value
-	 * (the sixteen "On request" open areas) contributes nothing.
+	 * Assembles `PropertyValue[]` identifiers for a pattern `Thing` node:
+	 * `pattern_code`, `pattern_name`, `manufacturer`, `material`, `series`,
+	 * `open_area` (`NN%` or localized `On request`), `visual_density`,
+	 * `repeat_behavior`, and `best_fit`.
 	 *
-	 * @param int $post_id The product's ID.
-	 * @return array<int, array<string, string>> The entries.
+	 * @param int    $post_id    Pattern post ID.
+	 * @param string $clean_name Clean pattern name.
+	 * @param string $material   Localized material wording.
+	 * @param string $lang       Canonical language code.
+	 * @return list<array<string, string>> PropertyValue list.
 	 */
-	private function properties( int $post_id ): array {
-		$current_lang = \MetalDivider\Site\I18n\Languages::current();
-		$entries      = array();
-		foreach ( self::PROPERTIES as $name => $label ) {
-			$value = (string) get_post_meta( $post_id, $name, true );
-			if ( '' === $value ) {
-				continue;
+	private function pattern_identifiers( int $post_id, string $clean_name, string $material, string $lang ): array {
+		$entries = array();
+
+		$sku = trim( (string) \get_post_meta( $post_id, '_sku', true ) );
+		if ( '' === $sku && \function_exists( 'wc_get_product' ) ) {
+			$wc_product = \wc_get_product( $post_id );
+			if ( is_object( $wc_product ) && method_exists( $wc_product, 'get_sku' ) ) {
+				$sku = trim( (string) $wc_product->get_sku() );
 			}
-			$prop_name  = 'en' === $current_lang ? $label : \MetalDivider\Site\I18n\Dictionary::text( 'spec_' . $name, $current_lang );
-			$prop_value = $value;
-			if ( 'en' !== $current_lang ) {
-				if ( 'best_fit' === $name ) {
-					$prop_value = \MetalDivider\Site\I18n\Dictionary::text( 'best_fit.' . $value, $current_lang );
-				} elseif ( 'visual_density' === $name ) {
-					$prop_value = \MetalDivider\Site\I18n\Dictionary::text( 'visual_density.' . $value, $current_lang );
-				} elseif ( 'repeat_behavior' === $name ) {
-					$prop_value = \MetalDivider\Site\I18n\Dictionary::text( 'repeat_behavior.' . $value, $current_lang );
-				}
-			}
+		}
+		if ( '' !== $sku ) {
 			$entries[] = array(
-				'@type' => 'PropertyValue',
-				'name'  => $prop_name,
-				'value' => $prop_value,
+				'@type'      => 'PropertyValue',
+				'propertyID' => 'pattern_code',
+				'name'       => 'Pattern code',
+				'value'      => $sku,
 			);
 		}
+
+		if ( '' !== $clean_name ) {
+			$entries[] = array(
+				'@type'      => 'PropertyValue',
+				'propertyID' => 'pattern_name',
+				'name'       => 'Pattern name',
+				'value'      => $clean_name,
+			);
+		}
+
+		$entries[] = array(
+			'@type'      => 'PropertyValue',
+			'propertyID' => 'manufacturer',
+			'name'       => 'Manufacturer',
+			'value'      => self::ORG_NAME,
+		);
+
+		$entries[] = array(
+			'@type'      => 'PropertyValue',
+			'propertyID' => 'material',
+			'name'       => 'en' === $lang ? 'Material' : \MetalDivider\Site\I18n\Dictionary::text( 'spec_material', $lang ),
+			'value'      => $material,
+		);
+
+		$series = $this->series_name( $post_id );
+		if ( '' !== $series ) {
+			$entries[] = array(
+				'@type'      => 'PropertyValue',
+				'propertyID' => 'series',
+				'name'       => 'en' === $lang ? 'Series' : \MetalDivider\Site\I18n\Dictionary::text( 'spec_style', $lang ),
+				'value'      => $series,
+			);
+		}
+
+		$raw_open_area = trim( (string) \get_post_meta( $post_id, 'open_area', true ) );
+		$open_area_val = $this->format_open_area_for_schema( $raw_open_area, $lang );
+		$entries[]     = array(
+			'@type'      => 'PropertyValue',
+			'propertyID' => 'open_area',
+			'name'       => 'en' === $lang ? 'Open area' : \MetalDivider\Site\I18n\Dictionary::text( 'spec_open_area', $lang ),
+			'value'      => $open_area_val,
+		);
+
+		foreach ( self::ENUM_PROPERTIES as $key => $en_label ) {
+			$raw = trim( (string) \get_post_meta( $post_id, $key, true ) );
+			if ( '' === $raw ) {
+				continue;
+			}
+			$dict_key   = $key . '.' . $raw;
+			$translated = \MetalDivider\Site\I18n\Dictionary::text( $dict_key, $lang );
+			$val        = $translated !== $dict_key ? $translated : $raw;
+			$entries[]  = array(
+				'@type'      => 'PropertyValue',
+				'propertyID' => $key,
+				'name'       => 'en' === $lang ? $en_label : \MetalDivider\Site\I18n\Dictionary::text( 'spec_' . $key, $lang ),
+				'value'      => $val,
+			);
+		}
+
 		return $entries;
+	}
+
+	/**
+	 * Formats numeric open area as `NN%` or returns localized "On request" when absent.
+	 *
+	 * @param string $raw  Raw `open_area` post meta value.
+	 * @param string $lang Canonical language code.
+	 */
+	private function format_open_area_for_schema( string $raw, string $lang ): string {
+		$trimmed = rtrim( trim( $raw ), '%' );
+		if ( '' !== $trimmed && is_numeric( $trimmed ) ) {
+			$number = (float) $trimmed;
+			if ( $number > 0.0 && $number <= 100.0 ) {
+				$digits = floor( $number ) === $number ? 0 : 2;
+				return number_format( $number, $digits ) . '%';
+			}
+		}
+		return 'en' === $lang ? 'On request' : \MetalDivider\Site\I18n\Dictionary::text( 'on_request', $lang );
 	}
 
 	/**

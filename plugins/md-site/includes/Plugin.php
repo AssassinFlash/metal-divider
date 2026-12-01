@@ -11,15 +11,19 @@ namespace MetalDivider\Site;
 
 use MetalDivider\Site\Media\Sizes;
 
+use MetalDivider\Site\Cache\CacheHeaders;
 use MetalDivider\Site\Catalog;
 use MetalDivider\Site\Fields\FieldGroups;
 use MetalDivider\Site\I18n\LiveCanvasLocalizer;
 use MetalDivider\Site\Presentation\Assets;
+use MetalDivider\Site\Presentation\BlockStyles;
 use MetalDivider\Site\Presentation\PartialFields;
 use MetalDivider\Site\Presentation\Partials;
 use MetalDivider\Site\Presentation\Shortcodes;
+use MetalDivider\Site\Seo\AgentMarkdown;
 use MetalDivider\Site\Seo\CatalogRobots;
 use MetalDivider\Site\Seo\Hreflang;
+use MetalDivider\Site\Seo\IndexNow;
 use MetalDivider\Site\Seo\LlmsTxt;
 use MetalDivider\Site\Seo\PageNoindex;
 use MetalDivider\Site\Seo\QueryParamRobots;
@@ -97,6 +101,10 @@ final class Plugin {
 		$this->sitemap_dedupe->register();
 		( new SitemapLastmod() )->register();
 		( new LlmsTxt() )->register();
+		( new AgentMarkdown() )->register();
+		( new IndexNow() )->register();
+		( new BlockStyles() )->register();
+		( new CacheHeaders() )->register();
 		$this->assets->register();
 		$this->catalog->register();
 		$this->media_sizes->register();
@@ -126,5 +134,6 @@ final class Plugin {
 		\WP_CLI::add_command( 'md-site', new Cli\ThumbnailCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\WindPressAnchorsCommand() );
 		\WP_CLI::add_command( 'md-site i18n', new Cli\I18nCommand() );
+		\WP_CLI::add_command( 'md-site indexnow', new Cli\IndexNowCommand() );
 	}
 }

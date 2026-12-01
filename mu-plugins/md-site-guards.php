@@ -55,17 +55,16 @@ remove_action( 'wp_head', 'rsd_link' );
  * frame-ancestors says the same to browsers that understand it), and browsers
  * keep the declared content types and the referrer's origin — a WhatsApp
  * link carries a prefill query string, so only the origin ever leaves the
- * site with a click. The only external face is Turnstile (wa.me is a plain
- * link): scripts, frames and connections from challenges.cloudflare.com. Frames allow
- * 'self' too: the chat launcher opens its card as a same-origin /chat/
- * iframe, and without 'self' in frame-src the browser kills the widget —
- * the 2026-10-28 production regression was exactly this entry missing
- * while the chat plane was live. CookieYes is not
- * on the site, so none of its hosts are allowed. wa.me needs no entry,
- * being a navigation, and scripts carry no 'unsafe-inline' or
- * 'unsafe-eval' — the value is pinned by test, and inline styles remain
- * the one allowed fallback
- * (docs/specs/23-mu-plugins.md §2.2).
+ * site with a click. Inquiry anti-spam runs natively on-origin (no Cloudflare
+ * Turnstile widget or challenges.cloudflare.com hosts in CSP). External hosts
+ * stay restricted to analytics (Clarity and Google Analytics / Tag Manager).
+ * Frames allow 'self' only: the chat launcher opens its card as a same-origin
+ * /chat/ iframe, and without 'self' in frame-src the browser kills the widget
+ * — the 2026-10-28 production regression was exactly this entry missing while
+ * the chat plane was live. CookieYes is not on the site, so none of its hosts
+ * are allowed. wa.me needs no entry, being a navigation, and scripts carry no
+ * 'unsafe-inline' or 'unsafe-eval' — the value is pinned by test, and inline
+ * styles remain the one allowed fallback (docs/specs/23-mu-plugins.md §2.2).
  *
  * @return array<int, string> The header lines, name and value, ready for header().
  */
@@ -75,7 +74,7 @@ function md_site_guards_header_lines(): array {
 		'X-Frame-Options: SAMEORIGIN',
 		'X-Content-Type-Options: nosniff',
 		'Referrer-Policy: strict-origin-when-cross-origin',
-		"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+		"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
 	);
 }
 

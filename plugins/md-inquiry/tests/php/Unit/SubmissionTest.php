@@ -9,23 +9,24 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Inquiry\Tests\Unit;
 
+use MetalDivider\Inquiry\AntiSpam;
 use MetalDivider\Inquiry\Config;
 use MetalDivider\Inquiry\FormState;
 use MetalDivider\Inquiry\Mail\Emails;
 use MetalDivider\Inquiry\Mail\Queue;
 use MetalDivider\Inquiry\Pattern;
-use MetalDivider\Inquiry\RateLimiter;
 use MetalDivider\Inquiry\Submission;
 use MetalDivider\Inquiry\Tests\Support\TheRedirect;
 use MetalDivider\Inquiry\Tests\TestCase;
-use MetalDivider\Inquiry\Turnstile;
 use MetalDivider\Inquiry\Validator;
 use WP_Mock;
 
 /**
- * The chain's order, gate by gate: rate limit, nonce, honeypot, validation,
- * Turnstile, the record, the queue, the 303 — nothing stored and nothing
- * sent until every gate before it has passed (spec 07 §7).
+ * The chain's order, gate by gate: nocache headers, Layer 1 rate limit,
+ * Layer 2 dual honeypot, Layer 3 same-origin guard, Layer 4a 48-hour sliding
+ * HMAC stamp, Layer 4b dwell + interaction proof, Layer 5 outbound link filter,
+ * validation, the record (`turnstile_status = verified`), the queue, and the
+ * 303 redirect — nothing stored and nothing sent until every gate passes.
  *
  * @covers \MetalDivider\Inquiry\Submission
  */
@@ -39,6 +40,12 @@ final class SubmissionTest extends TestCase {
 	 */
 	private const REDIRECT = 'the-303-redirect';
 
+	/**
+	 * Deterministic salt returned by wp_salt('auth') in tests.
+	 *
+	 * @var string
+	 */
+	private const TEST_SALT = 'submission-test-auth-salt';
 
 	/**
 	 * Sets the shared mocks up.
@@ -49,9 +56,13 @@ final class SubmissionTest extends TestCase {
 		parent::setUp();
 		$this->mock_passthroughs();
 		$this->mock_is_email();
+		WP_Mock::userFunction( 'wp_salt' )->zeroOrMoreTimes()->with( 'auth' )->andReturn( self::TEST_SALT );
 		$_SERVER['REQUEST_METHOD']  = 'POST';
 		$_SERVER['REMOTE_ADDR']     = '203.0.113.7';
 		$_SERVER['HTTP_USER_AGENT'] = 'TestAgent/1.0';
+		$_SERVER['HTTP_HOST']       = 'metal-divider.com';
+		$_SERVER['HTTP_ORIGIN']     = 'https://metal-divider.com';
+		unset( $_SERVER['HTTP_REFERER'] );
 	}
 
 	/**
@@ -60,52 +71,35 @@ final class SubmissionTest extends TestCase {
 	public function tearDown(): void {
 		$_POST                     = array();
 		$_SERVER['REQUEST_METHOD'] = 'GET';
+		unset( $_SERVER['HTTP_HOST'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
 		parent::tearDown();
 	}
 
 	/**
-	 * The happy chain: every gate passes, the record is stored with its
-	 * fields and the ACF references, both mails are queued with their true
-	 * routing, and the 303 goes to the thank-you URL.
+	 * The happy chain: every stateless anti-spam gate passes, nocache is
+	 * signaled, the record is stored with its fields and ACF references, both
+	 * mails are queued with their true routing, and the 303 goes to thank-you.
 	 */
 	public function test_the_happy_chain_stores_records_and_queues_both_mails(): void {
 		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
 		$this->mock_pattern_resolves();
 		$this->mock_record_store();
 		$this->mock_thank_you_url();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
 		$db                    = $this->fake_db();
 		$db->returns['insert'] = 1;
-		$submission            = $this->submission(
-			new Config(
-				array(
-					'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-					'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-				)
-			),
-			$db
-		);
+		$submission            = $this->submission( new Config( array() ), $db );
 
-		$_POST = array(
-			'md_inquiry_action'        => 'submit',
-			'md_inquiry_nonce'         => 'the-nonce',
-			'website'                  => '',
-			'md_inquiry_name'          => 'Jane Chan',
-			'md_inquiry_email'         => 'jane@studio.com',
-			'md_inquiry_company'       => 'Chan Design Studio',
-			'md_inquiry_country'       => 'Hong Kong',
-			'md_inquiry_scope'         => 'Single zone',
-			'md_inquiry_route'         => 'Facade screening',
-			'md_inquiry_quantity'      => '10-50 sqm',
-			'md_inquiry_confirm'       => '1',
-			'md_inquiry_message'       => 'Quantity: 40 panels.',
-			'md_inquiry_pattern_slug'  => 'apiary',
-			'md_inquiry_source_page'   => 'pattern-pdp',
-			'md_inquiry_source_module' => 'hero',
-			'md_inquiry_source_button' => 'request_quote',
-			'md_inquiry_locale'        => 'en',
+		$_POST = $this->valid_post(
+			array(
+				'md_inquiry_message'       => 'Quantity: 40 panels. Specs: https://studio.example/a and http://studio.example/b',
+				'md_inquiry_pattern_slug'  => 'apiary',
+				'md_inquiry_source_page'   => 'pattern-pdp',
+				'md_inquiry_source_module' => 'hero',
+				'md_inquiry_source_button' => 'request_quote',
+			)
 		);
 
 		try {
@@ -115,6 +109,7 @@ final class SubmissionTest extends TestCase {
 			$this->assertSame( self::REDIRECT, $redirect->getMessage() );
 		}
 
+		$this->assertTrue( \defined( 'DONOTCACHEPAGE' ) && true === \constant( 'DONOTCACHEPAGE' ) );
 		$this->assertSame( 2, \count( $db->calls_of( 'insert' ) ), 'both mails are queued: the internal notification and the customer confirmation' );
 		$internal     = \json_decode( (string) $db->calls_of( 'insert' )[0][1]['recipients'], true );
 		$confirmation = \json_decode( (string) $db->calls_of( 'insert' )[1][1]['recipients'], true );
@@ -127,14 +122,14 @@ final class SubmissionTest extends TestCase {
 
 	/**
 	 * The record's shape: the "name — company — date" title, the md_new
-	 * status, the pattern snapshots, the verification mark of the
-	 * unconfigured regime.
+	 * status, the pattern snapshots, and `turnstile_status => 'verified'` for
+	 * ACF and internal mail compatibility.
 	 */
 	public function test_the_record_carries_the_spec_shape(): void {
 		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
 		$this->mock_pattern_resolves();
 		$this->mock_thank_you_url();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
 		$inserted = array();
@@ -154,31 +149,14 @@ final class SubmissionTest extends TestCase {
 		);
 		$db                    = $this->fake_db();
 		$db->returns['insert'] = 1;
-		$submission            = $this->submission(
-			new Config(
-				array(
-					'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-					'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-				)
-			),
-			$db
-		);
+		$submission            = $this->submission( new Config( array() ), $db );
 
-		$_POST = array(
-			'md_inquiry_action'       => 'submit',
-			'md_inquiry_nonce'        => 'the-nonce',
-			'md_inquiry_name'         => 'Jane Chan',
-			'md_inquiry_email'        => 'jane@studio.com',
-			'md_inquiry_company'      => 'Chan Design Studio',
-			'md_inquiry_country'      => 'Hong Kong',
-			'md_inquiry_scope'        => 'Single zone',
-			'md_inquiry_route'        => 'Facade screening',
-			'md_inquiry_quantity'     => '10-50 sqm',
-			'md_inquiry_confirm'      => '1',
-			'md_inquiry_message'      => '',
-			'md_inquiry_pattern_slug' => 'apiary',
-			'md_inquiry_quote_intent' => 'Custom size & finish quote',
-			'md_inquiry_locale'       => 'en',
+		$_POST = $this->valid_post(
+			array(
+				'md_inquiry_message'      => '',
+				'md_inquiry_pattern_slug' => 'apiary',
+				'md_inquiry_quote_intent' => 'Custom size & finish quote',
+			)
 		);
 
 		try {
@@ -194,7 +172,7 @@ final class SubmissionTest extends TestCase {
 		$this->assertSame( 'APIARY', $meta['pattern_code'] );
 		$this->assertSame( 42, $meta['pattern_product'] );
 		$this->assertSame( 'Custom size & finish quote', $meta['quote_intent'] );
-		$this->assertSame( 'not_configured', $meta['turnstile_status'], 'the unconfigured regime marks, never blocks' );
+		$this->assertSame( 'verified', $meta['turnstile_status'], 'native anti-spam verification writes verified for ACF & notification compatibility' );
 		$this->assertSame( '203.0.113.7', $meta['ip_address'] );
 		$this->assertSame( 'TestAgent/1.0', $meta['user_agent'] );
 		$this->assertSame( 'en', $meta['inquiry_locale'] );
@@ -202,43 +180,125 @@ final class SubmissionTest extends TestCase {
 	}
 
 	/**
-	 * A spent rate window refuses first: nothing behind the gate is reached.
+	 * Layer 1: a spent rate window refuses first and preserves visitor values.
 	 */
 	public function test_a_spent_rate_window_refuses_first(): void {
 		$now = \time();
 		WP_Mock::userFunction( 'get_transient' )->once()->andReturn( array( $now - 10, $now - 20, $now - 30, $now - 40, $now - 50 ) );
 		WP_Mock::userFunction( 'set_transient' )->once()->andReturn( true );
-		$this->refused_with( 'rate_limited', array( 'md_inquiry_action' => 'submit' ) );
+		$state = $this->refused_with(
+			'rate_limited',
+			array(
+				'md_inquiry_action' => 'submit',
+				'md_inquiry_name'   => 'Jane Chan',
+			)
+		);
+		$this->assertSame( 'Jane Chan', $state->value( 'name' ) );
 	}
 
 	/**
-	 * A bad nonce refuses before the honeypot or any field is read.
+	 * Layer 2: filling either honeypot field (`website` or `md_hp_fax`) refuses
+	 * with the generic `spam` notice.
 	 */
-	public function test_a_bad_nonce_refuses(): void {
+	public function test_either_filled_honeypot_refuses_as_spam(): void {
 		$this->mock_rate_window_allows();
-		WP_Mock::userFunction( 'wp_verify_nonce' )->once()->andReturn( false );
 		$this->refused_with(
-			'nonce',
-			array(
-				'md_inquiry_action' => 'submit',
-				'md_inquiry_nonce'  => 'wrong',
-			)
+			'spam',
+			$this->valid_post( array( 'website' => 'http://spam.example' ) )
+		);
+
+		$this->mock_rate_window_allows();
+		$this->refused_with(
+			'spam',
+			$this->valid_post( array( 'md_hp_fax' => '555-0199' ) )
 		);
 	}
 
 	/**
-	 * A filled honeypot refuses with the generic message: a bot learns
-	 * nothing about which gate caught it.
+	 * Layer 3: cross-origin or missing Origin/Referer headers refuse as `spam`.
 	 */
-	public function test_a_filled_honeypot_refuses(): void {
+	public function test_cross_origin_or_missing_origin_refuses_as_spam(): void {
 		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
+		$_SERVER['HTTP_ORIGIN'] = 'https://evil.example';
+		$this->refused_with( 'spam', $this->valid_post() );
+
+		$this->mock_rate_window_allows();
+		unset( $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
+		$this->refused_with( 'spam', $this->valid_post() );
+	}
+
+	/**
+	 * Layer 3: when HTTP_ORIGIN is absent, a same-origin HTTP_REFERER passes.
+	 */
+	public function test_same_origin_referer_fallback_passes_through_to_store(): void {
+		unset( $_SERVER['HTTP_ORIGIN'] );
+		$_SERVER['HTTP_REFERER'] = 'https://metal-divider.com/inquiry/';
+
+		$this->mock_rate_window_allows();
+		$this->mock_pattern_resolves();
+		$this->mock_record_store();
+		$this->mock_thank_you_url();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
+
+		$db                    = $this->fake_db();
+		$db->returns['insert'] = 1;
+		$submission            = $this->submission( new Config( array() ), $db );
+		$_POST                 = $this->valid_post();
+
+		try {
+			$submission->handle();
+			$this->fail( 'same-origin referer fallback must succeed' );
+		} catch ( TheRedirect $redirect ) {
+			$this->assertSame( self::REDIRECT, $redirect->getMessage() );
+		}
+	}
+
+	/**
+	 * Layer 4a: a bad or expired HMAC stamp refuses with `nonce` and preserves
+	 * the visitor's typed values so they never lose their brief on reload.
+	 */
+	public function test_an_expired_or_invalid_stamp_refuses_with_nonce_and_keeps_values(): void {
+		$this->mock_rate_window_allows();
+		$expired = AntiSpam::generate_stamp( \time() - ( 49 * 3600 ) );
+		$state   = $this->refused_with(
+			'nonce',
+			$this->valid_post(
+				array(
+					'md_inquiry_stamp' => $expired,
+					'md_inquiry_name'  => 'Jane Chan',
+				)
+			)
+		);
+		$this->assertSame( 'Jane Chan', $state->value( 'name' ), 'stamp expiry preserves visitor input' );
+	}
+
+	/**
+	 * Layer 4b: missing dwell, sub-1500ms dwell, or `:0` non-interacted dwell
+	 * refuses as `spam`.
+	 */
+	public function test_insufficient_or_non_interacted_dwell_refuses_as_spam(): void {
+		foreach ( array( '', '1499:1', '2500:0', 'not-valid' ) as $bad_dwell ) {
+			$this->mock_rate_window_allows();
+			$this->refused_with(
+				'spam',
+				$this->valid_post( array( 'md_inquiry_dwell' => $bad_dwell ) )
+			);
+		}
+	}
+
+	/**
+	 * Layer 5: 3 or more http/https URLs in the message refuse as `spam` before
+	 * validation or storage.
+	 */
+	public function test_three_or_more_outbound_links_refuse_as_spam(): void {
+		$this->mock_rate_window_allows();
 		$this->refused_with(
 			'spam',
-			array(
-				'md_inquiry_action' => 'submit',
-				'md_inquiry_nonce'  => 'the-nonce',
-				'website'           => 'http://spam.example',
+			$this->valid_post(
+				array(
+					'md_inquiry_message' => 'Check http://a.test https://b.test and HTTP://c.test',
+				)
 			)
 		);
 	}
@@ -248,60 +308,17 @@ final class SubmissionTest extends TestCase {
 	 */
 	public function test_a_validation_error_refuses_with_the_values_kept(): void {
 		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
-		$this->refused_with(
+		$state = $this->refused_with(
 			'validation',
-			array(
-				'md_inquiry_action' => 'submit',
-				'md_inquiry_nonce'  => 'the-nonce',
-				'md_inquiry_email'  => 'jane@studio.com',
+			$this->valid_post(
+				array(
+					'md_inquiry_name'    => '',
+					'md_inquiry_email'   => 'jane@studio.com',
+					'md_inquiry_message' => 'Short brief.',
+				)
 			)
 		);
-	}
-
-	/**
-	 * A configured Turnstile that fails refuses the submission: no record, no
-	 * mail — fail-closed, the spec's one regime with no fallback.
-	 */
-	public function test_a_failed_turnstile_refuses_without_storing(): void {
-		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
-		$this->mock_pattern_resolves();
-		WP_Mock::userFunction( 'wp_generate_uuid4' )->andReturn( 'uuid' );
-		WP_Mock::userFunction( 'wp_remote_post' )->once()->andReturn( array( 'body' => '{"success":false}' ) );
-		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
-		WP_Mock::userFunction( 'wp_remote_retrieve_response_code' )->andReturn( 200 );
-		WP_Mock::userFunction( 'wp_remote_retrieve_body' )->andReturn( '{"success":false}' );
-		WP_Mock::userFunction( 'wp_insert_post' )->never();
-
-		$db         = $this->fake_db();
-		$submission = $this->submission(
-			new Config(
-				array(
-					'MD_INQUIRY_TURNSTILE_SITEKEY' => 'site',
-					'MD_INQUIRY_TURNSTILE_SECRET'  => 'secret',
-				)
-			),
-			$db
-		);
-
-		$_POST = array(
-			'md_inquiry_action'       => 'submit',
-			'md_inquiry_nonce'        => 'the-nonce',
-			'md_inquiry_name'         => 'Jane Chan',
-			'md_inquiry_email'        => 'jane@studio.com',
-			'md_inquiry_country'      => 'Hong Kong',
-			'md_inquiry_scope'        => 'Single zone',
-			'md_inquiry_route'        => 'Facade screening',
-			'md_inquiry_quantity'     => '10-50 sqm',
-			'md_inquiry_confirm'      => '1',
-			'md_inquiry_pattern_slug' => 'apiary',
-			'cf-turnstile-response'   => 'a-token',
-		);
-		$submission->handle();
-
-		$this->assertSame( 'turnstile', $this->state_of( $submission )->notice_key() );
-		$this->assertSame( array(), $db->calls_of( 'insert' ), 'nothing is sent' );
+		$this->assertSame( 'jane@studio.com', $state->value( 'email' ) );
 	}
 
 	/**
@@ -310,39 +327,18 @@ final class SubmissionTest extends TestCase {
 	 */
 	public function test_a_storage_failure_sends_nothing(): void {
 		$this->mock_rate_window_allows();
-		$this->mock_nonce_valid();
 		$this->mock_pattern_resolves();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'admin_url' )->zeroOrMoreTimes()->andReturn( 'https://metal-divider.com/wp-admin/' );
-		// wp_insert_post with $wp_error true answers an error object, never a
-		// bare 0 — that is the shape the handler trusts.
 		WP_Mock::userFunction( 'wp_insert_post' )->once()->andReturn( new \WP_Error( 'db_error', 'Could not insert post into the database.' ) );
 		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( true );
 		WP_Mock::userFunction( 'update_post_meta' )->never();
 		WP_Mock::userFunction( 'wp_safe_redirect' )->never();
 
 		$db         = $this->fake_db();
-		$submission = $this->submission(
-			new Config(
-				array(
-					'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-					'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-				)
-			),
-			$db
-		);
+		$submission = $this->submission( new Config( array() ), $db );
 
-		$_POST = array(
-			'md_inquiry_action'   => 'submit',
-			'md_inquiry_nonce'    => 'the-nonce',
-			'md_inquiry_name'     => 'Jane Chan',
-			'md_inquiry_email'    => 'jane@studio.com',
-			'md_inquiry_country'  => 'Hong Kong',
-			'md_inquiry_scope'    => 'Single zone',
-			'md_inquiry_route'    => 'Facade screening',
-			'md_inquiry_quantity' => '10-50 sqm',
-			'md_inquiry_confirm'  => '1',
-			'md_inquiry_message'  => 'Quantity: 40 panels.',
-		);
+		$_POST = $this->valid_post();
 		$submission->handle();
 
 		$this->assertSame( 'storage', $this->state_of( $submission )->notice_key() );
@@ -357,15 +353,9 @@ final class SubmissionTest extends TestCase {
 		WP_Mock::userFunction( 'get_transient' )->never();
 
 		$state      = new FormState();
-		$config     = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-			)
-		);
+		$config     = new Config( array() );
 		$submission = new Submission(
 			new Validator(),
-			new Turnstile( $config ),
 			new Pattern(),
 			new Queue( $config ),
 			new Emails( $config ),
@@ -384,18 +374,51 @@ final class SubmissionTest extends TestCase {
 	}
 
 	/**
+	 * Builds a complete valid POST payload that passes all five anti-spam layers.
+	 *
+	 * @param array<string, string> $overrides Fields to override.
+	 * @return array<string, string>
+	 */
+	private function valid_post( array $overrides = array() ): array {
+		return \array_merge(
+			array(
+				'md_inquiry_action'        => 'submit',
+				'md_inquiry_stamp'         => AntiSpam::generate_stamp(),
+				'md_inquiry_dwell'         => '2500:1',
+				'website'                  => '',
+				'md_hp_fax'                => '',
+				'md_inquiry_name'          => 'Jane Chan',
+				'md_inquiry_email'         => 'jane@studio.com',
+				'md_inquiry_company'       => 'Chan Design Studio',
+				'md_inquiry_country'       => 'Hong Kong',
+				'md_inquiry_scope'         => 'Single zone',
+				'md_inquiry_route'         => 'Facade screening',
+				'md_inquiry_quantity'      => '10-50 sqm',
+				'md_inquiry_confirm'       => '1',
+				'md_inquiry_message'       => 'Quantity: 40 panels.',
+				'md_inquiry_pattern_slug'  => '',
+				'md_inquiry_source_page'   => 'inquiry',
+				'md_inquiry_source_module' => 'contact-hub',
+				'md_inquiry_source_button' => 'send-inquiry',
+				'md_inquiry_locale'        => 'en',
+			),
+			$overrides
+		);
+	}
+
+	/**
 	 * Builds the handler under test around a shared state.
 	 *
 	 * @param Config                                       $config The configuration.
-	 * @param \MetalDivider\Inquiry\Tests\Support\FakeWpdb $db The queue's double.
+	 * @param \MetalDivider\Inquiry\Tests\Support\FakeWpdb $db     The queue's double.
 	 * @return Submission
 	 */
 	private function submission( Config $config, \MetalDivider\Inquiry\Tests\Support\FakeWpdb $db ): Submission {
+		unset( $db );
 		$state                                    = new FormState();
 		$this->states[ \spl_object_id( $state ) ] = $state;
 		return new Submission(
 			new Validator(),
-			new Turnstile( $config ),
 			new Pattern(),
 			new Queue( $config ),
 			new Emails( $config ),
@@ -428,28 +451,23 @@ final class SubmissionTest extends TestCase {
 	 *
 	 * @param string                $expected The notice key.
 	 * @param array<string, string> $post     The POST body.
-	 * @return void
+	 * @return FormState
 	 */
-	private function refused_with( string $expected, array $post ): void {
+	private function refused_with( string $expected, array $post ): FormState {
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'wp_insert_post' )->never();
 		WP_Mock::userFunction( 'wp_safe_redirect' )->never();
 
 		$db                    = $this->fake_db();
 		$db->returns['insert'] = 1;
-		$submission            = $this->submission(
-			new Config(
-				array(
-					'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-					'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-				)
-			),
-			$db
-		);
+		$submission            = $this->submission( new Config( array() ), $db );
 		$_POST                 = $post;
 		$submission->handle();
 
-		$this->assertSame( $expected, $this->state_of( $submission )->notice_key() );
+		$state = $this->state_of( $submission );
+		$this->assertSame( $expected, $state->notice_key() );
 		$this->assertSame( array(), $db->calls_of( 'insert' ) );
+		return $state;
 	}
 
 	/**
@@ -460,15 +478,6 @@ final class SubmissionTest extends TestCase {
 	private function mock_rate_window_allows(): void {
 		WP_Mock::userFunction( 'get_transient' )->once()->andReturn( array() );
 		WP_Mock::userFunction( 'set_transient' )->once()->andReturn( true );
-	}
-
-	/**
-	 * The nonce is valid.
-	 *
-	 * @return void
-	 */
-	private function mock_nonce_valid(): void {
-		WP_Mock::userFunction( 'wp_verify_nonce' )->once()->with( 'the-nonce', Submission::ACTION )->andReturn( 1 );
 	}
 
 	/**
@@ -485,6 +494,7 @@ final class SubmissionTest extends TestCase {
 		WP_Mock::userFunction( 'get_the_title' )->andReturn( 'Apiary' );
 		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
 			static function ( int $id, string $key ): string {
+				unset( $id );
 				return '_sku' === $key ? 'APIARY' : '';
 			}
 		);

@@ -427,7 +427,8 @@ final class ConfigTest extends TestCase {
 		$this->assertSame( Config::social( '' ), $this->store[ Config::SOCIAL ], 'no logo attachment: the logo keys stay out' );
 		$this->assertStringContainsString( 'Sitemap: http://site.test/sitemaps.xml', $this->store[ Config::PRO ]['seopress_robots_file'] );
 		$joined = implode( "\n", $lines );
-		$this->assertStringContainsString( 'schema md-schema-product (products): created', $joined );
+		$this->assertStringContainsString( 'schema md-schema-product: retired', $joined );
+		$this->assertStringNotContainsString( 'schema md-schema-product (products): created', $joined );
 		$this->assertStringContainsString( 'schema md-schema-article (articles): created', $joined );
 		$this->assertStringContainsString( 'schema faq: /faqs/ is not installed', $joined );
 		$this->assertStringContainsString( 'redirect /pages → /: created', $joined );
@@ -436,6 +437,129 @@ final class ConfigTest extends TestCase {
 		$this->assertStringContainsString( 'page inquiry/thank-you: not installed', $joined );
 		$this->assertStringNotContainsString( 'page pages:', $joined, 'the shell is a redirect, never a page the apply waits on' );
 		$this->assertStringContainsString( 'no logo attachment yet', $joined );
+	}
+
+	/**
+	 * A published legacy `md-schema-product` builder post is reported as drift by
+	 * check(), demoted to draft by apply(), and clean/idempotent once drafted.
+	 */
+	public function test_retired_product_schema_is_demoted_to_draft_and_flagged_as_drift(): void {
+		$this->store         = array();
+		$legacy              = new \WP_Post( new \stdClass() );
+		$legacy->ID          = 978;
+		$legacy->post_type   = 'seopress_schemas';
+		$legacy->post_name   = 'md-schema-product';
+		$legacy->post_status = 'publish';
+
+		WP_Mock::userFunction( 'home_url' )->andReturnUsing( static fn( string $path = '/' ) => 'http://site.test' . $path );
+		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+			function ( string $name ) {
+				return $this->store[ $name ] ?? false;
+			}
+		);
+		WP_Mock::userFunction( 'update_option' )->andReturnUsing(
+			function ( string $name, $value ): bool {
+				$this->store[ $name ] = $value;
+				return true;
+			}
+		);
+		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'get_page_by_path' )->andReturnUsing(
+			static fn( string $path ) => 'md-schema-product' === $path ? $legacy : null
+		);
+		WP_Mock::userFunction( 'get_posts' )->andReturn( array() );
+		WP_Mock::userFunction( 'wp_insert_post' )->andReturn( 1 );
+		WP_Mock::userFunction( 'update_post_meta' )->andReturn( true );
+		WP_Mock::userFunction( 'wp_slash' )->andReturnUsing( static fn( $value ) => $value );
+
+		$updated_args = array();
+		WP_Mock::userFunction( 'wp_update_post' )->once()->andReturnUsing(
+			static function ( array $args ) use ( &$updated_args, $legacy ): int {
+				$updated_args        = $args;
+				$legacy->post_status = 'draft';
+				return (int) $legacy->ID;
+			}
+		);
+
+		// 1. Before apply, check() reports the published retired post as drift.
+		$drift_before = ( new Config() )->check();
+		$this->assertContains(
+			'schema md-schema-product: still published (retired; run wp md-site seo to draft)',
+			$drift_before
+		);
+
+		// 2. First apply() demotes the legacy post to draft.
+		$first_lines = ( new Config() )->apply();
+		$this->assertSame( 978, $updated_args['ID'] );
+		$this->assertSame( 'draft', $updated_args['post_status'] );
+		$this->assertContains( 'schema md-schema-product: retired (set to draft)', $first_lines );
+
+		// 3. Once drafted, check() no longer flags it and second apply() is a no-op (wp_update_post not called again).
+		$drift_after = ( new Config() )->check();
+		$this->assertNotContains(
+			'schema md-schema-product: still published (retired; run wp md-site seo to draft)',
+			$drift_after
+		);
+		$second_lines = ( new Config() )->apply();
+		$this->assertContains( 'schema md-schema-product: retired', $second_lines );
+	}
+
+	/**
+	 * When a non-empty ABSPATH is provided, apply() and check() synchronize the
+	 * IndexNow key option and `<ABSPATH>/<key>.txt` verification file idempotently.
+	 */
+	public function test_apply_and_check_sync_indexnow_when_abspath_defined(): void {
+		$tmp_dir = sys_get_temp_dir() . '/md-config-indexnow-' . bin2hex( random_bytes( 6 ) );
+		$this->assertTrue( mkdir( $tmp_dir, 0700, true ) );
+
+		$this->store = array();
+		WP_Mock::userFunction( 'home_url' )->andReturnUsing( static fn( string $path = '/' ) => 'http://site.test' . $path );
+		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+			function ( string $name ) {
+				return $this->store[ $name ] ?? false;
+			}
+		);
+		WP_Mock::userFunction( 'update_option' )->andReturnUsing(
+			function ( string $name, $value ): bool {
+				$this->store[ $name ] = $value;
+				return true;
+			}
+		);
+		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'get_page_by_path' )->andReturn( null );
+		WP_Mock::userFunction( 'get_posts' )->andReturn( array() );
+		WP_Mock::userFunction( 'wp_insert_post' )->andReturn( 1 );
+		WP_Mock::userFunction( 'update_post_meta' )->andReturn( true );
+		WP_Mock::userFunction( 'wp_slash' )->andReturnUsing( static fn( $value ) => $value );
+
+		$config = new Config( $tmp_dir . '/' );
+
+		try {
+			$drift_before = $config->check();
+			$this->assertStringContainsString( 'indexnow key: missing or invalid', implode( "\n", $drift_before ) );
+
+			$first_lines = $config->apply();
+			$this->assertContains( 'indexnow: key generated, file written', $first_lines );
+
+			$key = (string) ( $this->store[ \MetalDivider\Site\Seo\IndexNow::OPTION_KEY ] ?? '' );
+			$this->assertTrue( \MetalDivider\Site\Seo\IndexNow::is_valid_key( $key ) );
+			$this->assertFileExists( $tmp_dir . '/' . $key . '.txt' );
+
+			$second_lines = $config->apply();
+			$this->assertContains( 'indexnow: key present, file unchanged', $second_lines );
+
+			$drift_after = $config->check();
+			$this->assertStringNotContainsString( 'indexnow', implode( "\n", $drift_after ) );
+		} finally {
+			foreach ( (array) glob( $tmp_dir . '/*' ) as $file ) {
+				if ( is_string( $file ) && is_file( $file ) ) {
+					unlink( $file );
+				}
+			}
+			if ( is_dir( $tmp_dir ) ) {
+				rmdir( $tmp_dir );
+			}
+		}
 	}
 
 	/**

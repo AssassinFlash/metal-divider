@@ -1086,11 +1086,12 @@ def _first_pattern_slug(target: Target) -> str | None:
 
 
 def _page_cache_check(target: Target) -> tuple[list[str], list[str]]:
-    """One anonymous GET must be answered from LiteSpeed's page cache.
+    """One anonymous GET must be answered from LiteSpeed or hCDN page cache.
 
-    The header is LiteSpeed Cache's own control header (`x-litespeed-cache`).
-    No cache buster here — a busted URL is a fresh cache key by definition and
-    can never hit.
+    Both LiteSpeed Cache's own control header (`x-litespeed-cache`) and
+    Hostinger's edge cache header (`x-hcdn-cache-status`) are inspected: a
+    `hit` on either proves the public page cache is serving. No cache buster
+    here — a busted URL is a fresh cache key by definition and can never hit.
 
     What is asserted is that the cache *serves*, not which request first saw
     it. Two shapes pass:
@@ -1110,23 +1111,39 @@ def _page_cache_check(target: Target) -> tuple[list[str], list[str]]:
     actions: list[str] = []
     notes: list[str] = []
     seen: list[str] = []
+    hit = False
     for attempt in range(1, plan.PAGE_CACHE_ATTEMPTS + 1):
         status, headers, _ = target.fetch("/")
-        value = (headers.get("x-litespeed-cache") or "").strip().lower()
-        seen.append(value or "no-header")
-        actions.append(
-            f"page cache: GET / (attempt {attempt}) -> {status} {value or 'no header'}"
-        )
+        litespeed = (headers.get("x-litespeed-cache") or "").strip().lower()
+        hcdn = (headers.get("x-hcdn-cache-status") or "").strip().lower()
+        if litespeed == "hit":
+            label = "hit"
+            seen_label = "hit"
+        elif hcdn == "hit":
+            label = f"{litespeed} (hcdn:hit)" if litespeed else "hcdn:hit"
+            seen_label = "hcdn:hit"
+        elif litespeed and hcdn:
+            label = f"{litespeed} (hcdn:{hcdn})"
+            seen_label = f"{litespeed}/hcdn:{hcdn}"
+        elif hcdn:
+            label = f"hcdn:{hcdn}"
+            seen_label = f"hcdn:{hcdn}"
+        else:
+            label = litespeed or "no header"
+            seen_label = litespeed or "no-header"
+        seen.append(seen_label)
+        actions.append(f"page cache: GET / (attempt {attempt}) -> {status} {label}")
         if status != 200:
             # Polling would not change this verdict, and the window should see
             # the failure at once rather than after the deadline.
             notes.append(f"page cache: / answered {status} on attempt {attempt}")
             return actions, notes
-        if value == "hit":
+        if litespeed == "hit" or hcdn == "hit":
+            hit = True
             break
         if attempt < plan.PAGE_CACHE_ATTEMPTS:
             time.sleep(plan.PAGE_CACHE_PAUSE)
-    if "hit" not in seen:
+    if not hit:
         notes.append(
             f"page cache: / never answered hit in {len(seen)} attempt(s) "
             f"over {plan.PAGE_CACHE_ATTEMPTS * plan.PAGE_CACHE_PAUSE:.1f} s "

@@ -11,7 +11,7 @@ namespace MetalDivider\Inquiry;
 
 /**
  * Renders the inquiry form: the pattern context row, the fields, the
- * Turnstile widget and the WhatsApp alternate.
+ * stateless anti-spam inputs, and the WhatsApp alternate.
  *
  * The templates own the page (ticket #32): they place this form with the
  * `[md_inquiry_form]` shortcode or the `do_action( 'md_inquiry_form' )` hook,
@@ -38,31 +38,6 @@ final class Form {
 	 * The script handle of the behavior file.
 	 */
 	public const SCRIPT = 'md-inquiry';
-
-	/**
-	 * The Turnstile script handle.
-	 */
-	public const TURNSTILE_SCRIPT = 'md-inquiry-turnstile';
-
-	/**
-	 * The onload name api.js calls once explicit mode is ready.
-	 *
-	 * It has to be a window function in the behavior file: the CSP allows
-	 * no inline script, so the name travels in the script URL instead.
-	 */
-	public const TURNSTILE_ONLOAD = 'mdInquiryTurnstileReady';
-
-	/**
-	 * Cloudflare Turnstile's explicit-render API script URL.
-	 */
-	public const TURNSTILE_API_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=' . self::TURNSTILE_ONLOAD;
-
-	/**
-	 * The configuration.
-	 *
-	 * @var Config
-	 */
-	private Config $config;
 
 	/**
 	 * The pattern resolver.
@@ -122,24 +97,21 @@ final class Form {
 	/**
 	 * Sets up the renderer.
 	 *
-	 * @param Config    $config  The configuration.
 	 * @param Pattern   $pattern The pattern resolver.
 	 * @param FormState $state   The failed submission's state.
 	 */
-	public function __construct( Config $config, Pattern $pattern, FormState $state ) {
-		$this->config  = $config;
+	public function __construct( Pattern $pattern, FormState $state ) {
 		$this->pattern = $pattern;
 		$this->state   = $state;
 	}
 
 	/**
-	 * Hooks the form in: the shortcode, the template action and the scripts.
+	 * Hooks the form in: the shortcode, the template action and the script.
 	 */
 	public function register(): void {
 		\add_shortcode( self::SHORTCODE, array( $this, 'render_shortcode' ) );
 		\add_action( 'md_inquiry_form', array( $this, 'render_action' ), 10, 0 );
 		\add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
-		\add_filter( 'script_loader_tag', array( $this, 'defer_turnstile' ), 10, 3 );
 	}
 
 	/**
@@ -179,38 +151,14 @@ final class Form {
 	}
 
 	/**
-	 * Registers the behavior script (and, when configured, Turnstile's), for
-	 * the render step to enqueue where the form actually appears.
+	 * Registers the behavior script, for the render step to enqueue where the
+	 * form actually appears.
 	 */
 	public function register_assets(): void {
 		$url     = \plugin_dir_url( \dirname( __DIR__ ) . '/md-inquiry.php' );
 		$digest  = @\md5_file( \dirname( __DIR__ ) . '/assets/inquiry.js' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a deploy race must fall back to the plugin version, not fatal.
 		$version = '' === (string) $digest ? Plugin::VERSION : Plugin::VERSION . '.' . \substr( (string) $digest, 0, 10 );
 		\wp_register_script( self::SCRIPT, $url . 'assets/inquiry.js', array(), $version, true );
-		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Cloudflare rejects WordPress's unrelated ver parameter; this third-party API owns its versioning.
-		\wp_register_script( self::TURNSTILE_SCRIPT, self::TURNSTILE_API_URL, array( self::SCRIPT ), null, true );
-	}
-
-	/**
-	 * Turnstile's api.js loads deferred, after this file's behavior script.
-	 *
-	 * The URL names mdInquiryTurnstileReady as its onload. That function lives
-	 * in the behavior file, which is this script's dependency and is therefore
-	 * printed first. Defer keeps api.js from running, and from calling that
-	 * function, until the behavior file has defined it. There is no inline
-	 * script: the CSP allows none.
-	 *
-	 * @param string $tag    The script tag.
-	 * @param string $handle The script's handle.
-	 * @param string $src    The script's URL.
-	 * @return string
-	 */
-	public function defer_turnstile( string $tag, string $handle, string $src ): string {
-		unset( $src );
-		if ( self::TURNSTILE_SCRIPT !== $handle ) {
-			return $tag;
-		}
-		return \str_replace( ' src', ' defer src', $tag );
 	}
 
 	/**
@@ -245,24 +193,9 @@ final class Form {
 
 		$out .= '<div class="md-inquiry">';
 
-		$out .= '<form class="md-inquiry-form" method="post">';
-		// wp_nonce_field() writes `id="md_inquiry_nonce"` with no suffix, so two
-		// forms on one page produced two elements with the same id — measured on
-		// production `/` (91 ids, one duplicated) and on every page that now
-		// carries a closing-card form beside the footer dialog. Duplicate ids are
-		// invalid HTML and make getElementById and any `for=` label resolve to
-		// whichever form came first.
-		//
-		// The call stays native (so plugins filtering the field keep working);
-		// only its id is rewritten to carry this instance's suffix. The name is
-		// never touched: Submission reads it from $_POST, which knows nothing
-		// about instances.
-		$nonce_field = \wp_nonce_field( Submission::ACTION, Submission::NONCE_FIELD, false, false );
-		$out        .= str_replace(
-			'id="' . Submission::NONCE_FIELD . '"',
-			'id="' . \esc_attr( $this->id_of( Submission::NONCE_FIELD ) ) . '"',
-			$nonce_field
-		);
+		$out        .= '<form class="md-inquiry-form" method="post">';
+		$out        .= '<input type="hidden" name="' . \esc_attr( AntiSpam::STAMP_FIELD ) . '" id="' . \esc_attr( $this->id_of( 'md-inquiry-stamp' ) ) . '" value="' . \esc_attr( AntiSpam::generate_stamp() ) . '">';
+		$out        .= '<input type="hidden" name="' . \esc_attr( AntiSpam::DWELL_FIELD ) . '" id="' . \esc_attr( $this->id_of( 'md-inquiry-dwell' ) ) . '" value="">';
 		$out        .= '<input type="hidden" name="md_inquiry_action" value="submit">';
 		$form_locale = '' !== $this->state->value( 'locale' ) ? $this->state->value( 'locale' ) : Locale::current();
 		$out        .= '<input type="hidden" name="md_inquiry_locale" id="' . \esc_attr( $this->id_of( 'md-inquiry-locale' ) ) . '" value="' . \esc_attr( $form_locale ) . '">';
@@ -290,7 +223,6 @@ final class Form {
 		$out .= $this->optional_fields();
 
 		$out .= $this->honeypot();
-		$out .= $this->turnstile( $source );
 		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
 		$note = null !== $pattern
 			? $this->t( 'The WhatsApp button opens a chat pre-filled with your details and this pattern. Choosing WhatsApp does not submit this form.' )
@@ -299,7 +231,7 @@ final class Form {
 		$out .= '</div>';
 
 		$out .= '<div class="md-inquiry-actions">';
-		$out .= '<button type="submit" class="md-inquiry-submit"' . ( $this->config->turnstile_is_configured() ? ' disabled' : '' ) . '>' . \esc_html( $this->t( 'Send inquiry' ) ) . '</button>';
+		$out .= '<button type="submit" class="md-inquiry-submit">' . \esc_html( $this->t( 'Send inquiry' ) ) . '</button>';
 		$out .= '<a class="md-inquiry-whatsapp" href="' . $this->whatsapp_href( WhatsApp::cta_text( $source['module'], $pattern, $source['page'], $form_locale ) ) . '" target="_blank" rel="noopener">' . \esc_html( $this->t( 'Send via WhatsApp instead' ) ) . '</a>';
 		$out .= '</div>';
 		$out .= '</form>';
@@ -309,13 +241,10 @@ final class Form {
 	}
 
 	/**
-	 * Enqueues the scripts for a rendered form.
+	 * Enqueues the behavior script for a rendered form.
 	 */
 	private function enqueue_assets(): void {
 		\wp_enqueue_script( self::SCRIPT );
-		if ( $this->config->turnstile_is_configured() ) {
-			\wp_enqueue_script( self::TURNSTILE_SCRIPT );
-		}
 	}
 
 	/**
@@ -594,61 +523,23 @@ final class Form {
 	}
 
 	/**
-	 * The honeypot: a field no customer ever sees filled, and no bot can
-	 * resist. The template's stylesheet hides it; without styles it shows an
-	 * honest "leave this empty" label.
+	 * Dual honeypot traps: fields no customer ever sees filled, and no bot can
+	 * resist. The template's stylesheet hides the container; without styles it
+	 * shows an honest "leave this field empty" label.
 	 *
 	 * @return string
 	 */
 	private function honeypot(): string {
-		return '<p class="md-inquiry-honeypot" aria-hidden="true"><label class="md-inquiry-field__label" for="' . \esc_attr( $this->id_of( 'md-inquiry-website' ) ) . '">' . \esc_html( $this->t( 'Leave this field empty' ) ) . '</label><input class="md-inquiry-field__input" type="text" id="' . \esc_attr( $this->id_of( 'md-inquiry-website' ) ) . '" name="website" autocomplete="off" tabindex="-1"></p>';
-	}
+		$website_id = $this->id_of( 'md-inquiry-website' );
+		$fax_id     = $this->id_of( 'md-inquiry-hp-fax' );
+		$label      = \esc_html( $this->t( 'Leave this field empty' ) );
 
-	/**
-	 * The Turnstile slot, when the keys are in place.
-	 *
-	 * Explicit, not implicit. The container is not a cf-turnstile element:
-	 * api.js is loaded with render=explicit, and the behavior file calls
-	 * turnstile.render once per form, with that form's own callbacks. An
-	 * implicit widget inside the closed quote dialog has no box; its error
-	 * used to run the page-level callback and disable every submit.
-	 *
-	 * The sitekey and appearance stay on the element so the behavior file can
-	 * read them without an inline script. The callbacks do not: a data-callback
-	 * name would be one function for every form again.
-	 *
-	 * Without keys the slot is absent and the submission is marked instead of
-	 * gated.
-	 *
-	 * @param array{page: string, module: string, button: string} $source The source triple.
-	 * @return string
-	 */
-	private function turnstile( array $source ): string {
-		unset( $source );
-		if ( ! $this->config->turnstile_is_configured() ) {
-			return '';
-		}
-		$sitekey = \esc_attr( $this->config->turnstile_sitekey() );
-		// The widget's own language, stated rather than inferred. Cloudflare falls
-		// back to the browser's locale, so a visitor on a Chinese-locale machine
-		// saw "请验证您是真人 / 隐私 · 帮助" inside an otherwise English page — the
-		// first and only interactive control in the inquiry chain, in a language
-		// the site never uses. Measured on production 2026-10-29.
-		//
-		// Site language, not visitor language: this site ships English only
-		// (owner ruling: multilingual is phase 2), and a control that switches
-		// language between the label beside it and the widget itself reads as a
-		// defect, not as personalisation.
-		$lang = \esc_attr( Locale::to_turnstile( Locale::current() ) );
-		$out  = '<div class="md-inquiry-turnstile" data-sitekey="' . $sitekey . '" data-language="' . $lang . '" data-appearance="interaction-only" data-theme="auto" data-retry="auto"></div>';
-		$out .= '<p class="md-inquiry-turnstile-status" role="status" hidden'
-			. ' data-turnstile-fallback="' . \esc_attr( $this->t( 'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).' ) ) . '"'
-			. ' data-turnstile-retry="' . \esc_attr( $this->t( 'Retry security check' ) ) . '"'
-			. ' data-turnstile-retrying="' . \esc_attr( $this->t( 'Retrying security check...' ) ) . '"'
-			. ' data-turnstile-email-label="' . \esc_attr( $this->t( 'Email info@metal-divider.com' ) ) . '"'
-			. ' data-turnstile-email="' . \esc_attr( Mail\Emails::REPLY_TO ) . '"'
-			. ' data-turnstile-script-src="' . \esc_attr( self::TURNSTILE_API_URL ) . '"'
-			. '></p>';
+		$out  = '<p class="md-inquiry-honeypot" aria-hidden="true">';
+		$out .= '<label class="md-inquiry-field__label" for="' . \esc_attr( $website_id ) . '">' . $label . '</label>';
+		$out .= '<input class="md-inquiry-field__input" type="text" id="' . \esc_attr( $website_id ) . '" name="' . \esc_attr( AntiSpam::HONEYPOT_PRIMARY ) . '" autocomplete="off" tabindex="-1">';
+		$out .= '<label class="md-inquiry-field__label" for="' . \esc_attr( $fax_id ) . '">' . $label . '</label>';
+		$out .= '<input class="md-inquiry-field__input" type="text" id="' . \esc_attr( $fax_id ) . '" name="' . \esc_attr( AntiSpam::HONEYPOT_SECONDARY ) . '" autocomplete="off" tabindex="-1">';
+		$out .= '</p>';
 		return $out;
 	}
 
@@ -759,8 +650,6 @@ final class Form {
 	private function config_json( ?array $pattern, array $source ): array {
 		$locale = Locale::current();
 		$i18n   = array(
-			'turnstileExpired'   => $this->t( 'Verification expired. Please try again.' ),
-			'turnstileError'     => $this->t( 'Verification could not run. Please refresh the page and try again.' ),
 			'errorName'          => $this->t( 'Please enter your name.' ),
 			'errorEmail'         => $this->t( 'Please enter a valid email address.' ),
 			'errorCountry'       => $this->t( 'Please choose your country.' ),
@@ -792,14 +681,13 @@ final class Form {
 		}
 
 		return array(
-			'waNumber'  => WhatsApp::NUMBER,
-			'pattern'   => null === $pattern ? null : array(
+			'waNumber' => WhatsApp::NUMBER,
+			'pattern'  => null === $pattern ? null : array(
 				'name' => $pattern['name'],
 				'code' => $pattern['code'],
 			),
-			'source'    => $source,
-			'turnstile' => $this->config->turnstile_is_configured(),
-			'i18n'      => $i18n,
+			'source'   => $source,
+			'i18n'     => $i18n,
 		);
 	}
 
@@ -829,7 +717,6 @@ final class Form {
 		return match ( $key ) {
 			'rate_limited' => $this->t( 'You\'re sending inquiries too quickly. Please wait a few minutes and try again.' ),
 			'nonce'        => $this->t( 'Your form session expired. Please reload the page and try again.' ),
-			'turnstile'    => $this->t( 'Verification failed. Please refresh the page and try again.' ),
 			'spam'         => $this->t( 'We could not accept this submission. If this keeps happening, reach us on WhatsApp or by email.' ),
 			'storage'      => $this->t( 'Your inquiry could not be saved right now. Please try again, or reach us on WhatsApp or by email.' ),
 			default        => $this->t( 'Please complete the highlighted fields.' ),

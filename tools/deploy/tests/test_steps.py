@@ -34,10 +34,13 @@ class _Site(Target):
     scheme: list[str]
     stuck: bool
     wp_failures: dict[tuple[str, ...], str]
-    # The page-cache script (path -> [(status, cache header), ...]) and how many
-    # answers each path has consumed, so a test can prove the poll stopped at
-    # the hit instead of running the whole deadline.
-    fetch_answers: dict[str, list[tuple[int, str | None]]]
+    # The page-cache script (path -> [(status, litespeed[, hcdn]), ...]) and how
+    # many answers each path has consumed, so a test can prove the poll stopped
+    # at the hit instead of running the whole deadline.
+    fetch_answers: dict[
+        str,
+        list[tuple[int, str | None] | tuple[int, str | None, str | None]],
+    ]
     fetch_calls: dict[str, list[int]]
 
     def wp(self, *args: str, check: bool = True) -> str:  # noqa: D102 - scripted
@@ -94,15 +97,21 @@ class _Site(Target):
             return status, _headers(None), body
         index = min(len(self.fetch_calls.get(path, [])), len(scripted) - 1)
         self.fetch_calls.setdefault(path, []).append(index)
-        status, cache = scripted[index]
+        entry = scripted[index]
+        if len(entry) == 3:
+            status, litespeed, hcdn = entry
+            return status, _headers(litespeed, hcdn), ""
+        status, cache = entry
         return status, _headers(cache), ""
 
 
-def _headers(cache_value: str | None) -> HTTPMessage:
-    """A real `HTTPMessage` carrying the one header the cache check reads."""
+def _headers(cache_value: str | None, hcdn_value: str | None = None) -> HTTPMessage:
+    """A real `HTTPMessage` carrying the cache headers the check reads."""
     message = HTTPMessage()
     if cache_value is not None:
         message["x-litespeed-cache"] = cache_value
+    if hcdn_value is not None:
+        message["x-hcdn-cache-status"] = hcdn_value
     return message
 
 
@@ -990,6 +999,53 @@ def test_verify_passes_a_warm_page_cache(
 
     assert result.notes == []
     assert any("page cache: GET / (attempt 1) -> 200 hit" in a for a in result.actions)
+
+
+def test_the_page_cache_passes_on_an_hcdn_hit_even_when_litespeed_reports_miss(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Hostinger hCDN HIT satisfies the page-cache gate even with upstream miss."""
+    monkeypatch.setattr(time, "sleep", _no_sleep)
+    site = _site(tmp_path, fetch_answers={"/": [(200, "miss", "HIT")]})
+
+    actions, notes = steps._page_cache_check(site)
+
+    assert notes == []
+    assert len(actions) == 1, "an immediate hCDN hit stops polling at once"
+    assert "hcdn:hit" in actions[0]
+
+
+def test_the_page_cache_passes_on_hcdn_hit_without_litespeed_header(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An edge hit passes even when `x-litespeed-cache` is absent."""
+    monkeypatch.setattr(time, "sleep", _no_sleep)
+    site = _site(
+        tmp_path,
+        fetch_answers={"/": [(200, None, "MISS"), (200, None, "HIT")]},
+    )
+
+    actions, notes = steps._page_cache_check(site)
+
+    assert notes == []
+    assert len(actions) == 2
+    assert "hcdn:miss" in actions[0]
+    assert "hcdn:hit" in actions[1]
+
+
+def test_the_page_cache_fails_when_both_litespeed_and_hcdn_miss(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sustained misses across both cache layers keep the check red."""
+    monkeypatch.setattr(time, "sleep", _no_sleep)
+    site = _site(tmp_path, fetch_answers={"/": [(200, "miss", "DYNAMIC")]})
+
+    actions, notes = steps._page_cache_check(site)
+
+    assert len(actions) == plan.PAGE_CACHE_ATTEMPTS
+    assert len(notes) == 1
+    assert "never answered hit" in notes[0]
+    assert "hcdn:dynamic" in notes[0]
 
 
 def test_verify_fails_a_page_cache_that_never_serves(

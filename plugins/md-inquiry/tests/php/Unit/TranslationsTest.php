@@ -206,18 +206,27 @@ final class TranslationsTest extends TestCase {
 
 	/**
 	 * All 9 languages align on the 1-business-day reply window, the unified
-	 * +86 13068660419 WhatsApp contact, and Turnstile load-failure fallback copy.
+	 * +86 13068660419 WhatsApp contact, and native anti-spam notices — with
+	 * legacy Turnstile fallback keys removed.
 	 */
-	public function test_nine_languages_align_on_one_business_day_new_phone_and_turnstile_fallback(): void {
+	public function test_nine_languages_align_on_one_business_day_new_phone_and_anti_spam_notices(): void {
 		$this->mock_passthroughs();
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 		$config = new Config( array() );
 
 		$promise_key    = 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.';
-		$fallback_key   = 'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).';
-		$retry_key      = 'Retry security check';
-		$retrying_key   = 'Retrying security check...';
-		$email_key      = 'Email info@metal-divider.com';
+		$expired_key    = 'Your form session expired. Please reload the page and try again.';
+		$spam_key       = 'We could not accept this submission. If this keeps happening, reach us on WhatsApp or by email.';
+		$rate_key       = 'You\'re sending inquiries too quickly. Please wait a few minutes and try again.';
+		$removed_keys   = array(
+			'Verification failed. Please refresh the page and try again.',
+			'Verification expired. Please try again.',
+			'Verification could not run. Please refresh the page and try again.',
+			'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).',
+			'Retry security check',
+			'Retrying security check...',
+			'Email info@metal-divider.com',
+		);
 		$expected_terms = array(
 			'en'    => 'within 1 business day',
 			'zh'    => '1 个工作日内',
@@ -250,28 +259,17 @@ final class TranslationsTest extends TestCase {
 			$this->assertStringContainsString( '- WhatsApp: +86 13068660419 — https://wa.me/8613068660419', $email['body'], "Confirmation email WhatsApp mismatch in {$lang}" );
 			$this->assertStringNotContainsString( '852', $email['body'], "Confirmation email leaked legacy number in {$lang}" );
 
-			$fallback = Translations::translate( $fallback_key, $lang );
-			$retry    = Translations::translate( $retry_key, $lang );
-			$retrying = Translations::translate( $retrying_key, $lang );
-			$mailto   = Translations::translate( $email_key, $lang );
-
-			$this->assertStringContainsString( '+86 13068660419', $fallback, "Fallback missing new phone in {$lang}" );
-			$this->assertStringContainsString( 'info@metal-divider.com', $fallback, "Fallback missing email in {$lang}" );
-			$this->assertStringContainsString( 'info@metal-divider.com', $mailto, "Fallback mailto label missing email in {$lang}" );
+			$expired = Translations::translate( $expired_key, $lang );
+			$spam    = Translations::translate( $spam_key, $lang );
+			$rate    = Translations::translate( $rate_key, $lang );
 
 			if ( 'en' !== $lang ) {
-				$this->assertNotSame( $fallback_key, $fallback, "Turnstile fallback untranslated in {$lang}" );
-				$this->assertNotSame( $retry_key, $retry, "Turnstile retry label untranslated in {$lang}" );
-				$this->assertNotSame( $retrying_key, $retrying, "Turnstile retrying label untranslated in {$lang}" );
-				$this->assertNotSame( $email_key, $mailto, "Turnstile email label untranslated in {$lang}" );
-			}
-			if ( 'ar' === $lang ) {
-				$this->assertStringContainsString( "\u{200E}+86 13068660419", $fallback, 'Arabic fallback must preserve LRM before +86 phone number' );
-			}
-			if ( 'zh' === $lang ) {
-				$this->assertStringContainsString( '询盘', $fallback );
-				$this->assertStringNotContainsString( '产品', $fallback );
-				$this->assertStringNotContainsString( '订单', $fallback );
+				$this->assertNotSame( $expired_key, $expired, "Expired stamp notice untranslated in {$lang}" );
+				$this->assertNotSame( $spam_key, $spam, "Spam notice untranslated in {$lang}" );
+				$this->assertNotSame( $rate_key, $rate, "Rate limit notice untranslated in {$lang}" );
+				foreach ( $removed_keys as $removed ) {
+					$this->assertArrayNotHasKey( $removed, Translations::STRINGS[ $lang ], "Unused Turnstile key '{$removed}' still present in {$lang}" );
+				}
 			}
 		}
 	}

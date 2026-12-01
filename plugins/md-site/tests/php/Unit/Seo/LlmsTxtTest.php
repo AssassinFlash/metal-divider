@@ -54,7 +54,7 @@ final class LlmsTxtTest extends TestCase {
 	}
 
 	/**
-	 * Verifies strict request routing boundaries for /llms.txt.
+	 * Verifies strict request routing boundaries for `/llms.txt` and `/llms-full.txt`.
 	 */
 	public function test_should_serve_request_matching_boundaries(): void {
 		// Exact root hits on GET and HEAD (with or without query string).
@@ -63,24 +63,35 @@ final class LlmsTxtTest extends TestCase {
 		$this->assertTrue( LlmsTxt::should_serve_request( '/llms.txt', 'head' ) );
 		$this->assertTrue( LlmsTxt::should_serve_request( '/llms.txt?foo=1', 'GET' ) );
 		$this->assertTrue( LlmsTxt::should_serve_request( '/llms.txt?utm_source=bot&x=2#top', 'HEAD' ) );
+		$this->assertSame( 'index', LlmsTxt::matched_route( '/llms.txt', 'GET' ) );
+
+		$this->assertTrue( LlmsTxt::should_serve_request( '/llms-full.txt', 'GET' ) );
+		$this->assertTrue( LlmsTxt::should_serve_request( '/llms-full.txt', 'HEAD' ) );
+		$this->assertTrue( LlmsTxt::should_serve_request( '/llms-full.txt?v=2', 'GET' ) );
+		$this->assertSame( 'full', LlmsTxt::matched_route( '/llms-full.txt', 'GET' ) );
 
 		// Non-root localized paths, sub-paths, trailing slash, case mismatch, and non-read methods must miss.
 		$this->assertFalse( LlmsTxt::should_serve_request( '/zh/llms.txt', 'GET' ) );
+		$this->assertFalse( LlmsTxt::should_serve_request( '/zh/llms-full.txt', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/de/llms.txt', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt/foo', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt/', 'GET' ) );
+		$this->assertFalse( LlmsTxt::should_serve_request( '/llms-full.txt/', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '//llms.txt', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/LLMS.TXT', 'GET' ) );
+		$this->assertFalse( LlmsTxt::should_serve_request( '/LLMS-FULL.TXT', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '', 'GET' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt', 'POST' ) );
+		$this->assertFalse( LlmsTxt::should_serve_request( '/llms-full.txt', 'POST' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt', 'PUT' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt', 'DELETE' ) );
 		$this->assertFalse( LlmsTxt::should_serve_request( '/llms.txt', '' ) );
 	}
 
 	/**
-	 * Verifies maybe_serve() emits required HTTP headers and body for GET,
+	 * Verifies maybe_serve() emits required edge-cache HTTP headers, LiteSpeed
+	 * public directives, and body for GET `/llms.txt` and `/llms-full.txt`,
 	 * headers-only for HEAD, and stays silent for non-matching requests.
 	 */
 	public function test_maybe_serve_emits_headers_and_body_for_get_and_omits_body_for_head(): void {
@@ -91,7 +102,23 @@ final class LlmsTxtTest extends TestCase {
 			}
 		);
 		WP_Mock::userFunction( 'wp_doing_cron' )->zeroOrMoreTimes()->andReturn( false );
-		WP_Mock::userFunction( 'get_transient' )->with( LlmsTxt::TRANSIENT_KEY )->andReturn( "# MetalDivider\n" );
+		WP_Mock::userFunction( 'get_transient' )->andReturnUsing(
+			static fn( string $key ) => match ( $key ) {
+				LlmsTxt::TRANSIENT_KEY      => "# MetalDivider\n",
+				LlmsTxt::FULL_TRANSIENT_KEY => "# Metal Divider — Full\n",
+				default                     => false,
+			}
+		);
+		WP_Mock::expectAction( 'litespeed_control_force_public', 'Managed llms.txt' );
+		WP_Mock::expectAction( 'litespeed_control_force_public', 'Managed llms-full.txt' );
+		WP_Mock::expectAction( 'litespeed_control_set_ttl', LlmsTxt::CACHE_TTL );
+
+		$expected_headers = array(
+			'Content-Type: text/plain; charset=utf-8',
+			'X-Robots-Tag: noindex, follow',
+			'Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+			'X-Content-Type-Options: nosniff',
+		);
 
 		$sent_headers = array();
 		$terminated   = 0;
@@ -104,7 +131,7 @@ final class LlmsTxtTest extends TestCase {
 			}
 		);
 
-		// 1. GET /llms.txt emits status 200, headers, and body.
+		// 1. GET /llms.txt emits status 200, edge headers, and body.
 		$_SERVER['REQUEST_URI']    = '/llms.txt?v=1';
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 
@@ -113,14 +140,7 @@ final class LlmsTxtTest extends TestCase {
 		$get_body = (string) ob_get_clean();
 
 		$this->assertSame( array( 200 ), $status_calls );
-		$this->assertSame(
-			array(
-				'Content-Type: text/plain; charset=utf-8',
-				'Cache-Control: public, max-age=3600',
-				'X-Content-Type-Options: nosniff',
-			),
-			$sent_headers
-		);
+		$this->assertSame( $expected_headers, $sent_headers );
 		$this->assertSame( "# MetalDivider\n", $get_body );
 		$this->assertSame( 1, $terminated );
 
@@ -134,20 +154,27 @@ final class LlmsTxtTest extends TestCase {
 		$head_body = (string) ob_get_clean();
 
 		$this->assertSame( array( 200, 200 ), $status_calls );
-		$this->assertSame(
-			array(
-				'Content-Type: text/plain; charset=utf-8',
-				'Cache-Control: public, max-age=3600',
-				'X-Content-Type-Options: nosniff',
-			),
-			$sent_headers
-		);
+		$this->assertSame( $expected_headers, $sent_headers );
 		$this->assertSame( '', $head_body );
 		$this->assertSame( 2, $terminated );
 
-		// 3. Non-root localized path /zh/llms.txt is ignored completely.
+		// 3. GET /llms-full.txt serves independent full transient with edge headers.
 		$sent_headers              = array();
-		$_SERVER['REQUEST_URI']    = '/zh/llms.txt';
+		$_SERVER['REQUEST_URI']    = '/llms-full.txt';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+
+		ob_start();
+		$llms->maybe_serve();
+		$full_body = (string) ob_get_clean();
+
+		$this->assertSame( array( 200, 200, 200 ), $status_calls );
+		$this->assertSame( $expected_headers, $sent_headers );
+		$this->assertSame( "# Metal Divider — Full\n", $full_body );
+		$this->assertSame( 3, $terminated );
+
+		// 4. Non-root localized paths /zh/llms.txt and /zh/llms-full.txt are ignored completely.
+		$sent_headers              = array();
+		$_SERVER['REQUEST_URI']    = '/zh/llms-full.txt';
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 
 		ob_start();
@@ -156,7 +183,7 @@ final class LlmsTxtTest extends TestCase {
 
 		$this->assertSame( array(), $sent_headers );
 		$this->assertSame( '', $ignored_body );
-		$this->assertSame( 2, $terminated );
+		$this->assertSame( 3, $terminated );
 	}
 
 	/**
@@ -346,7 +373,10 @@ final class LlmsTxtTest extends TestCase {
 		);
 		$this->assertCount( 146, $pattern_urls, 'All 146 unique English patterns must appear exactly once.' );
 
-		// 5. Official WhatsApp contact present and forbidden routes, query strings, legacy numbers, third-party brands, and non-stainless metals absent.
+		// 5. Foshan factory identity, /llms-full.txt reference, official WhatsApp contact present;
+		// forbidden routes, query strings, legacy numbers, third-party brands, and non-stainless metals absent.
+		$this->assertStringContainsString( 'Foshan, Guangdong, China', $out );
+		$this->assertStringContainsString( '(https://metal-divider.com/llms-full.txt)', $out );
 		$this->assertStringContainsString( 'WhatsApp: +8613068660419', $out );
 		$forbidden_substrings = array(
 			'85264731687',
@@ -403,6 +433,59 @@ final class LlmsTxtTest extends TestCase {
 			$last_line,
 			'Final pattern line must be complete and well-formed.'
 		);
+	}
+
+	/**
+	 * Verifies build_full() renders the Foshan direct factory profile, unique contacts,
+	 * 8 family + core pages, 9 languages, 9 series, and complete 146-pattern GFM table
+	 * with zero forbidden strings or "product/products" leakage.
+	 */
+	public function test_build_full_renders_foshan_profile_and_146_pattern_gfm_table(): void {
+		$home   = 'https://metal-divider.com';
+		$series = array(
+			array(
+				'name'        => 'Geometric',
+				'url'         => $home . '/pattern-category/pattern-geometric/',
+				'description' => 'Architectural geometric screens.',
+			),
+			array(
+				'name'        => 'Organic',
+				'url'         => $home . '/pattern-category/pattern-organic/',
+				'description' => 'Botanical and organic screens.',
+			),
+		);
+
+		$patterns = array();
+		for ( $i = 1; $i <= 146; $i++ ) {
+			$patterns[] = array(
+				'name'            => sprintf( 'Motif %03d | Architectural Metal Screen Product', $i ),
+				'url'             => sprintf( '%s/pattern/motif-%03d-metal-screen-pattern/', $home, $i ),
+				'code'            => sprintf( 'MD-%04d', $i ),
+				'series'          => 0 === $i % 2 ? 'Geometric' : 'Organic',
+				'open_area'       => ( 0 === $i % 10 ) ? '' : (string) ( 15 + ( $i % 40 ) ),
+				'visual_density'  => 'dense',
+				'repeat_behavior' => 'repeating',
+				'best_fit'        => 'architectural-screening',
+			);
+		}
+
+		$full = LlmsTxt::build_full( $home, $series, $patterns );
+
+		$this->assertStringContainsString( 'Metal Divider · Foshan, Guangdong, China', $full );
+		$this->assertStringContainsString( '40×40 full-seam TIG-welded framing', $full );
+		$this->assertStringContainsString( 'info@metal-divider.com', $full );
+		$this->assertStringContainsString( '+86 13068660419 (https://wa.me/8613068660419)', $full );
+		$this->assertStringContainsString( '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL |', $full );
+		$this->assertStringContainsString( '| Motif 010 | MD-0010 | Geometric | Stainless Steel (304 / 316) | On request | Dense | Repeating | Architectural screening | https://metal-divider.com/pattern/motif-010-metal-screen-pattern/ |', $full );
+		$this->assertStringContainsString( '| Motif 001 | MD-0001 | Organic | Stainless Steel (304 / 316) | 16% | Dense | Repeating | Architectural screening | https://metal-divider.com/pattern/motif-001-metal-screen-pattern/ |', $full );
+
+		preg_match_all( '/^\| Motif \d{3} \|/m', $full, $row_matches );
+		$this->assertCount( 146, $row_matches[0], 'All 146 patterns must appear in the GFM table.' );
+
+		foreach ( array( '+852', '85264731687', 'ISO 9001', 'Corten', 'Aluminium', 'Aluminum', 'Copper', 'Mild Steel' ) as $banned ) {
+			$this->assertStringNotContainsStringIgnoringCase( $banned, $full, "Forbidden term '{$banned}' leaked into /llms-full.txt." );
+		}
+		$this->assertDoesNotMatchRegularExpression( '/\bproducts?\b/i', $full, '/llms-full.txt must never use customer-facing product/products.' );
 	}
 
 	/**
@@ -606,7 +689,16 @@ final class LlmsTxtTest extends TestCase {
 				: 'https://metal-divider.com/de/pattern-category/pattern-organic-de/'
 		);
 		WP_Mock::userFunction( 'get_the_terms' )->with( 101, 'product_cat' )->andReturn( array( $en_term ) );
-		WP_Mock::userFunction( 'get_post_meta' )->with( 101, 'open_area', true )->andReturn( '28' );
+		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
+			static fn( int $id, string $key ): string => 101 === $id ? match ( $key ) {
+				'open_area'       => '28',
+				'_sku'            => 'MD-101',
+				'visual_density'  => 'balanced',
+				'repeat_behavior' => 'repeating',
+				'best_fit'        => 'architectural-screening',
+				default           => '',
+			} : ''
+		);
 
 		$llms  = new LlmsTxt();
 		$first = $llms->render();
@@ -629,12 +721,23 @@ final class LlmsTxtTest extends TestCase {
 		$this->assertSame( $first, $second );
 		$this->assertSame( 1, $get_posts_calls );
 
-		// Cache invalidation forces regeneration on next render.
+		// render_full() populates the independent FULL_TRANSIENT_KEY cache.
+		$full_first = $llms->render_full();
+		$this->assertStringContainsString( '| Agave | MD-101 | Organic | Stainless Steel (304 / 316) | 28% | Balanced | Repeating | Architectural screening | https://metal-divider.com/pattern/agave-metal-screen-pattern/ |', $full_first );
+		$this->assertArrayHasKey( LlmsTxt::FULL_TRANSIENT_KEY, $transient_store );
+		$this->assertSame( 2, $get_posts_calls );
+
+		$full_second = $llms->render_full();
+		$this->assertSame( $full_first, $full_second );
+		$this->assertSame( 2, $get_posts_calls );
+
+		// Cache invalidation clears BOTH index and full transients.
 		$llms->invalidate_cache();
 		$this->assertArrayNotHasKey( LlmsTxt::TRANSIENT_KEY, $transient_store );
+		$this->assertArrayNotHasKey( LlmsTxt::FULL_TRANSIENT_KEY, $transient_store );
 
 		$llms->render();
-		$this->assertSame( 2, $get_posts_calls );
+		$this->assertSame( 3, $get_posts_calls );
 	}
 
 	/**

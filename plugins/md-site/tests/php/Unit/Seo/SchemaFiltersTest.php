@@ -77,24 +77,28 @@ final class SchemaFiltersTest extends TestCase {
 	}
 
 	/**
-	 * No leaked product double or forced language between tests.
+	 * No leaked product double, query double, or forced language between tests.
 	 */
 	public function tearDown(): void {
-		unset( $GLOBALS['md_wc_product_double'] );
+		unset( $GLOBALS['md_wc_product_double'], $GLOBALS['wp_query'] );
 		Languages::force_for_tests( null );
 		parent::tearDown();
 	}
 
 	/**
-	 * The register() hook: schema assemblies, breadcrumb trails, localized
-	 * titles/descriptions/OG metadata, and wp_head JSON-LD actions.
+	 * The register() hook: schema assemblies, WooCommerce/SEOPress retail Product
+	 * locks, split breadcrumb suppression, unified `@graph`, breadcrumb trails,
+	 * localized titles/descriptions/OG metadata, and wp_head JSON-LD actions.
 	 */
 	public function test_register_adds_the_hooks(): void {
 		$filters = new SchemaFilters();
 		WP_Mock::expectFilterAdded( 'seopress_schemas_website', array( $filters, 'website' ) );
 		WP_Mock::expectFilterAdded( 'seopress_get_json_data_organization', array( $filters, 'organization' ) );
-		WP_Mock::expectFilterAdded( 'seopress_schemas_auto_product_json', array( $filters, 'product' ) );
 		WP_Mock::expectFilterAdded( 'seopress_schemas_auto_article_json', array( $filters, 'article' ) );
+		WP_Mock::expectFilterAdded( 'seopress_schemas_auto_product_html', '__return_empty_string' );
+		WP_Mock::expectFilterAdded( 'woocommerce_structured_data_product', '__return_false' );
+		WP_Mock::expectFilterAdded( 'woocommerce_structured_data_online_store', '__return_false' );
+		WP_Mock::expectFilterAdded( 'woocommerce_structured_data_type_for_page', array( $filters, 'strip_retail_wc_types' ) );
 		WP_Mock::expectFilterAdded( 'seopress_pro_breadcrumbs_crumbs', array( $filters, 'crumbs' ) );
 		WP_Mock::expectFilterAdded( 'seopress_titles_title', array( $filters, 'title' ) );
 		WP_Mock::expectFilterAdded( 'seopress_titles_desc', array( $filters, 'description' ) );
@@ -102,12 +106,72 @@ final class SchemaFiltersTest extends TestCase {
 		WP_Mock::expectFilterAdded( 'seopress_social_og_desc', array( $filters, 'og_desc' ) );
 		WP_Mock::expectFilterAdded( 'pre_get_document_title', array( $filters, 'title' ), 20 );
 		WP_Mock::expectFilterAdded( 'seopress_pro_breadcrumbs_json_remove_home', '__return_false' );
-		// The catalogue's ItemList: an action, not a filter, because it prints
-		// its own block rather than amending one of SEOPress's.
+		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'suppress_split_breadcrumbs_json' ), 1 );
+		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'unified_graph' ), 99 );
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'catalog_item_list' ), 99 );
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'localized_faq_schema' ), 99 );
 
 		$filters->register();
+
+		$this->assertConditionsMet();
+	}
+
+	/**
+	 * WooCommerce retail structured-data types (`product` and `onlinestore`) are stripped.
+	 */
+	public function test_strip_retail_wc_types_removes_product_and_onlinestore(): void {
+		$filters = new SchemaFilters();
+		$this->assertSame(
+			array( 'breadcrumblist', 'webpage' ),
+			$filters->strip_retail_wc_types( array( 'product', 'onlinestore', 'breadcrumblist', 'Product', 'OnlineStore', 'webpage' ) )
+		);
+	}
+
+	/**
+	 * Split SEOPress breadcrumb JSON-LD is unhooked on pattern and series pages only.
+	 */
+	public function test_suppress_split_breadcrumbs_json_unhooks_only_on_pattern_and_series(): void {
+		$view = new class() {
+			/**
+			 * Whether singular product view is active.
+			 *
+			 * @var bool
+			 */
+			public bool $pattern = true;
+
+			/**
+			 * Whether product_cat taxonomy view is active.
+			 *
+			 * @var bool
+			 */
+			public bool $series = false;
+		};
+		WP_Mock::userFunction( 'is_singular' )->andReturnUsing(
+			static function ( string $type = '' ) use ( $view ): bool {
+				return 'product' === $type && $view->pattern;
+			}
+		);
+		WP_Mock::userFunction( 'is_tax' )->andReturnUsing(
+			static function ( string $tax = '' ) use ( $view ): bool {
+				return 'product_cat' === $tax && $view->series;
+			}
+		);
+		WP_Mock::userFunction( 'remove_action' )
+			->with( 'wp_head', 'seopress_jsonld_breadcrumbs', 2 )
+			->twice();
+
+		$filters = new SchemaFilters();
+		// 1. Pattern single page -> removes split breadcrumb action.
+		$filters->suppress_split_breadcrumbs_json();
+
+		// 2. Series archive -> removes split breadcrumb action.
+		$view->pattern = false;
+		$view->series  = true;
+		$filters->suppress_split_breadcrumbs_json();
+
+		// 3. Regular page -> does not touch SEOPress breadcrumbs.
+		$view->series = false;
+		$filters->suppress_split_breadcrumbs_json();
 
 		$this->assertConditionsMet();
 	}
@@ -264,8 +328,24 @@ final class SchemaFiltersTest extends TestCase {
 				'sameAs'       => array( 'https://www.linkedin.com/in/chester-john-1800b4312/' ),
 			)
 		);
+		$this->assertSame( 'Organization', $schema['@type'] );
 		$this->assertSame( 'https://metal-divider.com/#organization', $schema['@id'] );
 		$this->assertSame( 'https://metal-divider.com/', $schema['url'] );
+		$this->assertSame( 'Metal Divider', $schema['name'] );
+		$this->assertSame( 'MetalDivider', $schema['alternateName'] );
+		$this->assertSame(
+			'Direct architectural 304 / 316 stainless steel decorative screen and custom metalwork factory in Foshan, Guangdong, China.',
+			$schema['description']
+		);
+		$this->assertSame(
+			array(
+				'@type'           => 'PostalAddress',
+				'addressLocality' => 'Foshan',
+				'addressRegion'   => 'Guangdong',
+				'addressCountry'  => 'CN',
+			),
+			$schema['address']
+		);
 		$this->assertSame(
 			'https://metal-divider.com/wp-content/plugins/md-site/assets/brand/metal-divider-icon-512.png',
 			$schema['logo']
@@ -354,12 +434,11 @@ final class SchemaFiltersTest extends TestCase {
 	}
 
 	/**
-	 * Without SEOPress's service (a site where SEOPress is absent),
-	 * the Organization keeps its builder shape minus the telephone —
-	 * no invented points, and sameAs is omitted when no verified public
-	 * directory/profile URLs are registered.
+	 * Even without SEOPress's SocialOption service, Organization emits the
+	 * complete Foshan direct-factory entity with canonical contact points,
+	 * strips top-level telephone, and omits empty/dead sameAs.
 	 */
-	public function test_organization_without_seopress_invents_nothing(): void {
+	public function test_organization_without_seopress_carries_canonical_factory_defaults(): void {
 		$schema = ( new SchemaFilters() )->organization(
 			array(
 				'@type'     => 'Organization',
@@ -367,122 +446,246 @@ final class SchemaFiltersTest extends TestCase {
 				'sameAs'    => array( 'https://www.facebook.com/metaldivider' ),
 			)
 		);
-		$this->assertArrayNotHasKey( 'contactPoint', $schema );
+		$this->assertSame( 'Metal Divider', $schema['name'] );
+		$this->assertSame( 'MetalDivider', $schema['alternateName'] );
+		$this->assertSame( 'Foshan', $schema['address']['addressLocality'] );
+		$this->assertCount( 2, $schema['contactPoint'] );
+		$this->assertSame( 'info@metal-divider.com', $schema['contactPoint'][0]['email'] );
+		$this->assertSame( '+8613068660419', $schema['contactPoint'][1]['telephone'] );
 		$this->assertArrayNotHasKey( 'telephone', $schema );
 		$this->assertArrayNotHasKey( 'sameAs', $schema );
 	}
 
 	/**
-	 * The Product gains the material constant, the series, the ACF
-	 * facts (open area omitted for the sixteen "On request" patterns),
-	 * the gallery behind the featured image, the absolute @id and the
-	 * QuoteAction — and never an offers key.
+	 * Pattern single pages output a single `<script id="md-schema-graph">` block
+	 * carrying an acyclic 5-node `@graph` (`Organization` + `WebSite` +
+	 * `["ItemPage", "WebPage"]` + `Thing` + 3-level `BreadcrumbList`) with zero
+	 * `Product`/`ProductGroup` types, zero retail keys on `Thing`, and all
+	 * engineering specifications in `Thing.identifier`.
 	 */
-	public function test_product_completes_the_facts_without_offers(): void {
-		WP_Mock::userFunction( 'get_the_ID' )->andReturn( 184 );
-		WP_Mock::userFunction( 'get_permalink' )->andReturn( 'https://metal-divider.com/pattern/timothys-vine-architectural-metal-screen-pattern/' );
+	public function test_unified_graph_on_english_pattern_page_is_acyclic_5_node_graph(): void {
+		$url = 'https://metal-divider.com/pattern/akira-architectural-metal-screen-pattern/';
+		WP_Mock::userFunction( 'is_singular' )->with( 'product' )->andReturn( true );
+		WP_Mock::userFunction( 'get_queried_object_id' )->andReturn( 184 );
+		WP_Mock::userFunction( 'get_permalink' )->with( 184 )->andReturn( $url );
+		WP_Mock::userFunction( 'get_the_title' )->with( 184 )->andReturn( 'Akira | Architectural Metal Screen Pattern' );
 		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
 			static function ( int $id, string $key ) {
 				$meta = array(
-					'_seopress_titles_desc' => 'Review the Timothy&#039;s Vine architectural metal screen pattern.',
-					'open_area'             => '',
-					'visual_density'        => 'dense',
-					'repeat_behavior'       => 'repeating',
-					'best_fit'              => 'architectural-screening',
+					'_seopress_titles_title' => 'Akira Metal Screen Pattern — MetalDivider',
+					'_seopress_titles_desc'  => 'Review the Akira&#039;s laser-cut stainless steel screen pattern.',
+					'_sku'                   => 'MD-1001',
+					'open_area'              => '17',
+					'visual_density'         => 'dense',
+					'repeat_behavior'        => 'repeating',
+					'best_fit'               => 'architectural-screening',
 				);
 				return $meta[ $key ] ?? '';
 			}
 		);
-		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( 'https://metal-divider.com/wp-content/uploads/timothys-vine-01-2048w.webp' );
-		WP_Mock::userFunction( 'wp_get_post_terms' )->andReturnUsing(
-			static function ( int $id, string $tax, array $args ) {
-				return 'product_cat' === $tax && array( 'fields' => 'names' ) === $args ? array( 'Organic' ) : array();
-			}
-		);
+		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->with( 184, 'full' )->andReturn( 'http://metal-divider.com/wp-content/uploads/akira-01-2048w.webp' );
+		WP_Mock::userFunction( 'wp_get_post_terms' )->with( 184, 'product_cat', array( 'fields' => 'names' ) )->andReturn( array( 'Geometric' ) );
 		WP_Mock::userFunction( 'wp_get_attachment_url' )->andReturnUsing(
-			static fn( int $id ) => "https://metal-divider.com/wp-content/uploads/timothys-vine-0{$id}-2048w.webp"
+			static fn( int $id ) => "https://metal-divider.com/wp-content/uploads/akira-0{$id}-2048w.webp"
 		);
-		// The gallery product: eight images, so the cap keeps the
-		// schema at the spec's "featured + first six".
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a test double's handoff, not a plugin global.
-		$GLOBALS['md_wc_product_double'] = new \FakeGalleryProduct( array( 2, 3, 4, 5, 6, 7, 8, 9 ) );
+		WP_Mock::userFunction( 'wp_json_encode' )->andReturnUsing(
+			static fn( $data, $flags = 0 ) => (string) json_encode( $data, $flags )
+		);
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- test double handoff.
+		$GLOBALS['md_wc_product_double'] = new \FakeGalleryProduct( array( 2, 3, 4, 5, 6, 7, 8 ) );
 
-		$json = ( new SchemaFilters() )->product(
-			array(
-				'@type' => 'Product',
-				'name'  => "Timothy's Vine Metal Screen Pattern",
-				'sku'   => 'MD-1001',
-				'image' => 'https://metal-divider.com/wp-content/uploads/timothys-vine-01-1024w.webp',
-			)
-		);
+		ob_start();
+		( new SchemaFilters() )->unified_graph();
+		$html = (string) ob_get_clean();
 
-		$this->assertSame( 'https://metal-divider.com/pattern/timothys-vine-architectural-metal-screen-pattern/#product', $json['@id'] );
-		$this->assertSame( "Review the Timothy's Vine architectural metal screen pattern.", $json['description'], 'the migrated per-pattern description, untrimmed and entity-decoded' );
-		$this->assertSame( 'Stainless Steel (304 / 316)', $json['material'] );
-		$this->assertSame( 'Organic', $json['category'] );
-		$this->assertSame(
-			array(
-				array(
-					'@type' => 'PropertyValue',
-					'name'  => 'Visual density',
-					'value' => 'dense',
-				),
-				array(
-					'@type' => 'PropertyValue',
-					'name'  => 'Repeat behavior',
-					'value' => 'repeating',
-				),
-				array(
-					'@type' => 'PropertyValue',
-					'name'  => 'Best fit',
-					'value' => 'architectural-screening',
-				),
-			),
-			$json['additionalProperty'],
-			'open area is absent (the "On request" patterns) and the other three facts carry their raw keys'
-		);
-		$this->assertCount( 7, $json['image'], 'featured plus the first six gallery images' );
-		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/timothys-vine-01-2048w.webp', $json['image'][0] );
-		$this->assertSame( 'QuoteAction', $json['potentialAction']['@type'] );
-		$this->assertSame( 'https://metal-divider.com/inquiry/', $json['potentialAction']['target']['urlTemplate'] );
-		$this->assertArrayNotHasKey( 'offers', $json, 'no price exists, so none is asserted (spec 22 §3.2)' );
-		unset( $GLOBALS['wc_product_double'] );
+		$this->assertStringContainsString( '<script type="application/ld+json" id="md-schema-graph">', $html );
+		$this->assertStringNotContainsString( '"Product"', $html );
+		$this->assertStringNotContainsString( '"ProductGroup"', $html );
+
+		$this->assertSame( 1, preg_match( '#<script type="application/ld\+json" id="md-schema-graph">(.*?)</script>#s', $html, $m ) );
+		$json_body = $m[1] ?? '';
+		$this->assertNotSame( '', $json_body );
+		$doc = json_decode( $json_body, true );
+		$this->assertIsArray( $doc );
+		$this->assertSame( 'https://schema.org', $doc['@context'] );
+		$this->assertCount( 5, $doc['@graph'] );
+
+		list( $org, $website, $webpage, $thing, $breadcrumb ) = $doc['@graph'];
+
+		// 1. Organization node.
+		$this->assertSame( 'Organization', $org['@type'] );
+		$this->assertSame( 'https://metal-divider.com/#organization', $org['@id'] );
+		$this->assertSame( 'Foshan', $org['address']['addressLocality'] );
+		$this->assertArrayNotHasKey( 'telephone', $org );
+		$this->assertArrayNotHasKey( 'sameAs', $org );
+
+		// 2. WebSite node.
+		$this->assertSame( 'WebSite', $website['@type'] );
+		$this->assertSame( 'https://metal-divider.com/#website', $website['@id'] );
+		$this->assertSame( 'Metal Divider', $website['name'] );
+		$this->assertSame( 'MetalDivider', $website['alternateName'] );
+		$this->assertSame( array( '@id' => 'https://metal-divider.com/#organization' ), $website['publisher'] );
+
+		// 3. ItemPage + WebPage node.
+		$this->assertSame( array( 'ItemPage', 'WebPage' ), $webpage['@type'] );
+		$this->assertSame( $url . '#webpage', $webpage['@id'] );
+		$this->assertSame( 'en', $webpage['inLanguage'] );
+		$this->assertSame( array( '@id' => $url . '#pattern' ), $webpage['mainEntity'] );
+		$this->assertSame( array( '@id' => $url . '#breadcrumb' ), $webpage['breadcrumb'] );
+
+		// 4. Acyclic Thing node with strict Thing-only top-level keys.
+		$this->assertSame( 'Thing', $thing['@type'] );
+		$this->assertSame( $url . '#pattern', $thing['@id'] );
+		$this->assertSame( 'Akira', $thing['name'] );
+		$this->assertSame( $url, $thing['mainEntityOfPage'], 'mainEntityOfPage must be a plain URL string to keep the graph acyclic' );
+		$this->assertSame( "Review the Akira's laser-cut stainless steel screen pattern.", $thing['description'] );
+		$this->assertCount( 7, $thing['image'] );
+		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/akira-01-2048w.webp', $thing['image'][0] );
+
+		foreach ( array( 'offers', 'price', 'priceCurrency', 'sku', 'brand', 'material', 'category', 'additionalProperty', 'inLanguage' ) as $forbidden ) {
+			$this->assertArrayNotHasKey( $forbidden, $thing, "Thing node must not contain Product-only key '{$forbidden}'." );
+		}
+
+		$by_prop = array();
+		foreach ( $thing['identifier'] as $prop ) {
+			$by_prop[ $prop['propertyID'] ] = $prop['value'];
+		}
+		$this->assertSame( 'MD-1001', $by_prop['pattern_code'] );
+		$this->assertSame( 'Akira', $by_prop['pattern_name'] );
+		$this->assertSame( 'Metal Divider', $by_prop['manufacturer'] );
+		$this->assertSame( 'Stainless Steel (304 / 316)', $by_prop['material'] );
+		$this->assertSame( 'Geometric', $by_prop['series'] );
+		$this->assertSame( '17%', $by_prop['open_area'] );
+		$this->assertSame( 'Dense', $by_prop['visual_density'] );
+		$this->assertSame( 'Repeating', $by_prop['repeat_behavior'] );
+		$this->assertSame( 'Architectural screening', $by_prop['best_fit'] );
+
+		$this->assertSame( 'QuoteAction', $thing['potentialAction']['@type'] );
+		$this->assertSame( 'https://metal-divider.com/inquiry/', $thing['potentialAction']['target']['urlTemplate'] );
+
+		// 5. 3-level BreadcrumbList.
+		$this->assertSame( 'BreadcrumbList', $breadcrumb['@type'] );
+		$this->assertSame( $url . '#breadcrumb', $breadcrumb['@id'] );
+		$this->assertCount( 3, $breadcrumb['itemListElement'] );
+		$this->assertSame( 'Home', $breadcrumb['itemListElement'][0]['name'] );
+		$this->assertSame( 'Patterns', $breadcrumb['itemListElement'][1]['name'] );
+		$this->assertSame( 'https://metal-divider.com/patterns/', $breadcrumb['itemListElement'][1]['item'] );
+		$this->assertSame( 'Akira', $breadcrumb['itemListElement'][2]['name'] );
+		$this->assertSame( $url, $breadcrumb['itemListElement'][2]['item'] );
 	}
 
 	/**
-	 * A pattern with a sourced open area carries all four facts.
+	 * Non-English pattern pages localize `inLanguage`, `open_area` ("On request" fallback),
+	 * `material`, `QuoteAction`, and 3-level breadcrumbs while keeping global root `#organization`.
 	 */
-	public function test_product_carries_open_area_when_sourced(): void {
-		WP_Mock::userFunction( 'get_the_ID' )->andReturn( 184 );
-		WP_Mock::userFunction( 'get_permalink' )->andReturn( 'https://metal-divider.com/pattern/akira-architectural-metal-screen-pattern/' );
+	public function test_build_pattern_graph_localizes_zh_and_marks_missing_open_area_on_request(): void {
+		Languages::force_for_tests( 'zh' );
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->with( 'home' )->andReturn( 'https://metal-divider.com' );
+
+		$url = 'https://metal-divider.com/zh/pattern/timothys-vine-architectural-metal-screen-pattern/';
+		WP_Mock::userFunction( 'get_permalink' )->with( 205 )->andReturn( $url );
+		WP_Mock::userFunction( 'get_the_title' )->with( 205 )->andReturn( 'Timothy Vine | 金属屏风图案' );
 		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
-			static function ( int $id, string $key ) {
-				$meta = array(
-					'_seopress_titles_desc' => 'The Akira pattern.',
-					'open_area'             => '17',
-					'visual_density'        => 'dense',
-					'repeat_behavior'       => 'repeating',
-					'best_fit'              => 'architectural-screening',
-				);
-				return $meta[ $key ] ?? '';
+			static fn( int $id, string $key ): string => match ( $key ) {
+				'_seopress_titles_desc' => '自然藤蔓激光切割不锈钢屏风图案。',
+				'_sku'                  => 'MD-205',
+				'open_area'             => '',
+				'visual_density'        => 'dense',
+				'repeat_behavior'       => 'flowing',
+				'best_fit'              => 'decorative-screening',
+				default                 => '',
 			}
 		);
-		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( 'https://metal-divider.com/wp-content/uploads/akira-01-2048w.webp' );
-		WP_Mock::userFunction( 'wp_get_post_terms' )->andReturn( array( 'Geometric' ) );
-		WP_Mock::userFunction( 'wp_get_attachment_url' )->never();
-		unset( $GLOBALS['wc_product_double'] );
+		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->with( 205, 'full' )->andReturn( '' );
+		WP_Mock::userFunction( 'wp_get_post_terms' )->with( 205, 'product_cat', array( 'fields' => 'names' ) )->andReturn( array( '自然系列' ) );
 
-		$json = ( new SchemaFilters() )->product( array( '@type' => 'Product' ) );
-		$this->assertCount( 4, $json['additionalProperty'] );
-		$this->assertSame(
-			array(
-				'@type' => 'PropertyValue',
-				'name'  => 'Open area',
-				'value' => '17',
-			),
-			$json['additionalProperty'][0]
+		$doc = ( new SchemaFilters() )->build_pattern_graph( 205 );
+		list( $org, $website, $webpage, $thing, $breadcrumb ) = $doc['@graph'];
+
+		$this->assertSame( 'https://metal-divider.com/#organization', $org['@id'] );
+		$this->assertSame( 'https://metal-divider.com/#website', $website['@id'] );
+		$this->assertSame( 'zh-Hans', $webpage['inLanguage'] );
+
+		$by_prop = array();
+		foreach ( $thing['identifier'] as $prop ) {
+			$by_prop[ $prop['propertyID'] ] = $prop['value'];
+		}
+		$this->assertSame( Dictionary::text( 'material_wording', 'zh' ), $by_prop['material'] );
+		$this->assertSame( Dictionary::text( 'on_request', 'zh' ), $by_prop['open_area'] );
+		$this->assertSame( Dictionary::text( 'visual_density.dense', 'zh' ), $by_prop['visual_density'] );
+		$this->assertSame( Dictionary::text( 'repeat_behavior.flowing', 'zh' ), $by_prop['repeat_behavior'] );
+		$this->assertSame( Dictionary::text( 'best_fit.decorative-screening', 'zh' ), $by_prop['best_fit'] );
+		$this->assertSame( 'https://metal-divider.com/zh/inquiry/', $thing['potentialAction']['target']['urlTemplate'] );
+
+		$this->assertSame( '首页', $breadcrumb['itemListElement'][0]['name'] );
+		$this->assertSame( 'https://metal-divider.com/zh/', $breadcrumb['itemListElement'][0]['item'] );
+		$this->assertSame( '图案库', $breadcrumb['itemListElement'][1]['name'] );
+		$this->assertSame( 'https://metal-divider.com/zh/patterns/', $breadcrumb['itemListElement'][1]['item'] );
+	}
+
+	/**
+	 * Series archive pages (`is_tax('product_cat')`) emit a single unified `@graph`
+	 * containing `Organization` + `WebSite` + `["CollectionPage", "WebPage"]` (with
+	 * `ItemList` `mainEntity`) + 3-level `BreadcrumbList`, with zero `Product` nodes.
+	 */
+	public function test_unified_graph_on_series_archive_emits_collection_page_item_list(): void {
+		$term              = new \WP_Term( new \stdClass() );
+		$term->term_id     = 14;
+		$term->taxonomy    = 'product_cat';
+		$term->name        = 'Geometric';
+		$term->description = 'Architectural geometric stainless steel screen patterns.';
+
+		$p1     = new \WP_Post( new \stdClass() );
+		$p1->ID = 41;
+		$p2     = new \WP_Post( new \stdClass() );
+		$p2->ID = 42;
+		$query  = new \WP_Query();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress main query global double.
+		$query->posts        = array( $p1, $p2 );
+		$GLOBALS['wp_query'] = $query;
+
+		WP_Mock::userFunction( 'is_singular' )->with( 'product' )->andReturn( false );
+		WP_Mock::userFunction( 'is_tax' )->with( 'product_cat' )->andReturn( true );
+		WP_Mock::userFunction( 'get_queried_object' )->andReturn( $term );
+		WP_Mock::userFunction( 'get_term_link' )->with( $term )->andReturn( 'https://metal-divider.com/pattern-category/pattern-geometric/' );
+		WP_Mock::userFunction( 'get_term_meta' )->andReturn( '' );
+		WP_Mock::passthruFunction( 'wp_strip_all_tags' );
+		WP_Mock::userFunction( 'get_permalink' )->andReturnUsing(
+			static fn( int $id ): string => 'https://metal-divider.com/pattern/p-' . $id . '/'
 		);
-		$this->assertSame( array( 'https://metal-divider.com/wp-content/uploads/akira-01-2048w.webp' ), $json['image'] );
+		WP_Mock::userFunction( 'get_the_title' )->andReturnUsing(
+			static fn( int $id ): string => 'Pattern ' . $id . ' | MetalDivider'
+		);
+		WP_Mock::userFunction( 'wp_json_encode' )->andReturnUsing(
+			static fn( $data, $flags = 0 ) => (string) json_encode( $data, $flags )
+		);
+
+		ob_start();
+		( new SchemaFilters() )->unified_graph();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '<script type="application/ld+json" id="md-schema-graph">', $html );
+		$this->assertStringNotContainsString( '"Product"', $html );
+		$this->assertStringNotContainsString( '"ProductGroup"', $html );
+
+		$this->assertSame( 1, preg_match( '#<script type="application/ld\+json" id="md-schema-graph">(.*?)</script>#s', $html, $m ) );
+		$doc = json_decode( $m[1] ?? '', true );
+		$this->assertCount( 4, $doc['@graph'] );
+
+		list( $org, $website, $collection, $breadcrumb ) = $doc['@graph'];
+		$this->assertSame( 'Organization', $org['@type'] );
+		$this->assertSame( 'WebSite', $website['@type'] );
+		$this->assertSame( array( 'CollectionPage', 'WebPage' ), $collection['@type'] );
+		$this->assertSame( 'ItemList', $collection['mainEntity']['@type'] );
+		$this->assertSame( 2, $collection['mainEntity']['numberOfItems'] );
+		$this->assertSame( 'Pattern 41', $collection['mainEntity']['itemListElement'][0]['name'] );
+		$this->assertSame( 'https://metal-divider.com/pattern/p-42/', $collection['mainEntity']['itemListElement'][1]['url'] );
+
+		$this->assertSame( 'BreadcrumbList', $breadcrumb['@type'] );
+		$this->assertCount( 3, $breadcrumb['itemListElement'] );
+		$this->assertSame( 'Home', $breadcrumb['itemListElement'][0]['name'] );
+		$this->assertSame( 'Patterns', $breadcrumb['itemListElement'][1]['name'] );
+		$this->assertSame( 'Geometric', $breadcrumb['itemListElement'][2]['name'] );
 	}
 
 	/**

@@ -9,7 +9,6 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Inquiry\Tests\Unit;
 
-use MetalDivider\Inquiry\Config;
 use MetalDivider\Inquiry\Form;
 use MetalDivider\Inquiry\FormState;
 use MetalDivider\Inquiry\Pattern;
@@ -18,10 +17,9 @@ use WP_Mock;
 
 /**
  * The form as the templates receive it: the pattern row, the fields with
- * their limits, the hidden plumbing, the Turnstile widget's presence and
- * absence — semantic markup with the md-inquiry-* class names, and zero
- * inline styles (AGENTS.md §5: any visual decision belongs to the WindPress
- * volume, never to this output).
+ * their limits, the stateless anti-spam plumbing (48h HMAC stamp, dwell-time
+ * proof input, dual honeypots), always-open submit button, and zero inline
+ * styles or third-party Turnstile dependencies.
  *
  * @covers \MetalDivider\Inquiry\Form
  */
@@ -80,14 +78,7 @@ final class FormTest extends TestCase {
 		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( '' );
 		WP_Mock::userFunction( 'get_post_field' )->andReturn( 'apiary-architectural-metal-screen-pattern' );
 		WP_Mock::userFunction( 'get_post' )->andReturn( null );
-		// wp_nonce_field() emits BOTH name and id, and the id is what collided
-		// when a page carried two forms. The mock used to emit only the name,
-		// which is exactly why no test ever saw the duplicate.
-		WP_Mock::userFunction( 'wp_nonce_field' )->andReturnUsing(
-			static function ( string $action, string $name ): string {
-				return '<input type="hidden" name="' . $name . '" id="' . $name . '" value="nonce-for-' . $action . '">';
-			}
-		);
+		WP_Mock::userFunction( 'wp_salt' )->with( 'auth' )->andReturn( 'form-test-auth-salt' );
 		$this->registered_scripts = array();
 		$scripts                  = &$this->registered_scripts;
 		WP_Mock::userFunction( 'wp_register_script' )->andReturnUsing(
@@ -97,15 +88,13 @@ final class FormTest extends TestCase {
 		);
 		WP_Mock::userFunction( 'wp_enqueue_script' )->andReturn( null );
 		WP_Mock::userFunction( 'plugin_dir_url' )->andReturn( 'https://metal-divider.com/wp-content/plugins/md-inquiry/' );
-		// The Turnstile widget states its language instead of letting Cloudflare
-		// infer one from the browser; the site's locale is where that comes from.
 		WP_Mock::userFunction( 'get_locale' )->andReturn( 'en_US' );
 	}
 
 	/**
 	 * The form with a pattern: the context row, the repopulatable fields with
-	 * their limits, the hidden source triple and pattern slug, the nonce, the
-	 * honeypot, the WhatsApp alternate — and not one inline style.
+	 * their limits, the stateless anti-spam inputs (stamp, dwell, dual honeypot),
+	 * open submit button, WhatsApp alternate — and zero Turnstile or inline style.
 	 */
 	public function test_the_form_assembles_the_patterned_shape(): void {
 		$html = $this->render( 'apiary-architectural-metal-screen-pattern', array() );
@@ -117,16 +106,20 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( '>APIARY<', $html );
 		$this->assertStringContainsString( 'This pattern is attached to your inquiry.', $html );
 		$this->assertStringContainsString( '<form class="md-inquiry-form" method="post">', $html, 'no action attribute: the form posts to the page it sits on, the CSP\'s form-action honored' );
-		// Asserted as three separate facts, not one adjacency: a real
-		// wp_nonce_field() writes id between name and value, and an assertion
-		// pinned to attribute order fails on markup that is correct.
-		$this->assertStringContainsString( 'name="md_inquiry_nonce"', $html, 'the nonce travels as md_inquiry_nonce' );
-		$this->assertStringContainsString( 'value="nonce-for-md_inquiry_submit"', $html, 'the nonce value is the action\'s nonce' );
+
+		// Anonymous wp_nonce_field is gone; stateless stamp + dwell inputs replace it.
+		$this->assertStringNotContainsString( 'md_inquiry_nonce', $html, 'anonymous WP nonce must not appear in cached form HTML' );
 		$this->assertMatchesRegularExpression(
-			'/id="md_inquiry_nonce(-\d+)?"/',
+			'/<input type="hidden" name="md_inquiry_stamp" id="md-inquiry-stamp(-\d+)?" value="\d+\.[0-9a-f]{64}">/',
 			$html,
-			'the nonce field carries an id, suffixed per instance when a page has more than one form'
+			'the form ships a 48h sliding HMAC stamp with a unique id'
 		);
+		$this->assertMatchesRegularExpression(
+			'/<input type="hidden" name="md_inquiry_dwell" id="md-inquiry-dwell(-\d+)?" value="">/',
+			$html,
+			'the form ships an initially empty dwell-time hidden input with a unique id'
+		);
+
 		$this->assertStringContainsString( 'name="md_inquiry_pattern_slug" value="apiary-architectural-metal-screen-pattern"', $html );
 		$this->assertStringContainsString( 'name="md_inquiry_quote_intent" value=""', $html );
 		$this->assertStringContainsString( 'id="md-inquiry-source-page" name="md_inquiry_source_page" value="pattern-pdp"', $html );
@@ -147,9 +140,6 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( '<div class="md-inquiry-notice" role="alert" aria-live="polite"></div>', $html );
 		$this->assertStringContainsString( 'id="md-inquiry-message-hint"', $html );
 		$this->assertStringContainsString( 'aria-describedby="md-inquiry-message-hint"', $html );
-		// The textarea was the one field without a placeholder, and it asks for
-		// the brief: dimensions, panel count, application, finish. The copy is
-		// asserted verbatim because it is customer-visible text, not a style.
 		$this->assertStringContainsString(
 			'placeholder="Dimensions, panel count, indoor or outdoor application, finish preference..."',
 			$html,
@@ -157,25 +147,39 @@ final class FormTest extends TestCase {
 		);
 		$this->assertStringNotContainsString( 'data-md-inquiry-failed', $html, 'a fresh GET is not a failed submission' );
 		$this->assertStringContainsString( '%0A', $html, 'the WhatsApp href keeps the encoded line break' );
-		$this->assertStringContainsString( 'name="website"', $html, 'the honeypot' );
-		$this->assertStringContainsString( 'class="md-inquiry-submit"', $html );
+
+		// Dual honeypot traps inside .md-inquiry-honeypot.
+		$this->assertMatchesRegularExpression(
+			'/<input[^>]*id="md-inquiry-website(-\d+)?"[^>]*name="website"[^>]*autocomplete="off"[^>]*tabindex="-1"/',
+			$html,
+			'primary honeypot website carries unique id, autocomplete=off and tabindex=-1'
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input[^>]*id="md-inquiry-hp-fax(-\d+)?"[^>]*name="md_hp_fax"[^>]*autocomplete="off"[^>]*tabindex="-1"/',
+			$html,
+			'secondary honeypot md_hp_fax carries unique id, autocomplete=off and tabindex=-1'
+		);
+
+		// Submit button starts enabled and Turnstile markup/config are completely absent.
+		$this->assertStringContainsString( '<button type="submit" class="md-inquiry-submit">', $html );
+		$this->assertDoesNotMatchRegularExpression( '/class="md-inquiry-submit"[^>]*\sdisabled/', $html, 'submit button must never start disabled' );
+		$this->assertStringNotContainsString( 'md-inquiry-turnstile', $html );
+		$this->assertStringNotContainsString( 'cf-turnstile', $html );
+		$this->assertStringNotContainsString( 'challenges.cloudflare.com', $html );
+		$this->assertStringNotContainsString( '"turnstile"', $html );
+		$this->assertStringNotContainsString( 'turnstileExpired', $html );
+		$this->assertStringNotContainsString( 'turnstileError', $html );
+
 		$this->assertStringContainsString( 'class="md-inquiry-fields"', $html, 'fields scroll independently of the sticky actions' );
 		$this->assertStringContainsString( 'class="md-inquiry-whatsapp" href="https://wa.me/8613068660419?text=', $html );
 		$this->assertStringNotContainsString( '85264731687', $html, 'legacy WhatsApp number must not appear' );
 		$this->assertStringNotContainsString( ' style=', $html, 'zero inline styles, always' );
 		$this->assertStringNotContainsString( '<script', $html, 'no inline script: the CSP closes that door' );
 
-		// The reply promise. Every old page told the visitor when to expect an
-		// answer; the rebuilt form told them nothing, so the highest-intent
-		// moment on the site — a filled-in brief — ended without a commitment.
 		$this->assertStringContainsString( 'class="md-inquiry-promise"', $html, 'the form states its response window' );
 		$this->assertStringContainsString( 'We reply within 1 business day.', $html );
 		$this->assertStringNotContainsString( '24 hours', $html, 'reply window stays aligned to 1 business day' );
 		$this->assertStringContainsString( 'Your details are used only to answer this inquiry', $html, 'and says what it does with them' );
-
-		// Six pages ask the visitor to send a drawing by name. The form has no
-		// file input and the plugin has no upload handler, so the only honest
-		// instruction is that a drawing reaches the engineer by reply.
 		$this->assertStringContainsString( 'Send it in reply to the confirmation email', $html, 'the form says how a drawing reaches us' );
 		$this->assertStringNotContainsString( 'type="file"', $html, 'and does not pretend to take one' );
 	}
@@ -212,8 +216,7 @@ final class FormTest extends TestCase {
 
 	/**
 	 * The other side of the same rule: a SKU that says something the name does
-	 * not keeps its own row. Hiding every code because one repeated a name
-	 * would remove a real pattern number from the record's visible context.
+	 * not keeps its own row.
 	 */
 	public function test_a_distinct_sku_keeps_its_visible_row(): void {
 		$this->product_title = 'Agave | Architectural Metal Screen Pattern';
@@ -231,10 +234,6 @@ final class FormTest extends TestCase {
 
 	/**
 	 * Several forms on one page never share an element id.
-	 *
-	 * A page renders the shared CTA band, the footer dialog and a section that
-	 * asks in place. Before the suffix, thirteen ids repeated per instance and
-	 * every `<label for>` on the page pointed at the first form's input.
 	 */
 	public function test_two_renders_on_one_page_never_share_an_id(): void {
 		$this->render( 'apiary-architectural-metal-screen-pattern', array() );
@@ -254,69 +253,26 @@ final class FormTest extends TestCase {
 	}
 
 	/**
-	 * With Turnstile configured the slot is an explicit mount point, not a
-	 * cf-turnstile element, and the submit button starts disabled. The
-	 * behavior file's own callback is what unlocks it.
+	 * Only the first-party behavior script is registered (versioned by MD5),
+	 * with zero Turnstile scripts, zero Turnstile hooks, and zero Turnstile or
+	 * innerHTML references inside `assets/inquiry.js`.
 	 */
-	public function test_turnstile_configured_renders_the_widget_and_a_locked_submit(): void {
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'the-sitekey',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => 'the-secret',
-			)
-		);
-		$html   = $this->render( 'apiary-architectural-metal-screen-pattern', array(), $config );
+	public function test_only_behavior_script_is_registered_and_turnstile_is_absent(): void {
+		$form = new Form( new Pattern(), new FormState() );
+		$form->register_assets();
 
-		// Asserted as the facts the widget needs, not as one attribute run: an
-		// assertion pinned to attribute order fails on markup that is correct,
-		// and this one did when data-language joined the list.
-		$this->assertStringContainsString( 'class="md-inquiry-turnstile"', $html );
-		$this->assertStringContainsString( 'data-sitekey="the-sitekey"', $html );
-		$this->assertStringContainsString( 'data-appearance="interaction-only"', $html );
-		$this->assertStringContainsString( 'data-theme="auto"', $html );
-		$this->assertStringContainsString( 'data-retry="auto"', $html );
-		// The widget's language is stated, not inferred from the browser: without
-		// it Cloudflare served a Chinese challenge inside an English page.
-		$this->assertMatchesRegularExpression(
-			'/data-language="[a-z]{2}"/',
-			$html,
-			'the Turnstile widget is told which language to speak'
-		);
-		$this->assertStringNotContainsString( 'cf-turnstile', $html, 'implicit rendering would also challenge the hidden quote dialog' );
-		$this->assertStringNotContainsString( 'data-callback=', $html, 'a data-callback name is one function for every form' );
-		$this->assertStringNotContainsString( 'mdInquiryTurnstileCallback', $html );
-		$this->assertStringContainsString( 'class="md-inquiry-submit" disabled', $html );
-		$this->assertStringContainsString( 'class="md-inquiry-turnstile-status" role="status" hidden', $html );
-		$this->assertStringContainsString( 'data-turnstile-fallback="Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com)."', $html );
-		$this->assertStringContainsString( 'data-turnstile-retry="Retry security check"', $html );
-		$this->assertStringContainsString( 'data-turnstile-retrying="Retrying security check..."', $html );
-		$this->assertStringContainsString( 'data-turnstile-email-label="Email info@metal-divider.com"', $html );
-		$this->assertStringContainsString( 'data-turnstile-email="info@metal-divider.com"', $html );
-		$this->assertStringContainsString( 'data-turnstile-script-src="' . Form::TURNSTILE_API_URL . '"', $html );
-		$this->assertStringNotContainsString( ' style=', $html, 'fallback data attributes introduce zero inline styles' );
-		$this->assertStringNotContainsString( '<script', $html, 'fallback data attributes introduce zero inline scripts' );
-	}
+		$this->assertCount( 1, $this->registered_scripts, 'only the first-party behavior script may be registered' );
+		$this->assertSame( Form::SCRIPT, $this->registered_scripts[0][0] );
+		$expected = \MetalDivider\Inquiry\Plugin::VERSION . '.' . substr( (string) md5_file( dirname( __DIR__, 3 ) . '/assets/inquiry.js' ), 0, 10 );
+		$this->assertSame( $expected, (string) $this->registered_scripts[0][3], 'the behavior URL changes whenever its bytes change' );
 
-	/**
-	 * Without Turnstile keys — the early deployment, the local and staging
-	 * instances — no widget and no lock: the form submits, and the record
-	 * carries the mark instead.
-	 */
-	public function test_turnstile_unconfigured_renders_no_widget_and_an_open_submit(): void {
-		$html = $this->render( 'apiary-architectural-metal-screen-pattern', array() );
-
-		// Positives first: an empty render would satisfy both negatives below
-		// while shipping no form at all, which is the state this test is meant
-		// to rule out.
-		$this->assertStringContainsString( '<form class="md-inquiry-form"', $html, 'the form is there' );
-		$this->assertStringContainsString( 'class="md-inquiry-submit"', $html, 'the submit button is there' );
-		$this->assertStringNotContainsString( 'cf-turnstile', $html );
-		$this->assertStringNotContainsString( 'md-inquiry-turnstile', $html, 'an unconfigured form does not ship an empty widget slot' );
-		$this->assertDoesNotMatchRegularExpression(
-			'/class="md-inquiry-submit"[^>]*\sdisabled/',
-			$html,
-			'the submit is not locked when no challenge is configured'
-		);
+		$js = (string) file_get_contents( dirname( __DIR__, 3 ) . '/assets/inquiry.js' );
+		$this->assertStringNotContainsString( 'turnstile', strtolower( $js ), 'inquiry.js must contain zero Turnstile code' );
+		$this->assertStringNotContainsString( 'challenges.cloudflare.com', $js );
+		$this->assertStringNotContainsString( 'mdInquiryTurnstileReady', $js );
+		$this->assertStringNotContainsString( 'innerHTML', $js, 'DOM updates must never use innerHTML' );
+		$this->assertStringNotContainsString( 'insertAdjacentHTML', $js, 'DOM updates must never use insertAdjacentHTML' );
+		$this->assertStringContainsString( 'md_inquiry_dwell', $js );
 	}
 
 	/**
@@ -334,13 +290,10 @@ final class FormTest extends TestCase {
 			array( 'email' => 'Please enter a valid email address.' ),
 			'validation'
 		);
-		$html = $this->render( 'apiary-architectural-metal-screen-pattern', array(), null, $state );
+		$html = $this->render( 'apiary-architectural-metal-screen-pattern', array(), $state );
 
 		$this->assertStringContainsString( 'class="md-inquiry-notice md-inquiry-notice--error" role="alert"', $html );
 		$this->assertStringContainsString( 'Please complete the highlighted fields.', $html );
-		// The behavior file keys on this marker to bring the failure into view:
-		// without it the footer dialog re-rendered its error inside a dialog
-		// that navigation had already closed.
 		$this->assertStringContainsString( 'data-md-inquiry-failed="1"', $html, 'the failed app is marked for the behavior file' );
 		$this->assertStringContainsString( 'value="Jane Chan"', $html );
 		$this->assertStringContainsString( 'md-inquiry-field--invalid', $html );
@@ -360,20 +313,13 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( '"module":"pattern-actions"', $html, 'the config JSON carries the source for the behavior file' );
 	}
 
-
 	/**
 	 * Without a pattern the form must not claim one is attached, carries a
 	 * hidden dynamic pattern slot for modal re-aiming, and the inquiry page's
 	 * source triple is the contact hub, not a pattern action.
 	 */
 	public function test_a_form_without_a_pattern_does_not_claim_one(): void {
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-			)
-		);
-		$html   = ( new Form( $config, new Pattern(), new FormState() ) )->render( '', 'inquiry', 'contact-hub', 'send-inquiry' );
+		$html = ( new Form( new Pattern(), new FormState() ) )->render( '', 'inquiry', 'contact-hub', 'send-inquiry' );
 
 		$this->assertStringNotContainsString( 'this pattern', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-pattern" data-md-inquiry-pattern-slot hidden', $html );
@@ -386,65 +332,15 @@ final class FormTest extends TestCase {
 	}
 
 	/**
-	 * The Turnstile api.js is explicit, and its onload name is the behavior file's function.
-	 *
-	 * The dependency is this plugin's script, printed first; defer keeps
-	 * api.js from calling that function before the file has defined it.
+	 * Executes `assets/inquiry.js` in Node.js to verify:
+	 * - submit stays open (never locked by Turnstile)
+	 * - `md_inquiry_dwell` writes `<ms>:0` on uninteracted submit
+	 * - `focusin`, `input`, `change`, `keydown`, `pointerdown` each mark
+	 *   interaction and write `<ms>:1`
+	 * - `submit` refreshes `md_inquiry_dwell` right before allowing submission
+	 * - modal `open-quote` updates only the modal form, never an inline form
 	 */
-	public function test_turnstile_script_is_explicit_and_deferred(): void {
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'the-sitekey',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => 'the-secret',
-			)
-		);
-		$form   = new Form( $config, new Pattern(), new FormState() );
-		$form->register_assets();
-
-		$src              = '';
-		$deps             = array();
-		$behavior_version = '';
-		$api_version      = false;
-		foreach ( $this->registered_scripts as $call ) {
-			if ( Form::TURNSTILE_SCRIPT === $call[0] ) {
-				$src         = $call[1];
-				$deps        = $call[2];
-				$api_version = $call[3];
-			}
-			if ( Form::SCRIPT === $call[0] ) {
-				$behavior_version = (string) $call[3];
-			}
-		}
-
-		$this->assertNotSame( '', $src, 'the Turnstile script was not registered' );
-		$this->assertStringContainsString( 'render=explicit', $src );
-		$this->assertStringContainsString( 'onload=' . Form::TURNSTILE_ONLOAD, $src );
-		$this->assertStringNotContainsString( 'cf-turnstile', $src );
-		$this->assertContains( Form::SCRIPT, $deps );
-		$this->assertNull( $api_version, 'Cloudflare must not receive WordPress\'s unrelated ver parameter' );
-		$expected = \MetalDivider\Inquiry\Plugin::VERSION . '.' . substr( (string) md5_file( dirname( __DIR__, 3 ) . '/assets/inquiry.js' ), 0, 10 );
-		$this->assertSame( $expected, $behavior_version, 'the behavior URL changes whenever its bytes change' );
-
-		$tag      = '<script src="' . $src . '"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- a tag passed to defer_turnstile(), not a script this test enqueues.
-		$deferred = $form->defer_turnstile( $tag, Form::TURNSTILE_SCRIPT, $src );
-		$this->assertStringContainsString( 'defer src', $deferred );
-		$this->assertSame( $tag, $form->defer_turnstile( $tag, Form::SCRIPT, $src ) );
-
-		$js = (string) file_get_contents( dirname( __DIR__, 3 ) . '/assets/inquiry.js' );
-		$this->assertStringContainsString( 'window.' . Form::TURNSTILE_ONLOAD, $js );
-		$this->assertStringNotContainsString( 'window.mdInquiryTurnstileCallback', $js );
-		$this->assertDoesNotMatchRegularExpression( '/turnstile\\.reset\\(\\s*\\)/', $js );
-	}
-
-	/**
-	 * Each form renders its own widget. A cloaked dialog slot does not, until
-	 * it has a box and intersects the viewport; one form's pass, error, expiry
-	 * or timeout does not touch the other form's submit.
-	 *
-	 * This executes inquiry.js. The same program fails on the previous file,
-	 * which never defined mdInquiryTurnstileReady and reset every widget at once.
-	 */
-	public function test_each_form_renders_its_own_turnstile_and_a_hidden_dialog_waits(): void {
+	public function test_behavior_script_tracks_dwell_interaction_and_modal_context(): void {
 		$js = dirname( __DIR__, 3 ) . '/assets/inquiry.js';
 		$this->assertFileExists( $js );
 
@@ -453,11 +349,11 @@ final class FormTest extends TestCase {
 			1 => array( 'pipe', 'w' ),
 			2 => array( 'pipe', 'w' ),
 		);
-		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- inquiry.js only runs in a browser; node is how this test can fail the viewport gate.
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- inquiry.js only runs in a browser; node verifies dwell telemetry and submit flow.
 		$process = proc_open( array( 'node', '-', $js ), $descriptors, $pipes );
 		$this->assertIsResource( $process );
 
-		fwrite( $pipes[0], $this->turnstile_behavior_program() );
+		fwrite( $pipes[0], $this->dwell_and_modal_behavior_program() );
 		fclose( $pipes[0] );
 		$stdout = stream_get_contents( $pipes[1] );
 		$stderr = stream_get_contents( $pipes[2] );
@@ -466,28 +362,12 @@ final class FormTest extends TestCase {
 		$code = proc_close( $process );
 
 		$this->assertSame( 0, $code, $stderr . $stdout );
-		$this->assertStringContainsString( 'ok renders=2', (string) $stdout );
+		$this->assertStringContainsString( 'ok dwell-and-modal', (string) $stdout );
 	}
 
 	/**
 	 * The dialog names a pattern once, an empty WhatsApp open still greets, and
 	 * a failed re-render brings its error into view.
-	 *
-	 * Three regressions on the same path. A trigger that sends a slug and no
-	 * code used to have the slug uppercased into a fake SKU, so the dialog
-	 * showed "Floral Geo" as the title, "FLORAL-GEO" as the code row, and
-	 * "Request a quote · FLORAL-GEO" in the modal header. A visitor who typed
-	 * nothing and tapped "Send via WhatsApp instead" got a chat whose only text
-	 * was the Ref line. And a failed submission whose form is the footer dialog
-	 * re-rendered the error into a dialog that navigation had closed.
-	 *
-	 * This executes inquiry.js once per scenario: a page-level failed form
-	 * (reveal and focus), a dialog-only failed form (reopen), and a dialog
-	 * that receives a production title with its pipe-separated SEO suffix and
-	 * a SKU that repeats the name. The program fails on the previous
-	 * behavior: the title carried the slug or the suffix, the SKU became a
-	 * second row, the empty form opened with "Ref:" only, and the page form
-	 * was left where the navigation put it.
 	 */
 	public function test_the_dialog_names_a_pattern_once_and_a_failed_form_reveals_itself(): void {
 		$js = dirname( __DIR__, 3 ) . '/assets/inquiry.js';
@@ -514,6 +394,570 @@ final class FormTest extends TestCase {
 			$this->assertSame( 0, $code, $scenario . ': ' . $stderr . $stdout );
 			$this->assertStringContainsString( 'ok ' . $scenario, (string) $stdout );
 		}
+	}
+
+	/**
+	 * Two forms on one page must not share any element id, including the
+	 * stateless anti-spam inputs (`md-inquiry-stamp`, `md-inquiry-dwell`,
+	 * `md-inquiry-website`, `md-inquiry-hp-fax`).
+	 */
+	public function test_two_forms_on_a_page_do_not_share_an_element_id(): void {
+		$first  = $this->render( '', array() );
+		$second = $this->render( '', array() );
+
+		$ids = static function ( string $html ): array {
+			preg_match_all( '/\bid="([^"]+)"/', $html, $matches );
+			return $matches[1];
+		};
+
+		$first_ids  = $ids( $first );
+		$second_ids = $ids( $second );
+
+		$this->assertNotSame( $first_ids, $second_ids, 'two renders produce different ids' );
+		foreach ( array( 'md-inquiry-stamp', 'md-inquiry-dwell', 'md-inquiry-website', 'md-inquiry-hp-fax' ) as $prefix ) {
+			$this->assertNotEmpty(
+				array_filter( $first_ids, static fn ( string $id ): bool => 0 === strpos( $id, $prefix ) ),
+				"first form carries an id prefixed with {$prefix}"
+			);
+			$this->assertNotEmpty(
+				array_filter( $second_ids, static fn ( string $id ): bool => 0 === strpos( $id, $prefix ) ),
+				"second form carries an id prefixed with {$prefix}"
+			);
+		}
+
+		$shared = array_intersect( $first_ids, $second_ids );
+		$this->assertSame(
+			array(),
+			array_values( $shared ),
+			'two forms on one page share element ids: ' . implode( ', ', $shared )
+		);
+	}
+
+	/**
+	 * On a WooCommerce product archive (`/patterns/` or `/pattern-category/*`),
+	 * `get_post()` still holds the last product from the archive loop when the
+	 * footer's `#md-quote-modal` renders.
+	 */
+	public function test_archive_query_does_not_leak_last_loop_product_into_footer_form(): void {
+		$loop_product = new \WP_Post(
+			(object) array(
+				'ID'        => 99,
+				'post_type' => 'product',
+				'post_name' => 'canyon-road-architectural-metal-screen-pattern',
+			)
+		);
+		WP_Mock::userFunction( 'get_post' )->andReturn( $loop_product );
+
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test double for the main archive query.
+		$GLOBALS['wp_query'] = new class() {
+			/**
+			 * Whether the main query is for a single post.
+			 *
+			 * @param string $post_types Optional post type.
+			 * @return bool
+			 */
+			public function is_singular( string $post_types = '' ): bool {
+				unset( $post_types );
+				return false;
+			}
+
+			/**
+			 * Whether the main query is a post-type archive.
+			 *
+			 * @param string $post_types Optional post type.
+			 * @return bool
+			 */
+			public function is_post_type_archive( string $post_types = '' ): bool {
+				return 'product' === $post_types;
+			}
+		};
+
+		try {
+			$html = $this->render( '', array() );
+		} finally {
+			unset( $GLOBALS['wp_query'] );
+		}
+
+		$this->assertStringContainsString( 'name="md_inquiry_pattern_slug" value=""', $html );
+		$this->assertStringContainsString( 'name="md_inquiry_source_page" value="patterns"', $html );
+		$this->assertStringNotContainsString( 'canyon-road-architectural-metal-screen-pattern', $html );
+	}
+
+	/**
+	 * Non-English forms localize eyebrows, submit/WhatsApp buttons, prefilled
+	 * WhatsApp links, and behavior config deterministically via Translations.
+	 */
+	public function test_non_english_form_localizes_eyebrows_whatsapp_and_quote_intents(): void {
+		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'zh-hans' );
+
+		$html = $this->render( '', array() );
+
+		$this->assertStringContainsString( '>已选图案</span>', $html );
+		$this->assertStringContainsString( '>发送询盘</button>', $html );
+		$this->assertStringContainsString( '>改用 WhatsApp 咨询</a>', $html );
+		$this->assertStringNotContainsString( '>Selected pattern</span>', $html );
+		$this->assertStringContainsString(
+			\rawurlencode( '您好 Metal Divider，我想咨询定制不锈钢金属屏风项目报价。' ),
+			$html
+		);
+
+		\preg_match( '/data-md-inquiry="(.*?)"><div class="md-inquiry">/', $html, $matches );
+		$this->assertNotEmpty( $matches[1] ?? '' );
+		$cfg = \json_decode( \html_entity_decode( $matches[1], \ENT_QUOTES ), true );
+		$this->assertIsArray( $cfg );
+		$this->assertArrayNotHasKey( 'turnstile', $cfg );
+		$this->assertSame( '已选图案', $cfg['i18n']['selectedPattern'] ?? '' );
+		$this->assertSame( '已选需求', $cfg['i18n']['selectedRequest'] ?? '' );
+		$this->assertSame( '您好 Metal Divider，我想咨询 %s 图案的定制报价。', $cfg['i18n']['waPatternQuoteFmt'] ?? '' );
+		$this->assertSame( '申领 304 / 316 不锈钢实物表面样板', $cfg['i18n']['intentLabels']['Request Physical SS 304/316 Finish Samples'] ?? '' );
+	}
+
+	/**
+	 * Renders the form: directly with the given pattern slug, or through the
+	 * shortcode when the test says so.
+	 *
+	 * @param string                $pattern_slug The pattern to attach, or '' for the current post's.
+	 * @param array<string, string> $atts         The shortcode attributes, when the path is the shortcode.
+	 * @param FormState|null        $state        The form state, or a fresh one.
+	 * @return string
+	 */
+	private function render( string $pattern_slug, array $atts, ?FormState $state = null ): string {
+		$state = $state ?? new FormState();
+		$form  = new Form( new Pattern(), $state );
+
+		if ( array() !== $atts ) {
+			WP_Mock::userFunction( 'shortcode_atts' )->once()->andReturnUsing(
+				static function ( array $defaults, array $given ): array {
+					return \array_merge( $defaults, $given );
+				}
+			);
+			return $form->render_shortcode( $atts );
+		}
+		return $form->render( $pattern_slug, '', '', '' );
+	}
+
+	/**
+	 * The node program verifying dwell-time tracking, interaction event proof,
+	 * open submit button, client validation, and modal context isolation.
+	 *
+	 * @return string
+	 */
+	private function dwell_and_modal_behavior_program(): string {
+		return <<<'DWELL_BEHAVIOR'
+'use strict';
+
+var fs = require('fs');
+var vm = require('vm');
+
+var jsPath = process.argv[2];
+if (!jsPath) {
+	console.error('missing inquiry.js path');
+	process.exit(2);
+}
+
+function fail(message) {
+	console.error('FAIL: ' + message);
+	process.exit(1);
+}
+
+function El(tag, className) {
+	this.tag = String(tag || '').toLowerCase();
+	this.attrs = {};
+	this.children = [];
+	this.parentElement = null;
+	this.textContent = '';
+	this.value = '';
+	this.checked = false;
+	this.required = false;
+	this.id = '';
+	this.disabled = false;
+	this.href = '';
+	this.listeners = {};
+	var self = this;
+	var classes = [];
+	if (className) {
+		this.attrs.class = className;
+		className.split(/\s+/).forEach(function (c) {
+			if (c && classes.indexOf(c) === -1) {
+				classes.push(c);
+			}
+		});
+	}
+	this.classList = {
+		add: function (name) {
+			if (classes.indexOf(name) === -1) {
+				classes.push(name);
+				self.attrs.class = classes.join(' ');
+			}
+		},
+		remove: function (name) {
+			var at = classes.indexOf(name);
+			if (at !== -1) {
+				classes.splice(at, 1);
+				self.attrs.class = classes.join(' ');
+			}
+		},
+		contains: function (name) {
+			return classes.indexOf(name) !== -1;
+		}
+	};
+}
+El.prototype.getAttribute = function (name) {
+	return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+};
+El.prototype.setAttribute = function (name, value) {
+	this.attrs[name] = String(value);
+	if (name === 'id') {
+		this.id = String(value);
+	}
+	if (name === 'required') {
+		this.required = true;
+	}
+};
+El.prototype.removeAttribute = function (name) {
+	delete this.attrs[name];
+	if (name === 'required') {
+		this.required = false;
+	}
+};
+El.prototype.hasAttribute = function (name) {
+	return Object.prototype.hasOwnProperty.call(this.attrs, name);
+};
+El.prototype.addEventListener = function (type, fn) {
+	this.listeners[type] = this.listeners[type] || [];
+	this.listeners[type].push(fn);
+};
+El.prototype.emit = function (type, eventObj) {
+	var ev = eventObj || { target: this };
+	if (!ev.target) {
+		ev.target = this;
+	}
+	(this.listeners[type] || []).slice().forEach(function (fn) {
+		fn(ev);
+	});
+	return ev;
+};
+El.prototype.appendChild = function (child) {
+	child.parentElement = this;
+	this.children.push(child);
+	return child;
+};
+El.prototype.remove = function () {
+	if (!this.parentElement) {
+		return;
+	}
+	var idx = this.parentElement.children.indexOf(this);
+	if (idx !== -1) {
+		this.parentElement.children.splice(idx, 1);
+	}
+	this.parentElement = null;
+};
+El.prototype.focus = function () {
+	global.lastFocused = this;
+};
+El.prototype.closest = function (selector) {
+	var node = this;
+	while (node) {
+		if (matches(node, selector)) {
+			return node;
+		}
+		node = node.parentElement;
+	}
+	return null;
+};
+El.prototype.querySelector = function (selector) {
+	var found = this.querySelectorAll(selector);
+	return found.length ? found[0] : null;
+};
+El.prototype.querySelectorAll = function (selector) {
+	var out = [];
+	walk(this, function (node) {
+		if (node !== this && matches(node, selector)) {
+			out.push(node);
+		}
+	}.bind(this));
+	return out;
+};
+
+function walk(node, fn) {
+	fn(node);
+	node.children.forEach(function (child) {
+		walk(child, fn);
+	});
+}
+
+function matches(node, selector) {
+	if (!node || !node.attrs) {
+		return false;
+	}
+	if (selector.indexOf(',') !== -1) {
+		return selector.split(',').some(function (part) {
+			return matches(node, part.trim());
+		});
+	}
+	if (selector.charAt(0) === '#') {
+		return node.id === selector.slice(1) || node.attrs.id === selector.slice(1);
+	}
+	if (selector.charAt(0) === '.') {
+		var className = node.attrs.class || '';
+		return (' ' + className + ' ').indexOf(' ' + selector.slice(1) + ' ') !== -1;
+	}
+	var nameMatch = selector.match(/^\[name="([^"]+)"\]$/);
+	if (nameMatch) {
+		return node.attrs.name === nameMatch[1];
+	}
+	var idPrefix = selector.match(/^\[id\^="([^"]+)"\]$/);
+	if (idPrefix) {
+		return typeof node.attrs.id === 'string' && node.attrs.id.indexOf(idPrefix[1]) === 0;
+	}
+	var bareAttr = selector.match(/^\[([a-z0-9_-]+)\]$/i);
+	if (bareAttr) {
+		return Object.prototype.hasOwnProperty.call(node.attrs, bareAttr[1]);
+	}
+	return false;
+}
+
+function buildApp() {
+	var appEl = new El('div', 'md-inquiry-app');
+	appEl.setAttribute('data-md-inquiry', JSON.stringify({
+		waNumber: '8613068660419',
+		i18n: {}
+	}));
+	var form = new El('form', 'md-inquiry-form');
+
+	var dwell = new El('input');
+	dwell.setAttribute('name', 'md_inquiry_dwell');
+	dwell.value = '';
+	form.appendChild(dwell);
+
+	var patternInput = new El('input');
+	patternInput.setAttribute('name', 'md_inquiry_pattern_slug');
+	patternInput.setAttribute('data-md-inquiry-pattern-input', '');
+	form.appendChild(patternInput);
+
+	var intentInput = new El('input');
+	intentInput.setAttribute('name', 'md_inquiry_quote_intent');
+	form.appendChild(intentInput);
+
+	var patternSlot = new El('div', 'md-inquiry-pattern');
+	patternSlot.setAttribute('data-md-inquiry-pattern-slot', '');
+	patternSlot.setAttribute('hidden', '');
+	var patternThumb = new El('img', 'md-inquiry-pattern__thumb');
+	patternThumb.setAttribute('data-md-inquiry-pattern-thumb', '');
+	patternThumb.setAttribute('hidden', '');
+	var patternEyebrow = new El('span', 'md-inquiry-pattern__eyebrow');
+	patternEyebrow.setAttribute('data-md-inquiry-pattern-eyebrow', '');
+	var patternTitle = new El('strong', 'md-inquiry-pattern__title');
+	patternTitle.setAttribute('data-md-inquiry-pattern-title', '');
+	patternSlot.appendChild(patternThumb);
+	patternSlot.appendChild(patternEyebrow);
+	patternSlot.appendChild(patternTitle);
+	form.appendChild(patternSlot);
+
+	var notice = new El('div', 'md-inquiry-notice');
+	form.appendChild(notice);
+
+	var nameWrap = new El('p', 'md-inquiry-field');
+	var nameInput = new El('input', 'md-inquiry-field__input');
+	nameInput.setAttribute('id', 'md-inquiry-name');
+	nameInput.setAttribute('name', 'md_inquiry_name');
+	nameWrap.appendChild(nameInput);
+	form.appendChild(nameWrap);
+
+	var emailWrap = new El('p', 'md-inquiry-field');
+	var emailInput = new El('input', 'md-inquiry-field__input');
+	emailInput.setAttribute('id', 'md-inquiry-email');
+	emailInput.setAttribute('name', 'md_inquiry_email');
+	emailWrap.appendChild(emailInput);
+	form.appendChild(emailWrap);
+
+	var msgWrap = new El('p', 'md-inquiry-field');
+	var msgInput = new El('textarea', 'md-inquiry-field__input');
+	msgInput.setAttribute('id', 'md-inquiry-message');
+	msgInput.setAttribute('name', 'md_inquiry_message');
+	msgInput.setAttribute('required', 'required');
+	msgWrap.appendChild(msgInput);
+	form.appendChild(msgWrap);
+
+	var submit = new El('button', 'md-inquiry-submit');
+	form.appendChild(submit);
+
+	var waLink = new El('a', 'md-inquiry-whatsapp');
+	form.appendChild(waLink);
+
+	appEl.appendChild(form);
+	return {
+		app: appEl,
+		form: form,
+		dwell: dwell,
+		nameInput: nameInput,
+		emailInput: emailInput,
+		msgInput: msgInput,
+		submit: submit,
+		waLink: waLink,
+		patternInput: patternInput,
+		intentInput: intentInput,
+		patternSlot: patternSlot,
+		patternThumb: patternThumb,
+		patternEyebrow: patternEyebrow,
+		patternTitle: patternTitle
+	};
+}
+
+var fakeNow = 1000000;
+var RealDate = Date;
+function FakeDate() {}
+FakeDate.now = function () {
+	return fakeNow;
+};
+
+var root = new El('html');
+var body = new El('body');
+root.appendChild(body);
+
+var inlineForm = buildApp();
+body.appendChild(inlineForm.app);
+
+var modal = new El('div');
+modal.setAttribute('id', 'md-quote-modal');
+var modalForm = buildApp();
+modal.appendChild(modalForm.app);
+body.appendChild(modal);
+
+var windowListeners = {};
+global.window = global;
+global.Date = FakeDate;
+global.addEventListener = function (type, fn) {
+	windowListeners[type] = windowListeners[type] || [];
+	windowListeners[type].push(fn);
+};
+global.document = {
+	documentElement: root,
+	querySelectorAll: function (selector) {
+		return root.querySelectorAll(selector);
+	},
+	createElement: function (tag) {
+		return new El(tag);
+	}
+};
+
+vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
+global.Date = RealDate;
+
+if (typeof global.mdInquiryTurnstileReady !== 'undefined') {
+	fail('mdInquiryTurnstileReady should not be defined');
+}
+if (inlineForm.submit.disabled !== false || modalForm.submit.disabled !== false) {
+	fail('submit buttons must remain open without Turnstile');
+}
+
+// 1. Uninteracted submit writes elapsed:0 right before submit passes.
+global.Date = FakeDate;
+inlineForm.nameInput.value = 'Jane Chan';
+inlineForm.emailInput.value = 'jane@studio.com';
+inlineForm.msgInput.value = 'Need 30 panels.';
+fakeNow += 1800;
+var prevented = false;
+inlineForm.form.emit('submit', {
+	target: inlineForm.form,
+	preventDefault: function () {
+		prevented = true;
+	}
+});
+if (prevented) {
+	fail('valid form submit was unexpectedly prevented');
+}
+if (inlineForm.dwell.value !== '1800:0') {
+	fail('uninteracted submit should write 1800:0, got: ' + inlineForm.dwell.value);
+}
+
+// 2. All five interaction events mark interacted=true and write <elapsed>:1.
+['focusin', 'input', 'change', 'keydown', 'pointerdown'].forEach(function (evType, idx) {
+	fakeNow += 200;
+	inlineForm.form.emit(evType, { target: inlineForm.nameInput });
+	var expected = String(1800 + (idx + 1) * 200) + ':1';
+	if (inlineForm.dwell.value !== expected) {
+		fail(evType + ' should write ' + expected + ', got: ' + inlineForm.dwell.value);
+	}
+});
+
+// 3. Submit after interaction refreshes dwell to final elapsed:1.
+fakeNow += 700;
+prevented = false;
+inlineForm.form.emit('submit', {
+	target: inlineForm.form,
+	preventDefault: function () {
+		prevented = true;
+	}
+});
+if (prevented) {
+	fail('valid interacted submit was unexpectedly prevented');
+}
+if (inlineForm.dwell.value !== '3500:1') {
+	fail('interacted submit should refresh dwell to 3500:1, got: ' + inlineForm.dwell.value);
+}
+
+// 4. Invalid submit blocks submission and focuses the missing control.
+modalForm.nameInput.value = '';
+modalForm.emailInput.value = 'bad-email';
+modalForm.msgInput.value = '';
+var modalPrevented = false;
+modalForm.form.emit('submit', {
+	target: modalForm.form,
+	preventDefault: function () {
+		modalPrevented = true;
+	}
+});
+if (!modalPrevented || global.lastFocused !== modalForm.nameInput) {
+	fail('invalid submit should call preventDefault and focus first invalid control');
+}
+
+// 5. Modal open-quote context switching stays isolated from inline form.
+if (!windowListeners['open-quote'] || !windowListeners['open-quote'].length) {
+	fail('inquiry.js did not register an open-quote listener on window');
+}
+windowListeners['open-quote'].forEach(function (fn) {
+	fn({
+		detail: {
+			patternCode: 'APIARY',
+			patternSlug: 'apiary',
+			patternName: 'Apiary',
+			patternThumb: 'https://metal-divider.com/apiary.webp',
+			intentLabel: 'Selected pattern'
+		}
+	});
+});
+if (modalForm.patternInput.value !== 'apiary') {
+	fail('open-quote did not update the modal pattern slug input');
+}
+if (inlineForm.patternInput.value !== '') {
+	fail('open-quote mutated the non-modal inline form');
+}
+if (modalForm.patternSlot.hasAttribute('hidden') || modalForm.patternTitle.textContent !== 'Apiary') {
+	fail('open-quote did not reveal and populate the modal pattern slot');
+}
+if (!modalForm.waLink.href || modalForm.waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0 || modalForm.waLink.href.indexOf('Apiary') === -1) {
+	fail('open-quote did not update the modal WhatsApp link href, got: ' + modalForm.waLink.href);
+}
+
+windowListeners['open-quote'].forEach(function (fn) {
+	fn({
+		detail: {
+			patternCode: '',
+			patternSlug: '',
+			patternName: '',
+			patternThumb: '',
+			quoteIntent: 'Custom size & finish quote'
+		}
+	});
+});
+if (modalForm.intentInput.value !== 'Custom size & finish quote' || modalForm.patternEyebrow.textContent !== 'Selected request') {
+	fail('open-quote with intent only did not update modal intent and eyebrow');
+}
+
+global.Date = RealDate;
+console.log('ok dwell-and-modal');
+DWELL_BEHAVIOR;
 	}
 
 	/**
@@ -594,12 +1038,6 @@ El.prototype.appendChild = function (child) {
 	this.children.push(child);
 	return child;
 };
-El.prototype.getClientRects = function () {
-	return [{ width: 100, height: 40 }];
-};
-El.prototype.getBoundingClientRect = function () {
-	return { top: 10, left: 10, width: 100, height: 40, bottom: 50, right: 110 };
-};
 El.prototype.focus = function () {
 	global.focused = this;
 };
@@ -676,7 +1114,6 @@ function buildForm(opts) {
 	var app = new El('div', 'md-inquiry-app');
 	var config = {
 		waNumber: '8613068660419',
-		turnstile: false,
 		i18n: {}
 	};
 	if (opts.cfgPattern) {
@@ -688,6 +1125,10 @@ function buildForm(opts) {
 	}
 
 	var form = new El('form', 'md-inquiry-form');
+
+	var dwellInput = new El('input');
+	dwellInput.setAttribute('name', 'md_inquiry_dwell');
+	form.appendChild(dwellInput);
 
 	var patternInput = new El('input');
 	patternInput.setAttribute('name', 'md_inquiry_pattern_slug');
@@ -772,8 +1213,6 @@ if (scenario === 'page') {
 	page = buildForm({ failed: true });
 	body.appendChild(page.app);
 } else if (scenario === 'suffixed') {
-	// A cached page can still carry the pre-fix markup and config: the title
-	// with its SEO suffix and a SKU that repeats the name.
 	modal = new El('div');
 	modal.setAttribute('id', 'md-quote-modal');
 	modalForm = buildForm({
@@ -817,22 +1256,14 @@ global.document = {
 		return new El(tag);
 	}
 };
-global.innerWidth = 800;
-global.innerHeight = 800;
-root.clientWidth = 800;
-root.clientHeight = 800;
 
 vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
 
-// The empty WhatsApp call to action still opens with a greeting. Without it
-// the prefilled chat said only "Ref: / /", which reads like a tracking link.
 var waLink = (page || modalForm).wa;
 if (!waLink.href || waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0) {
 	fail('the WhatsApp link was not built: ' + waLink.href);
 }
 if (scenario === 'suffixed') {
-	// The server config is cleaned, but a cached page or a trigger can still
-	// carry the pipe suffix; the behavior file cleans it too.
 	if (waLink.href.indexOf('Architectural') !== -1) {
 		fail('the SEO suffix reached the WhatsApp text: ' + waLink.href);
 	}
@@ -868,7 +1299,6 @@ if (scenario === 'page') {
 		fail('inquiry.js did not register an open-quote listener');
 	}
 
-	// A trigger that has a name and a slug but no code: the slug is not a SKU.
 	listeners['open-quote'].forEach(function (fn) {
 		fn({
 			detail: {
@@ -891,9 +1321,6 @@ if (scenario === 'page') {
 		fail('the WhatsApp text repeated the name as a code: ' + modalForm.wa.href);
 	}
 
-	// A slug is not the name either. Before the fix the slug was uppercased
-	// into a SKU, so a pattern whose slug is the full WooCommerce post name
-	// grew a code row longer than the pattern name it repeated.
 	listeners['open-quote'].forEach(function (fn) {
 		fn({
 			detail: {
@@ -906,13 +1333,12 @@ if (scenario === 'page') {
 		fail('the dialog did not keep the name when the slug differed: ' + modalForm.title.textContent);
 	}
 	if (modalForm.code.textContent !== '' || !modalForm.code.hasAttribute('hidden')) {
-		fail('the slug became a fake code row: ' + modalForm.code.textContent);
+		fail('the slug became a fake code row: ' + JSON.stringify(modalForm.code.attrs));
 	}
 	if (modalForm.wa.href.indexOf('APIARY-ARCHITECTURAL') !== -1) {
 		fail('the slug reached the WhatsApp text as a code: ' + modalForm.wa.href);
 	}
 
-	// A real, different code is a second fact: it stays, on its own row.
 	listeners['open-quote'].forEach(function (fn) {
 		fn({
 			detail: {
@@ -932,8 +1358,6 @@ if (scenario === 'suffixed') {
 		fail('inquiry.js did not register an open-quote listener');
 	}
 
-	// The trigger carries the production shape: the dirty title and the SKU
-	// that repeats it.
 	listeners['open-quote'].forEach(function (fn) {
 		fn({
 			detail: {
@@ -954,8 +1378,6 @@ if (scenario === 'suffixed') {
 		fail('the WhatsApp text repeated the name or kept the suffix: ' + modalForm.wa.href);
 	}
 
-	// An empty open-quote restores the server-rendered default; neither the
-	// suffix nor the duplicate code row may come back with it.
 	listeners['open-quote'].forEach(function (fn) {
 		fn({ detail: {} });
 	});
@@ -972,1126 +1394,5 @@ if (scenario === 'suffixed') {
 
 console.log('ok ' + scenario);
 INTERACTION_BEHAVIOR;
-	}
-
-	/**
-	 * Renders the form: directly with the given pattern slug, or through the
-	 * shortcode when the test says so.
-	 *
-	 * @param string                $pattern_slug The pattern to attach, or '' for the current post's.
-	 * @param array<string, string> $atts         The shortcode attributes, when the path is the shortcode.
-	 * @param Config|null           $config       The configuration, or the unconfigured default.
-	 * @param FormState|null        $state        The form state, or a fresh one.
-	 * @return string
-	 */
-	private function render( string $pattern_slug, array $atts, ?Config $config = null, ?FormState $state = null ): string {
-		$config = $config ?? new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => '',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => '',
-			)
-		);
-		$state  = $state ?? new FormState();
-		$form   = new Form( $config, new Pattern(), $state );
-
-		if ( array() !== $atts ) {
-			WP_Mock::userFunction( 'shortcode_atts' )->once()->andReturnUsing(
-				static function ( array $defaults, array $given ): array {
-					return \array_merge( $defaults, $given );
-				}
-			);
-			return $form->render_shortcode( $atts );
-		}
-		return $form->render( $pattern_slug, '', '', '' );
-	}
-	/**
-	 * The node program that fails unless each form owns its Turnstile widget.
-	 *
-	 * @return string
-	 */
-	private function turnstile_behavior_program(): string {
-		return <<<'TURNSTILE_BEHAVIOR'
-'use strict';
-
-var fs = require('fs');
-var vm = require('vm');
-
-var jsPath = process.argv[2];
-if (!jsPath) {
-	console.error('missing inquiry.js path');
-	process.exit(2);
-}
-
-function fail(message) {
-	console.error('FAIL: ' + message);
-	process.exit(1);
-}
-
-function El(tag) {
-	this.tag = tag;
-	this.attrs = {};
-	this.children = [];
-	this.parentElement = null;
-	this.textContent = '';
-	this.value = '';
-	this.checked = false;
-	this.required = false;
-	this.id = '';
-	this.disabled = false;
-	this.rect = null;
-	var classes = [];
-	this.classList = {
-		add: function (name) {
-			if (classes.indexOf(name) === -1) {
-				classes.push(name);
-			}
-		},
-		remove: function (name) {
-			var at = classes.indexOf(name);
-			if (at !== -1) {
-				classes.splice(at, 1);
-			}
-		},
-		contains: function (name) {
-			return classes.indexOf(name) !== -1;
-		}
-	};
-}
-El.prototype.getAttribute = function (name) {
-	return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
-};
-El.prototype.setAttribute = function (name, value) {
-	this.attrs[name] = String(value);
-	if (name === 'id') {
-		this.id = String(value);
-	}
-};
-El.prototype.removeAttribute = function (name) {
-	delete this.attrs[name];
-};
-El.prototype.hasAttribute = function (name) {
-	return Object.prototype.hasOwnProperty.call(this.attrs, name);
-};
-El.prototype.addEventListener = function () {};
-El.prototype.appendChild = function (child) {
-	child.parentElement = this;
-	this.children.push(child);
-	return child;
-};
-El.prototype.getClientRects = function () {
-	return this.rect ? [this.rect] : [];
-};
-El.prototype.getBoundingClientRect = function () {
-	return this.rect || { top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 };
-};
-El.prototype.focus = function () {};
-El.prototype.closest = function (selector) {
-	var node = this;
-	while (node) {
-		if (matches(node, selector)) {
-			return node;
-		}
-		node = node.parentElement;
-	}
-	return null;
-};
-El.prototype.querySelector = function (selector) {
-	var found = this.querySelectorAll(selector);
-	return found.length ? found[0] : null;
-};
-El.prototype.querySelectorAll = function (selector) {
-	var out = [];
-	walk(this, function (node) {
-		if (node !== this && matches(node, selector)) {
-			out.push(node);
-		}
-	}.bind(this));
-	return out;
-};
-
-function walk(node, fn) {
-	fn(node);
-	node.children.forEach(function (child) {
-		walk(child, fn);
-	});
-}
-
-function matches(node, selector) {
-	if (!node || !node.attrs) {
-		return false;
-	}
-	if (selector.indexOf(',') !== -1) {
-		return selector.split(',').some(function (part) {
-			return matches(node, part.trim());
-		});
-	}
-	if (selector.charAt(0) === '#') {
-		return node.id === selector.slice(1) || node.attrs.id === selector.slice(1);
-	}
-	if (selector.charAt(0) === '.') {
-		var className = node.attrs.class || '';
-		return (' ' + className + ' ').indexOf(' ' + selector.slice(1) + ' ') !== -1;
-	}
-	var nameMatch = selector.match(/^\[name="([^"]+)"\]$/);
-	if (nameMatch) {
-		return node.attrs.name === nameMatch[1];
-	}
-	var idPrefix = selector.match(/^\[id\^="([^"]+)"\]$/);
-	if (idPrefix) {
-		return typeof node.attrs.id === 'string' && node.attrs.id.indexOf(idPrefix[1]) === 0;
-	}
-	var bareAttr = selector.match(/^\[([a-z0-9_-]+)\]$/i);
-	if (bareAttr) {
-		return Object.prototype.hasOwnProperty.call(node.attrs, bareAttr[1]);
-	}
-	return false;
-}
-
-function el(tag, className) {
-	var node = new El(tag);
-	if (className) {
-		node.setAttribute('class', className);
-	}
-	return node;
-}
-
-var root = el('html');
-var body = el('body');
-root.appendChild(body);
-
-function app(sitekey) {
-	var appEl = el('div', 'md-inquiry-app');
-	appEl.setAttribute('data-md-inquiry', JSON.stringify({
-		turnstile: true,
-		waNumber: '8613068660419',
-		i18n: {
-			turnstileExpired: 'expired-for-this-form',
-			turnstileError: 'error-for-this-form'
-		}
-	}));
-	var form = el('form', 'md-inquiry-form');
-	var patternInput = el('input');
-	patternInput.setAttribute('name', 'md_inquiry_pattern_slug');
-	patternInput.setAttribute('data-md-inquiry-pattern-input', '');
-	var intentInput = el('input');
-	intentInput.setAttribute('name', 'md_inquiry_quote_intent');
-	var patternSlot = el('div', 'md-inquiry-pattern');
-	patternSlot.setAttribute('data-md-inquiry-pattern-slot', '');
-	patternSlot.setAttribute('hidden', '');
-	var patternThumb = el('img', 'md-inquiry-pattern__thumb');
-	patternThumb.setAttribute('data-md-inquiry-pattern-thumb', '');
-	patternThumb.setAttribute('hidden', '');
-	var patternEyebrow = el('span', 'md-inquiry-pattern__eyebrow');
-	patternEyebrow.setAttribute('data-md-inquiry-pattern-eyebrow', '');
-	var patternTitle = el('strong', 'md-inquiry-pattern__title');
-	patternTitle.setAttribute('data-md-inquiry-pattern-title', '');
-	patternSlot.appendChild(patternThumb);
-	patternSlot.appendChild(patternEyebrow);
-	patternSlot.appendChild(patternTitle);
-	var waLink = el('a', 'md-inquiry-whatsapp');
-	var submit = el('button', 'md-inquiry-submit');
-	submit.disabled = true;
-	var status = el('p', 'md-inquiry-turnstile-status');
-	status.setAttribute('hidden', '');
-	var slot = el('div', 'md-inquiry-turnstile');
-	slot.setAttribute('data-sitekey', sitekey);
-	slot.setAttribute('data-appearance', 'interaction-only');
-	slot.setAttribute('data-theme', 'auto');
-	slot.setAttribute('data-retry', 'auto');
-	form.appendChild(patternInput);
-	form.appendChild(intentInput);
-	form.appendChild(patternSlot);
-	form.appendChild(submit);
-	form.appendChild(waLink);
-	form.appendChild(status);
-	form.appendChild(slot);
-	appEl.appendChild(form);
-	return {
-		app: appEl,
-		form: form,
-		submit: submit,
-		status: status,
-		slot: slot,
-		waLink: waLink,
-		patternInput: patternInput,
-		intentInput: intentInput,
-		patternSlot: patternSlot,
-		patternThumb: patternThumb,
-		patternEyebrow: patternEyebrow,
-		patternTitle: patternTitle
-	};
-}
-
-var visible = app('visible-key');
-// The page slot is empty, and inquiry.css collapses an empty slot to
-// display:none: no box, no intersection. It must still render when the API
-// is ready; the old gate waited for a box this state never has.
-visible.slot.rect = null;
-body.appendChild(visible.app);
-
-var modal = el('div');
-modal.setAttribute('id', 'md-quote-modal');
-modal.setAttribute('x-cloak', '');
-var hidden = app('hidden-key');
-hidden.slot.rect = { top: 120, left: 16, width: 280, height: 65, bottom: 185, right: 296 };
-modal.appendChild(hidden.app);
-body.appendChild(modal);
-
-var renders = [];
-var resets = [];
-var nextId = 0;
-var ios = [];
-var mos = [];
-
-function IntersectionObserver(callback) {
-	this.callback = callback;
-	this.el = null;
-	this.dead = false;
-	ios.push(this);
-}
-IntersectionObserver.prototype.observe = function (element) {
-	this.el = element;
-};
-IntersectionObserver.prototype.disconnect = function () {
-	this.dead = true;
-};
-
-function MutationObserver(callback) {
-	this.callback = callback;
-	this.dead = false;
-	mos.push(this);
-}
-MutationObserver.prototype.observe = function () {};
-MutationObserver.prototype.disconnect = function () {
-	this.dead = true;
-};
-
-function liveIOs(element) {
-	return ios.filter(function (io) {
-		return !io.dead && io.el === element;
-	});
-}
-
-function fireIO(element, intersecting) {
-	liveIOs(element).forEach(function (io) {
-		io.callback([{ target: element, isIntersecting: intersecting }]);
-	});
-}
-
-function fireMutations() {
-	mos.slice().forEach(function (mo) {
-		if (!mo.dead) {
-			mo.callback([]);
-		}
-	});
-}
-
-var windowListeners = {};
-global.window = global;
-global.addEventListener = function (type, fn) {
-	windowListeners[type] = windowListeners[type] || [];
-	windowListeners[type].push(fn);
-};
-global.document = {
-	documentElement: root,
-	querySelectorAll: function (selector) {
-		return root.querySelectorAll(selector);
-	},
-	createElement: function (tag) {
-		return el(tag);
-	}
-};
-global.IntersectionObserver = IntersectionObserver;
-global.MutationObserver = MutationObserver;
-global.innerWidth = 800;
-global.innerHeight = 800;
-root.clientWidth = 800;
-root.clientHeight = 800;
-global.turnstile = {
-	render: function (element, options) {
-		nextId += 1;
-		var id = 'widget-' + nextId;
-		renders.push({
-			id: id,
-			element: element,
-			options: options,
-			mounting: element.classList.contains('md-inquiry-turnstile--mounting')
-		});
-		// Cloudflare attaches its iframe inside the container; the behavior
-		// file's mount class must be gone once that child exists.
-		element.appendChild(el('iframe'));
-		return id;
-	},
-	reset: function () {
-		resets.push(Array.prototype.slice.call(arguments));
-	}
-};
-
-vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
-
-if (typeof global.mdInquiryTurnstileReady !== 'function') {
-	fail('mdInquiryTurnstileReady was not defined; api.js onload has nothing to call');
-}
-global.mdInquiryTurnstileReady();
-
-if (typeof global.mdInquiryTurnstileCallback === 'function' || typeof global.mdInquiryTurnstileError === 'function') {
-	fail('page-level Turnstile callbacks are still installed');
-}
-
-if (renders.length !== 1 || renders[0].element !== visible.slot) {
-	fail('a laid-out page form should render on ready, and a cloaked dialog slot should not; got ' + renders.length);
-}
-if (renders[0].options.sitekey !== 'visible-key' || renders[0].options.appearance !== 'interaction-only') {
-	fail('explicit render did not receive this form\'s sitekey and appearance');
-}
-if (!renders[0].mounting) {
-	fail('the collapsed :empty slot was not given a visible mount surface before turnstile.render');
-}
-if (renders[0].element.classList.contains('md-inquiry-turnstile--mounting')) {
-	fail('the mount class outlived the iframe it existed for');
-}
-
-renders[0].options.callback('token-a');
-if (visible.submit.disabled !== false || hidden.submit.disabled !== true) {
-	fail('a pass on one form enabled or left the other form\'s submit');
-}
-
-fireIO(hidden.slot, true);
-if (renders.length !== 1) {
-	fail('an intersecting cloaked slot was rendered before the dialog was open');
-}
-
-hidden.slot.rect = null;
-fireIO(hidden.slot, true);
-if (renders.length !== 1) {
-	fail('a zero-size slot was rendered');
-}
-
-hidden.slot.rect = { top: 120, left: 16, width: 280, height: 65, bottom: 185, right: 296 };
-fireIO(hidden.slot, false);
-modal.removeAttribute('x-cloak');
-fireMutations();
-if (renders.length !== 1) {
-	fail('a laid-out dialog slot rendered before it entered the viewport');
-}
-
-fireIO(hidden.slot, true);
-if (renders.length !== 2 || renders[1].element !== hidden.slot) {
-	fail('the dialog slot should render once it has layout and intersects the viewport; got ' + renders.length);
-}
-
-renders[1].options.callback('token-b');
-if (hidden.submit.disabled !== false || visible.submit.disabled !== false) {
-	fail('the dialog pass changed the page form\'s submit');
-}
-
-var resetsBefore = resets.length;
-renders[0].options['expired-callback']();
-if (visible.submit.disabled !== true || hidden.submit.disabled !== false) {
-	fail('expiry locked a form that did not expire');
-}
-if (resets.length !== resetsBefore + 1 || resets[resets.length - 1].length !== 1 || resets[resets.length - 1][0] !== renders[0].id) {
-	fail('expiry must reset only that form\'s widget id, got ' + JSON.stringify(resets));
-}
-
-renders[0].options.callback('token-a-again');
-renders[1].options['error-callback']('110200');
-if (hidden.submit.disabled !== true || visible.submit.disabled !== false) {
-	fail('one form\'s error locked the other form');
-}
-if (hidden.status.textContent !== 'error-for-this-form') {
-	fail('the error status was not written on the form that failed');
-}
-if (resets.length !== resetsBefore + 1) {
-	fail('an error reset a widget; only expiry and timeout should');
-}
-
-renders[1].options['timeout-callback']();
-if (resets[resets.length - 1][0] !== renders[1].id || visible.submit.disabled !== false) {
-	fail('timeout reset the wrong widget or locked the other form');
-}
-
-resets.forEach(function (args) {
-	if (args.length !== 1) {
-		fail('turnstile.reset was called without a widget id: ' + JSON.stringify(resets));
-	}
-});
-
-if (!windowListeners['open-quote'] || !windowListeners['open-quote'].length) {
-	fail('inquiry.js did not register an open-quote listener on window');
-}
-windowListeners['open-quote'].forEach(function (fn) {
-	fn({
-		detail: {
-			patternCode: 'APIARY',
-			patternSlug: 'apiary',
-			patternName: 'Apiary',
-			patternThumb: 'https://metal-divider.com/apiary.webp',
-			intentLabel: 'Selected pattern'
-		}
-	});
-});
-if (hidden.patternInput.value !== 'apiary') {
-	fail('open-quote did not update the modal pattern slug input');
-}
-if (visible.patternInput.value !== '') {
-	fail('open-quote mutated the non-modal inline form');
-}
-if (hidden.patternSlot.hasAttribute('hidden')) {
-	fail('open-quote did not unhide the modal pattern slot');
-}
-if (hidden.patternTitle.textContent !== 'Apiary') {
-	fail('open-quote did not set the modal pattern title, got: ' + hidden.patternTitle.textContent);
-}
-if (hidden.patternThumb.getAttribute('src') !== 'https://metal-divider.com/apiary.webp' || hidden.patternThumb.hasAttribute('hidden')) {
-	fail('open-quote did not update and unhide the modal pattern thumbnail');
-}
-if (!hidden.waLink.href || hidden.waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0 || hidden.waLink.href.indexOf('Apiary') === -1 || hidden.waLink.href.indexOf('APIARY') !== -1) {
-	fail('open-quote did not update the modal WhatsApp link href, got: ' + hidden.waLink.href);
-}
-
-windowListeners['open-quote'].forEach(function (fn) {
-	fn({
-		detail: {
-			patternCode: '',
-			patternSlug: '',
-			patternName: '',
-			patternThumb: '',
-			quoteIntent: 'Custom size & finish quote'
-		}
-	});
-});
-if (hidden.intentInput.value !== 'Custom size & finish quote') {
-	fail('open-quote did not populate md_inquiry_quote_intent, got: ' + hidden.intentInput.value);
-}
-if (hidden.patternEyebrow.textContent !== 'Selected request') {
-	fail('open-quote with intent only did not set eyebrow to Selected request, got: ' + hidden.patternEyebrow.textContent);
-}
-if (hidden.patternTitle.textContent !== 'Custom size & finish quote') {
-	fail('open-quote with intent only did not set title to rawIntent, got: ' + hidden.patternTitle.textContent);
-}
-
-console.log('ok renders=' + renders.length + ' resets=' + JSON.stringify(resets));
-TURNSTILE_BEHAVIOR;
-	}
-	/**
-	 * Two forms on one page must not share an element id.
-	 *
-	 * The production home page carries two (the closing card and the footer's
-	 * quote dialog) and, before this guard, both nonce fields were
-	 * `id="md_inquiry_nonce"` — 91 ids on the page with exactly one duplicated.
-	 * Duplicate ids are invalid HTML, and getElementById plus any `for=` label
-	 * resolve to whichever form rendered first, so the second form's nonce
-	 * became unreachable to anything that addresses it by id.
-	 *
-	 * The mock in setUp omits the id attribute entirely, so this test supplies
-	 * its own wp_nonce_field that emits the id WordPress really emits.
-	 */
-	public function test_two_forms_on_a_page_do_not_share_an_element_id(): void {
-		$first  = $this->render( '', array() );
-		$second = $this->render( '', array() );
-
-		$ids = static function ( string $html ): array {
-			preg_match_all( '/\bid="([^"]+)"/', $html, $matches );
-			return $matches[1];
-		};
-
-		$first_ids  = $ids( $first );
-		$second_ids = $ids( $second );
-
-		// The render counter is static and is not reset between tests, so this
-		// does not assert which suffix a given call gets — only that the two
-		// calls differ, which is the property that matters.
-		$this->assertNotSame( $first_ids, $second_ids, 'two renders produce different ids' );
-		$this->assertNotEmpty(
-			array_filter( $first_ids, static fn ( string $id ): bool => 0 === strpos( $id, 'md_inquiry_nonce' ) ),
-			'the nonce field carries an id at all'
-		);
-		$this->assertNotEmpty(
-			array_filter( $second_ids, static fn ( string $id ): bool => 0 === strpos( $id, 'md_inquiry_nonce' ) ),
-			'the second form\'s nonce field carries an id too'
-		);
-
-		$shared = array_intersect( $first_ids, $second_ids );
-		$this->assertSame(
-			array(),
-			array_values( $shared ),
-			'two forms on one page share element ids: ' . implode( ', ', $shared )
-		);
-	}
-
-	/**
-	 * On a WooCommerce product archive (`/patterns/` or `/pattern-category/*`),
-	 * `get_post()` still holds the last product from the archive loop when the
-	 * footer's `#md-quote-modal` renders. `Pattern::from_current_post()` and
-	 * `Form::current_page_slug()` must check `$GLOBALS['wp_query']` so the
-	 * archive dialog renders unpatterned with `patterns` as the source page.
-	 */
-	public function test_archive_query_does_not_leak_last_loop_product_into_footer_form(): void {
-		$loop_product = new \WP_Post(
-			(object) array(
-				'ID'        => 99,
-				'post_type' => 'product',
-				'post_name' => 'canyon-road-architectural-metal-screen-pattern',
-			)
-		);
-		WP_Mock::userFunction( 'get_post' )->andReturn( $loop_product );
-
-		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test double for the main archive query.
-		$GLOBALS['wp_query'] = new class() {
-			/**
-			 * Whether the main query is for a single post.
-			 *
-			 * @param string $post_types Optional post type.
-			 * @return bool
-			 */
-			public function is_singular( string $post_types = '' ): bool {
-				unset( $post_types );
-				return false;
-			}
-
-			/**
-			 * Whether the main query is a post-type archive.
-			 *
-			 * @param string $post_types Optional post type.
-			 * @return bool
-			 */
-			public function is_post_type_archive( string $post_types = '' ): bool {
-				return 'product' === $post_types;
-			}
-		};
-
-		try {
-			$html = $this->render( '', array() );
-		} finally {
-			unset( $GLOBALS['wp_query'] );
-		}
-
-		$this->assertStringContainsString( 'name="md_inquiry_pattern_slug" value=""', $html );
-		$this->assertStringContainsString( 'name="md_inquiry_source_page" value="patterns"', $html );
-		$this->assertStringNotContainsString( 'canyon-road-architectural-metal-screen-pattern', $html );
-	}
-
-	/**
-	 * Non-English forms localize eyebrows, submit/WhatsApp buttons, prefilled
-	 * WhatsApp links, and behavior config (`selectedPattern`, `selectedRequest`,
-	 * `waPatternQuoteFmt`, `intentLabels`) deterministically via Translations.
-	 */
-	public function test_non_english_form_localizes_eyebrows_whatsapp_and_quote_intents(): void {
-		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'zh-hans' );
-
-		$html = $this->render( '', array() );
-
-		$this->assertStringContainsString( '>已选图案</span>', $html );
-		$this->assertStringContainsString( '>发送询盘</button>', $html );
-		$this->assertStringContainsString( '>改用 WhatsApp 咨询</a>', $html );
-		$this->assertStringNotContainsString( '>Selected pattern</span>', $html );
-		$this->assertStringContainsString(
-			\rawurlencode( '您好 Metal Divider，我想咨询定制不锈钢金属屏风项目报价。' ),
-			$html
-		);
-
-		\preg_match( '/data-md-inquiry="(.*?)"><div class="md-inquiry">/', $html, $matches );
-		$this->assertNotEmpty( $matches[1] ?? '' );
-		$cfg = \json_decode( \html_entity_decode( $matches[1], \ENT_QUOTES ), true );
-		$this->assertIsArray( $cfg );
-		$this->assertSame( '已选图案', $cfg['i18n']['selectedPattern'] ?? '' );
-		$this->assertSame( '已选需求', $cfg['i18n']['selectedRequest'] ?? '' );
-		$this->assertSame( '您好 Metal Divider，我想咨询 %s 图案的定制报价。', $cfg['i18n']['waPatternQuoteFmt'] ?? '' );
-		$this->assertSame( '申领 304 / 316 不锈钢实物表面样板', $cfg['i18n']['intentLabels']['Request Physical SS 304/316 Finish Samples'] ?? '' );
-	}
-
-	/**
-	 * Configured Turnstile forms emit localized fallback data-* attributes on
-	 * `.md-inquiry-turnstile-status` with zero inline styles or scripts.
-	 */
-	public function test_turnstile_fallback_data_attributes_are_localized_without_inline_assets(): void {
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'the-sitekey',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => 'the-secret',
-			)
-		);
-
-		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'zh-hans' );
-		$zh_html = $this->render( '', array(), $config );
-		$this->assertStringContainsString( 'data-turnstile-fallback="安全验证加载受阻。请点击下方重试，或直接通过 WhatsApp（+86 13068660419）或邮件（info@metal-divider.com）发送询盘。"', $zh_html );
-		$this->assertStringContainsString( 'data-turnstile-retry="重试安全验证"', $zh_html );
-		$this->assertStringContainsString( 'data-turnstile-retrying="正在重新加载安全验证..."', $zh_html );
-		$this->assertStringContainsString( 'data-turnstile-email-label="发送邮件至 info@metal-divider.com"', $zh_html );
-		$this->assertStringContainsString( 'data-turnstile-email="info@metal-divider.com"', $zh_html );
-		$this->assertStringContainsString( '我们将在 1 个工作日内回复。', $zh_html );
-		$this->assertStringNotContainsString( ' style=', $zh_html );
-		$this->assertStringNotContainsString( '<script', $zh_html );
-
-		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'ar' );
-		$ar_html = $this->render( '', array(), $config );
-		$this->assertStringContainsString( "data-turnstile-fallback=\"تعذر تحميل التحقق الأمني. أعد المحاولة أدناه، أو أرسل استفسارك مباشرة عبر واتساب (\u{200E}+86 13068660419) أو البريد الإلكتروني (info@metal-divider.com).\"", $ar_html );
-		$this->assertStringContainsString( 'data-turnstile-retry="إعادة محاولة التحقق"', $ar_html );
-		$this->assertStringContainsString( 'نرد خلال يوم عمل واحد.', $ar_html );
-		$this->assertStringNotContainsString( ' style=', $ar_html );
-		$this->assertStringNotContainsString( '<script', $ar_html );
-	}
-
-	/**
-	 * Blocked or stalled Turnstile loads never deadlock the inquiry form:
-	 * script error events and the 8,000 ms watchdog reveal localized fallback
-	 * guidance built with pure DOM APIs (retry button + mailto link) and
-	 * highlight the live context-filled WhatsApp button, while clicking Retry
-	 * replaces the failed script, restarts the 8,000 ms watchdog, and recovers
-	 * cleanly once Cloudflare loads.
-	 */
-	public function test_turnstile_watchdog_and_script_error_fallback_with_retry(): void {
-		$js = dirname( __DIR__, 3 ) . '/assets/inquiry.js';
-		$this->assertFileExists( $js );
-
-		$source = (string) file_get_contents( $js );
-		$this->assertStringNotContainsString( 'innerHTML', $source, 'fallback UI must use pure DOM APIs, never innerHTML' );
-		$this->assertStringNotContainsString( 'insertAdjacentHTML', $source, 'fallback UI must use pure DOM APIs, never insertAdjacentHTML' );
-
-		foreach ( array( 'script-error', 'watchdog-timeout', 'unrendered-widget' ) as $scenario ) {
-			$descriptors = array(
-				0 => array( 'pipe', 'r' ),
-				1 => array( 'pipe', 'w' ),
-				2 => array( 'pipe', 'w' ),
-			);
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- inquiry.js only runs in a browser; node executes the watchdog and retry branches.
-			$process = proc_open( array( 'node', '-', $js, $scenario ), $descriptors, $pipes );
-			$this->assertIsResource( $process );
-
-			fwrite( $pipes[0], $this->turnstile_watchdog_program() );
-			fclose( $pipes[0] );
-			$stdout = stream_get_contents( $pipes[1] );
-			$stderr = stream_get_contents( $pipes[2] );
-			fclose( $pipes[1] );
-			fclose( $pipes[2] );
-			$code = proc_close( $process );
-
-			$this->assertSame( 0, $code, $scenario . ': ' . $stderr . $stdout );
-			$this->assertStringContainsString( 'ok ' . $scenario, (string) $stdout );
-		}
-	}
-
-	/**
-	 * The node program verifying Turnstile script error handling, the 8,000 ms
-	 * watchdog timer, DOM-only fallback rendering, WhatsApp highlighting, and
-	 * script re-injection on retry.
-	 *
-	 * @return string
-	 */
-	private function turnstile_watchdog_program(): string {
-		return <<<'TURNSTILE_WATCHDOG'
-'use strict';
-
-var fs = require('fs');
-var vm = require('vm');
-
-var jsPath = process.argv[2];
-var scenario = process.argv[3] || 'script-error';
-if (!jsPath) {
-	console.error('missing inquiry.js path');
-	process.exit(2);
-}
-
-function fail(message) {
-	console.error('FAIL: ' + message);
-	process.exit(1);
-}
-
-function El(tag, className) {
-	this.tag = String(tag || '').toLowerCase();
-	this.attrs = {};
-	this.children = [];
-	this.parentElement = null;
-	this.parentNode = null;
-	this.textContent = '';
-	this.value = '';
-	this.id = '';
-	this.disabled = false;
-	this.href = '';
-	this.defer = false;
-	this.rect = { top: 10, left: 10, width: 280, height: 65, bottom: 75, right: 290 };
-	this.listeners = {};
-	var self = this;
-	var classes = [];
-	if (className) {
-		this.attrs.class = className;
-		className.split(/\s+/).forEach(function (c) {
-			if (c && classes.indexOf(c) === -1) {
-				classes.push(c);
-			}
-		});
-	}
-	this.classList = {
-		add: function (name) {
-			if (classes.indexOf(name) === -1) {
-				classes.push(name);
-				self.attrs.class = classes.join(' ');
-			}
-		},
-		remove: function (name) {
-			var at = classes.indexOf(name);
-			if (at !== -1) {
-				classes.splice(at, 1);
-				self.attrs.class = classes.join(' ');
-			}
-		},
-		contains: function (name) {
-			return classes.indexOf(name) !== -1;
-		}
-	};
-}
-Object.defineProperty(El.prototype, 'firstChild', {
-	get: function () {
-		return this.children.length ? this.children[0] : null;
-	}
-});
-El.prototype.getAttribute = function (name) {
-	return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
-};
-El.prototype.setAttribute = function (name, value) {
-	this.attrs[name] = String(value);
-	if (name === 'id') {
-		this.id = String(value);
-	}
-	if (name === 'href') {
-		this.href = String(value);
-	}
-	if (name === 'class') {
-		var self = this;
-		String(value).split(/\s+/).forEach(function (c) {
-			if (c) {
-				self.classList.add(c);
-			}
-		});
-	}
-};
-El.prototype.removeAttribute = function (name) {
-	delete this.attrs[name];
-};
-El.prototype.hasAttribute = function (name) {
-	return Object.prototype.hasOwnProperty.call(this.attrs, name);
-};
-El.prototype.addEventListener = function (type, fn) {
-	this.listeners[type] = this.listeners[type] || [];
-	this.listeners[type].push(fn);
-};
-El.prototype.emit = function (type) {
-	(this.listeners[type] || []).slice().forEach(function (fn) {
-		fn({ target: this });
-	}.bind(this));
-};
-El.prototype.appendChild = function (child) {
-	child.parentElement = this;
-	child.parentNode = this;
-	this.children.push(child);
-	return child;
-};
-El.prototype.removeChild = function (child) {
-	var idx = this.children.indexOf(child);
-	if (idx !== -1) {
-		this.children.splice(idx, 1);
-		child.parentElement = null;
-		child.parentNode = null;
-	}
-	return child;
-};
-El.prototype.remove = function () {
-	if (this.parentNode) {
-		this.parentNode.removeChild(this);
-	}
-};
-El.prototype.getClientRects = function () {
-	return this.rect ? [this.rect] : [];
-};
-El.prototype.getBoundingClientRect = function () {
-	return this.rect || { top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 };
-};
-El.prototype.closest = function (selector) {
-	var node = this;
-	while (node) {
-		if (matches(node, selector)) {
-			return node;
-		}
-		node = node.parentElement;
-	}
-	return null;
-};
-El.prototype.querySelector = function (selector) {
-	var found = this.querySelectorAll(selector);
-	return found.length ? found[0] : null;
-};
-El.prototype.querySelectorAll = function (selector) {
-	var out = [];
-	walk(this, function (node) {
-		if (node !== this && matches(node, selector)) {
-			out.push(node);
-		}
-	}.bind(this));
-	return out;
-};
-
-function walk(node, fn) {
-	fn(node);
-	(node.children || []).forEach(function (child) {
-		walk(child, fn);
-	});
-}
-
-function matches(node, selector) {
-	if (!node || !node.attrs) {
-		return false;
-	}
-	if (selector.indexOf(',') !== -1) {
-		return selector.split(',').some(function (part) {
-			return matches(node, part.trim());
-		});
-	}
-	var tagContains = selector.match(/^([a-z0-9]+)\[([a-z0-9_-]+)\*="([^"]*)"\]$/i);
-	if (tagContains) {
-		var attrVal = node.getAttribute(tagContains[2]);
-		return node.tag === tagContains[1].toLowerCase()
-			&& typeof attrVal === 'string'
-			&& attrVal.indexOf(tagContains[3]) !== -1;
-	}
-	if (selector.charAt(0) === '#') {
-		return node.id === selector.slice(1) || node.attrs.id === selector.slice(1);
-	}
-	if (selector.charAt(0) === '.') {
-		var className = node.attrs.class || '';
-		return (' ' + className + ' ').indexOf(' ' + selector.slice(1) + ' ') !== -1;
-	}
-	var nameMatch = selector.match(/^\[name="([^"]+)"\]$/);
-	if (nameMatch) {
-		return node.attrs.name === nameMatch[1];
-	}
-	var idPrefix = selector.match(/^\[id\^="([^"]+)"\]$/);
-	if (idPrefix) {
-		return typeof node.attrs.id === 'string' && node.attrs.id.indexOf(idPrefix[1]) === 0;
-	}
-	var bareAttr = selector.match(/^\[([a-z0-9_-]+)\]$/i);
-	if (bareAttr) {
-		return Object.prototype.hasOwnProperty.call(node.attrs, bareAttr[1]);
-	}
-	return false;
-}
-
-var root = new El('html');
-var head = new El('head');
-var body = new El('body');
-root.appendChild(head);
-root.appendChild(body);
-
-var initialScript = new El('script');
-initialScript.setAttribute('id', 'md-inquiry-turnstile-js');
-initialScript.setAttribute('src', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady');
-head.appendChild(initialScript);
-
-var appEl = new El('div', 'md-inquiry-app');
-appEl.setAttribute('data-md-inquiry', JSON.stringify({
-	turnstile: true,
-	waNumber: '8613068660419',
-	pattern: { name: 'Apiary', code: 'APIARY' },
-	i18n: {}
-}));
-var form = new El('form', 'md-inquiry-form');
-
-var pageSrc = new El('input');
-pageSrc.setAttribute('name', 'md_inquiry_source_page');
-pageSrc.value = 'pattern-pdp';
-var modSrc = new El('input');
-modSrc.setAttribute('name', 'md_inquiry_source_module');
-modSrc.value = 'hero';
-var btnSrc = new El('input');
-btnSrc.setAttribute('name', 'md_inquiry_source_button');
-btnSrc.value = 'request_quote';
-form.appendChild(pageSrc);
-form.appendChild(modSrc);
-form.appendChild(btnSrc);
-
-var nameInput = new El('input');
-nameInput.setAttribute('id', 'md-inquiry-name');
-nameInput.setAttribute('name', 'md_inquiry_name');
-nameInput.value = 'Chester';
-form.appendChild(nameInput);
-
-var submit = new El('button', 'md-inquiry-submit');
-submit.disabled = true;
-form.appendChild(submit);
-
-var waLink = new El('a', 'md-inquiry-whatsapp');
-form.appendChild(waLink);
-
-var statusEl = new El('p', 'md-inquiry-turnstile-status');
-statusEl.setAttribute('role', 'status');
-statusEl.setAttribute('hidden', '');
-statusEl.setAttribute('data-turnstile-fallback', '安全验证加载受阻。请点击下方重试，或直接通过 WhatsApp（+86 13068660419）或邮件（info@metal-divider.com）发送询盘。');
-statusEl.setAttribute('data-turnstile-retry', '重试安全验证');
-statusEl.setAttribute('data-turnstile-retrying', '正在重新加载安全验证...');
-statusEl.setAttribute('data-turnstile-email-label', '发送邮件至 info@metal-divider.com');
-statusEl.setAttribute('data-turnstile-email', 'info@metal-divider.com');
-statusEl.setAttribute('data-turnstile-script-src', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady');
-form.appendChild(statusEl);
-
-var slot = new El('div', 'md-inquiry-turnstile');
-slot.setAttribute('data-sitekey', 'sitekey-watchdog');
-slot.setAttribute('data-language', 'zh-cn');
-form.appendChild(slot);
-
-appEl.appendChild(form);
-body.appendChild(appEl);
-
-var timers = [];
-var nextTimerId = 1;
-global.window = global;
-global.setTimeout = function (fn, ms) {
-	var id = nextTimerId++;
-	timers.push({ id: id, fn: fn, ms: ms, cleared: false });
-	return id;
-};
-global.clearTimeout = function (id) {
-	timers.forEach(function (t) {
-		if (t.id === id) {
-			t.cleared = true;
-		}
-	});
-};
-global.document = {
-	documentElement: root,
-	head: head,
-	body: body,
-	querySelectorAll: function (selector) {
-		return root.querySelectorAll(selector);
-	},
-	createElement: function (tag) {
-		return new El(tag);
-	},
-	createTextNode: function (text) {
-		var node = new El('#text');
-		node.textContent = String(text);
-		return node;
-	}
-};
-global.innerWidth = 1024;
-global.innerHeight = 800;
-
-if (scenario === 'unrendered-widget') {
-	global.turnstile = {
-		render: function () {
-			return null;
-		}
-	};
-}
-
-vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
-
-function assertFallbackVisible(label) {
-	if (statusEl.hasAttribute('hidden')) {
-		fail(label + ': status element stayed hidden');
-	}
-	if (!statusEl.classList.contains('md-inquiry-turnstile-status--fallback')) {
-		fail(label + ': missing fallback status class');
-	}
-	var msg = statusEl.querySelector('.md-inquiry-turnstile-status__message');
-	if (!msg || msg.textContent.indexOf('+86 13068660419') === -1 || msg.textContent.indexOf('info@metal-divider.com') === -1) {
-		fail(label + ': fallback message missing localized guidance');
-	}
-	var retryBtn = statusEl.querySelector('.md-inquiry-turnstile-retry');
-	if (!retryBtn || retryBtn.textContent !== '重试安全验证' || retryBtn.getAttribute('type') !== 'button') {
-		fail(label + ': retry button missing or malformed');
-	}
-	var mailLink = statusEl.querySelector('.md-inquiry-turnstile-email');
-	if (!mailLink || mailLink.getAttribute('href') !== 'mailto:info@metal-divider.com' || mailLink.textContent !== '发送邮件至 info@metal-divider.com') {
-		fail(label + ': mailto link missing or malformed');
-	}
-	if (!waLink.classList.contains('md-inquiry-whatsapp--highlighted') || waLink.getAttribute('data-md-inquiry-fallback-highlight') !== '1') {
-		fail(label + ': WhatsApp button was not highlighted');
-	}
-	if (!waLink.href || waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0 || waLink.href.indexOf('Chester') === -1 || waLink.href.indexOf('Apiary') === -1) {
-		fail(label + ': highlighted WhatsApp button lost live context: ' + waLink.href);
-	}
-	if (submit.disabled !== true) {
-		fail(label + ': submit must stay locked while Turnstile is unverified');
-	}
-	return retryBtn;
-}
-
-var activeWatchdogs = timers.filter(function (t) { return !t.cleared; });
-if (activeWatchdogs.length !== 1 || activeWatchdogs[0].ms !== 8000) {
-	fail(scenario + ': expected one 8000ms watchdog timer, got ' + JSON.stringify(activeWatchdogs));
-}
-
-if (scenario === 'script-error') {
-	initialScript.emit('error');
-	var retryBtn = assertFallbackVisible('script-error');
-	if (!activeWatchdogs[0].cleared) {
-		fail('script-error: watchdog timer was not cleared after script error fired');
-	}
-
-	// Clicking Retry removes old failed script, injects a fresh Turnstile script, and restarts the 8000ms watchdog.
-	retryBtn.emit('click');
-	var scriptsAfterRetry = root.querySelectorAll('script[src*="challenges.cloudflare.com/turnstile"]');
-	if (scriptsAfterRetry.length !== 1 || scriptsAfterRetry[0] === initialScript) {
-		fail('retry: old Turnstile script was not replaced with a fresh script node');
-	}
-	if (scriptsAfterRetry[0].getAttribute('src') !== 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady') {
-		fail('retry: fresh script src mismatch: ' + scriptsAfterRetry[0].getAttribute('src'));
-	}
-	if (statusEl.textContent !== '正在重新加载安全验证...') {
-		fail('retry: retrying status text not displayed, got: ' + statusEl.textContent);
-	}
-	var retryWatchdogs = timers.filter(function (t) { return !t.cleared; });
-	if (retryWatchdogs.length !== 1 || retryWatchdogs[0].ms !== 8000) {
-		fail('retry: expected a restarted 8000ms watchdog timer, got ' + JSON.stringify(retryWatchdogs));
-	}
-
-	// If the retried script errors too, its newly bound error listener immediately restores fallback UI.
-	scriptsAfterRetry[0].emit('error');
-	var secondRetryBtn = assertFallbackVisible('retry-script-error');
-	if (!retryWatchdogs[0].cleared) {
-		fail('retry-script-error: restarted watchdog timer was not cleared on second error');
-	}
-	secondRetryBtn.emit('click');
-	var secondRetryWatchdogs = timers.filter(function (t) { return !t.cleared; });
-	if (secondRetryWatchdogs.length !== 1 || secondRetryWatchdogs[0].ms !== 8000) {
-		fail('second-retry: expected a fresh 8000ms watchdog timer, got ' + JSON.stringify(secondRetryWatchdogs));
-	}
-
-	// Simulate fresh script loading cleanly and completing Turnstile callback.
-	var capturedOpts = null;
-	global.turnstile = {
-		render: function (containerEl, opts) {
-			capturedOpts = opts;
-			containerEl.appendChild(new El('iframe'));
-			return 'widget-recovered';
-		}
-	};
-	global.mdInquiryTurnstileReady();
-	if (!secondRetryWatchdogs[0].cleared) {
-		fail('recovery: watchdog timer was not cleared after widget rendered');
-	}
-	if (!capturedOpts || typeof capturedOpts.callback !== 'function') {
-		fail('recovery: Turnstile did not render after retry');
-	}
-	if (!statusEl.hasAttribute('hidden')) {
-		fail('recovery: retrying status did not hide after widget rendered');
-	}
-	capturedOpts.callback('recovered-token');
-	if (submit.disabled !== false) {
-		fail('recovery: submit did not unlock after Turnstile callback');
-	}
-	if (waLink.classList.contains('md-inquiry-whatsapp--highlighted') || waLink.hasAttribute('data-md-inquiry-fallback-highlight')) {
-		fail('recovery: WhatsApp fallback highlight was not cleared');
-	}
-} else if (scenario === 'watchdog-timeout') {
-	activeWatchdogs[0].fn();
-	assertFallbackVisible('watchdog-timeout');
-} else if (scenario === 'unrendered-widget') {
-	activeWatchdogs[0].fn();
-	assertFallbackVisible('unrendered-widget');
-}
-
-console.log('ok ' + scenario);
-TURNSTILE_WATCHDOG;
 	}
 }

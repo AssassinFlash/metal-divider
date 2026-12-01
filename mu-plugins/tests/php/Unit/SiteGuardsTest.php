@@ -29,9 +29,9 @@ final class SiteGuardsTest extends TestCase {
 
 	/**
 	 * The five header lines, exactly: every header value is pinned here, and
-	 * the CSP with it — Turnstile's scripts, frames and connections, the
-	 * same-origin frame the chat card needs, no CookieYes host, the inline
-	 * styles, no unsafe-eval, the closed
+	 * the CSP with it — no challenges.cloudflare.com Turnstile host, the
+	 * same-origin frame the chat card needs, analytics allowlist, no CookieYes
+	 * host, the inline styles, no unsafe-eval, the closed
 	 * object/base/form/frame-ancestors — so a whitelist change is a test change.
 	 */
 	public function test_the_header_lines_are_the_sites_policy(): void {
@@ -41,18 +41,18 @@ final class SiteGuardsTest extends TestCase {
 				'X-Frame-Options: SAMEORIGIN',
 				'X-Content-Type-Options: nosniff',
 				'Referrer-Policy: strict-origin-when-cross-origin',
-				"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+				"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
 			),
 			md_site_guards_header_lines()
 		);
 	}
 
 	/**
-	 * Turnstile keeps its three sources, and that is the only external
-	 * loosening: no CookieYes host, scripts stay free of unsafe-inline and
-	 * unsafe-eval, and unsafe-inline remains the style-src exception.
+	 * Cloudflare Turnstile hosts are completely absent from CSP while
+	 * same-origin `/chat/` framing stays allowed and script-src remains free of
+	 * unsafe-inline and unsafe-eval.
 	 */
-	public function test_turnstile_connect_does_not_loosen_scripts(): void {
+	public function test_csp_removes_turnstile_and_keeps_strict_script_policy(): void {
 		$csp        = '';
 		$directives = array();
 		foreach ( md_site_guards_header_lines() as $line ) {
@@ -74,9 +74,11 @@ final class SiteGuardsTest extends TestCase {
 		}
 
 		self::assertStringNotContainsString( 'cookieyes', strtolower( $csp ) );
+		self::assertStringNotContainsString( 'challenges.cloudflare.com', strtolower( $csp ) );
 		foreach ( array( 'script-src', 'frame-src', 'connect-src' ) as $directive ) {
-			self::assertContains( 'https://challenges.cloudflare.com', $directives[ $directive ], $directive );
+			self::assertNotContains( 'https://challenges.cloudflare.com', $directives[ $directive ], $directive );
 		}
+		self::assertSame( array( "'self'" ), $directives['frame-src'] );
 		self::assertContains( "'unsafe-inline'", $directives['style-src'] );
 		foreach ( $directives as $name => $tokens ) {
 			self::assertNotContains( "'unsafe-eval'", $tokens, $name );

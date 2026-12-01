@@ -83,11 +83,24 @@ final class SeoCommandTest extends TestCase {
 			false
 		);
 
+		$deleted_transients = array();
+		WP_Mock::userFunction( 'delete_transient' )->andReturnUsing(
+			static function ( string $key ) use ( &$deleted_transients ): bool {
+				$deleted_transients[] = $key;
+				return true;
+			}
+		);
+
 		ob_start();
 		( new SeoCommand() )->seo( array(), array() );
 		$output = (string) ob_get_clean();
 
 		$this->assertStringStartsWith( "wp-cli log: titles: written\nwp-cli log: sitemap: written\n", $output );
+		$this->assertStringContainsString( 'wp-cli log: schema md-schema-product: retired', $output );
+		$this->assertStringContainsString( 'wp-cli log: indexnow:', $output );
+		$this->assertStringContainsString( 'wp-cli log: llms.txt cache: invalidated (llms.txt + llms-full.txt)', $output );
+		$this->assertContains( \MetalDivider\Site\Seo\LlmsTxt::TRANSIENT_KEY, $deleted_transients );
+		$this->assertContains( \MetalDivider\Site\Seo\LlmsTxt::FULL_TRANSIENT_KEY, $deleted_transients );
 		$this->assertStringEndsWith( "wp-cli success: SEO configuration installed.\n", $output );
 	}
 
@@ -145,10 +158,11 @@ final class SeoCommandTest extends TestCase {
 				if ( ! $installed || ! array_key_exists( $path, $metas['posts'] ) ) {
 					return null;
 				}
-				$post             = new WP_Post( new \stdClass() );
-				$post->ID         = $metas['posts'][ $path ]['id'];
-				$post->post_type  = $metas['posts'][ $path ]['type'];
-				$post->post_title = $metas['posts'][ $path ]['title'];
+				$post              = new WP_Post( new \stdClass() );
+				$post->ID          = $metas['posts'][ $path ]['id'];
+				$post->post_type   = $metas['posts'][ $path ]['type'];
+				$post->post_title  = $metas['posts'][ $path ]['title'];
+				$post->post_status = $metas['posts'][ $path ]['status'] ?? 'publish';
 				return $post;
 			}
 		);
@@ -188,7 +202,7 @@ final class SeoCommandTest extends TestCase {
 	 * builders against the real faqs template).
 	 *
 	 * @param string $faqs_ld The FAQPage payload built from the real template.
-	 * @return array{posts: array<string, array{id: int<1, max>, type: non-empty-string, title: string}>, meta: array<int, array<string, mixed>>, redirects: array<string, int<1, max>>}
+	 * @return array{posts: array<string, array{id: int<1, max>, type: non-empty-string, title: string, status?: non-empty-string}>, meta: array<int, array<string, mixed>>, redirects: array<string, int<1, max>>}
 	 */
 	private function target_metas( string $faqs_ld ): array {
 		$inquiry       = 101;
@@ -308,9 +322,10 @@ final class SeoCommandTest extends TestCase {
 				'title' => 'Stainless steel screens',
 			),
 			'md-schema-product'                 => array(
-				'id'    => $s_product,
-				'type'  => 'seopress_schemas',
-				'title' => 'Product — pattern pages',
+				'id'     => $s_product,
+				'type'   => 'seopress_schemas',
+				'title'  => 'Product — pattern pages',
+				'status' => 'draft',
 			),
 			'md-schema-faq'                     => array(
 				'id'    => $s_faq,

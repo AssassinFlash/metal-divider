@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers ::md_legacy_urls_is_under
  * @covers ::md_legacy_urls_rest
+ * @covers ::md_legacy_urls_lowercase_target
  * @covers ::md_legacy_urls_target
  * @covers ::md_legacy_urls_localize_series_target
  * @covers ::md_legacy_urls_url
@@ -542,5 +543,99 @@ final class LegacyUrlsTest extends TestCase {
 	public function test_the_live_series_lookup_reads_the_product_category(): void {
 		self::assertTrue( md_legacy_urls_series_exists( 'pattern-organic' ) );
 		self::assertFalse( md_legacy_urls_series_exists( 'arabesque-patterns' ), 'a deleted old-site collection is not a series here' );
+	}
+
+	/**
+	 * Mixed-case and uppercase content paths normalize to lowercase with a
+	 * trailing slash in a single 301 hop while preserving percent-encoded
+	 * octets (`%XX`) and query strings.
+	 *
+	 * @dataProvider uppercase_paths
+	 *
+	 * @param string $path     The uppercase request path.
+	 * @param string $expected The normalized lowercase destination.
+	 */
+	public function test_uppercase_paths_normalize_to_lowercase_in_one_hop( string $path, string $expected ): void {
+		self::assertSame( $expected, md_legacy_urls_target( $path ) );
+	}
+
+	/**
+	 * Uppercase public paths that must normalize to lowercase.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function uppercase_paths(): array {
+		return array(
+			'Patterns with slash'      => array( '/Patterns/', '/patterns/' ),
+			'Patterns without slash'   => array( '/Patterns', '/patterns/' ),
+			'localized path uppercase' => array( '/de/Patterns/', '/de/patterns/' ),
+			'localized prefix upper'   => array( '/DE/patterns/', '/de/patterns/' ),
+			'localized prefix bare'    => array( '/DE', '/de/' ),
+			'series slug uppercase'    => array( '/Pattern-Category/Pattern-Geometric/', '/pattern-category/pattern-geometric/' ),
+			'series slug no slash'     => array( '/Pattern-Category/Pattern-Geometric', '/pattern-category/pattern-geometric/' ),
+			'percent octet preserved'  => array( '/zh/Pattern-Category/%E5%87%A0%E4%BD%95/', '/zh/pattern-category/%E5%87%A0%E4%BD%95/' ),
+			'percent octet plus slash' => array( '/zh/Pattern-Category/%E5%87%A0%E4%BD%95', '/zh/pattern-category/%E5%87%A0%E4%BD%95/' ),
+		);
+	}
+
+	/**
+	 * Uppercase query-bearing paths preserve the query string untouched.
+	 */
+	public function test_uppercase_paths_keep_the_query_string(): void {
+		self::assertSame(
+			'/patterns/?pattern_search=Lattice',
+			md_legacy_urls_url( '/Patterns/?pattern_search=Lattice' )
+		);
+		self::assertSame(
+			'/de/patterns/?sort_by=Name',
+			md_legacy_urls_url( '/DE/Patterns?sort_by=Name' )
+		);
+	}
+
+	/**
+	 * Already-lowercase paths, percent-only uppercase hex octets, excluded
+	 * system/blog bases, and static/protocol files must never case-redirect.
+	 *
+	 * @dataProvider case_excluded_paths
+	 *
+	 * @param string $path The path that must return empty string.
+	 */
+	public function test_case_normalization_skips_lowercase_percent_encoded_and_excluded_paths( string $path ): void {
+		self::assertSame( '', md_legacy_urls_target( $path ) );
+	}
+
+	/**
+	 * Paths that must not trigger case normalization.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function case_excluded_paths(): array {
+		return array(
+			'lowercase catalogue'      => array( '/patterns/' ),
+			'lowercase blog'           => array( '/blog/' ),
+			'uppercase blog'           => array( '/Blog/' ),
+			'uppercase blog post'      => array( '/blog/My-Post/' ),
+			'localized uppercase blog' => array( '/de/blog/My-Post/' ),
+			'zh percent-encoded slug'  => array( '/zh/pattern-category/%E5%87%A0%E4%BD%95/' ),
+			'ar percent-encoded slug'  => array( '/ar/pattern-category/%D8%B9%D8%B1%D8%A8%D9%8A/' ),
+			'llms.txt'                 => array( '/llms.txt' ),
+			'uppercase txt file'       => array( '/LLMS.TXT' ),
+			'uppercase xml sitemap'    => array( '/Sitemaps.XML' ),
+			'wp-admin uppercase'       => array( '/WP-Admin/' ),
+			'wp-content upload image'  => array( '/wp-content/uploads/2026/Hero-Image.JPG' ),
+			'wp-includes script'       => array( '/wp-includes/js/App.JS' ),
+			'wp-json uppercase'        => array( '/wp-json/MD/v1/Chat' ),
+			'chat uppercase'           => array( '/chat/Session-ABC' ),
+			'xmlrpc.php uppercase'     => array( '/XMLRPC.php' ),
+			'wp-login.php uppercase'   => array( '/WP-Login.php' ),
+			'static webp'              => array( '/assets/Photo.WEBP' ),
+			'static png'               => array( '/assets/Photo.PNG' ),
+			'static jpeg'              => array( '/assets/Photo.JPEG' ),
+			'static svg'               => array( '/assets/Logo.SVG' ),
+			'static css'               => array( '/assets/Main.CSS' ),
+			'static woff2'             => array( '/assets/Font.WOFF2' ),
+			'static pdf'               => array( '/assets/Spec-Sheet.PDF' ),
+			'static mp4'               => array( '/assets/Demo.MP4' ),
+		);
 	}
 }

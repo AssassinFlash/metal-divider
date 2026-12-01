@@ -15,27 +15,16 @@ use MetalDivider\Inquiry\Mail\Queue;
 /**
  * Receives the form's POST — which goes to the page the form sits on, the
  * CSP's form-action 'self' honored by the plainest means — and walks it
- * through the chain: rate limit, nonce, honeypot, validation, Turnstile,
- * the record, the queue, the 303.
+ * through the stateless five-layer anti-spam chain: rate limit, dual honeypot,
+ * same-origin header guard, 48-hour sliding HMAC stamp, human dwell &
+ * interaction proof, outbound link filter, field validation, record storage,
+ * outbound mail queue, and the 303 redirect.
  *
- * The order is the spec's (spec 07 §7, branch research/spec-inquiry-chain):
- * nothing is stored and nothing is sent until every gate has passed, and a
- * failure anywhere returns the page to the customer with their values still
- * in it — a failed submission never costs the typed words. The one gate with
- * a regime switch is Turnstile: configured, it must pass (fail-closed);
- * unconfigured, the inquiry proceeds and the record carries the mark instead.
+ * Nothing is stored and nothing is sent until every gate has passed. When a
+ * human-recoverable check fails (rate limit, expired stamp, validation,
+ * storage) the page re-renders uncached with the visitor's typed values intact.
  */
 final class Submission {
-
-	/**
-	 * The form's action value.
-	 */
-	public const ACTION = 'md_inquiry_submit';
-
-	/**
-	 * The nonce's field name.
-	 */
-	public const NONCE_FIELD = 'md_inquiry_nonce';
 
 	/**
 	 * The field validator.
@@ -43,13 +32,6 @@ final class Submission {
 	 * @var Validator
 	 */
 	private Validator $validator;
-
-	/**
-	 * The Turnstile verifier.
-	 *
-	 * @var Turnstile
-	 */
-	private Turnstile $turnstile;
 
 	/**
 	 * The pattern resolver.
@@ -83,15 +65,13 @@ final class Submission {
 	 * Sets up the handler.
 	 *
 	 * @param Validator $validator The field validator.
-	 * @param Turnstile $turnstile The Turnstile verifier.
 	 * @param Pattern   $pattern   The pattern resolver.
 	 * @param Queue     $queue     The outbound queue.
 	 * @param Emails    $emails    The mail composer.
 	 * @param FormState $state     The failed submission's state.
 	 */
-	public function __construct( Validator $validator, Turnstile $turnstile, Pattern $pattern, Queue $queue, Emails $emails, FormState $state ) {
+	public function __construct( Validator $validator, Pattern $pattern, Queue $queue, Emails $emails, FormState $state ) {
 		$this->validator = $validator;
-		$this->turnstile = $turnstile;
 		$this->pattern   = $pattern;
 		$this->queue     = $queue;
 		$this->emails    = $emails;
@@ -113,7 +93,7 @@ final class Submission {
 		if ( 'POST' !== $method ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification -- reading only the routing marker; the nonce is verified the moment the submission is one.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing marker only; stateless anti-spam gates run immediately in process().
 		$action = isset( $_POST['md_inquiry_action'] ) && \is_string( $_POST['md_inquiry_action'] ) ? \sanitize_key( \wp_unslash( $_POST['md_inquiry_action'] ) ) : '';
 		if ( 'submit' !== $action ) {
 			return;
@@ -125,22 +105,48 @@ final class Submission {
 	 * The chain itself.
 	 */
 	private function process(): void {
+		$this->mark_nocache();
+
 		$values = $this->raw_values();
 
+		// Layer 1: same-IP sliding window rate limit.
 		$ip = Request::ip();
 		if ( ! RateLimiter::allow( $ip ) ) {
 			$this->state->fail( $values, array(), 'rate_limited' );
 			return;
 		}
 
-		$nonce = isset( $_POST[ self::NONCE_FIELD ] ) && \is_string( $_POST[ self::NONCE_FIELD ] ) ? \sanitize_text_field( \wp_unslash( $_POST[ self::NONCE_FIELD ] ) ) : '';
-		if ( false === \wp_verify_nonce( $nonce, self::ACTION ) ) {
+		// Layer 2: dual honeypot traps (`website` and `md_hp_fax`).
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- stateless anti-spam gate replacing anonymous WP nonces for CDN cache compatibility.
+		if ( AntiSpam::honeypot_triggered( $_POST ) ) {
+			$this->state->fail( array(), array(), 'spam' );
+			return;
+		}
+
+		// Layer 3: same-origin header guard (`Origin` with `Referer` fallback).
+		if ( ! AntiSpam::is_same_origin() ) {
+			$this->state->fail( array(), array(), 'spam' );
+			return;
+		}
+
+		// Layer 4a: 48-hour sliding hour-bucket HMAC stamp (preserves visitor input on expiry).
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified immediately via sliding HMAC stamp below.
+		$stamp = isset( $_POST[ AntiSpam::STAMP_FIELD ] ) && \is_string( $_POST[ AntiSpam::STAMP_FIELD ] ) ? \sanitize_text_field( \wp_unslash( $_POST[ AntiSpam::STAMP_FIELD ] ) ) : '';
+		if ( ! AntiSpam::verify_stamp( $stamp ) ) {
 			$this->state->fail( $values, array(), 'nonce' );
 			return;
 		}
 
-		$honeypot = isset( $_POST['website'] ) && \is_string( $_POST['website'] ) ? \sanitize_text_field( \wp_unslash( $_POST['website'] ) ) : '';
-		if ( '' !== $honeypot ) {
+		// Layer 4b: human dwell time (>= 1500 ms) and genuine interaction proof (`:1`).
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- stateless dwell-time anti-spam gate.
+		$dwell = isset( $_POST[ AntiSpam::DWELL_FIELD ] ) && \is_string( $_POST[ AntiSpam::DWELL_FIELD ] ) ? \sanitize_text_field( \wp_unslash( $_POST[ AntiSpam::DWELL_FIELD ] ) ) : '';
+		if ( ! AntiSpam::verify_dwell( $dwell ) ) {
+			$this->state->fail( array(), array(), 'spam' );
+			return;
+		}
+
+		// Layer 5: B2B outbound link spam filter (>= 3 http/https URLs).
+		if ( AntiSpam::is_link_spam( $values['message'] ) ) {
 			$this->state->fail( array(), array(), 'spam' );
 			return;
 		}
@@ -152,18 +158,8 @@ final class Submission {
 			return;
 		}
 
-		if ( $this->turnstile->is_configured() ) {
-			$token = isset( $_POST['cf-turnstile-response'] ) && \is_string( $_POST['cf-turnstile-response'] ) ? \sanitize_text_field( \wp_unslash( $_POST['cf-turnstile-response'] ) ) : '';
-			if ( ! $this->turnstile->verify( $token, $ip ) ) {
-				$this->state->fail( $values, array(), 'turnstile' );
-				return;
-			}
-			$verification = 'verified';
-		} else {
-			$verification = 'not_configured';
-		}
-
-		$record = $checked['values'];
+		$verification = 'verified';
+		$record       = $checked['values'];
 		if ( '' === $record['locale'] ) {
 			$record['locale'] = Locale::current();
 		}
@@ -179,6 +175,22 @@ final class Submission {
 
 		\wp_safe_redirect( ThankYou::url( (int) $post_id ), 303 );
 		exit;
+	}
+
+	/**
+	 * Marks the current POST response uncacheable across page caches and CDNs so
+	 * a re-rendered form with validation feedback or visitor values is never cached.
+	 */
+	private function mark_nocache(): void {
+		if ( ! \defined( 'DONOTCACHEPAGE' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- standard WordPress cache-exclusion constant.
+			\define( 'DONOTCACHEPAGE', true );
+		}
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- LiteSpeed Cache public action.
+		\do_action( 'litespeed_control_set_nocache', 'md-inquiry-post' );
+		if ( ! \headers_sent() ) {
+			\header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
+		}
 	}
 
 	/**

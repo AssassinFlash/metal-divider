@@ -95,6 +95,74 @@ const MD_LEGACY_URLS_ALIASES = array(
 );
 
 /**
+ * Path bases excluded from uppercase-to-lowercase canonical redirects.
+ *
+ * WordPress core endpoints, static upload/theme assets, the chat endpoint, and
+ * the untouched `/blog` space are never case-redirected.
+ */
+const MD_LEGACY_URLS_CASE_EXCLUDED_BASES = array(
+	'/wp-admin',
+	'/wp-content',
+	'/wp-includes',
+	'/wp-json',
+	'/chat',
+	'/xmlrpc.php',
+	'/wp-login.php',
+	'/blog',
+);
+
+/**
+ * Normalizes non-percent-encoded ASCII uppercase letters in a path to lowercase
+ * with a canonical trailing slash, returning `''` when no redirect applies.
+ *
+ * Percent-encoded octets (`%XX`) preserve their hexadecimal casing so CJK/RTL
+ * slugs such as `/zh/pattern-category/%E5%87%A0%E4%BD%95/` never redirect.
+ *
+ * @param string $path The normalized request path starting with `/`.
+ * @return string The lowercase destination path with a trailing slash, or `''`.
+ */
+function md_legacy_urls_lowercase_target( string $path ): string {
+	$trimmed = rtrim( $path, '/' );
+	if ( '' === $trimmed ) {
+		return '';
+	}
+
+	if ( 1 === preg_match( '/\.(?:xml|txt|php|js|css|webp|png|jpg|jpeg|svg|woff2|pdf|mp4)$/i', $trimmed ) ) {
+		return '';
+	}
+
+	$normalized = (string) preg_replace_callback(
+		'/%[0-9A-Fa-f]{2}|[A-Z]+/',
+		static function ( array $matches ): string {
+			if ( '%' === $matches[0][0] ) {
+				return $matches[0];
+			}
+			return strtolower( $matches[0] );
+		},
+		$path
+	);
+
+	if ( $normalized === $path ) {
+		return '';
+	}
+
+	$candidates = array( $normalized );
+	if ( preg_match( '#^/(?:zh|es|pt-br|de|fr|ar|id|vi)(?:/(.*))?$#', $normalized, $matches ) ) {
+		$candidates[] = isset( $matches[1] ) && '' !== $matches[1] ? '/' . $matches[1] : '/';
+	}
+
+	foreach ( $candidates as $candidate ) {
+		foreach ( MD_LEGACY_URLS_CASE_EXCLUDED_BASES as $excluded_base ) {
+			if ( md_legacy_urls_is_under( $candidate, $excluded_base ) ) {
+				return '';
+			}
+		}
+	}
+
+	return trailingslashit( $normalized );
+}
+
+/**
  * Whether the path sits at the base or below it.
  *
  * A prefix test alone would claim `/shopkeeper` and `/collections-x`, which
@@ -203,7 +271,7 @@ function md_legacy_urls_target( string $path, ?callable $series = null, ?callabl
 	}
 
 	if ( ! md_legacy_urls_is_under( $subpath, MD_LEGACY_URLS_OLD_SERIES_BASE ) ) {
-		return '';
+		return md_legacy_urls_lowercase_target( $path );
 	}
 
 	$rest  = md_legacy_urls_rest( $subpath, MD_LEGACY_URLS_OLD_SERIES_BASE );

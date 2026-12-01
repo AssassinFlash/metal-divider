@@ -142,8 +142,8 @@ final class InquirySmokeTest extends TestCase {
 		self::assertGreaterThan( 0, $page_id );
 		$page_url = \trim( self::wp( array( 'post', 'url', (string) $page_id ) ) );
 
-		// The form renders: the pattern row, the hidden plumbing, the
-		// unconfigured regime's open submit.
+		// The form renders: the pattern row, stateless anti-spam fields, and
+		// an always-open submit button (no Turnstile, no anonymous wp_nonce).
 		$html = self::fetch( $page_url, 'GET' );
 		self::assertSame( 200, $html['status'] );
 		foreach ( array(
@@ -152,30 +152,38 @@ final class InquirySmokeTest extends TestCase {
 			'class="md-inquiry-pattern__code">APIARY-SMOKE<',
 			'name="md_inquiry_pattern_slug" value="apiary-smoke"',
 			'name="md_inquiry_source_module" value="hero"',
-			'name="md_inquiry_nonce"',
+			'name="md_inquiry_stamp"',
+			'name="md_inquiry_dwell"',
 			'name="website"',
+			'name="md_hp_fax"',
 			'class="md-inquiry-submit"',
 			'https://wa.me/8613068660419?text=',
 		) as $needle ) {
 			self::assertStringContainsString( $needle, $html['body'], $needle );
 		}
 		self::assertStringNotContainsString( ' style=', $html['body'], 'zero inline styles, on a real page' );
-		self::assertStringNotContainsString( 'cf-turnstile', $html['body'], 'no keys configured locally: no widget, the marked regime' );
+		self::assertStringNotContainsString( 'md_inquiry_nonce', $html['body'], 'anonymous wp_nonce_field is gone for CDN cache compatibility' );
+		self::assertStringNotContainsString( 'cf-turnstile', $html['body'], 'Turnstile is completely removed' );
+		self::assertStringNotContainsString( 'md-inquiry-turnstile', $html['body'], 'Turnstile slot is completely removed' );
+		self::assertDoesNotMatchRegularExpression( '/class="md-inquiry-submit"[^>]*\sdisabled/', $html['body'], 'submit starts enabled' );
 
 		// The submission.
-		$nonce = '';
-		if ( 1 === \preg_match( '/name="md_inquiry_nonce" value="([0-9a-f]+)"/', $html['body'], $match ) ) {
-			$nonce = $match[1];
+		$stamp = '';
+		if ( 1 === \preg_match( '/name="md_inquiry_stamp"[^>]*value="(\d+\.[0-9a-f]{64})"/', $html['body'], $match ) ) {
+			$stamp = $match[1];
 		}
-		self::assertNotSame( '', $nonce );
+		self::assertNotSame( '', $stamp, 'the rendered form carries a valid sliding HMAC stamp' );
+		$origin = self::origin_of( $page_url );
 		$answer = self::fetch(
 			$page_url,
 			'POST',
 			\http_build_query(
 				array(
 					'md_inquiry_action'        => 'submit',
-					'md_inquiry_nonce'         => $nonce,
+					'md_inquiry_stamp'         => $stamp,
+					'md_inquiry_dwell'         => '2500:1',
 					'website'                  => '',
+					'md_hp_fax'                => '',
 					'md_inquiry_name'          => 'Jane Chan',
 					'md_inquiry_email'         => 'jane@studio.example',
 					'md_inquiry_company'       => 'Chan Design Studio',
@@ -192,7 +200,8 @@ final class InquirySmokeTest extends TestCase {
 					'md_inquiry_locale'        => 'en',
 				)
 			),
-			'application/x-www-form-urlencoded'
+			'application/x-www-form-urlencoded',
+			array( 'Origin: ' . $origin )
 		);
 		self::assertSame( 303, $answer['status'], 'the submission ends in a 303, not a page' );
 		self::assertMatchesRegularExpression( '#/inquiry/thank-you/\?md_inquiry=\d+&key=[0-9a-f]{10,}#', $answer['headers']['location'] ?? '', 'the redirect carries the id and its keyed hash' );
@@ -207,7 +216,7 @@ final class InquirySmokeTest extends TestCase {
 		self::assertSame( 'Apiary', $meta( 'pattern_name' ), 'the snapshot, rebuilt server-side' );
 		self::assertSame( 'APIARY-SMOKE', $meta( 'pattern_code' ), 'the code from the product\'s SKU' );
 		self::assertSame( 'hero', $meta( 'source_module' ) );
-		self::assertSame( 'not_configured', $meta( 'turnstile_status' ), 'the unconfigured regime marks the record' );
+		self::assertSame( 'verified', $meta( 'turnstile_status' ), 'native five-layer anti-spam marks the record verified' );
 		$new_ids = \array_values( \array_filter( \explode( "\n", \trim( self::wp( array( 'post', 'list', '--post_type=md_inquiry', '--post_status=md_new', '--field=ID', '--posts_per_page=10' ) ) ) ) ) );
 		self::assertSame( array( (string) $record_id ), $new_ids, 'the record starts in the New workflow status' );
 		$ip = $meta( 'ip_address' );
@@ -279,17 +288,20 @@ final class InquirySmokeTest extends TestCase {
 		self::assertGreaterThan( 0, $page_id );
 		$page_url = \trim( self::wp( array( 'post', 'url', (string) $page_id ) ) );
 		$html     = self::fetch( $page_url, 'GET' );
-		$nonce    = '';
-		if ( 1 === \preg_match( '/name="md_inquiry_nonce" value="([0-9a-f]+)"/', $html['body'], $match ) ) {
-			$nonce = $match[1];
+		$stamp    = '';
+		if ( 1 === \preg_match( '/name="md_inquiry_stamp"[^>]*value="(\d+\.[0-9a-f]{64})"/', $html['body'], $match ) ) {
+			$stamp = $match[1];
 		}
-		self::assertNotSame( '', $nonce );
+		self::assertNotSame( '', $stamp );
+		$origin = self::origin_of( $page_url );
 
 		$fields = static fn( string $name ): string => \http_build_query(
 			array(
 				'md_inquiry_action'  => 'submit',
-				'md_inquiry_nonce'   => $nonce,
+				'md_inquiry_stamp'   => $stamp,
+				'md_inquiry_dwell'   => '2500:1',
 				'website'            => '',
+				'md_hp_fax'          => '',
 				'md_inquiry_name'    => $name,
 				'md_inquiry_email'   => 'jane@studio.example',
 				'md_inquiry_message' => 'Quantity: 40 panels.',
@@ -298,14 +310,26 @@ final class InquirySmokeTest extends TestCase {
 
 		$redirects = 0;
 		for ( $i = 1; $i <= 5; ++$i ) {
-			$answer = self::fetch( $page_url, 'POST', $fields( 'Fit ' . $i ), 'application/x-www-form-urlencoded' );
+			$answer = self::fetch(
+				$page_url,
+				'POST',
+				$fields( 'Fit ' . $i ),
+				'application/x-www-form-urlencoded',
+				array( 'Origin: ' . $origin )
+			);
 			if ( 303 === $answer['status'] ) {
 				++$redirects;
 			}
 		}
 		self::assertSame( 5, $redirects, 'five fit' );
 
-		$sixth = self::fetch( $page_url, 'POST', $fields( 'The Sixth' ), 'application/x-www-form-urlencoded' );
+		$sixth = self::fetch(
+			$page_url,
+			'POST',
+			$fields( 'The Sixth' ),
+			'application/x-www-form-urlencoded',
+			array( 'Origin: ' . $origin )
+		);
 		self::assertSame( 200, $sixth['status'], 'the sixth is answered by the page again, not a redirect' );
 		self::assertStringContainsString( 'sending inquiries too quickly', $sixth['body'], 'the rate limit notice, in the reviewed wording' );
 		self::assertStringContainsString( 'value="The Sixth"', $sixth['body'], 'the typed values survive the refusal' );
@@ -366,25 +390,44 @@ final class InquirySmokeTest extends TestCase {
 	}
 
 	/**
+	 * Extracts the `scheme://host[:port]` origin from a URL.
+	 *
+	 * @param string $url Absolute HTTP(S) URL.
+	 * @return string
+	 */
+	private static function origin_of( string $url ): string {
+		$parts  = \parse_url( $url );
+		$scheme = \is_array( $parts ) && isset( $parts['scheme'] ) ? (string) $parts['scheme'] : 'http';
+		$host   = \is_array( $parts ) && isset( $parts['host'] ) ? (string) $parts['host'] : '127.0.0.1';
+		$port   = \is_array( $parts ) && isset( $parts['port'] ) ? ':' . (string) $parts['port'] : '';
+		return $scheme . '://' . $host . $port;
+	}
+
+	/**
 	 * One request: its status, its headers lower-cased, and its body. The
 	 * context refuses redirects, so a 303 is seen as itself.
 	 *
-	 * @param string $url         The address to ask.
-	 * @param string $method      The HTTP method.
-	 * @param string $body        The request body, if any.
-	 * @param string $content_type The body's content type.
+	 * @param string            $url           The address to ask.
+	 * @param string            $method        The HTTP method.
+	 * @param string            $body          The request body, if any.
+	 * @param string            $content_type  The body's content type.
+	 * @param array<int,string> $extra_headers Additional HTTP header lines.
 	 * @return array{status: int, headers: array<string, string>, body: string}
 	 */
-	private static function fetch( string $url, string $method = 'GET', string $body = '', string $content_type = 'text/xml' ): array {
-		$http = array(
+	private static function fetch( string $url, string $method = 'GET', string $body = '', string $content_type = 'text/xml', array $extra_headers = array() ): array {
+		$http    = array(
 			'method'          => $method,
 			'ignore_errors'   => true,
 			'follow_location' => 0,
 			'timeout'         => 15,
 		);
+		$headers = $extra_headers;
 		if ( '' !== $body ) {
-			$http['header']  = "Content-Type: {$content_type}\r\n";
+			$headers[]       = "Content-Type: {$content_type}";
 			$http['content'] = $body;
+		}
+		if ( array() !== $headers ) {
+			$http['header'] = \implode( "\r\n", $headers ) . "\r\n";
 		}
 		$http_response_header = array();
 		$stream               = (string) \file_get_contents( $url, false, \stream_context_create( array( 'http' => $http ) ) );

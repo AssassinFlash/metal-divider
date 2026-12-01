@@ -51,8 +51,8 @@ final class PresentCommandTest extends TestCase {
 		);
 		WP_Mock::userFunction( 'wp_get_custom_css' )->andReturn( '' );
 		WP_Mock::passthruFunction( 'wp_slash' );
-		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '{}' );
-		WP_Mock::userFunction( 'update_option' )->zeroOrMoreTimes()->andReturn( true );
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '{}' )->byDefault();
+		WP_Mock::userFunction( 'update_option' )->zeroOrMoreTimes()->andReturn( true )->byDefault();
 		WP_Mock::userFunction( 'wp_json_encode' )->zeroOrMoreTimes()->andReturnUsing( static fn( $value ) => json_encode( $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
 	}
 
@@ -137,6 +137,62 @@ final class PresentCommandTest extends TestCase {
 		$this->assertStringNotContainsString( 'error', strtolower( $second ) );
 		$this->assertFileDoesNotExist( $entry . '.bak', 'the second run backs nothing up' );
 		$this->assertFileEquals( WindPressVolume::path() . '/tokens.css', $this->uploads . '/windpress/data/tokens.css' );
+	}
+
+	/**
+	 * WindPress options receive both `performance.mode = cached` and
+	 * `integration.gutenberg.enabled = false`, and a second run with those
+	 * values already stored does not rewrite the option.
+	 */
+	public function test_present_writes_windpress_cached_and_disables_gutenberg_idempotently(): void {
+		$this->mock_synced_site();
+		$stored_windpress = '{}';
+		$windpress_writes = 0;
+
+		WP_Mock::userFunction( 'current_user_can' )->twice()->with( 'manage_options' )->andReturn( true );
+		WP_Mock::userFunction( 'get_option' )
+			->zeroOrMoreTimes()
+			->with( 'windpress_options', '{}' )
+			->andReturnUsing(
+				static function () use ( &$stored_windpress ): string {
+					return $stored_windpress;
+				}
+			);
+		WP_Mock::userFunction( 'update_option' )
+			->once()
+			->with(
+				'windpress_options',
+				WP_Mock\Functions::type( 'string' )
+			)
+			->andReturnUsing(
+				static function ( string $name, string $value ) use ( &$stored_windpress, &$windpress_writes ): bool {
+					unset( $name );
+					$stored_windpress = $value;
+					++$windpress_writes;
+					return true;
+				}
+			);
+
+		$command = new PresentCommand();
+
+		ob_start();
+		$command->present( array(), array() );
+		$first = (string) ob_get_clean();
+
+		$decoded = json_decode( $stored_windpress, true );
+		$this->assertIsArray( $decoded );
+		$this->assertSame( 'cached', $decoded['performance']['mode'] ?? null );
+		$this->assertFalse( $decoded['integration']['gutenberg']['enabled'] ?? null );
+		$this->assertStringContainsString( 'performance mode set to cached', $first );
+		$this->assertStringContainsString( 'gutenberg integration disabled', $first );
+
+		ob_start();
+		$command->present( array(), array() );
+		$second = (string) ob_get_clean();
+
+		$this->assertSame( 1, $windpress_writes, 'second run skips rewriting unchanged windpress_options' );
+		$this->assertStringNotContainsString( 'performance mode set to cached', $second );
+		$this->assertStringNotContainsString( 'gutenberg integration disabled', $second );
 	}
 
 	/**

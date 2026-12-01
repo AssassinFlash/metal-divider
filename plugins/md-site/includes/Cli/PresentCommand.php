@@ -62,12 +62,31 @@ final class PresentCommand {
 		// Cached mode: the compiled cache is the stylesheet; the play CDN's
 		// runtime (a 600KB inline VFS plus a client-side compiler) is exactly
 		// the runtime conversion the stack rules out and the CSP blocks.
+		// Gutenberg integration is disabled too because every front-end face
+		// renders through LiveCanvas, not core blocks.
 		$options = json_decode( (string) get_option( 'windpress_options', '{}' ), true );
 		$options = is_array( $options ) ? $options : array();
+		$changed = array();
+		if ( ! isset( $options['performance'] ) || ! is_array( $options['performance'] ) ) {
+			$options['performance'] = array();
+		}
 		if ( 'cached' !== ( $options['performance']['mode'] ?? '' ) ) {
 			$options['performance']['mode'] = 'cached';
+			$changed[]                      = 'performance mode set to cached';
+		}
+		if ( ! isset( $options['integration'] ) || ! is_array( $options['integration'] ) ) {
+			$options['integration'] = array();
+		}
+		if ( ! isset( $options['integration']['gutenberg'] ) || ! is_array( $options['integration']['gutenberg'] ) ) {
+			$options['integration']['gutenberg'] = array();
+		}
+		if ( false !== ( $options['integration']['gutenberg']['enabled'] ?? null ) ) {
+			$options['integration']['gutenberg']['enabled'] = false;
+			$changed[]                                      = 'gutenberg integration disabled';
+		}
+		if ( array() !== $changed ) {
 			update_option( 'windpress_options', (string) wp_json_encode( $options ) );
-			WP_CLI::log( 'windpress: performance mode set to cached' );
+			WP_CLI::log( 'windpress: ' . implode( '; ', $changed ) );
 		}
 
 		$enabled = ( new LiveCanvasOptions() )->enable();

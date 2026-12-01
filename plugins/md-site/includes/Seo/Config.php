@@ -44,6 +44,18 @@ final class Config {
 	private const REDIRECTS = 'seopress_404';
 
 	/**
+	 * Legacy SEOPress builder posts retired from publication.
+	 *
+	 * `md-schema-product` emitted `@type: "Product"` without `offers`, triggering
+	 * Google Search Console Product snippets critical errors on all 1,314 pattern
+	 * URLs. Pattern structured data is now emitted as an acyclic single-block
+	 * `@graph` (`ItemPage` + `Thing`) by `SchemaFilters::unified_graph()`.
+	 *
+	 * @var list<string>
+	 */
+	public const RETIRED_SCHEMAS = array( 'md-schema-product' );
+
+	/**
 	 * The PRO keys this plane removes, each with its reason for the
 	 * drift report: the WooCommerce noindex switches for pages that do
 	 * not exist on this site (§2.1 — the migrator removed them), and
@@ -76,6 +88,32 @@ final class Config {
 	 */
 	private const EMAIL = 'info@metal-divider.com';
 	private const PHONE = '+8613068660419';
+
+	/**
+	 * Optional WordPress root directory override for testing (defaults to `ABSPATH`).
+	 *
+	 * @var string|null
+	 */
+	private ?string $abspath;
+
+	/**
+	 * Constructs the SEO configuration plane.
+	 *
+	 * @param string|null $abspath Optional WordPress root path override for tests.
+	 */
+	public function __construct( ?string $abspath = null ) {
+		$this->abspath = $abspath;
+	}
+
+	/**
+	 * Resolves the effective WordPress root directory path.
+	 */
+	private function resolve_abspath(): string {
+		if ( null !== $this->abspath ) {
+			return $this->abspath;
+		}
+		return \defined( 'ABSPATH' ) ? (string) ABSPATH : '';
+	}
 
 	/**
 	 * The title/description templates (spec 22 §2.2). The per-pattern
@@ -407,13 +445,23 @@ final class Config {
 		$lines = array_merge( $lines, $this->apply_redirects() );
 		$lines = array_merge( $lines, $this->apply_page_metas() );
 
-		$abspath   = \defined( 'ABSPATH' ) ? (string) ABSPATH : '';
+		$abspath   = $this->resolve_abspath();
 		$hostinger = LlmsTxt::disable_hostinger_generator( $abspath );
 		$lines[]   = sprintf(
 			'hostinger llms.txt: option %s, legacy file %s',
 			$hostinger['option_updated'] ? 'disabled' : 'unchanged',
 			$hostinger['file_deleted'] ? 'removed' : 'absent'
 		);
+		if ( '' !== trim( $abspath ) ) {
+			$indexnow = IndexNow::ensure_key_file( $abspath );
+			$lines[]  = '' !== $indexnow['error']
+				? sprintf( 'indexnow: error (%s)', $indexnow['error'] )
+				: sprintf(
+					'indexnow: key %s, file %s',
+					$indexnow['key_generated'] ? 'generated' : 'present',
+					$indexnow['file_written'] ? 'written' : 'unchanged'
+				);
+		}
 
 		return $lines;
 	}
@@ -489,55 +537,27 @@ final class Config {
 			}
 		}
 
-		$abspath = \defined( 'ABSPATH' ) ? (string) ABSPATH : '';
+		$abspath = $this->resolve_abspath();
 		$rows    = array_merge( $rows, LlmsTxt::hostinger_drift( $abspath ) );
+		if ( '' !== trim( $abspath ) ) {
+			$rows = array_merge( $rows, IndexNow::drift( $abspath ) );
+		}
 
 		return $rows;
 	}
 
 	/**
-	 * The three structured data builder posts (spec 22 §3.1): Product
-	 * on every pattern (no offers — the filter layer carries material,
-	 * the ACF properties and the QuoteAction), the FAQPage on
-	 * /faqs/ only, and BlogPosting on journal posts.
+	 * The active structured data builder posts: FAQPage on /faqs/ only and
+	 * BlogPosting on journal posts. `md-schema-product` is retired (see
+	 * `self::RETIRED_SCHEMAS`) because non-priced patterns are modeled via
+	 * `SchemaFilters::unified_graph()` as `ItemPage` + `Thing`.
 	 *
 	 * @return array<int, array{slug: string, type: string, title: string, rules: array<int, array<int, array<string, string>>>, metas: array<string, string>}> The builder targets.
 	 */
 	private function builder_posts(): array {
-		$posts   = array();
-		$posts[] = array(
-			'slug'  => 'md-schema-product',
-			'type'  => 'products',
-			'title' => 'Product — pattern pages',
-			'rules' => array(
-				array(
-					array(
-						'filter' => 'post_type',
-						'cpt'    => 'product',
-						'cond'   => 'equal',
-					),
-				),
-			),
-			'metas' => array(
-				'_seopress_pro_rich_snippets_product_name' => 'post_title',
-				'_seopress_pro_rich_snippets_product_description' => 'post_excerpt',
-				'_seopress_pro_rich_snippets_product_img'  => 'post_thumbnail',
-				'_seopress_pro_rich_snippets_product_sku'  => 'product_sku',
-				'_seopress_pro_rich_snippets_product_brand' => 'manual_global',
-				'_seopress_pro_rich_snippets_product_brand_manual_global' => self::ENTITY,
-				'_seopress_pro_rich_snippets_product_price' => 'none',
-				'_seopress_pro_rich_snippets_product_price_valid_date' => 'none',
-				'_seopress_pro_rich_snippets_product_price_currency' => 'none',
-				'_seopress_pro_rich_snippets_product_condition' => 'none',
-				'_seopress_pro_rich_snippets_product_availability' => 'none',
-				'_seopress_pro_rich_snippets_product_global_ids' => 'none',
-				'_seopress_pro_rich_snippets_product_global_ids_value' => 'none',
-				'_seopress_pro_rich_snippets_product_positive_notes' => 'none',
-				'_seopress_pro_rich_snippets_product_negative_notes' => 'none',
-			),
-		);
-		$faqs    = get_page_by_path( 'faqs' );
-		$faq_ld  = null === $faqs ? '' : FaqSchema::json_ld( Templates::read( Templates::path( 'faqs' ) ), (string) get_permalink( $faqs ) );
+		$posts  = array();
+		$faqs   = get_page_by_path( 'faqs' );
+		$faq_ld = null === $faqs ? '' : FaqSchema::json_ld( Templates::read( Templates::path( 'faqs' ) ), (string) get_permalink( $faqs ) );
 		if ( '' !== $faq_ld ) {
 			$posts[] = array(
 				'slug'  => 'md-schema-faq',
@@ -582,12 +602,33 @@ final class Config {
 	}
 
 	/**
-	 * Writes the builder posts (idempotent by post name).
+	 * Retires deprecated builder posts (demoting published ones to draft) and
+	 * writes active builder posts (idempotent by post name).
 	 *
 	 * @return array<int, string> One line per post.
 	 */
 	private function apply_builder_posts(): array {
 		$lines = array();
+		foreach ( self::RETIRED_SCHEMAS as $retired_slug ) {
+			$retired = get_page_by_path( $retired_slug, OBJECT, self::SCHEMAS );
+			if ( $retired instanceof \WP_Post && 'publish' === (string) $retired->post_status ) {
+				$updated = wp_update_post(
+					array(
+						'ID'          => (int) $retired->ID,
+						'post_status' => 'draft',
+						'post_name'   => $retired_slug,
+					),
+					true
+				);
+				if ( is_wp_error( $updated ) ) {
+					$lines[] = sprintf( 'schema %s: retire refused (%s)', $retired_slug, $updated->get_error_message() );
+				} else {
+					$lines[] = sprintf( 'schema %s: retired (set to draft)', $retired_slug );
+				}
+			} else {
+				$lines[] = sprintf( 'schema %s: retired', $retired_slug );
+			}
+		}
 		foreach ( $this->builder_posts() as $target ) {
 			$post = get_page_by_path( $target['slug'], OBJECT, self::SCHEMAS );
 			$args = array(
@@ -619,12 +660,18 @@ final class Config {
 	}
 
 	/**
-	 * The builder posts' drift rows.
+	 * The builder posts' drift rows (including retired schemas still published).
 	 *
 	 * @return array<int, string> The rows.
 	 */
 	private function check_builder_posts(): array {
-		$rows   = array();
+		$rows = array();
+		foreach ( self::RETIRED_SCHEMAS as $retired_slug ) {
+			$retired = get_page_by_path( $retired_slug, OBJECT, self::SCHEMAS );
+			if ( $retired instanceof \WP_Post && 'publish' === (string) $retired->post_status ) {
+				$rows[] = sprintf( 'schema %s: still published (retired; run wp md-site seo to draft)', $retired_slug );
+			}
+		}
 		$faqs   = get_page_by_path( 'faqs' );
 		$expect = $this->builder_posts();
 		if ( null === $faqs ) {

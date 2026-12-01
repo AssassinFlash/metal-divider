@@ -39,10 +39,9 @@ function boot(): void {
 		new Fields\FieldGroup(),
 		new Admin\Columns(),
 		new Admin\SettingsPage( $config, $queue ),
-		new Form( $config, $pattern, $state ),
+		new Form( $pattern, $state ),
 		new Submission(
 			new Validator(),
-			new Turnstile( $config ),
 			$pattern,
 			$queue,
 			new Mail\Emails( $config ),

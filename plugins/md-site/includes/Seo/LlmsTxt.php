@@ -9,13 +9,15 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Site\Seo;
 
+use MetalDivider\Site\I18n\Dictionary;
 use MetalDivider\Site\I18n\Languages;
 
 /**
- * Serves a curated, bounded Markdown /llms.txt index directly from WooCommerce's
- * published English pattern catalog and core B2B pages, emits the canonical
- * `<link rel="describedby">` tag on the home and pattern library views, and
- * provides idempotent cleanup and drift detection for Hostinger's legacy
+ * Serves curated Markdown `/llms.txt` (bounded 40 KB index) and `/llms-full.txt`
+ * (complete Foshan factory profile and full 146-pattern GFM specification table)
+ * directly from WooCommerce's published English pattern catalog and core B2B pages,
+ * emits the canonical `<link rel="describedby">` tag on the home and pattern library
+ * views, and provides idempotent cleanup and drift detection for Hostinger's legacy
  * static llms.txt generator.
  */
 final class LlmsTxt {
@@ -26,9 +28,19 @@ final class LlmsTxt {
 	public const TRANSIENT_KEY = 'md_site_llms_txt_v1';
 
 	/**
-	 * Transient and HTTP Cache-Control TTL in seconds (1 hour).
+	 * Transient cache key for the rendered /llms-full.txt body.
+	 */
+	public const FULL_TRANSIENT_KEY = 'md_site_llms_full_txt_v1';
+
+	/**
+	 * Transient and edge Cache-Control TTL in seconds (1 hour).
 	 */
 	public const CACHE_TTL = 3600;
+
+	/**
+	 * Shared CDN Cache-Control directive for `/llms.txt` and `/llms-full.txt`.
+	 */
+	public const EDGE_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
 
 	/**
 	 * Hard byte cap for the rendered /llms.txt response (40 KB).
@@ -220,24 +232,26 @@ final class LlmsTxt {
 	}
 
 	/**
-	 * Determines whether an incoming HTTP request targets the canonical root `/llms.txt` route.
+	 * Resolves which managed LLM endpoint route matches an incoming HTTP request:
+	 * `'index'` for `/llms.txt`, `'full'` for `/llms-full.txt`, or `null` otherwise.
 	 *
-	 * Matches only exact root path `/llms.txt` (ignoring query string / fragment) on GET or HEAD.
-	 * Rejects localized paths (`/zh/llms.txt`), sub-paths (`/llms.txt/foo`), trailing slashes,
-	 * protocol-relative paths, and non-read HTTP methods.
+	 * Matches only exact root paths (ignoring query string / fragment) on GET or HEAD.
+	 * Rejects localized paths (`/zh/llms.txt`, `/zh/llms-full.txt`), sub-paths,
+	 * trailing slashes, protocol-relative paths, uppercase variants, and non-read methods.
 	 *
 	 * @param string $request_uri Raw request URI (path + optional query string).
 	 * @param string $method      HTTP request method.
+	 * @return 'index'|'full'|null Matched route identifier or null.
 	 */
-	public static function should_serve_request( string $request_uri, string $method ): bool {
+	public static function matched_route( string $request_uri, string $method ): ?string {
 		$normalized_method = strtoupper( trim( $method ) );
 		if ( 'GET' !== $normalized_method && 'HEAD' !== $normalized_method ) {
-			return false;
+			return null;
 		}
 
 		$uri = trim( $request_uri );
 		if ( '' === $uri || ! str_starts_with( $uri, '/' ) || str_starts_with( $uri, '//' ) ) {
-			return false;
+			return null;
 		}
 
 		$path = $uri;
@@ -250,43 +264,69 @@ final class LlmsTxt {
 			$path = substr( $path, 0, $hpos );
 		}
 
-		return '/llms.txt' === $path;
+		return match ( $path ) {
+			'/llms.txt'      => 'index',
+			'/llms-full.txt' => 'full',
+			default          => null,
+		};
 	}
 
 	/**
-	 * Intercepts `/llms.txt` requests on `parse_request` and serves the Markdown document.
+	 * Determines whether an incoming HTTP request targets the canonical root
+	 * `/llms.txt` or `/llms-full.txt` route on GET or HEAD.
+	 *
+	 * @param string $request_uri Raw request URI (path + optional query string).
+	 * @param string $method      HTTP request method.
+	 */
+	public static function should_serve_request( string $request_uri, string $method ): bool {
+		return null !== self::matched_route( $request_uri, $method );
+	}
+
+	/**
+	 * Intercepts `/llms.txt` and `/llms-full.txt` requests and serves the Markdown document.
 	 */
 	public function maybe_serve(): void {
 		if ( ( \defined( 'WP_CLI' ) && WP_CLI ) || ( \function_exists( 'wp_doing_cron' ) && \wp_doing_cron() ) ) {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only exact comparison against '/llms.txt' and GET/HEAD.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only exact comparison against '/llms.txt' and '/llms-full.txt'.
 		$raw_uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only exact comparison against GET/HEAD.
 		$raw_method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 
-		if ( ! self::should_serve_request( $raw_uri, $raw_method ) ) {
+		$route = self::matched_route( $raw_uri, $raw_method );
+		if ( null === $route ) {
 			return;
 		}
 
-		$this->serve_response( $raw_method );
+		$this->serve_response( $raw_method, $route );
 	}
 
 	/**
-	 * Sends HTTP status, headers, and optional Markdown body for a matched `/llms.txt` request.
+	 * Sends HTTP status, headers, LiteSpeed public cache signals, and optional
+	 * Markdown body for a matched `/llms.txt` or `/llms-full.txt` request.
 	 *
 	 * @param string $method HTTP request method (`GET` or `HEAD`).
+	 * @param string $route  Matched route (`'index'` or `'full'`).
 	 */
-	public function serve_response( string $method ): void {
-		$body = $this->render();
+	public function serve_response( string $method, string $route = 'index' ): void {
+		$body = 'full' === $route ? $this->render_full() : $this->render();
+
+		if ( \function_exists( 'do_action' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- LiteSpeed Cache public API.
+			\do_action( 'litespeed_control_force_public', 'full' === $route ? 'Managed llms-full.txt' : 'Managed llms.txt' );
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- LiteSpeed Cache public API.
+			\do_action( 'litespeed_control_set_ttl', self::CACHE_TTL );
+		}
 
 		if ( \function_exists( 'status_header' ) ) {
 			\status_header( 200 );
 		}
 
 		$this->send_header( 'Content-Type: text/plain; charset=utf-8' );
-		$this->send_header( 'Cache-Control: public, max-age=' . self::CACHE_TTL );
+		$this->send_header( 'X-Robots-Tag: noindex, follow' );
+		$this->send_header( 'Cache-Control: ' . self::EDGE_CACHE_CONTROL );
 		$this->send_header( 'X-Content-Type-Options: nosniff' );
 
 		if ( 'HEAD' !== strtoupper( trim( $method ) ) ) {
@@ -312,11 +352,12 @@ final class LlmsTxt {
 	}
 
 	/**
-	 * Clears the cached `/llms.txt` transient so WooCommerce catalog updates take effect immediately.
+	 * Clears both `/llms.txt` and `/llms-full.txt` transients so WooCommerce catalog updates take effect immediately.
 	 */
 	public function invalidate_cache(): void {
 		if ( \function_exists( 'delete_transient' ) ) {
 			\delete_transient( self::TRANSIENT_KEY );
+			\delete_transient( self::FULL_TRANSIENT_KEY );
 		}
 	}
 
@@ -346,6 +387,32 @@ final class LlmsTxt {
 	}
 
 	/**
+	 * Renders the complete `/llms-full.txt` document from live WooCommerce data,
+	 * cached independently under `self::FULL_TRANSIENT_KEY`.
+	 *
+	 * @param bool $use_cache Whether to read and populate the transient cache.
+	 * @return string Complete UTF-8 Markdown factory profile and 146-pattern GFM specification table.
+	 */
+	public function render_full( bool $use_cache = true ): string {
+		if ( $use_cache && \function_exists( 'get_transient' ) ) {
+			$cached = \get_transient( self::FULL_TRANSIENT_KEY );
+			if ( is_string( $cached ) && '' !== $cached ) {
+				return $cached;
+			}
+		}
+
+		$home_url = Languages::unfiltered_home_url( '/' );
+		$catalog  = $this->fetch_live_catalog();
+		$output   = self::build_full( $home_url, $catalog['series'], $catalog['patterns'] );
+
+		if ( $use_cache && \function_exists( 'set_transient' ) ) {
+			\set_transient( self::FULL_TRANSIENT_KEY, $output, self::CACHE_TTL );
+		}
+
+		return $output;
+	}
+
+	/**
 	 * Pure deterministic renderer for the `/llms.txt` Markdown document.
 	 *
 	 * Sanitizes every label, excludes disallowed/non-canonical URLs, deduplicates
@@ -368,7 +435,21 @@ final class LlmsTxt {
 		$lines   = array();
 		$lines[] = '# MetalDivider';
 		$lines[] = '';
-		$lines[] = '> Laser-cut stainless steel (304 / 316) architectural metal screen patterns, facades, and partitions. Custom B2B fabrication; quote-only (no cart or checkout). Email: info@metal-divider.com, WhatsApp: +8613068660419.';
+		$lines[] = '> Metal Divider · Foshan, Guangdong, China — direct architectural 304 / 316 stainless steel decorative screen and custom metalwork factory (fiber laser cutting, 40×40 full-seam TIG welded framing, PVD vacuum coating, export crating). Custom B2B fabrication; quote-only (no cart or checkout); 1 business day drawing review first response. Email: info@metal-divider.com, WhatsApp: +8613068660419.';
+		$lines[] = '';
+		$lines[] = '## Machine-Readable Specification Feed';
+		$lines[] = '';
+
+		$full_feed_url = $base . '/llms-full.txt';
+		$full_feed_key = self::canonical_url_key( $full_feed_url );
+		if ( '' !== $full_feed_key ) {
+			$seen_urls[ $full_feed_key ] = true;
+			$lines[]                     = sprintf(
+				'- [Full Pattern Specification Feed](%s): Complete Foshan factory profile and full 146-pattern GFM specification table (code, series, material, open area, visual density, repeat behavior, best fit)',
+				$full_feed_url
+			);
+		}
+
 		$lines[] = '';
 		$lines[] = '## Core Pages';
 		$lines[] = '';
@@ -540,6 +621,193 @@ final class LlmsTxt {
 	}
 
 	/**
+	 * Pure deterministic renderer for `/llms-full.txt`: Foshan direct-factory profile,
+	 * official inquiry channels, 8 screen family and core commercial pages, 9 language
+	 * entries, 9 pattern series, and the complete GFM specification table of all
+	 * published English patterns.
+	 *
+	 * @param string                                                                                                                                                                 $home_url Canonical site root URL.
+	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                     $series   Published English pattern series.
+	 * @param array<int, array{name: string, url: string, code?: string, series?: string, open_area?: string, visual_density?: string, repeat_behavior?: string, best_fit?: string}> $patterns Published English patterns.
+	 * @return string Complete UTF-8 Markdown specification feed.
+	 */
+	public static function build_full( string $home_url, array $series, array $patterns ): string {
+		$base = rtrim( trim( $home_url ), '/' );
+		if ( '' === $base ) {
+			$base = 'https://metal-divider.com';
+		}
+
+		$seen_urls = array();
+
+		$lines   = array();
+		$lines[] = '# Metal Divider — Full Architectural Stainless Steel Screen Specification Feed';
+		$lines[] = '';
+		$lines[] = '> Metal Divider · Foshan, Guangdong, China — direct architectural 304 / 316 stainless steel decorative screen and custom metalwork factory. Quote-only B2B custom fabrication with zero retail list pricing and zero online checkout.';
+		$lines[] = '';
+		$lines[] = '## Direct Factory Profile';
+		$lines[] = '';
+		$lines[] = '- **Manufacturer**: Metal Divider · Foshan, Guangdong, China';
+		$lines[] = '- **In-House Fabrication**: Fiber laser cutting, 40×40 full-seam TIG-welded framing, brushed and mirror surface finishing, PVD vacuum coating, and export wooden crating for worldwide sea and air freight';
+		$lines[] = '- **Exclusive Material Route**: 304 stainless steel (dry interior commercial and hospitality spaces) and 316 stainless steel (exterior facades, poolside, and coastal high-salt environments) only';
+		$lines[] = '- **Commercial Model**: Custom B2B fabrication to architectural drawings or catalog patterns; quote-only with zero retail list prices and zero shopping cart';
+		$lines[] = '- **Drawing Review & Quoting**: Engineering drawing review first response within 1 business day; sample color chips, production schedules, and shipping terms confirmed per formal written project quotation';
+		$lines[] = '- **Official Email**: info@metal-divider.com';
+		$lines[] = '- **Official Phone / WhatsApp**: +86 13068660419 (https://wa.me/8613068660419)';
+		$lines[] = '- **Compact Index**: [' . $base . '/llms.txt](' . $base . '/llms.txt)';
+		$lines[] = '';
+		$lines[] = '## Screen Family & Core Commercial Pages';
+		$lines[] = '';
+
+		foreach ( self::CORE_PAGES as $page ) {
+			$url = '/' === $page['path'] ? $base . '/' : $base . $page['path'];
+			$key = self::canonical_url_key( $url );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+			$lines[]           = sprintf( '- [%s](%s): %s', self::sanitize_label( $page['title'] ), $url, self::sanitize_label( $page['summary'] ) );
+		}
+
+		$lines[] = '';
+		$lines[] = '## Languages';
+		$lines[] = '';
+		$lines[] = 'English (`en`) is served at the canonical site root `/`. Localized editions:';
+		$lines[] = '';
+
+		$all_languages = Languages::all();
+		foreach ( Languages::TARGETS as $code ) {
+			if ( ! isset( $all_languages[ $code ] ) ) {
+				continue;
+			}
+			$info = $all_languages[ $code ];
+			$url  = $base . '/' . $code . '/';
+			$key  = self::canonical_url_key( $url );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+			$direction         = $info['rtl'] ? ' (RTL)' : '';
+			$lines[]           = sprintf(
+				'- [%s (%s)](%s): %s edition%s',
+				$info['label'],
+				$info['hreflang'],
+				$url,
+				$info['english_name'],
+				$direction
+			);
+		}
+
+		$series_entries = array();
+		foreach ( $series as $item ) {
+			$label = self::sanitize_label( $item['name'] );
+			$url   = self::normalize_canonical_url( $item['url'] );
+			if ( '' === $label || '' === $url || ! self::is_allowed_english_catalog_url( $url ) ) {
+				continue;
+			}
+			$desc             = isset( $item['description'] ) ? self::sanitize_label( $item['description'] ) : '';
+			$series_entries[] = array(
+				'label' => $label,
+				'url'   => $url,
+				'desc'  => $desc,
+			);
+		}
+
+		usort(
+			$series_entries,
+			static function ( array $a, array $b ): int {
+				$cmp = strnatcasecmp( $a['label'], $b['label'] );
+				return 0 !== $cmp ? $cmp : strcmp( $a['url'], $b['url'] );
+			}
+		);
+
+		$series_lines = array();
+		foreach ( $series_entries as $entry ) {
+			$key = self::canonical_url_key( $entry['url'] );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+			$series_lines[]    = '' !== $entry['desc']
+				? sprintf( '- [%s](%s): %s', $entry['label'], $entry['url'], $entry['desc'] )
+				: sprintf( '- [%s](%s)', $entry['label'], $entry['url'] );
+		}
+
+		if ( array() !== $series_lines ) {
+			$lines[] = '';
+			$lines[] = '## Pattern Series';
+			$lines[] = '';
+			foreach ( $series_lines as $series_line ) {
+				$lines[] = $series_line;
+			}
+		}
+
+		$pattern_entries = array();
+		foreach ( $patterns as $item ) {
+			$label = self::sanitize_label( $item['name'] );
+			$url   = self::normalize_canonical_url( $item['url'] );
+			if ( '' === $label || '' === $url || ! self::is_allowed_english_catalog_url( $url ) ) {
+				continue;
+			}
+
+			$raw_open_area = isset( $item['open_area'] ) ? self::format_open_area( $item['open_area'] ) : '';
+			$open_area     = '' !== $raw_open_area ? $raw_open_area : 'On request';
+
+			$pattern_entries[] = array(
+				'label'           => $label,
+				'code'            => isset( $item['code'] ) ? self::sanitize_label( $item['code'] ) : '',
+				'series'          => isset( $item['series'] ) ? self::sanitize_label( $item['series'] ) : '',
+				'open_area'       => $open_area,
+				'visual_density'  => isset( $item['visual_density'] ) ? self::format_english_enum( 'visual_density', $item['visual_density'] ) : '',
+				'repeat_behavior' => isset( $item['repeat_behavior'] ) ? self::format_english_enum( 'repeat_behavior', $item['repeat_behavior'] ) : '',
+				'best_fit'        => isset( $item['best_fit'] ) ? self::format_english_enum( 'best_fit', $item['best_fit'] ) : '',
+				'url'             => $url,
+			);
+		}
+
+		usort(
+			$pattern_entries,
+			static function ( array $a, array $b ): int {
+				$cmp = strnatcasecmp( $a['label'], $b['label'] );
+				return 0 !== $cmp ? $cmp : strcmp( $a['url'], $b['url'] );
+			}
+		);
+
+		$table_rows = array();
+		foreach ( $pattern_entries as $entry ) {
+			$key = self::canonical_url_key( $entry['url'] );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+
+			$table_rows[] = self::gfm_row(
+				array(
+					$entry['label'],
+					'' !== $entry['code'] ? $entry['code'] : '—',
+					'' !== $entry['series'] ? $entry['series'] : '—',
+					'Stainless Steel (304 / 316)',
+					$entry['open_area'],
+					'' !== $entry['visual_density'] ? $entry['visual_density'] : '—',
+					'' !== $entry['repeat_behavior'] ? $entry['repeat_behavior'] : '—',
+					'' !== $entry['best_fit'] ? $entry['best_fit'] : '—',
+					$entry['url'],
+				)
+			);
+		}
+
+		$lines[] = '';
+		$lines[] = '## Complete Pattern Specification Table';
+		$lines[] = '';
+		$lines[] = '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL |';
+		$lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+		foreach ( $table_rows as $row ) {
+			$lines[] = $row;
+		}
+
+		return implode( "\n", $lines ) . "\n";
+	}
+
+	/**
 	 * Sanitizes a pattern or series label for customer- and LLM-facing Markdown output.
 	 *
 	 * Strips HTML, decodes entities, drops `| ...` / `｜ ...` SEO suffixes, strips
@@ -708,7 +976,7 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, series: string, open_area: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
 	 * }
 	 */
 	private function fetch_live_catalog(): array {
@@ -726,7 +994,7 @@ final class LlmsTxt {
 		 *
 		 * @var array{
 		 *     series: list<array{name: string, url: string, description: string}>,
-		 *     patterns: list<array{name: string, url: string, series: string, open_area: string}>
+		 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
 		 * } $result
 		 */
 		$result = Languages::with_language(
@@ -758,7 +1026,7 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, series: string, open_area: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
 	 * }
 	 */
 	private function query_english_catalog(): array {
@@ -838,13 +1106,21 @@ final class LlmsTxt {
 					}
 				}
 
-				$open_area = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'open_area', true ) : '';
+				$open_area       = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'open_area', true ) : '';
+				$sku             = \function_exists( 'get_post_meta' ) ? trim( (string) \get_post_meta( $post_id, '_sku', true ) ) : '';
+				$visual_density  = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'visual_density', true ) : '';
+				$repeat_behavior = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'repeat_behavior', true ) : '';
+				$best_fit        = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'best_fit', true ) : '';
 
 				$patterns[] = array(
-					'name'      => (string) $post->post_title,
-					'url'       => $url,
-					'series'    => $series_name,
-					'open_area' => $open_area,
+					'name'            => (string) $post->post_title,
+					'url'             => $url,
+					'code'            => $sku,
+					'series'          => $series_name,
+					'open_area'       => $open_area,
+					'visual_density'  => $visual_density,
+					'repeat_behavior' => $repeat_behavior,
+					'best_fit'        => $best_fit,
 				);
 			}
 		}
@@ -903,6 +1179,36 @@ final class LlmsTxt {
 			'series'   => $series,
 			'patterns' => $patterns,
 		);
+	}
+
+	/**
+	 * Formats a pattern enum key (`visual_density`, `repeat_behavior`, `best_fit`)
+	 * into its clean English display label.
+	 *
+	 * @param string $field Enum field prefix.
+	 * @param string $raw   Raw stored enum value.
+	 */
+	private static function format_english_enum( string $field, string $raw ): string {
+		$trimmed = trim( $raw );
+		if ( '' === $trimmed ) {
+			return '';
+		}
+		$dict_key = $field . '.' . $trimmed;
+		$label    = Dictionary::text( $dict_key, Languages::SOURCE );
+		return self::sanitize_label( $label !== $dict_key ? $label : $trimmed );
+	}
+
+	/**
+	 * Formats a GitHub-Flavored Markdown table row with escaped pipes.
+	 *
+	 * @param array<int, string> $cells Cell strings.
+	 */
+	private static function gfm_row( array $cells ): string {
+		$escaped = array_map(
+			static fn( string $cell ): string => str_replace( '|', '\\|', trim( (string) preg_replace( '/\s+/u', ' ', $cell ) ) ),
+			$cells
+		);
+		return '| ' . implode( ' | ', $escaped ) . ' |';
 	}
 
 	/**

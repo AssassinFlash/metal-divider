@@ -19,7 +19,6 @@ use MetalDivider\Inquiry\Pattern;
 use MetalDivider\Inquiry\Request;
 use MetalDivider\Inquiry\Tests\TestCase;
 use MetalDivider\Inquiry\ThankYou;
-use MetalDivider\Inquiry\Turnstile;
 use MetalDivider\Inquiry\Validator;
 use WP_Mock;
 
@@ -102,12 +101,12 @@ final class MultilingualTest extends TestCase {
 	}
 
 	/**
-	 * Form renders localized data-language, hidden locale input, and translated option labels while preserving English option values.
+	 * Form renders localized hidden locale input, stateless anti-spam fields,
+	 * open submit button, and translated option labels while preserving English option values.
 	 */
 	public function test_form_renders_localized_attributes_and_options(): void {
 		$this->mock_passthroughs();
-		WP_Mock::userFunction( 'wp_create_nonce' )->andReturn( 'test-nonce' );
-		WP_Mock::userFunction( 'wp_nonce_field' )->zeroOrMoreTimes()->andReturn( '<input type="hidden" name="md_inquiry_nonce" value="nonce">' );
+		WP_Mock::userFunction( 'wp_salt' )->with( 'auth' )->andReturn( 'multilingual-test-salt' );
 		WP_Mock::userFunction( 'get_the_ID' )->andReturn( 0 );
 		WP_Mock::userFunction( 'get_post' )->andReturn( null );
 		WP_Mock::userFunction( 'wp_enqueue_script' )->zeroOrMoreTimes()->andReturn( null );
@@ -115,13 +114,7 @@ final class MultilingualTest extends TestCase {
 		// Set WPML language to 'zh-hans' -> normalized to 'zh'.
 		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'zh-hans' );
 
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'turnstile-sitekey-test',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => 'turnstile-secret-test',
-			)
-		);
-		$form   = new Form( $config, new Pattern(), new FormState() );
+		$form = new Form( new Pattern(), new FormState() );
 
 		$html = $form->render( '' );
 
@@ -129,8 +122,12 @@ final class MultilingualTest extends TestCase {
 		$this->assertStringContainsString( 'name="md_inquiry_locale"', $html );
 		$this->assertStringContainsString( 'value="zh"', $html );
 
-		// Turnstile has data-language="zh-cn".
-		$this->assertStringContainsString( 'data-language="zh-cn"', $html );
+		// Stateless anti-spam fields are present and Turnstile is completely gone.
+		$this->assertStringContainsString( 'name="md_inquiry_stamp"', $html );
+		$this->assertStringContainsString( 'name="md_inquiry_dwell"', $html );
+		$this->assertStringContainsString( 'name="md_hp_fax"', $html );
+		$this->assertStringNotContainsString( 'md-inquiry-turnstile', $html );
+		$this->assertDoesNotMatchRegularExpression( '/class="md-inquiry-submit"[^>]*\sdisabled/', $html );
 
 		// Select options have English values and Chinese display labels.
 		$this->assertStringContainsString( '<option value="Facade screening">建筑幕墙屏风</option>', $html );
@@ -140,31 +137,24 @@ final class MultilingualTest extends TestCase {
 	}
 
 	/**
-	 * Form renders Turnstile data-language="pt-br" when locale is 'pt-br'.
+	 * Form renders pt-br hidden locale and translated option labels without Turnstile.
 	 */
-	public function test_form_renders_pt_br_turnstile_language(): void {
+	public function test_form_renders_pt_br_localized_form(): void {
 		$this->mock_passthroughs();
-		WP_Mock::userFunction( 'wp_create_nonce' )->andReturn( 'test-nonce' );
-		WP_Mock::userFunction( 'wp_nonce_field' )->zeroOrMoreTimes()->andReturn( '<input type="hidden" name="md_inquiry_nonce" value="nonce">' );
+		WP_Mock::userFunction( 'wp_salt' )->with( 'auth' )->andReturn( 'multilingual-test-salt' );
 		WP_Mock::userFunction( 'get_the_ID' )->andReturn( 0 );
 		WP_Mock::userFunction( 'get_post' )->andReturn( null );
 		WP_Mock::userFunction( 'wp_enqueue_script' )->zeroOrMoreTimes()->andReturn( null );
 
 		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'pt-br' );
 
-		$config = new Config(
-			array(
-				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'turnstile-sitekey-test',
-				'MD_INQUIRY_TURNSTILE_SECRET'  => 'turnstile-secret-test',
-			)
-		);
-		$form   = new Form( $config, new Pattern(), new FormState() );
+		$form = new Form( new Pattern(), new FormState() );
 
 		$html = $form->render( '' );
 
 		$this->assertStringContainsString( 'name="md_inquiry_locale"', $html );
 		$this->assertStringContainsString( 'value="pt-br"', $html );
-		$this->assertStringContainsString( 'data-language="pt-br"', $html );
+		$this->assertStringNotContainsString( 'md-inquiry-turnstile', $html );
 		$this->assertStringContainsString( '<option value="Facade screening">Brises e fachadas</option>', $html );
 	}
 
