@@ -30,6 +30,189 @@ final class AgentMarkdown {
 	private const MATERIAL_EN = 'Stainless Steel (304 / 316)';
 
 	/**
+	 * `.htaccess` marker block delimiters for the LiteSpeed Markdown cache bypass.
+	 */
+	public const HTACCESS_BEGIN = '# BEGIN MD_AGENT_MARKDOWN';
+	public const HTACCESS_END   = '# END MD_AGENT_MARKDOWN';
+
+	/**
+	 * Returns the canonical `.htaccess` marker block instructing LiteSpeed Web Server
+	 * to bypass its page cache when `Accept` mentions `text/markdown`, so already-warmed
+	 * HTML URLs still reach `AgentMarkdown::maybe_serve()` without poisoning HTML caches.
+	 */
+	public static function htaccess_block(): string {
+		return implode(
+			"\n",
+			array(
+				self::HTACCESS_BEGIN,
+				'<IfModule LiteSpeed>',
+				'RewriteEngine On',
+				'RewriteCond %{HTTP:Accept} text/markdown [NC]',
+				'RewriteRule .* - [E=Cache-Control:no-cache]',
+				'</IfModule>',
+				self::HTACCESS_END,
+			)
+		);
+	}
+
+	/**
+	 * Idempotently injects or updates the `MD_AGENT_MARKDOWN` LiteSpeed bypass block
+	 * in `<abspath>/.htaccess`, placed right before `# BEGIN WordPress` so it executes
+	 * after `# END LSCACHE` and before WordPress's `[L]` rewrite rule.
+	 *
+	 * Skips cleanly when `<abspath>/.htaccess` does not exist.
+	 *
+	 * @param string $abspath WordPress root directory path (`ABSPATH`).
+	 * @return array{status: string, file_path: string, error: string} Sync report.
+	 */
+	public static function ensure_litespeed_bypass( string $abspath ): array {
+		$trimmed = rtrim( trim( $abspath ), '/\\' );
+		if ( '' === $trimmed ) {
+			return array(
+				'status'    => 'skipped',
+				'file_path' => '',
+				'error'     => '',
+			);
+		}
+
+		$file_path = $trimmed . '/.htaccess';
+		clearstatcache( true, $file_path );
+		if ( ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+			return array(
+				'status'    => 'absent',
+				'file_path' => $file_path,
+				'error'     => '',
+			);
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local site .htaccess sync.
+		$current = file_get_contents( $file_path );
+		if ( false === $current ) {
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed reading %s', $file_path ),
+			);
+		}
+
+		$updated = self::apply_htaccess_block( $current );
+		if ( $updated === $current ) {
+			return array(
+				'status'    => 'unchanged',
+				'file_path' => $file_path,
+				'error'     => '',
+			);
+		}
+
+		if ( ! is_writable( $file_path ) || ! is_writable( $trimmed ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Pure filesystem guard before atomic temp file write.
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'not writable: %s', $file_path ),
+			);
+		}
+
+		$perms    = fileperms( $file_path );
+		$tmp_path = $trimmed . '/.md-htaccess-' . bin2hex( random_bytes( 6 ) ) . '.tmp';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Atomic temp write before rename.
+		$written = file_put_contents( $tmp_path, $updated, LOCK_EX );
+		if ( false === $written || strlen( $updated ) !== $written ) {
+			if ( file_exists( $tmp_path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged -- Temp cleanup after failed write.
+				@unlink( $tmp_path );
+			}
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed writing temp file for %s', $file_path ),
+			);
+		}
+
+		if ( false !== $perms ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.PHP.NoSilencedErrors.Discouraged -- Preserve original .htaccess mode bits.
+			@chmod( $tmp_path, $perms & 0777 );
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic POSIX rename into ABSPATH/.htaccess.
+		if ( ! rename( $tmp_path, $file_path ) ) {
+			if ( file_exists( $tmp_path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged -- Temp cleanup after failed rename.
+				@unlink( $tmp_path );
+			}
+			return array(
+				'status'    => 'error',
+				'file_path' => $file_path,
+				'error'     => sprintf( 'failed renaming temp file into %s', $file_path ),
+			);
+		}
+
+		clearstatcache( true, $file_path );
+		return array(
+			'status'    => 'written',
+			'file_path' => $file_path,
+			'error'     => '',
+		);
+	}
+
+	/**
+	 * Read-only drift check for the `MD_AGENT_MARKDOWN` `.htaccess` block.
+	 *
+	 * @param string $abspath WordPress root directory path (`ABSPATH`).
+	 * @return list<string> Drift rows (empty when clean or when `.htaccess` is absent).
+	 */
+	public static function litespeed_bypass_drift( string $abspath ): array {
+		$trimmed = rtrim( trim( $abspath ), '/\\' );
+		if ( '' === $trimmed ) {
+			return array();
+		}
+
+		$file_path = $trimmed . '/.htaccess';
+		clearstatcache( true, $file_path );
+		if ( ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read-only drift inspection of .htaccess.
+		$current = file_get_contents( $file_path );
+		if ( false === $current ) {
+			return array( sprintf( 'agent-markdown .htaccess: unreadable at %s', $file_path ) );
+		}
+
+		if ( self::apply_htaccess_block( $current ) !== $current ) {
+			return array(
+				sprintf(
+					'agent-markdown .htaccess: LiteSpeed Accept:text/markdown bypass missing or stale in %s (run wp md-site seo to repair)',
+					$file_path
+				),
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * Pure transformation that inserts or updates `MD_AGENT_MARKDOWN` in `.htaccess` contents.
+	 *
+	 * @param string $contents Existing `.htaccess` text.
+	 */
+	public static function apply_htaccess_block( string $contents ): string {
+		$eol        = str_contains( $contents, "\r\n" ) ? "\r\n" : "\n";
+		$normalized = str_replace( "\r\n", "\n", $contents );
+		$block      = self::htaccess_block();
+		$pattern    = '/^' . preg_quote( self::HTACCESS_BEGIN, '/' ) . '.*?^' . preg_quote( self::HTACCESS_END, '/' ) . '/ms';
+
+		if ( 1 === preg_match( $pattern, $normalized ) ) {
+			$result = (string) preg_replace( $pattern, $block, $normalized, 1 );
+		} elseif ( 1 === preg_match( '/^# BEGIN WordPress/m', $normalized ) ) {
+			$result = (string) preg_replace( '/^# BEGIN WordPress/m', $block . "\n# BEGIN WordPress", $normalized, 1 );
+		} else {
+			$result = $block . "\n" . ltrim( $normalized, "\n" );
+		}
+
+		return "\r\n" === $eol ? str_replace( "\n", "\r\n", $result ) : $result;
+	}
+
+	/**
 	 * Optional HTTP header emitter override for testing.
 	 *
 	 * @var (callable(string): void)|null

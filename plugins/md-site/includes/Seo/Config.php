@@ -461,6 +461,10 @@ final class Config {
 					$indexnow['key_generated'] ? 'generated' : 'present',
 					$indexnow['file_written'] ? 'written' : 'unchanged'
 				);
+			$bypass   = AgentMarkdown::ensure_litespeed_bypass( $abspath );
+			$lines[]  = '' !== $bypass['error']
+				? sprintf( 'agent-markdown .htaccess: error (%s)', $bypass['error'] )
+				: sprintf( 'agent-markdown .htaccess: %s', $bypass['status'] );
 		}
 
 		return $lines;
@@ -541,6 +545,7 @@ final class Config {
 		$rows    = array_merge( $rows, LlmsTxt::hostinger_drift( $abspath ) );
 		if ( '' !== trim( $abspath ) ) {
 			$rows = array_merge( $rows, IndexNow::drift( $abspath ) );
+			$rows = array_merge( $rows, AgentMarkdown::litespeed_bypass_drift( $abspath ) );
 		}
 
 		return $rows;

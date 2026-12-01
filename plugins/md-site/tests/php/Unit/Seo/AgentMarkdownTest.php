@@ -328,4 +328,68 @@ final class AgentMarkdownTest extends TestCase {
 			$this->assertStringNotContainsString( $stripped, $md, "Noise '{$stripped}' leaked into Markdown output." );
 		}
 	}
+
+	/**
+	 * Verifies `.htaccess` LiteSpeed bypass insertion before `# BEGIN WordPress`,
+	 * idempotency, stale-block repair, and drift detection.
+	 */
+	public function test_ensure_litespeed_bypass_inserts_before_wordpress_and_is_idempotent(): void {
+		$tmp_dir = sys_get_temp_dir() . '/md-agent-md-' . bin2hex( random_bytes( 4 ) );
+		mkdir( $tmp_dir, 0777, true );
+		$htaccess = $tmp_dir . '/.htaccess';
+
+		try {
+			// Absent .htaccess skips cleanly with zero drift.
+			$absent = AgentMarkdown::ensure_litespeed_bypass( $tmp_dir );
+			$this->assertSame( 'absent', $absent['status'] );
+			$this->assertSame( array(), AgentMarkdown::litespeed_bypass_drift( $tmp_dir ) );
+
+			$initial = "# BEGIN LSCACHE\n<IfModule LiteSpeed>\nCacheLookup on\n</IfModule>\n# END LSCACHE\n# BEGIN WordPress\nRewriteEngine On\n# END WordPress\n";
+			file_put_contents( $htaccess, $initial );
+
+			$drift_before = AgentMarkdown::litespeed_bypass_drift( $tmp_dir );
+			$this->assertCount( 1, $drift_before );
+
+			$first = AgentMarkdown::ensure_litespeed_bypass( $tmp_dir );
+			$this->assertSame( 'written', $first['status'] );
+			$this->assertSame( '', $first['error'] );
+
+			$after = (string) file_get_contents( $htaccess );
+			$this->assertStringContainsString( AgentMarkdown::HTACCESS_BEGIN, $after );
+			$this->assertStringContainsString( 'RewriteCond %{HTTP:Accept} text/markdown [NC]', $after );
+			$this->assertStringContainsString( 'RewriteRule .* - [E=Cache-Control:no-cache]', $after );
+			$this->assertLessThan(
+				strpos( $after, '# BEGIN WordPress' ),
+				strpos( $after, AgentMarkdown::HTACCESS_BEGIN ),
+				'MD_AGENT_MARKDOWN block must sit before # BEGIN WordPress'
+			);
+			$this->assertGreaterThan(
+				strpos( $after, '# END LSCACHE' ),
+				strpos( $after, AgentMarkdown::HTACCESS_BEGIN ),
+				'MD_AGENT_MARKDOWN block must sit after # END LSCACHE'
+			);
+			$this->assertSame( array(), AgentMarkdown::litespeed_bypass_drift( $tmp_dir ) );
+
+			// Second run is idempotent.
+			$second = AgentMarkdown::ensure_litespeed_bypass( $tmp_dir );
+			$this->assertSame( 'unchanged', $second['status'] );
+
+			// Stale block is detected and repaired in place.
+			file_put_contents(
+				$htaccess,
+				str_replace( 'text/markdown', 'text/plain', $after )
+			);
+			$this->assertCount( 1, AgentMarkdown::litespeed_bypass_drift( $tmp_dir ) );
+			$repaired = AgentMarkdown::ensure_litespeed_bypass( $tmp_dir );
+			$this->assertSame( 'written', $repaired['status'] );
+			$this->assertSame( $after, (string) file_get_contents( $htaccess ) );
+		} finally {
+			if ( file_exists( $htaccess ) ) {
+				unlink( $htaccess );
+			}
+			if ( is_dir( $tmp_dir ) ) {
+				rmdir( $tmp_dir );
+			}
+		}
+	}
 }
