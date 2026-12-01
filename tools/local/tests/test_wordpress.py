@@ -19,7 +19,7 @@ def plugins_of(tmp_path: Path) -> Path:
         "wp-seopress-pro/seopress-pro.php": "* Version: 10.2.1",
         "livecanvas/livecanvas-plugin-index.php": "Version: 4.9.5",
         "28-wp-markdown-editor/yansir-md.php": "Version: 1.0.1",
-        "litespeed-cache/litespeed-cache.php": "Version: 7.9.2",
+        "litespeed-cache/litespeed-cache.php": "Version: 7.9.4",
         "sitepress-multilingual-cms/sitepress.php": f"Version: {versions.WPML_CMS_VERSION}",
         "wpml-string-translation/plugin.php": f"Version: {versions.WPML_ST_VERSION}",
         "woocommerce-multilingual/wpml-woocommerce.php": f"Version: {versions.WCML_VERSION}",

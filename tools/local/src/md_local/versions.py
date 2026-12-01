@@ -41,7 +41,7 @@ SEOPRESS_VERSION = "10.4"  # the free base SEOPress PRO builds on
 # the first place it does anything — the local `php -S` has no LiteSpeed
 # module, so locally it is installed and active but inert: the plugin face
 # stays identical, the behaviour differs by environment (spec 20 §2.2).
-LITESPEED_CACHE_VERSION = "7.9.2"
+LITESPEED_CACHE_VERSION = "7.9.4"  # autoupdate on prod 2026-12-01
 
 # The paid and off-wp.org plugins, installed from the local archives
 # (~/metal-divider-local/archives/, provenance and SHA-256 in archives.toml).
