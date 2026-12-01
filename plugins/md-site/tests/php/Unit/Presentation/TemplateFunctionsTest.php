@@ -49,18 +49,27 @@ final class TemplateFunctionsTest extends TestCase {
 	}
 
 	/**
-	 * A product in pattern-abstract renders the series word, not the slug.
+	 * A product in pattern-abstract renders the formatted series name, not the raw slug.
 	 */
 	public function test_it_returns_the_series_word(): void {
 		$post            = new \WP_Post( new \stdClass() );
 		$post->ID        = 44;
 		$post->post_type = 'product';
-		WP_Mock::userFunction( 'get_post' )->once()->andReturn( $post );
-		$term       = new \WP_Term( (object) array() );
-		$term->slug = 'pattern-abstract';
-		WP_Mock::userFunction( 'get_the_terms' )->once()->andReturn( array( $term ) );
+		WP_Mock::userFunction( 'get_post' )->twice()->andReturn( $post );
 
-		$this->assertSame( 'abstract', \md_pdp_style() );
+		$abstract       = new \WP_Term( (object) array() );
+		$abstract->slug = 'pattern-abstract';
+		$moroccan       = new \WP_Term( (object) array() );
+		$moroccan->slug = 'pattern-moroccan-arabic';
+		WP_Mock::userFunction( 'get_the_terms' )->twice()->andReturnValues(
+			array(
+				array( $abstract ),
+				array( $moroccan ),
+			)
+		);
+
+		$this->assertSame( 'Abstract', \md_pdp_style() );
+		$this->assertSame( 'Moroccan & Arabic', \md_pdp_style() );
 	}
 
 	/**

@@ -40,7 +40,7 @@ final class UrlLocalizerTest extends TestCase {
 		// Skips external, mailto, tel, anchors.
 		$this->assertSame( 'https://example.com/foo', UrlLocalizer::rewrite_url( 'https://example.com/foo', 'zh' ) );
 		$this->assertSame( 'mailto:info@metal-divider.com', UrlLocalizer::rewrite_url( 'mailto:info@metal-divider.com', 'zh' ) );
-		$this->assertSame( 'tel:+85264731687', UrlLocalizer::rewrite_url( 'tel:+85264731687', 'zh' ) );
+		$this->assertSame( 'tel:+8613068660419', UrlLocalizer::rewrite_url( 'tel:+8613068660419', 'zh' ) );
 		$this->assertSame( '#contact-form', UrlLocalizer::rewrite_url( '#contact-form', 'zh' ) );
 
 		// Skips static and system URLs.

@@ -137,6 +137,8 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( 'name="md_inquiry_phone"', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-field md-inquiry-field--phone"', $html, 'the phone row carries its full-row hook' );
 		$this->assertStringContainsString( 'Phone / WhatsApp (optional)', $html );
+		$this->assertStringContainsString( 'placeholder="+86 130 0000 0000"', $html, 'phone placeholder uses the unified international +86 format' );
+		$this->assertStringNotContainsString( '+852', $html, 'legacy +852 placeholder must not appear' );
 		$this->assertStringContainsString( 'maxlength="40"', $html, 'phone is capped at PHONE_MAX, not NAME_MAX' );
 		$this->assertStringContainsString( '<details class="md-inquiry-optional">', $html );
 		$this->assertStringContainsString( 'Project details (company, country, scope, quantity — optional)', $html );
@@ -158,7 +160,8 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( 'name="website"', $html, 'the honeypot' );
 		$this->assertStringContainsString( 'class="md-inquiry-submit"', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-fields"', $html, 'fields scroll independently of the sticky actions' );
-		$this->assertStringContainsString( 'class="md-inquiry-whatsapp" href="https://wa.me/85264731687?text=', $html );
+		$this->assertStringContainsString( 'class="md-inquiry-whatsapp" href="https://wa.me/8613068660419?text=', $html );
+		$this->assertStringNotContainsString( '85264731687', $html, 'legacy WhatsApp number must not appear' );
 		$this->assertStringNotContainsString( ' style=', $html, 'zero inline styles, always' );
 		$this->assertStringNotContainsString( '<script', $html, 'no inline script: the CSP closes that door' );
 
@@ -166,7 +169,8 @@ final class FormTest extends TestCase {
 		// answer; the rebuilt form told them nothing, so the highest-intent
 		// moment on the site — a filled-in brief — ended without a commitment.
 		$this->assertStringContainsString( 'class="md-inquiry-promise"', $html, 'the form states its response window' );
-		$this->assertStringContainsString( 'We reply within 24 hours on business days.', $html );
+		$this->assertStringContainsString( 'We reply within 1 business day.', $html );
+		$this->assertStringNotContainsString( '24 hours', $html, 'reply window stays aligned to 1 business day' );
 		$this->assertStringContainsString( 'Your details are used only to answer this inquiry', $html, 'and says what it does with them' );
 
 		// Six pages ask the visitor to send a drawing by name. The form has no
@@ -282,6 +286,15 @@ final class FormTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-callback=', $html, 'a data-callback name is one function for every form' );
 		$this->assertStringNotContainsString( 'mdInquiryTurnstileCallback', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-submit" disabled', $html );
+		$this->assertStringContainsString( 'class="md-inquiry-turnstile-status" role="status" hidden', $html );
+		$this->assertStringContainsString( 'data-turnstile-fallback="Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com)."', $html );
+		$this->assertStringContainsString( 'data-turnstile-retry="Retry security check"', $html );
+		$this->assertStringContainsString( 'data-turnstile-retrying="Retrying security check..."', $html );
+		$this->assertStringContainsString( 'data-turnstile-email-label="Email info@metal-divider.com"', $html );
+		$this->assertStringContainsString( 'data-turnstile-email="info@metal-divider.com"', $html );
+		$this->assertStringContainsString( 'data-turnstile-script-src="' . Form::TURNSTILE_API_URL . '"', $html );
+		$this->assertStringNotContainsString( ' style=', $html, 'fallback data attributes introduce zero inline styles' );
+		$this->assertStringNotContainsString( '<script', $html, 'fallback data attributes introduce zero inline scripts' );
 	}
 
 	/**
@@ -662,7 +675,7 @@ function matches(node, selector) {
 function buildForm(opts) {
 	var app = new El('div', 'md-inquiry-app');
 	var config = {
-		waNumber: '85264731687',
+		waNumber: '8613068660419',
 		turnstile: false,
 		i18n: {}
 	};
@@ -814,7 +827,7 @@ vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
 // The empty WhatsApp call to action still opens with a greeting. Without it
 // the prefilled chat said only "Ref: / /", which reads like a tracking link.
 var waLink = (page || modalForm).wa;
-if (!waLink.href || waLink.href.indexOf('https://wa.me/85264731687?text=') !== 0) {
+if (!waLink.href || waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0) {
 	fail('the WhatsApp link was not built: ' + waLink.href);
 }
 if (scenario === 'suffixed') {
@@ -1150,7 +1163,7 @@ function app(sitekey) {
 	var appEl = el('div', 'md-inquiry-app');
 	appEl.setAttribute('data-md-inquiry', JSON.stringify({
 		turnstile: true,
-		waNumber: '85264731687',
+		waNumber: '8613068660419',
 		i18n: {
 			turnstileExpired: 'expired-for-this-form',
 			turnstileError: 'error-for-this-form'
@@ -1433,7 +1446,7 @@ if (hidden.patternTitle.textContent !== 'Apiary') {
 if (hidden.patternThumb.getAttribute('src') !== 'https://metal-divider.com/apiary.webp' || hidden.patternThumb.hasAttribute('hidden')) {
 	fail('open-quote did not update and unhide the modal pattern thumbnail');
 }
-if (!hidden.waLink.href || hidden.waLink.href.indexOf('https://wa.me/85264731687?text=') !== 0 || hidden.waLink.href.indexOf('Apiary') === -1 || hidden.waLink.href.indexOf('APIARY') !== -1) {
+if (!hidden.waLink.href || hidden.waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0 || hidden.waLink.href.indexOf('Apiary') === -1 || hidden.waLink.href.indexOf('APIARY') !== -1) {
 	fail('open-quote did not update the modal WhatsApp link href, got: ' + hidden.waLink.href);
 }
 
@@ -1586,5 +1599,499 @@ TURNSTILE_BEHAVIOR;
 		$this->assertSame( '已选需求', $cfg['i18n']['selectedRequest'] ?? '' );
 		$this->assertSame( '您好 Metal Divider，我想咨询 %s 图案的定制报价。', $cfg['i18n']['waPatternQuoteFmt'] ?? '' );
 		$this->assertSame( '申领 304 / 316 不锈钢实物表面样板', $cfg['i18n']['intentLabels']['Request Physical SS 304/316 Finish Samples'] ?? '' );
+	}
+
+	/**
+	 * Configured Turnstile forms emit localized fallback data-* attributes on
+	 * `.md-inquiry-turnstile-status` with zero inline styles or scripts.
+	 */
+	public function test_turnstile_fallback_data_attributes_are_localized_without_inline_assets(): void {
+		$config = new Config(
+			array(
+				'MD_INQUIRY_TURNSTILE_SITEKEY' => 'the-sitekey',
+				'MD_INQUIRY_TURNSTILE_SECRET'  => 'the-secret',
+			)
+		);
+
+		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'zh-hans' );
+		$zh_html = $this->render( '', array(), $config );
+		$this->assertStringContainsString( 'data-turnstile-fallback="安全验证加载受阻。请点击下方重试，或直接通过 WhatsApp（+86 13068660419）或邮件（info@metal-divider.com）发送询盘。"', $zh_html );
+		$this->assertStringContainsString( 'data-turnstile-retry="重试安全验证"', $zh_html );
+		$this->assertStringContainsString( 'data-turnstile-retrying="正在重新加载安全验证..."', $zh_html );
+		$this->assertStringContainsString( 'data-turnstile-email-label="发送邮件至 info@metal-divider.com"', $zh_html );
+		$this->assertStringContainsString( 'data-turnstile-email="info@metal-divider.com"', $zh_html );
+		$this->assertStringContainsString( '我们将在 1 个工作日内回复。', $zh_html );
+		$this->assertStringNotContainsString( ' style=', $zh_html );
+		$this->assertStringNotContainsString( '<script', $zh_html );
+
+		WP_Mock::onFilter( 'wpml_current_language' )->withAnyArgs()->reply( 'ar' );
+		$ar_html = $this->render( '', array(), $config );
+		$this->assertStringContainsString( "data-turnstile-fallback=\"تعذر تحميل التحقق الأمني. أعد المحاولة أدناه، أو أرسل استفسارك مباشرة عبر واتساب (\u{200E}+86 13068660419) أو البريد الإلكتروني (info@metal-divider.com).\"", $ar_html );
+		$this->assertStringContainsString( 'data-turnstile-retry="إعادة محاولة التحقق"', $ar_html );
+		$this->assertStringContainsString( 'نرد خلال يوم عمل واحد.', $ar_html );
+		$this->assertStringNotContainsString( ' style=', $ar_html );
+		$this->assertStringNotContainsString( '<script', $ar_html );
+	}
+
+	/**
+	 * Blocked or stalled Turnstile loads never deadlock the inquiry form:
+	 * script error events and the 8,000 ms watchdog reveal localized fallback
+	 * guidance built with pure DOM APIs (retry button + mailto link) and
+	 * highlight the live context-filled WhatsApp button, while clicking Retry
+	 * replaces the failed script, restarts the 8,000 ms watchdog, and recovers
+	 * cleanly once Cloudflare loads.
+	 */
+	public function test_turnstile_watchdog_and_script_error_fallback_with_retry(): void {
+		$js = dirname( __DIR__, 3 ) . '/assets/inquiry.js';
+		$this->assertFileExists( $js );
+
+		$source = (string) file_get_contents( $js );
+		$this->assertStringNotContainsString( 'innerHTML', $source, 'fallback UI must use pure DOM APIs, never innerHTML' );
+		$this->assertStringNotContainsString( 'insertAdjacentHTML', $source, 'fallback UI must use pure DOM APIs, never insertAdjacentHTML' );
+
+		foreach ( array( 'script-error', 'watchdog-timeout', 'unrendered-widget' ) as $scenario ) {
+			$descriptors = array(
+				0 => array( 'pipe', 'r' ),
+				1 => array( 'pipe', 'w' ),
+				2 => array( 'pipe', 'w' ),
+			);
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- inquiry.js only runs in a browser; node executes the watchdog and retry branches.
+			$process = proc_open( array( 'node', '-', $js, $scenario ), $descriptors, $pipes );
+			$this->assertIsResource( $process );
+
+			fwrite( $pipes[0], $this->turnstile_watchdog_program() );
+			fclose( $pipes[0] );
+			$stdout = stream_get_contents( $pipes[1] );
+			$stderr = stream_get_contents( $pipes[2] );
+			fclose( $pipes[1] );
+			fclose( $pipes[2] );
+			$code = proc_close( $process );
+
+			$this->assertSame( 0, $code, $scenario . ': ' . $stderr . $stdout );
+			$this->assertStringContainsString( 'ok ' . $scenario, (string) $stdout );
+		}
+	}
+
+	/**
+	 * The node program verifying Turnstile script error handling, the 8,000 ms
+	 * watchdog timer, DOM-only fallback rendering, WhatsApp highlighting, and
+	 * script re-injection on retry.
+	 *
+	 * @return string
+	 */
+	private function turnstile_watchdog_program(): string {
+		return <<<'TURNSTILE_WATCHDOG'
+'use strict';
+
+var fs = require('fs');
+var vm = require('vm');
+
+var jsPath = process.argv[2];
+var scenario = process.argv[3] || 'script-error';
+if (!jsPath) {
+	console.error('missing inquiry.js path');
+	process.exit(2);
+}
+
+function fail(message) {
+	console.error('FAIL: ' + message);
+	process.exit(1);
+}
+
+function El(tag, className) {
+	this.tag = String(tag || '').toLowerCase();
+	this.attrs = {};
+	this.children = [];
+	this.parentElement = null;
+	this.parentNode = null;
+	this.textContent = '';
+	this.value = '';
+	this.id = '';
+	this.disabled = false;
+	this.href = '';
+	this.defer = false;
+	this.rect = { top: 10, left: 10, width: 280, height: 65, bottom: 75, right: 290 };
+	this.listeners = {};
+	var self = this;
+	var classes = [];
+	if (className) {
+		this.attrs.class = className;
+		className.split(/\s+/).forEach(function (c) {
+			if (c && classes.indexOf(c) === -1) {
+				classes.push(c);
+			}
+		});
+	}
+	this.classList = {
+		add: function (name) {
+			if (classes.indexOf(name) === -1) {
+				classes.push(name);
+				self.attrs.class = classes.join(' ');
+			}
+		},
+		remove: function (name) {
+			var at = classes.indexOf(name);
+			if (at !== -1) {
+				classes.splice(at, 1);
+				self.attrs.class = classes.join(' ');
+			}
+		},
+		contains: function (name) {
+			return classes.indexOf(name) !== -1;
+		}
+	};
+}
+Object.defineProperty(El.prototype, 'firstChild', {
+	get: function () {
+		return this.children.length ? this.children[0] : null;
+	}
+});
+El.prototype.getAttribute = function (name) {
+	return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+};
+El.prototype.setAttribute = function (name, value) {
+	this.attrs[name] = String(value);
+	if (name === 'id') {
+		this.id = String(value);
+	}
+	if (name === 'href') {
+		this.href = String(value);
+	}
+	if (name === 'class') {
+		var self = this;
+		String(value).split(/\s+/).forEach(function (c) {
+			if (c) {
+				self.classList.add(c);
+			}
+		});
+	}
+};
+El.prototype.removeAttribute = function (name) {
+	delete this.attrs[name];
+};
+El.prototype.hasAttribute = function (name) {
+	return Object.prototype.hasOwnProperty.call(this.attrs, name);
+};
+El.prototype.addEventListener = function (type, fn) {
+	this.listeners[type] = this.listeners[type] || [];
+	this.listeners[type].push(fn);
+};
+El.prototype.emit = function (type) {
+	(this.listeners[type] || []).slice().forEach(function (fn) {
+		fn({ target: this });
+	}.bind(this));
+};
+El.prototype.appendChild = function (child) {
+	child.parentElement = this;
+	child.parentNode = this;
+	this.children.push(child);
+	return child;
+};
+El.prototype.removeChild = function (child) {
+	var idx = this.children.indexOf(child);
+	if (idx !== -1) {
+		this.children.splice(idx, 1);
+		child.parentElement = null;
+		child.parentNode = null;
+	}
+	return child;
+};
+El.prototype.remove = function () {
+	if (this.parentNode) {
+		this.parentNode.removeChild(this);
+	}
+};
+El.prototype.getClientRects = function () {
+	return this.rect ? [this.rect] : [];
+};
+El.prototype.getBoundingClientRect = function () {
+	return this.rect || { top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 };
+};
+El.prototype.closest = function (selector) {
+	var node = this;
+	while (node) {
+		if (matches(node, selector)) {
+			return node;
+		}
+		node = node.parentElement;
+	}
+	return null;
+};
+El.prototype.querySelector = function (selector) {
+	var found = this.querySelectorAll(selector);
+	return found.length ? found[0] : null;
+};
+El.prototype.querySelectorAll = function (selector) {
+	var out = [];
+	walk(this, function (node) {
+		if (node !== this && matches(node, selector)) {
+			out.push(node);
+		}
+	}.bind(this));
+	return out;
+};
+
+function walk(node, fn) {
+	fn(node);
+	(node.children || []).forEach(function (child) {
+		walk(child, fn);
+	});
+}
+
+function matches(node, selector) {
+	if (!node || !node.attrs) {
+		return false;
+	}
+	if (selector.indexOf(',') !== -1) {
+		return selector.split(',').some(function (part) {
+			return matches(node, part.trim());
+		});
+	}
+	var tagContains = selector.match(/^([a-z0-9]+)\[([a-z0-9_-]+)\*="([^"]*)"\]$/i);
+	if (tagContains) {
+		var attrVal = node.getAttribute(tagContains[2]);
+		return node.tag === tagContains[1].toLowerCase()
+			&& typeof attrVal === 'string'
+			&& attrVal.indexOf(tagContains[3]) !== -1;
+	}
+	if (selector.charAt(0) === '#') {
+		return node.id === selector.slice(1) || node.attrs.id === selector.slice(1);
+	}
+	if (selector.charAt(0) === '.') {
+		var className = node.attrs.class || '';
+		return (' ' + className + ' ').indexOf(' ' + selector.slice(1) + ' ') !== -1;
+	}
+	var nameMatch = selector.match(/^\[name="([^"]+)"\]$/);
+	if (nameMatch) {
+		return node.attrs.name === nameMatch[1];
+	}
+	var idPrefix = selector.match(/^\[id\^="([^"]+)"\]$/);
+	if (idPrefix) {
+		return typeof node.attrs.id === 'string' && node.attrs.id.indexOf(idPrefix[1]) === 0;
+	}
+	var bareAttr = selector.match(/^\[([a-z0-9_-]+)\]$/i);
+	if (bareAttr) {
+		return Object.prototype.hasOwnProperty.call(node.attrs, bareAttr[1]);
+	}
+	return false;
+}
+
+var root = new El('html');
+var head = new El('head');
+var body = new El('body');
+root.appendChild(head);
+root.appendChild(body);
+
+var initialScript = new El('script');
+initialScript.setAttribute('id', 'md-inquiry-turnstile-js');
+initialScript.setAttribute('src', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady');
+head.appendChild(initialScript);
+
+var appEl = new El('div', 'md-inquiry-app');
+appEl.setAttribute('data-md-inquiry', JSON.stringify({
+	turnstile: true,
+	waNumber: '8613068660419',
+	pattern: { name: 'Apiary', code: 'APIARY' },
+	i18n: {}
+}));
+var form = new El('form', 'md-inquiry-form');
+
+var pageSrc = new El('input');
+pageSrc.setAttribute('name', 'md_inquiry_source_page');
+pageSrc.value = 'pattern-pdp';
+var modSrc = new El('input');
+modSrc.setAttribute('name', 'md_inquiry_source_module');
+modSrc.value = 'hero';
+var btnSrc = new El('input');
+btnSrc.setAttribute('name', 'md_inquiry_source_button');
+btnSrc.value = 'request_quote';
+form.appendChild(pageSrc);
+form.appendChild(modSrc);
+form.appendChild(btnSrc);
+
+var nameInput = new El('input');
+nameInput.setAttribute('id', 'md-inquiry-name');
+nameInput.setAttribute('name', 'md_inquiry_name');
+nameInput.value = 'Chester';
+form.appendChild(nameInput);
+
+var submit = new El('button', 'md-inquiry-submit');
+submit.disabled = true;
+form.appendChild(submit);
+
+var waLink = new El('a', 'md-inquiry-whatsapp');
+form.appendChild(waLink);
+
+var statusEl = new El('p', 'md-inquiry-turnstile-status');
+statusEl.setAttribute('role', 'status');
+statusEl.setAttribute('hidden', '');
+statusEl.setAttribute('data-turnstile-fallback', '安全验证加载受阻。请点击下方重试，或直接通过 WhatsApp（+86 13068660419）或邮件（info@metal-divider.com）发送询盘。');
+statusEl.setAttribute('data-turnstile-retry', '重试安全验证');
+statusEl.setAttribute('data-turnstile-retrying', '正在重新加载安全验证...');
+statusEl.setAttribute('data-turnstile-email-label', '发送邮件至 info@metal-divider.com');
+statusEl.setAttribute('data-turnstile-email', 'info@metal-divider.com');
+statusEl.setAttribute('data-turnstile-script-src', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady');
+form.appendChild(statusEl);
+
+var slot = new El('div', 'md-inquiry-turnstile');
+slot.setAttribute('data-sitekey', 'sitekey-watchdog');
+slot.setAttribute('data-language', 'zh-cn');
+form.appendChild(slot);
+
+appEl.appendChild(form);
+body.appendChild(appEl);
+
+var timers = [];
+var nextTimerId = 1;
+global.window = global;
+global.setTimeout = function (fn, ms) {
+	var id = nextTimerId++;
+	timers.push({ id: id, fn: fn, ms: ms, cleared: false });
+	return id;
+};
+global.clearTimeout = function (id) {
+	timers.forEach(function (t) {
+		if (t.id === id) {
+			t.cleared = true;
+		}
+	});
+};
+global.document = {
+	documentElement: root,
+	head: head,
+	body: body,
+	querySelectorAll: function (selector) {
+		return root.querySelectorAll(selector);
+	},
+	createElement: function (tag) {
+		return new El(tag);
+	},
+	createTextNode: function (text) {
+		var node = new El('#text');
+		node.textContent = String(text);
+		return node;
+	}
+};
+global.innerWidth = 1024;
+global.innerHeight = 800;
+
+if (scenario === 'unrendered-widget') {
+	global.turnstile = {
+		render: function () {
+			return null;
+		}
+	};
+}
+
+vm.runInThisContext(fs.readFileSync(jsPath, 'utf8'), { filename: jsPath });
+
+function assertFallbackVisible(label) {
+	if (statusEl.hasAttribute('hidden')) {
+		fail(label + ': status element stayed hidden');
+	}
+	if (!statusEl.classList.contains('md-inquiry-turnstile-status--fallback')) {
+		fail(label + ': missing fallback status class');
+	}
+	var msg = statusEl.querySelector('.md-inquiry-turnstile-status__message');
+	if (!msg || msg.textContent.indexOf('+86 13068660419') === -1 || msg.textContent.indexOf('info@metal-divider.com') === -1) {
+		fail(label + ': fallback message missing localized guidance');
+	}
+	var retryBtn = statusEl.querySelector('.md-inquiry-turnstile-retry');
+	if (!retryBtn || retryBtn.textContent !== '重试安全验证' || retryBtn.getAttribute('type') !== 'button') {
+		fail(label + ': retry button missing or malformed');
+	}
+	var mailLink = statusEl.querySelector('.md-inquiry-turnstile-email');
+	if (!mailLink || mailLink.getAttribute('href') !== 'mailto:info@metal-divider.com' || mailLink.textContent !== '发送邮件至 info@metal-divider.com') {
+		fail(label + ': mailto link missing or malformed');
+	}
+	if (!waLink.classList.contains('md-inquiry-whatsapp--highlighted') || waLink.getAttribute('data-md-inquiry-fallback-highlight') !== '1') {
+		fail(label + ': WhatsApp button was not highlighted');
+	}
+	if (!waLink.href || waLink.href.indexOf('https://wa.me/8613068660419?text=') !== 0 || waLink.href.indexOf('Chester') === -1 || waLink.href.indexOf('Apiary') === -1) {
+		fail(label + ': highlighted WhatsApp button lost live context: ' + waLink.href);
+	}
+	if (submit.disabled !== true) {
+		fail(label + ': submit must stay locked while Turnstile is unverified');
+	}
+	return retryBtn;
+}
+
+var activeWatchdogs = timers.filter(function (t) { return !t.cleared; });
+if (activeWatchdogs.length !== 1 || activeWatchdogs[0].ms !== 8000) {
+	fail(scenario + ': expected one 8000ms watchdog timer, got ' + JSON.stringify(activeWatchdogs));
+}
+
+if (scenario === 'script-error') {
+	initialScript.emit('error');
+	var retryBtn = assertFallbackVisible('script-error');
+	if (!activeWatchdogs[0].cleared) {
+		fail('script-error: watchdog timer was not cleared after script error fired');
+	}
+
+	// Clicking Retry removes old failed script, injects a fresh Turnstile script, and restarts the 8000ms watchdog.
+	retryBtn.emit('click');
+	var scriptsAfterRetry = root.querySelectorAll('script[src*="challenges.cloudflare.com/turnstile"]');
+	if (scriptsAfterRetry.length !== 1 || scriptsAfterRetry[0] === initialScript) {
+		fail('retry: old Turnstile script was not replaced with a fresh script node');
+	}
+	if (scriptsAfterRetry[0].getAttribute('src') !== 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady') {
+		fail('retry: fresh script src mismatch: ' + scriptsAfterRetry[0].getAttribute('src'));
+	}
+	if (statusEl.textContent !== '正在重新加载安全验证...') {
+		fail('retry: retrying status text not displayed, got: ' + statusEl.textContent);
+	}
+	var retryWatchdogs = timers.filter(function (t) { return !t.cleared; });
+	if (retryWatchdogs.length !== 1 || retryWatchdogs[0].ms !== 8000) {
+		fail('retry: expected a restarted 8000ms watchdog timer, got ' + JSON.stringify(retryWatchdogs));
+	}
+
+	// If the retried script errors too, its newly bound error listener immediately restores fallback UI.
+	scriptsAfterRetry[0].emit('error');
+	var secondRetryBtn = assertFallbackVisible('retry-script-error');
+	if (!retryWatchdogs[0].cleared) {
+		fail('retry-script-error: restarted watchdog timer was not cleared on second error');
+	}
+	secondRetryBtn.emit('click');
+	var secondRetryWatchdogs = timers.filter(function (t) { return !t.cleared; });
+	if (secondRetryWatchdogs.length !== 1 || secondRetryWatchdogs[0].ms !== 8000) {
+		fail('second-retry: expected a fresh 8000ms watchdog timer, got ' + JSON.stringify(secondRetryWatchdogs));
+	}
+
+	// Simulate fresh script loading cleanly and completing Turnstile callback.
+	var capturedOpts = null;
+	global.turnstile = {
+		render: function (containerEl, opts) {
+			capturedOpts = opts;
+			containerEl.appendChild(new El('iframe'));
+			return 'widget-recovered';
+		}
+	};
+	global.mdInquiryTurnstileReady();
+	if (!secondRetryWatchdogs[0].cleared) {
+		fail('recovery: watchdog timer was not cleared after widget rendered');
+	}
+	if (!capturedOpts || typeof capturedOpts.callback !== 'function') {
+		fail('recovery: Turnstile did not render after retry');
+	}
+	if (!statusEl.hasAttribute('hidden')) {
+		fail('recovery: retrying status did not hide after widget rendered');
+	}
+	capturedOpts.callback('recovered-token');
+	if (submit.disabled !== false) {
+		fail('recovery: submit did not unlock after Turnstile callback');
+	}
+	if (waLink.classList.contains('md-inquiry-whatsapp--highlighted') || waLink.hasAttribute('data-md-inquiry-fallback-highlight')) {
+		fail('recovery: WhatsApp fallback highlight was not cleared');
+	}
+} else if (scenario === 'watchdog-timeout') {
+	activeWatchdogs[0].fn();
+	assertFallbackVisible('watchdog-timeout');
+} else if (scenario === 'unrendered-widget') {
+	activeWatchdogs[0].fn();
+	assertFallbackVisible('unrendered-widget');
+}
+
+console.log('ok ' + scenario);
+TURNSTILE_WATCHDOG;
 	}
 }

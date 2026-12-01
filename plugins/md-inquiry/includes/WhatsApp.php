@@ -12,8 +12,8 @@ namespace MetalDivider\Inquiry;
 /**
  * Builds the wa.me links of the inquiry chain (spec 07 §4 and appendix B,
  * branch research/spec-inquiry-chain): plain anchors, no third-party script.
- * The number is the owner's single customer-facing one (owner ruling
- * 2026-10-24: +852 6473 1687; wa.me wants it international, without the plus).
+ * The number is the owner's single customer-facing one (+86 13068660419;
+ * wa.me wants it international, without the plus).
  * The prefilled texts went through the adversarial review of ticket #33;
  * the final wording is archived under docs/copy/inquiry-emails.md.
  */
@@ -23,12 +23,12 @@ final class WhatsApp {
 	 * The customer-facing number, in wa.me's format: international, no plus
 	 * (spec 07 §4, per WhatsApp's own click-to-chat FAQ).
 	 */
-	public const NUMBER = '85264731687';
+	public const NUMBER = '8613068660419';
 
 	/**
 	 * The number as people read it.
 	 */
-	public const DISPLAY = '+852 6473 1687';
+	public const DISPLAY = '+86 13068660419';
 
 	/**
 	 * The general greeting (spec 07 appendix B, template W1).

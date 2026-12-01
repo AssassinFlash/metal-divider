@@ -164,6 +164,11 @@ final class Shortcodes {
 	public const LANG_SWITCHER = 'md_lang_switcher';
 
 	/**
+	 * The PDP hero eyebrow link to the pattern's series archive.
+	 */
+	public const EYEBROW = 'md_pdp_eyebrow';
+
+	/**
 	 * The site-wide hero sentence, with the product's best-fit word (spec
 	 * 08 D2: every series shares the sentence, only the word varies) and
 	 * the same sentence without it, for a pattern whose `best_fit` field
@@ -252,6 +257,7 @@ final class Shortcodes {
 		add_shortcode( self::RELATED, array( $this, 'related' ) );
 		add_shortcode( self::SERIES_GRID, array( $this, 'series_grid' ) );
 		add_shortcode( self::LANG_SWITCHER, array( $this, 'lang_switcher' ) );
+		add_shortcode( self::EYEBROW, array( $this, 'eyebrow' ) );
 	}
 
 	/**
@@ -340,25 +346,21 @@ final class Shortcodes {
 	}
 
 	/**
-	 * The lead paragraph: the series' style blurb — the sentence the old
-	 * PDP rendered first, one per family — then the pattern's own copy.
-	 *
-	 * The old site's design-intent block was two lines: a series-level
-	 * style blurb and the pattern's notable effect. The blurb leads here
-	 * because that is the order the old page used, and because it is what
-	 * gives the block its series context; the pattern-specific fields are
-	 * the fallbacks, not the other way round.
+	 * The lead paragraph: the pattern's own ACF `summary` first (releasing
+	 * per-pattern editorial summaries ahead of series boilerplate), then the
+	 * series' style blurb when `summary` is empty, then the product excerpt,
+	 * and finally the series term description.
 	 *
 	 * @return string The text, '' when nothing in WooCommerce holds prose.
 	 */
 	private function lead_text(): string {
-		$blurb = $this->series_style_blurb();
-		if ( '' !== $blurb ) {
-			return $blurb;
-		}
 		$summary = trim( $this->pattern_meta( 'summary' ) );
 		if ( '' !== $summary ) {
 			return $summary;
+		}
+		$blurb = $this->series_style_blurb();
+		if ( '' !== $blurb ) {
+			return $blurb;
 		}
 		$post = get_post();
 		$body = null === $post ? '' : trim( (string) $post->post_excerpt );
@@ -1001,12 +1003,12 @@ final class Shortcodes {
 	}
 
 	/**
-	 * The pattern's series word: the product_cat term slug's tail —
-	 * pattern-abstract → abstract — for the eyebrow and the spec bar's
-	 * Style cell (called through [lc_wp_func func="md_pdp_style"], a
-	 * plain function because lc_wp_func calls one by name).
+	 * The pattern's formatted series name (resolved via Dictionary `series.*`
+	 * for all languages including English, with Title Case fallback) for the
+	 * PDP eyebrow and the spec bar's Style cell (called through
+	 * [lc_wp_func func="md_pdp_style"]).
 	 *
-	 * @return string The series word, empty outside a product or without a series.
+	 * @return string The formatted series name, empty outside a product or without a series.
 	 */
 	public static function style(): string {
 		$shortcodes = new self();
@@ -1014,14 +1016,64 @@ final class Shortcodes {
 		if ( null === $term ) {
 			return '';
 		}
-		$canonical    = \MetalDivider\Site\Catalog::canonical_series_slug( $term );
-		$slug         = '' !== $canonical ? $canonical : (string) $term->slug;
-		$tail         = str_starts_with( $slug, 'pattern-' ) ? substr( $slug, strlen( 'pattern-' ) ) : $slug;
-		$current_lang = \MetalDivider\Site\I18n\Languages::current();
-		if ( 'en' !== $current_lang ) {
-			return \MetalDivider\Site\I18n\Dictionary::text( 'series.' . $tail, $current_lang );
+		return self::style_for_term( $term );
+	}
+
+	/**
+	 * The PDP hero eyebrow: the formatted series label linked to the current
+	 * series archive page, falling back to a plain span when the archive URL
+	 * cannot be resolved.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 * @return string The eyebrow markup, or empty string without a series.
+	 */
+	public function eyebrow( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$term = $this->series_term();
+		if ( null === $term ) {
+			return '';
 		}
-		return $tail;
+		$style = self::style_for_term( $term );
+		if ( '' === $style ) {
+			return '';
+		}
+		$lang  = \MetalDivider\Site\I18n\Languages::current();
+		$label = sprintf(
+			\MetalDivider\Site\I18n\Dictionary::text( 'pdp_eyebrow_pattern', $lang ),
+			$style
+		);
+		$link  = \get_term_link( $term );
+		if ( \is_wp_error( $link ) || '' === trim( $link ) ) {
+			return '<span class="pdp-eyebrow">' . \esc_html( $label ) . '</span>';
+		}
+		return sprintf(
+			'<a class="pdp-eyebrow pdp-eyebrow--link" href="%s">%s</a>',
+			\esc_url( $link ),
+			\esc_html( $label )
+		);
+	}
+
+	/**
+	 * Resolves the formatted series label for a product_cat term across all locales.
+	 *
+	 * @param \WP_Term $term The pattern's product_cat term.
+	 * @return string The formatted label, empty if the slug is blank.
+	 */
+	private static function style_for_term( \WP_Term $term ): string {
+		$canonical = \MetalDivider\Site\Catalog::canonical_series_slug( $term );
+		$slug      = '' !== $canonical ? $canonical : (string) $term->slug;
+		$tail      = str_starts_with( $slug, 'pattern-' ) ? substr( $slug, strlen( 'pattern-' ) ) : $slug;
+		if ( '' === $tail ) {
+			return '';
+		}
+		$current_lang = \MetalDivider\Site\I18n\Languages::current();
+		$key          = 'series.' . $tail;
+		$label        = \MetalDivider\Site\I18n\Dictionary::text( $key, $current_lang );
+		if ( $label === $key ) {
+			return ucwords( str_replace( '-', ' ', $tail ) );
+		}
+		return $label;
 	}
 
 	/**

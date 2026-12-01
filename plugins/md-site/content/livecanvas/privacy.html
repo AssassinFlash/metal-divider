@@ -38,34 +38,37 @@
       <ul>
         <li><strong>Inquiry form</strong> — name and email; country, project scope, inquiry route, and estimated quantity, each chosen from the form's list; company and phone, both optional; and a message, required only when no pattern is attached. Sending the form also requires a confirmation that the inquiry is for an architectural or commercial project. That confirmation is not stored.</li>
         <li><strong>Pattern</strong> — one pattern at most, taken from the page where the form is opened. The record stores that pattern's name, code, and slug, and a link to the pattern.</li>
-        <li><strong>Inquiry record</strong> — a successful submission also stores the UTC submission time, the page, module, and button the form came from, the IP address, a User-Agent summary of at most 300 characters, a language marker fixed to English, and a Turnstile status of verified or not configured. The Turnstile token is not stored. A failed check does not create an inquiry record. A ten-minute rate-limit counter stores timestamps under a hash of the IP address, not the address itself.</li>
+        <li><strong>Inquiry record</strong> — a successful submission also stores the UTC submission time, the page, module, and button the form came from, the IP address, a User-Agent summary of at most 300 characters, the site language used during submission (across our 9 supported languages), and a Turnstile status of verified or not configured. The Turnstile token is not stored. A failed check does not create an inquiry record. A ten-minute rate-limit counter stores timestamps under a hash of the IP address, not the address itself.</li>
         <li><strong>Mail copies</strong> — the same successful inquiry is copied into two queued emails: an internal notification with the form fields, the pattern, the source, and the verification status, and a confirmation sent to the email address entered. Those copies do not include the IP address or the User-Agent.</li>
+        <li><strong>On-site chat (Ask Metal Divider)</strong> — when you open the optional chat widget and send a message, your message and optional current-pattern context are processed to answer specification questions or connect you with our team. You can erase your active chat record directly inside the chat widget.</li>
         <li><strong>Server logs</strong> — Hostinger keeps ordinary request logs (IP address, time, and the page requested) for operating the site.</li>
-        <li><strong>WhatsApp</strong> — choosing WhatsApp does not submit the form and does not create an inquiry record. It opens a chat to +852 6473 1687. The prefilled message can include a short greeting, the pattern name and code, and a source reference. After the name, company, or message is typed, the form's WhatsApp link can also include those three. Email, phone, country, project scope, inquiry route, and quantity are not included.</li>
+        <li><strong>WhatsApp</strong> — choosing WhatsApp does not submit the form and does not create an inquiry record. It opens a chat to +86 13068660419. The prefilled message can include a short greeting, the pattern name and code, and a source reference. After the name, company, or message is typed, the form's WhatsApp link can also include those three. Email, phone, country, project scope, inquiry route, and quantity are not included.</li>
       </ul>
     </section>
 
     <section id="md-privacy-why">
       <h2>3. Why we process it, and the legal basis</h2>
-      <p>We process inquiry data to answer your inquiry and prepare quotes — steps preceding a possible contract (GDPR Art. 6(1)(b)). Server logs and the inquiry form's spam check — Turnstile verification and the rate-limit counter — run on our legitimate interest in operating a secure site (Art. 6(1)(f)). Equivalent bases apply in the other jurisdictions listed in section 8.</p>
+      <p>We process inquiry data and chat messages to answer your inquiry and prepare quotes — steps preceding a possible contract (GDPR Art. 6(1)(b)). Server logs and the inquiry form's spam check — Turnstile verification and the rate-limit counter — run on our legitimate interest in operating a secure site (Art. 6(1)(f)). Optional site analytics run strictly on your consent (Art. 6(1)(a)), which you can grant or withdraw anytime via Privacy Choices in the footer. Equivalent bases apply in the other jurisdictions listed in section 8.</p>
     </section>
 
     <section id="md-privacy-cookies">
-      <h2>4. Cookies</h2>
-      <p>Public pages do not set a session cookie, and the site does not use local storage. The only cookie is set on the login page:</p>
+      <h2>4. Cookies, local storage, and consent</h2>
+      <p>Public pages set no advertising cookies and do not load optional analytics scripts until you click Accept analytics. Your choice is saved locally in your browser so the preference persists across visits, and you can change it anytime from the Privacy Choices control in the footer:</p>
       <table class="privacy-table">
         <thead><tr><th>Name</th><th>Purpose</th><th>Category</th><th>Lifetime</th></tr></thead>
         <tbody>
           <tr><td>wordpress_test_cookie</td><td>Checks that the browser accepts cookies. Set on the login page only.</td><td>Strictly necessary</td><td>Session</td></tr>
+          <tr><td>md_consent_analytics</td><td>Browser localStorage preference recording whether optional analytics are granted or declined.</td><td>Strictly necessary</td><td>Persistent until cleared</td></tr>
+          <tr><td>Google Analytics 4 &amp; Microsoft Clarity</td><td>Loaded only after you grant analytics consent, to measure aggregate site usage and improve pattern navigation.</td><td>Optional analytics (consent-gated)</td><td>Per provider defaults after consent</td></tr>
         </tbody>
       </table>
       <p>The inquiry form's spam check uses Cloudflare Turnstile. Turnstile's default is a one-time token. When the check runs, that token and, if known, the IP address are sent to Cloudflare's siteverify endpoint. The token is not stored.</p>
-      <p>There are no analytics or advertising cookies on this site.</p>
+      <p>There are no advertising cookies on this site.</p>
     </section>
 
     <section id="md-privacy-sharing">
       <h2>5. Sharing and processors</h2>
-      <p>We do not sell data and run no tracking pixels. Hostinger hosts the site and serves it through its CDN. Cloudflare is not that CDN: when the inquiry form's spam check runs, Cloudflare receives only a one-time Turnstile token and, if known, the IP address. Inquiry mail is sent by wp_mail on the server. No other processor is used for the inquiry form.</p>
+      <p>We do not sell personal data and run no advertising pixels. Hostinger hosts the site and serves it through its CDN. Cloudflare is used for the inquiry form's Turnstile spam verification (receiving only the one-time token and, if known, the IP address). Inquiry emails are delivered through our server mail relay. When you send a message in the optional Ask Metal Divider chat widget, your question is answered via our self-hosted chat server and the DeepSeek API. Strictly after you grant analytics consent, Google Analytics 4 and Microsoft Clarity process aggregate usage metrics.</p>
     </section>
 
     <section id="md-privacy-retention">

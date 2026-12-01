@@ -1917,8 +1917,7 @@ min-height: 44px;
 display: inline-flex;
 align-items: center;
 }
-html:has(#hero-section-template--22465876033789__hero_landing_yPiYEt) a[href="https://wa.me/85264731687"],
-html:has(#hero-section-template--22465876033789__hero_landing_yPiYEt) a[href^="https://wa.me/85264731687"] {
+html:has(#hero-section-template--22465876033789__hero_landing_yPiYEt) a[href^="https://wa.me/"] {
 min-height: 44px;
 display: inline-flex;
 align-items: center;

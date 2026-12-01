@@ -20,11 +20,11 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- the name is LiveCanvas's [lc_wp_func] contract, not ours to rename.
 if ( ! function_exists( 'md_pdp_style' ) ) {
 	/**
-	 * The current pattern's series word (product_cat term slug's tail),
-	 * for the PDP's eyebrow and spec-bar Style cell. The assembly itself
-	 * is Shortcodes::style(); this is its global entry point.
+	 * The current pattern's formatted series name, for the PDP's eyebrow and
+	 * spec-bar Style cell. The assembly itself is Shortcodes::style(); this
+	 * is its global entry point.
 	 *
-	 * @return string The series word, empty outside a product or without a series.
+	 * @return string The formatted series name, empty outside a product or without a series.
 	 */
 	function md_pdp_style(): string {
 		return \MetalDivider\Site\Presentation\Shortcodes::style();

@@ -368,7 +368,7 @@ final class LlmsTxt {
 		$lines   = array();
 		$lines[] = '# MetalDivider';
 		$lines[] = '';
-		$lines[] = '> Laser-cut stainless steel (304 / 316) architectural metal screen patterns, facades, and partitions. Custom B2B fabrication; quote-only (no cart or checkout). Email: info@metal-divider.com, WhatsApp: +85264731687.';
+		$lines[] = '> Laser-cut stainless steel (304 / 316) architectural metal screen patterns, facades, and partitions. Custom B2B fabrication; quote-only (no cart or checkout). Email: info@metal-divider.com, WhatsApp: +8613068660419.';
 		$lines[] = '';
 		$lines[] = '## Core Pages';
 		$lines[] = '';

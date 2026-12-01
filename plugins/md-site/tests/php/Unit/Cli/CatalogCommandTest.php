@@ -203,6 +203,29 @@ final class CatalogCommandTest extends TestCase {
 	}
 
 	/**
+	 * Every checked-in series style blurb is a distinct architectural sentence
+	 * free of tautological concatenations ("Geometric geometry") and banned copy.
+	 */
+	public function test_series_style_blurbs_file_is_clean_and_distinct(): void {
+		$path = dirname( __DIR__, 4 ) . '/content/copy/series-style-blurbs.json';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$data = json_decode( (string) file_get_contents( $path ), true );
+
+		$this->assertIsArray( $data );
+		$this->assertCount( 9, $data );
+		$this->assertCount( 9, array_unique( array_values( $data ) ), 'each series carries a distinct architectural blurb' );
+
+		foreach ( $data as $slug => $blurb ) {
+			$this->assertIsString( $blurb );
+			$this->assertNotSame( '', trim( $blurb ), "{$slug} blurb must not be empty" );
+			$this->assertDoesNotMatchRegularExpression( '/\bgeometric\s+geometry\b/i', $blurb, "{$slug} must not repeat 'Geometric geometry'" );
+			$this->assertDoesNotMatchRegularExpression( '/\bmoroccan\s+arabic\b/i', $blurb, "{$slug} must not concatenate 'Moroccan arabic'" );
+			$this->assertDoesNotMatchRegularExpression( '/\bvintage\s+retro\b/i', $blurb, "{$slug} must not concatenate 'Vintage retro'" );
+			$this->assertDoesNotMatchRegularExpression( '/\brather\s+than\b/i', $blurb, "{$slug} must avoid contrastive phrasing" );
+		}
+	}
+
+	/**
 	 * Runs the command and returns everything it printed.
 	 *
 	 * @param array<string, mixed> $assoc_args The command arguments.

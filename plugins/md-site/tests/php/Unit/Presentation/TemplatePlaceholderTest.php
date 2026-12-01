@@ -197,7 +197,7 @@ final class TemplatePlaceholderTest extends TestCase {
 			'the fallback exposes a Retry button'
 		);
 		$this->assertStringContainsString(
-			'wa.me/85264731687',
+			'wa.me/8613068660419',
 			$fallback_block,
 			'the fallback exposes a WhatsApp action'
 		);

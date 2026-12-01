@@ -26,6 +26,84 @@
 	'use strict';
 
 	var bound = [];
+	var TURNSTILE_WATCHDOG_MS = 8000;
+	var TURNSTILE_SCRIPT_SELECTOR = 'script[src*="challenges.cloudflare.com/turnstile"]';
+	var TURNSTILE_SCRIPT_PREFIX = 'https://challenges.cloudflare.com/turnstile/';
+	var TURNSTILE_DEFAULT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mdInquiryTurnstileReady';
+	var DEFAULT_CONTACT_EMAIL = 'info@metal-divider.com';
+
+	function findTurnstileScripts() {
+		if (typeof document.querySelectorAll !== 'function') {
+			return [];
+		}
+		var list = document.querySelectorAll(TURNSTILE_SCRIPT_SELECTOR);
+		if (!list || !list.length) {
+			return [];
+		}
+		return Array.prototype.slice.call(list);
+	}
+
+	function notifyTurnstileLoadFailure() {
+		bound.forEach(function (instance) {
+			if (instance.handleTurnstileLoadFailure) {
+				instance.handleTurnstileLoadFailure();
+			}
+		});
+	}
+
+	function bindTurnstileScript(script) {
+		if (!script || script.__mdTurnstileBound || typeof script.addEventListener !== 'function') {
+			return;
+		}
+		script.__mdTurnstileBound = true;
+		script.addEventListener('error', function () {
+			if (typeof window.turnstile === 'undefined' || !window.turnstile || typeof window.turnstile.render !== 'function') {
+				notifyTurnstileLoadFailure();
+			}
+		});
+		script.addEventListener('load', function () {
+			if (window.turnstile && typeof window.turnstile.render === 'function') {
+				window.mdInquiryTurnstileReady();
+			}
+		});
+	}
+
+	function reloadTurnstileScript(preferredSrc) {
+		var existing = findTurnstileScripts();
+		var src = '';
+		existing.forEach(function (node) {
+			var nodeSrc = node.getAttribute ? (node.getAttribute('src') || '') : (node.src || '');
+			if (!src && nodeSrc.indexOf(TURNSTILE_SCRIPT_PREFIX) === 0) {
+				src = nodeSrc;
+			}
+			if (node.parentNode && typeof node.parentNode.removeChild === 'function') {
+				node.parentNode.removeChild(node);
+			} else if (node.parentElement && typeof node.parentElement.removeChild === 'function') {
+				node.parentElement.removeChild(node);
+			} else if (typeof node.remove === 'function') {
+				node.remove();
+			}
+		});
+		if (!src && typeof preferredSrc === 'string' && preferredSrc.indexOf(TURNSTILE_SCRIPT_PREFIX) === 0) {
+			src = preferredSrc;
+		}
+		if (!src) {
+			src = TURNSTILE_DEFAULT_SRC;
+		}
+
+		var fresh = document.createElement('script');
+		fresh.setAttribute('id', 'md-inquiry-turnstile-js');
+		fresh.setAttribute('src', src);
+		fresh.setAttribute('defer', '');
+		fresh.defer = true;
+		bindTurnstileScript(fresh);
+
+		var host = document.head || document.body || document.documentElement;
+		if (host && typeof host.appendChild === 'function') {
+			host.appendChild(fresh);
+		}
+		return fresh;
+	}
 
 	// api.js?onload= names this. It has to exist before that script runs, and
 	// it has to be a no-op until forms are bound. Each form renders itself.
@@ -143,16 +221,41 @@
 			return input ? input.value.trim() : '';
 		}
 
+		var fallbackOrRetrying = false;
+
+		function clearFallbackHighlight() {
+			if (waLink) {
+				waLink.classList.remove('md-inquiry-whatsapp--highlighted');
+				waLink.removeAttribute('data-md-inquiry-fallback-highlight');
+			}
+		}
+
+		function clearStatusNodes() {
+			if (!statusEl) {
+				return;
+			}
+			fallbackOrRetrying = false;
+			statusEl.classList.remove('md-inquiry-turnstile-status--fallback');
+			while (statusEl.firstChild && typeof statusEl.removeChild === 'function') {
+				statusEl.removeChild(statusEl.firstChild);
+			}
+			if (statusEl.children && statusEl.children.length) {
+				statusEl.children.length = 0;
+			}
+			statusEl.textContent = '';
+		}
+
 		function setStatus(message) {
 			if (!statusEl) {
 				return;
 			}
+			clearStatusNodes();
 			if (message) {
 				statusEl.textContent = message;
 				statusEl.removeAttribute('hidden');
 			} else {
 				statusEl.setAttribute('hidden', '');
-				statusEl.textContent = '';
+				clearFallbackHighlight();
 			}
 		}
 
@@ -645,6 +748,157 @@
 		var watching = false;
 		var seenErrors = {};
 		var unwatch = null;
+		var watchdogTimer = null;
+
+		function clearWatchdog() {
+			if (watchdogTimer !== null) {
+				window.clearTimeout(watchdogTimer);
+				watchdogTimer = null;
+			}
+		}
+
+		function fallbackText(attrName, i18nKey, fallback) {
+			if (statusEl && statusEl.getAttribute) {
+				var fromAttr = statusEl.getAttribute(attrName);
+				if (fromAttr) {
+					return fromAttr;
+				}
+			}
+			if (cfg.i18n && cfg.i18n[i18nKey]) {
+				return cfg.i18n[i18nKey];
+			}
+			return fallback;
+		}
+
+		function fallbackEmailAddress() {
+			var raw = statusEl && statusEl.getAttribute ? (statusEl.getAttribute('data-turnstile-email') || '') : '';
+			return emailLooksValid(raw) ? raw : DEFAULT_CONTACT_EMAIL;
+		}
+
+		function startRetryingState() {
+			if (widgetId || !container || !cfg.turnstile) {
+				return;
+			}
+			watching = false;
+			stopWatching();
+			lockSubmit();
+			clearFallbackHighlight();
+			setStatus(fallbackText('data-turnstile-retrying', 'turnstileRetrying', 'Retrying security check...'));
+			fallbackOrRetrying = true;
+			armWatchdog(true);
+		}
+
+		function retryTurnstile() {
+			var preferredSrc = statusEl && statusEl.getAttribute
+				? (statusEl.getAttribute('data-turnstile-script-src') || '')
+				: '';
+			bound.forEach(function (instance) {
+				if (instance.startRetryingState) {
+					instance.startRetryingState();
+				}
+			});
+			reloadTurnstileScript(preferredSrc);
+		}
+
+		function showTurnstileFallback() {
+			clearWatchdog();
+			if (widgetId || !cfg.turnstile) {
+				return;
+			}
+			lockSubmit();
+			updateWhatsApp();
+			if (waLink) {
+				waLink.classList.add('md-inquiry-whatsapp--highlighted');
+				waLink.setAttribute('data-md-inquiry-fallback-highlight', '1');
+			}
+			if (!statusEl) {
+				return;
+			}
+			clearStatusNodes();
+			fallbackOrRetrying = true;
+			statusEl.classList.add('md-inquiry-turnstile-status--fallback');
+			statusEl.removeAttribute('hidden');
+
+			var msgSpan = document.createElement('span');
+			msgSpan.className = 'md-inquiry-turnstile-status__message';
+			msgSpan.setAttribute('class', 'md-inquiry-turnstile-status__message');
+			msgSpan.textContent = fallbackText(
+				'data-turnstile-fallback',
+				'turnstileLoadFailed',
+				'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).'
+			);
+			statusEl.appendChild(msgSpan);
+
+			if (typeof document.createTextNode === 'function') {
+				statusEl.appendChild(document.createTextNode(' '));
+			}
+
+			var actions = document.createElement('span');
+			actions.className = 'md-inquiry-turnstile-status__actions';
+			actions.setAttribute('class', 'md-inquiry-turnstile-status__actions');
+
+			var retryBtn = document.createElement('button');
+			retryBtn.setAttribute('type', 'button');
+			retryBtn.className = 'md-inquiry-turnstile-retry';
+			retryBtn.setAttribute('class', 'md-inquiry-turnstile-retry');
+			retryBtn.textContent = fallbackText('data-turnstile-retry', 'turnstileRetry', 'Retry security check');
+			retryBtn.addEventListener('click', retryTurnstile);
+			actions.appendChild(retryBtn);
+
+			var sep = document.createElement('span');
+			sep.className = 'md-inquiry-turnstile-status__sep';
+			sep.setAttribute('class', 'md-inquiry-turnstile-status__sep');
+			sep.setAttribute('aria-hidden', 'true');
+			sep.textContent = ' · ';
+			actions.appendChild(sep);
+
+			var emailAddr = fallbackEmailAddress();
+			var emailLink = document.createElement('a');
+			emailLink.className = 'md-inquiry-turnstile-email';
+			emailLink.setAttribute('class', 'md-inquiry-turnstile-email');
+			emailLink.setAttribute('href', 'mailto:' + emailAddr);
+			emailLink.href = 'mailto:' + emailAddr;
+			emailLink.textContent = fallbackText('data-turnstile-email-label', 'turnstileEmailLabel', 'Email ' + emailAddr);
+			actions.appendChild(emailLink);
+
+			statusEl.appendChild(actions);
+		}
+
+		function handleTurnstileLoadFailure() {
+			if (widgetId || !container || !cfg.turnstile) {
+				return;
+			}
+			if (!container.getAttribute('data-sitekey')) {
+				return;
+			}
+			showTurnstileFallback();
+		}
+
+		function armWatchdog(restart) {
+			if (widgetId || !container || !cfg.turnstile) {
+				clearWatchdog();
+				return;
+			}
+			if (watchdogTimer !== null) {
+				if (!restart) {
+					return;
+				}
+				clearWatchdog();
+			}
+			watchdogTimer = window.setTimeout(function () {
+				watchdogTimer = null;
+				if (widgetId) {
+					return;
+				}
+				if (typeof window.turnstile === 'undefined' || !window.turnstile || typeof window.turnstile.render !== 'function') {
+					showTurnstileFallback();
+					return;
+				}
+				if (!cloaked(container)) {
+					showTurnstileFallback();
+				}
+			}, TURNSTILE_WATCHDOG_MS);
+		}
 
 		function lockSubmit() {
 			if (submit && cfg.turnstile) {
@@ -707,41 +961,50 @@
 			}
 
 			rendering = true;
-			var id = window.turnstile.render(container, {
-				sitekey: sitekey,
-				// Stated, never inferred: without this Cloudflare follows the
-				// browser's locale, which put a Chinese challenge inside an English
-				// page on a Chinese-locale machine (measured on production
-				// 2026-10-29). The markup carries the site's language.
-				language: container.getAttribute('data-language') || 'en',
-				appearance: container.getAttribute('data-appearance') || 'interaction-only',
-				theme: container.getAttribute('data-theme') || 'auto',
-				retry: container.getAttribute('data-retry') || 'auto',
-				callback: function () {
-					if (submit) {
-						submit.disabled = false;
+			var id = null;
+			try {
+				id = window.turnstile.render(container, {
+					sitekey: sitekey,
+					// Stated, never inferred: without this Cloudflare follows the
+					// browser's locale, which put a Chinese challenge inside an English
+					// page on a Chinese-locale machine (measured on production
+					// 2026-10-29). The markup carries the site's language.
+					language: container.getAttribute('data-language') || 'en',
+					appearance: container.getAttribute('data-appearance') || 'interaction-only',
+					theme: container.getAttribute('data-theme') || 'auto',
+					retry: container.getAttribute('data-retry') || 'auto',
+					callback: function () {
+						if (submit) {
+							submit.disabled = false;
+						}
+						setStatus('');
+					},
+					'expired-callback': function () {
+						lockSubmit();
+						setStatus((cfg.i18n && cfg.i18n.turnstileExpired) || 'Verification expired. Please try again.');
+						resetThis();
+					},
+					'error-callback': function (code) {
+						lockSubmit();
+						container.classList.remove('md-inquiry-turnstile--mounting');
+						if (seenErrors[code]) {
+							return;
+						}
+						seenErrors[code] = true;
+						setStatus((cfg.i18n && cfg.i18n.turnstileError) || 'Verification could not run. Please refresh the page and try again.');
+					},
+					'timeout-callback': function () {
+						lockSubmit();
+						resetThis();
 					}
-					setStatus('');
-				},
-				'expired-callback': function () {
-					lockSubmit();
-					setStatus((cfg.i18n && cfg.i18n.turnstileExpired) || 'Verification expired. Please try again.');
-					resetThis();
-				},
-				'error-callback': function (code) {
-					lockSubmit();
-					container.classList.remove('md-inquiry-turnstile--mounting');
-					if (seenErrors[code]) {
-						return;
-					}
-					seenErrors[code] = true;
-					setStatus((cfg.i18n && cfg.i18n.turnstileError) || 'Verification could not run. Please refresh the page and try again.');
-				},
-				'timeout-callback': function () {
-					lockSubmit();
-					resetThis();
-				}
-			});
+				});
+			} catch (err) {
+				rendering = false;
+				container.classList.remove('md-inquiry-turnstile--mounting');
+				lockSubmit();
+				showTurnstileFallback();
+				return;
+			}
 			rendering = false;
 			if (mounting) {
 				releaseMount();
@@ -750,6 +1013,11 @@
 				return;
 			}
 			widgetId = id;
+			clearWatchdog();
+			clearFallbackHighlight();
+			if (fallbackOrRetrying) {
+				setStatus('');
+			}
 			stopWatching();
 		}
 
@@ -778,6 +1046,9 @@
 					return;
 				}
 				renderWidget();
+				if (!widgetId) {
+					armWatchdog(false);
+				}
 			}
 
 			function arm() {
@@ -846,12 +1117,25 @@
 			if (!container.getAttribute('data-sitekey')) {
 				return;
 			}
+			findTurnstileScripts().forEach(bindTurnstileScript);
+			if (typeof window.turnstile === 'undefined' || !window.turnstile || typeof window.turnstile.render !== 'function') {
+				armWatchdog(false);
+				return;
+			}
 			// The empty slot is display:none in inquiry.css, so a page form has
 			// no box until its first child exists. "No layout and not cloaked"
 			// is that page form; only a cloaked slot (the closed dialog) waits.
 			if (pageVisible(container) || (!cloaked(container) && !hasLayout(container))) {
 				renderWidget();
+				if (!widgetId) {
+					armWatchdog(false);
+				}
 				return;
+			}
+			clearWatchdog();
+			clearFallbackHighlight();
+			if (fallbackOrRetrying) {
+				setStatus('');
 			}
 			watching = true;
 			watchHidden();
@@ -873,6 +1157,8 @@
 			submit: submit,
 			setStatus: setStatus,
 			mountTurnstile: mountTurnstile,
+			handleTurnstileLoadFailure: handleTurnstileLoadFailure,
+			startRetryingState: startRetryingState,
 			applyQuoteDetail: applyQuoteDetail,
 			updateWhatsApp: updateWhatsApp
 		};
@@ -982,7 +1268,7 @@
 		return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > 0 && box.top < height && box.left < width;
 	}
 
-	if (window.turnstile && typeof window.turnstile.render === 'function') {
-		window.mdInquiryTurnstileReady();
-	}
+	// Mount immediately when api.js is already ready, or arm the script error
+	// listener and 8-second watchdog so blocked Turnstile never deadlocks submit.
+	window.mdInquiryTurnstileReady();
 })();

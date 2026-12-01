@@ -225,11 +225,12 @@ final class SchemaFilters {
 		if ( array() !== $points ) {
 			$schema['contactPoint'] = $points;
 		}
-		$schema['sameAs'] = array(
-			'https://www.facebook.com/stainlesssteeleverywhere',
-			'https://www.facebook.com/metaldivider',
-			'https://www.linkedin.com/in/chester-john-1800b4312/',
-		);
+		$same_as = $this->same_as();
+		if ( array() !== $same_as ) {
+			$schema['sameAs'] = $same_as;
+		} else {
+			unset( $schema['sameAs'] );
+		}
 		// Upgrade an empty or legacy 240w logo to the native 512×512 PNG brand
 		// mark and force https on all URL fields so structured data never emits
 		// http or an undersized 240w image.
@@ -239,6 +240,19 @@ final class SchemaFilters {
 		// only.
 		unset( $schema['telephone'] );
 		return $schema;
+	}
+
+	/**
+	 * Verified public third-party directory and profile URLs for Organization.sameAs.
+	 *
+	 * Remains empty until live 200 OK listings are verified; when empty, the
+	 * `sameAs` key is omitted from the Organization schema rather than emitted
+	 * as an empty array.
+	 *
+	 * @return list<string>
+	 */
+	private function same_as(): array {
+		return array();
 	}
 
 	/**

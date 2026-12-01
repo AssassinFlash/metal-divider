@@ -223,4 +223,35 @@ final class DictionaryTest extends TestCase {
 		$en_val = Dictionary::text( 'item_list_name', 'en' );
 		$this->assertStringNotContainsStringIgnoringCase( 'product', $en_val );
 	}
+
+	/**
+	 * Verifies pdp_eyebrow_pattern exists across all 9 locales with native word order
+	 * (including Arabic modifier order) and seo_home_desc avoids 24-hour promises.
+	 */
+	public function test_pdp_eyebrow_pattern_and_business_day_sla_across_all_nine_languages(): void {
+		$expected = array(
+			'en'    => '%s Pattern',
+			'zh'    => '%s图案',
+			'es'    => 'Patrón %s',
+			'pt-br' => 'Padrão %s',
+			'de'    => 'Muster %s',
+			'fr'    => 'Motif %s',
+			'ar'    => 'نمط %s',
+			'id'    => 'Pola %s',
+			'vi'    => 'Hoa văn %s',
+		);
+
+		foreach ( Languages::ALL as $code ) {
+			$tpl = Dictionary::text( 'pdp_eyebrow_pattern', $code );
+			$this->assertSame( $expected[ $code ], $tpl, "Unexpected pdp_eyebrow_pattern for {$code}" );
+			$this->assertStringContainsString( '%s', $tpl, "Missing placeholder in {$code}" );
+
+			$desc = Dictionary::text( 'seo_home_desc', $code );
+			$this->assertStringNotContainsStringIgnoringCase( '24 hour', $desc, "24-hour claim leaked in {$code} seo_home_desc" );
+			$this->assertStringNotContainsString( '24 小时', $desc, "24-hour Chinese claim leaked in {$code} seo_home_desc" );
+		}
+
+		$this->assertSame( 'نمط هندسي', sprintf( Dictionary::text( 'pdp_eyebrow_pattern', 'ar' ), Dictionary::text( 'series.geometric', 'ar' ) ) );
+		$this->assertStringContainsString( '1 个工作日内', Dictionary::text( 'seo_home_desc', 'zh' ) );
+	}
 }

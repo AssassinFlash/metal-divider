@@ -1179,7 +1179,7 @@ final class KbEndpointTest extends TestCase {
 	 */
 	public function test_the_fallback_message_is_the_approved_copy(): void {
 		self::assertSame(
-			"Sorry — I can't look that up right now. Please try again in a moment, or reach our team on WhatsApp at +852 6473 1687.",
+			"Sorry — I can't look that up right now. Please try again in a moment, or reach our team on WhatsApp at +86 13068660419.",
 			md_kb_endpoint_fallback_message()
 		);
 	}
@@ -1411,7 +1411,7 @@ final class KbEndpointTest extends TestCase {
 					'type'      => 'knowledge',
 					'source_id' => 4,
 					'title'     => 'Contact',
-					'content'   => 'WhatsApp +852 6473 1687.',
+					'content'   => 'WhatsApp +86 13068660419.',
 				),
 			),
 			'{"choices":[{"message":{"role":"assistant","content":"{\"answer\":\"Reach us on WhatsApp.\",\"handoff\":false,\"reason\":\"none\"}"}}]}'
@@ -1679,7 +1679,7 @@ final class KbEndpointTest extends TestCase {
 					'type'      => 'knowledge',
 					'source_id' => 1,
 					'title'     => 'Contact details',
-					'content'   => 'WhatsApp +852 6473 1687.',
+					'content'   => 'WhatsApp +86 13068660419.',
 				),
 			),
 			$this->model_reply( 'I can help with that.', false, 'none' )
@@ -1994,7 +1994,7 @@ final class KbEndpointTest extends TestCase {
 					'type'      => 'knowledge',
 					'source_id' => 4,
 					'title'     => 'Contact',
-					'content'   => 'WhatsApp +852 6473 1687.',
+					'content'   => 'WhatsApp +86 13068660419.',
 				),
 			),
 			$this->model_reply( 'Agave is a botanical screen.', false, 'none' )
@@ -2044,7 +2044,7 @@ final class KbEndpointTest extends TestCase {
 					'type'      => 'knowledge',
 					'source_id' => 4,
 					'title'     => 'Contact',
-					'content'   => 'WhatsApp +852 6473 1687.',
+					'content'   => 'WhatsApp +86 13068660419.',
 				),
 			),
 			$this->model_reply( 'Agave is a botanical screen.', false, 'none' )
@@ -2262,7 +2262,7 @@ final class KbEndpointTest extends TestCase {
 					'type'      => 'knowledge',
 					'source_id' => 4,
 					'title'     => 'Contact',
-					'content'   => 'WhatsApp +852 6473 1687.',
+					'content'   => 'WhatsApp +86 13068660419.',
 				),
 			),
 			$this->model_reply( 'Reach us on WhatsApp.', false, 'none' )
@@ -3033,7 +3033,7 @@ final class KbEndpointTest extends TestCase {
 					array(
 						'id'      => 1,
 						'title'   => 'Contact details',
-						'content' => 'Reach us on WhatsApp at +852 6473 1687.',
+						'content' => 'Reach us on WhatsApp at +86 13068660419.',
 					),
 					array(
 						'id'      => 5,
@@ -3608,7 +3608,7 @@ final class KbEndpointTest extends TestCase {
 				),
 			),
 			$this->model_reply(
-				'We work in 304 and 316 stainless steel with brushed, mirror, bead blast, powder coat, and 20+ PVD colors.',
+				'We work in 304 and 316 stainless steel with brushed, mirror, bead blast, and 20+ PVD colors.',
 				false,
 				'none'
 			)
@@ -3770,7 +3770,7 @@ final class KbEndpointTest extends TestCase {
 		self::assertSame( md_kb_endpoint_fallback_message(), md_kb_endpoint_fallback_message( 'en' ) );
 		self::assertSame( "\n\nBased on: Agave", md_kb_endpoint_source_footer( array( 'Agave' ), 'en' ) );
 
-		// 2. Commercial handoff messages across all 9 languages name 304 and 316 stainless steel and exclude other metals.
+		// 2. Commercial handoff messages across all 9 languages name 304 and 316 stainless steel, exclude other metals, and avoid fixed 24-hour promises.
 		$locales = array( 'en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi' );
 		foreach ( $locales as $loc ) {
 			$msg = md_kb_endpoint_commercial_handoff_message( $loc );
@@ -3778,7 +3778,10 @@ final class KbEndpointTest extends TestCase {
 			self::assertStringContainsString( '316', $msg );
 			self::assertStringNotContainsString( 'Corten', $msg );
 			self::assertStringNotContainsString( 'Aluminium', $msg );
+			self::assertStringNotContainsString( '24', $msg );
 		}
+		self::assertStringContainsString( 'within 1 business day', md_kb_endpoint_commercial_handoff_message( 'en' ) );
+		self::assertStringContainsString( '1 个工作日内', md_kb_endpoint_commercial_handoff_message( 'zh' ) );
 
 		// 3. Multilingual intent matching: commercial commitment vs human handoff.
 		self::assertTrue( md_kb_endpoint_asks_commercial( '我想询价，报价多少？' ) );
@@ -3828,9 +3831,13 @@ final class KbEndpointTest extends TestCase {
 		$en_prompt = md_kb_endpoint_system_prompt( 'en' );
 		self::assertStringNotContainsString( 'IMPORTANT MULTILINGUAL INSTRUCTIONS:', $en_prompt );
 
-		// 4. Fallback message localized for non-EN languages.
-		self::assertStringContainsString( '+852 6473 1687', md_kb_endpoint_fallback_message( 'zh' ) );
-		self::assertStringContainsString( '+852 6473 1687', md_kb_endpoint_fallback_message( 'de' ) );
+		// 4. Fallback message localized for all 9 languages with the current WhatsApp number and Arabic LRM isolation.
+		foreach ( array( 'en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi' ) as $loc ) {
+			$fallback = md_kb_endpoint_fallback_message( $loc );
+			self::assertStringContainsString( '+86 13068660419', $fallback );
+			self::assertStringNotContainsString( '852', $fallback );
+		}
+		self::assertStringContainsString( "\u{200E}+86 13068660419", md_kb_endpoint_fallback_message( 'ar' ) );
 	}
 
 	/**

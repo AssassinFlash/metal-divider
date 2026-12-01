@@ -75,7 +75,7 @@ final class Config {
 	 * site information, never secrets).
 	 */
 	private const EMAIL = 'info@metal-divider.com';
-	private const PHONE = '+85264731687';
+	private const PHONE = '+8613068660419';
 
 	/**
 	 * The title/description templates (spec 22 §2.2). The per-pattern

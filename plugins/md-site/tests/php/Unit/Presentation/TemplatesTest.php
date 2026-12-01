@@ -563,11 +563,15 @@ final class TemplatesTest extends TestCase {
 				if ( ! preg_match( $pattern, $source, $hit ) ) {
 					continue;
 				}
-				// The catalogue count is the one figure a measurement overrides:
-				// the inventory is 146, so any other published count is false
-				// about us and no old-site wording can make it true.
+				// The catalogue count and ISO certification are unconditionally
+				// banned regardless of frozen old-site wording: the inventory is
+				// 146, and the Foshan workshop does not claim ISO 9001.
 				if ( 'catalogue count' === $label ) {
 					$found[] = "{$relative}: {$label} ({$hit[0]}) contradicts the measured inventory of 146";
+					continue;
+				}
+				if ( 'ISO certification' === $label ) {
+					$found[] = "{$relative}: {$label} ({$hit[0]}) is unconditionally prohibited";
 					continue;
 				}
 				if ( false === strpos( $frozen, $this->fold_claim( $hit[0] ) ) ) {
@@ -704,27 +708,47 @@ final class TemplatesTest extends TestCase {
 	 * Neither is a reply promise, and both must still exist, so the ban
 	 * cannot be satisfied by deleting the distinction.
 	 */
-	public function test_the_inquiry_reply_promise_is_always_24_hours(): void {
+	/**
+	 * The inquiry reply promise reads within 1 business day everywhere it is made.
+	 *
+	 * The non-binding commercial standard replaces fixed hour windows (`24h`,
+	 * `24 hours`, `48 hours`, `72 hours`) and same-day reply claims across all
+	 * customer faces with `within 1 business day`. Two workshop-internal "same
+	 * day" labels (`Lead — Same day`, `same-day template fit`, and QC/packing
+	 * `Lead Time` -> `Same day`) remain explicitly preserved.
+	 */
+	public function test_the_inquiry_reply_promise_is_always_one_business_day(): void {
 		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
 		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
 		$offenders = array();
 		$allowed   = 0;
+		$positive  = 0;
 		foreach ( $files as $file ) {
 			$source   = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 			$relative = str_replace( $dir . '/', '', (string) $file );
+			$text     = (string) preg_replace( '/<!--.*?-->/s', "\n", $source );
+			$text     = html_entity_decode( (string) preg_replace( '/<[^>]*>/s', "\n", $text ) );
+
+			$positive += (int) preg_match_all( '/\b1\s+business\s+day\b/i', $text );
 
 			// The sanctioned "same day" uses, counted before they are removed.
 			$allowed += (int) preg_match_all( '/Lead — Same day|same-day template fit/', $source );
 			$scrubbed = (string) preg_replace( '/Lead — Same day|same-day template fit/', "\0", $source );
+			$visible  = (string) preg_replace( '/<!--.*?-->/s', "\n", $scrubbed );
+			$visible  = html_entity_decode( (string) preg_replace( '/<[^>]*>/s', "\n", $visible ) );
 
-			if ( ! preg_match_all( '/\b(?:one|1|a)\s+business\s+day|\bsame\s+business\s+day|\bsame[-\s]day\b/i', $scrubbed, $hits, PREG_OFFSET_CAPTURE ) ) {
+			if ( preg_match_all( '/\b(?:24[\s-]*h|24[\s-]*hours?|48[\s-]*hours?|72[\s-]*hours?)\b/i', $visible, $hour_hits ) ) {
+				foreach ( $hour_hits[0] as $hit ) {
+					$offenders[] = "{$relative}: {$hit}";
+				}
+			}
+
+			if ( ! preg_match_all( '/\bsame\s+business\s+day|\bsame[-\s]day\b/i', $scrubbed, $hits, PREG_OFFSET_CAPTURE ) ) {
 				continue;
 			}
 			foreach ( $hits[0] as list( $hit, $offset ) ) {
 				// A bare "Same day" is the value under a process card's
 				// `Lead Time` label — the QC or packing stage's own duration.
-				// The same markup shape carries the reply window, so the label
-				// above it is what decides; "Response Window" is not exempt.
 				$before = substr( $scrubbed, max( 0, $offset - 300 ), min( 300, $offset ) );
 				if ( preg_match( '/Lead Time/i', $before ) && ! preg_match( '/Response/i', $before ) ) {
 					++$allowed;
@@ -733,8 +757,33 @@ final class TemplatesTest extends TestCase {
 				$offenders[] = "{$relative}: {$hit}";
 			}
 		}
-		$this->assertSame( array(), $offenders, 'wordings that promise a reply clock other than 24 hours: ' . implode( '; ', $offenders ) );
+		$this->assertSame( array(), $offenders, 'wordings that promise a fixed-hour or same-day reply clock: ' . implode( '; ', $offenders ) );
 		$this->assertGreaterThan( 0, $allowed, 'the QC/packing lead labels this ban deliberately excludes still exist' );
+		$this->assertGreaterThan( 10, $positive, 'the standardized 1 business day reply promise appears across templates' );
+	}
+
+	/**
+	 * Deprecated contact numbers, free-sample promises, and fabricated client
+	 * quote blocks never ship in any LiveCanvas template.
+	 */
+	public function test_no_deprecated_phone_free_samples_or_fake_quotes_in_templates(): void {
+		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$offenders = array();
+		foreach ( $files as $file ) {
+			$source   = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			$relative = str_replace( $dir . '/', '', (string) $file );
+			if ( preg_match( '/85264731687|\+852|6473[\s\x{00a0}]1687/u', $source ) ) {
+				$offenders[] = "{$relative}: deprecated +852 contact number";
+			}
+			if ( preg_match( '/\bfree\s+samples?\b/i', $source ) ) {
+				$offenders[] = "{$relative}: unverified free-sample promise";
+			}
+			if ( false !== strpos( $source, 'M7 17H3V9h8v2H7v6' ) ) {
+				$offenders[] = "{$relative}: fabricated testimonial quote icon";
+			}
+		}
+		$this->assertSame( array(), $offenders, 'prohibited contact/sample/testimonial strings found: ' . implode( '; ', $offenders ) );
 	}
 
 	/**
@@ -894,7 +943,7 @@ final class TemplatesTest extends TestCase {
 		preg_match_all( '/\bhref=(["\'])([^"\']*)\1/i', $source, $hrefs );
 		$external = array();
 		foreach ( $hrefs[2] as $href ) {
-			if ( preg_match( '#^(?:https?:)?//#i', $href ) && ! str_starts_with( $href, 'https://wa.me/85264731687' ) ) {
+			if ( preg_match( '#^(?:https?:)?//#i', $href ) && ! str_starts_with( $href, 'https://wa.me/8613068660419' ) ) {
 				$external[] = $href;
 			}
 		}

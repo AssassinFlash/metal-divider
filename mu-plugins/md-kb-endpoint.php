@@ -486,15 +486,15 @@ const MD_KB_ENDPOINT_PATTERN_LIMIT = 3;
  */
 function md_kb_endpoint_commercial_handoff_message( string $lang = 'en' ): string {
 	$messages = array(
-		'en'    => 'Every screen is custom-fabricated in 304 or 316 stainless steel. Pricing, lead time, minimum order, and finish samples are confirmed by our team for your panel dimensions, thickness (0.8-3.0 mm), PVD finish, and quantity — use Request Quote or Chat on WhatsApp above for a formal quote within 24 hours.',
-		'zh'    => '每款屏风均采用 304 或 316 不锈钢定制加工。价格、交期、起订量及表面样品由我们的团队根据您的面板尺寸、厚度（0.8-3.0 mm）、PVD 表面处理和数量为您核算——请使用上方的“索取报价”或“WhatsApp 咨询”，我们将在 24 小时内提供正式报价。',
-		'es'    => 'Cada celosía se fabrica a medida en acero inoxidable 304 o 316. El precio, plazo de entrega, pedido mínimo y muestras de acabado los confirma nuestro equipo según las dimensiones de panel, grosor (0,8-3,0 mm), acabado PVD y cantidad; utilice Solicitar cotización o WhatsApp arriba para una cotización formal en 24 horas.',
-		'pt-br' => 'Cada painel é fabricado sob medida em aço inoxidável 304 ou 316. Preço, prazo de entrega, pedido mínimo e amostras de acabamento são confirmados por nossa equipe com base nas dimensões do painel, espessura (0,8-3,0 mm), acabamento PVD e quantidade — use Solicitar orçamento ou WhatsApp acima para um orçamento formal em 24 horas.',
-		'de'    => 'Jede Blende wird individuell aus Edelstahl 304 oder 316 maßgefertigt. Preis, Lieferzeit, Mindestbestellmenge und Oberflächenmuster bestätigt unser Team anhand Ihrer Paneelmaße, Stärke (0,8–3,0 mm), PVD-Oberfläche und Menge — nutzen Sie Angebot anfordern oder WhatsApp oben für ein formelles Angebot innerhalb von 24 Stunden.',
-		'fr'    => 'Chaque panneau est fabriqué sur mesure en acier inoxydable 304 ou 316. Le prix, le délai de livraison, la commande minimale et les échantillons de finition sont confirmés par notre équipe selon les dimensions, l\'épaisseur (0,8-3,0 mm), la finition PVD et la quantité — utilisez Demander un devis ou WhatsApp ci-dessus pour un devis sous 24 heures.',
-		'ar'    => 'يتم تصنيع كل قاطع معدني حسب الطلب من الفولاذ المقاوم للصدأ 304 أو 316. يتم تأكيد السعر ومدة التسليم والحد الأدنى للطلب وعينات التشطيب من قِبل فريقنا وفقاً لأبعاد الألواح والسمك (0.8-3.0 مم) وتشطيب PVD والكمية — استخدم "طلب عرض سعر" أو دردشة واتساب أعلاه للحصول على عرض سعر رسمي خلال 24 ساعة.',
-		'id'    => 'Setiap sekat dibuat khusus dari baja tahan karat 304 atau 316. Harga, waktu pengerjaan, pesanan minimum, dan sampel finishing dikonfirmasi oleh tim kami sesuai dimensi panel, ketebalan (0,8-3,0 mm), finishing PVD, dan jumlah — gunakan Minta Penawaran atau WhatsApp di atas untuk penawaran resmi dalam 24 jam.',
-		'vi'    => 'Mỗi vách ngăn được gia công theo yêu cầu bằng thép không gỉ 304 hoặc 316. Giá cả, thời gian giao hàng, số lượng đặt tối thiểu và mẫu hoàn thiện được đội ngũ của chúng tôi xác nhận theo kích thước tấm, độ dày (0,8-3,0 mm), lớp hoàn thiện PVD và số lượng — hãy sử dụng Yêu cầu báo giá hoặc WhatsApp ở trên để nhận báo giá chính thức trong 24 giờ.',
+		'en'    => 'Every screen is custom-fabricated in 304 or 316 stainless steel. Pricing, lead time, minimum order, and finish samples are confirmed by our team for your panel dimensions, thickness (0.8-3.0 mm), PVD finish, and quantity — use Request Quote or Chat on WhatsApp above for a formal quote within 1 business day.',
+		'zh'    => '每款屏风均采用 304 或 316 不锈钢定制加工。价格、交期、起订量及表面样品由我们的团队根据您的面板尺寸、厚度（0.8-3.0 mm）、PVD 表面处理和数量为您核算——请使用上方的“索取报价”或“WhatsApp 咨询”，我们将在 1 个工作日内提供正式报价。',
+		'es'    => 'Cada celosía se fabrica a medida en acero inoxidable 304 o 316. El precio, plazo de entrega, pedido mínimo y muestras de acabado los confirma nuestro equipo según las dimensiones de panel, grosor (0,8-3,0 mm), acabado PVD y cantidad; utilice Solicitar cotización o WhatsApp arriba para una cotización formal en 1 día hábil.',
+		'pt-br' => 'Cada painel é fabricado sob medida em aço inoxidável 304 ou 316. Preço, prazo de entrega, pedido mínimo e amostras de acabamento são confirmados por nossa equipe com base nas dimensões do painel, espessura (0,8-3,0 mm), acabamento PVD e quantidade — use Solicitar orçamento ou WhatsApp acima para um orçamento formal em 1 dia útil.',
+		'de'    => 'Jede Blende wird individuell aus Edelstahl 304 oder 316 maßgefertigt. Preis, Lieferzeit, Mindestbestellmenge und Oberflächenmuster bestätigt unser Team anhand Ihrer Paneelmaße, Stärke (0,8–3,0 mm), PVD-Oberfläche und Menge — nutzen Sie Angebot anfordern oder WhatsApp oben für ein formelles Angebot innerhalb eines Werktags.',
+		'fr'    => 'Chaque panneau est fabriqué sur mesure en acier inoxydable 304 ou 316. Le prix, le délai de livraison, la commande minimale et les échantillons de finition sont confirmés par notre équipe selon les dimensions, l\'épaisseur (0,8-3,0 mm), la finition PVD et la quantité — utilisez Demander un devis ou WhatsApp ci-dessus pour un devis sous 1 jour ouvré.',
+		'ar'    => 'يتم تصنيع كل قاطع معدني حسب الطلب من الفولاذ المقاوم للصدأ 304 أو 316. يتم تأكيد السعر ومدة التسليم والحد الأدنى للطلب وعينات التشطيب من قِبل فريقنا وفقاً لأبعاد الألواح والسمك (0.8-3.0 مم) وتشطيب PVD والكمية — استخدم "طلب عرض سعر" أو دردشة واتساب أعلاه للحصول على عرض سعر رسمي خلال يوم عمل واحد.',
+		'id'    => 'Setiap sekat dibuat khusus dari baja tahan karat 304 atau 316. Harga, waktu pengerjaan, pesanan minimum, dan sampel finishing dikonfirmasi oleh tim kami sesuai dimensi panel, ketebalan (0,8-3,0 mm), finishing PVD, dan jumlah — gunakan Minta Penawaran atau WhatsApp di atas untuk penawaran resmi dalam 1 hari kerja.',
+		'vi'    => 'Mỗi vách ngăn được gia công theo yêu cầu bằng thép không gỉ 304 hoặc 316. Giá cả, thời gian giao hàng, số lượng đặt tối thiểu và mẫu hoàn thiện được đội ngũ của chúng tôi xác nhận theo kích thước tấm, độ dày (0,8-3,0 mm), lớp hoàn thiện PVD và số lượng — hãy sử dụng Yêu cầu báo giá hoặc WhatsApp ở trên để nhận báo giá chính thức trong 1 ngày làm việc.',
 	);
 	return $messages[ $lang ] ?? $messages['en'];
 }
@@ -3699,15 +3699,15 @@ function md_kb_endpoint_log_unanswered( string $question, string $reason ): bool
  */
 function md_kb_endpoint_fallback_message( string $lang = 'en' ): string {
 	$messages = array(
-		'en'    => "Sorry — I can't look that up right now. Please try again in a moment, or reach our team on WhatsApp at +852 6473 1687.",
-		'zh'    => '抱歉，我目前无法查询该信息。请稍后再试，或通过 WhatsApp 联系我们团队：+852 6473 1687。',
-		'es'    => 'Disculpe, no puedo consultar eso en este momento. Por favor, inténtelo de nuevo en un momento o contacte a nuestro equipo por WhatsApp al +852 6473 1687.',
-		'pt-br' => 'Desculpe, não consigo verificar isso no momento. Por favor, tente novamente em instantes ou fale com nossa equipe pelo WhatsApp em +852 6473 1687.',
-		'de'    => 'Entschuldigung, das kann ich gerade nicht nachschlagen. Bitte versuchen Sie es gleich noch einmal oder kontaktieren Sie unser Team per WhatsApp unter +852 6473 1687.',
-		'fr'    => 'Désolé, je ne peux pas vérifier cela pour le moment. Veuillez réessayer dans un instant ou contacter notre équipe sur WhatsApp au +852 6473 1687.',
-		'ar'    => 'عذرًا، لا يمكنني التحقق من ذلك حاليًا. يُرجى المحاولة مرة أخرى بعد لحظات، أو التواصل مع فريقنا عبر واتساب على الرقم ‎+852 6473 1687.',
-		'id'    => 'Maaf, saya tidak dapat memeriksa informasi tersebut saat ini. Silakan coba lagi beberapa saat lagi, atau hubungi tim kami melalui WhatsApp di +852 6473 1687.',
-		'vi'    => 'Xin lỗi, hiện tại tôi không thể tra cứu thông tin này. Vui lòng thử lại sau giây lát hoặc liên hệ với đội ngũ của chúng tôi qua WhatsApp tại +852 6473 1687.',
+		'en'    => "Sorry — I can't look that up right now. Please try again in a moment, or reach our team on WhatsApp at +86 13068660419.",
+		'zh'    => '抱歉，我目前无法查询该信息。请稍后再试，或通过 WhatsApp 联系我们团队：+86 13068660419。',
+		'es'    => 'Disculpe, no puedo consultar eso en este momento. Por favor, inténtelo de nuevo en un momento o contacte a nuestro equipo por WhatsApp al +86 13068660419.',
+		'pt-br' => 'Desculpe, não consigo verificar isso no momento. Por favor, tente novamente em instantes ou fale com nossa equipe pelo WhatsApp em +86 13068660419.',
+		'de'    => 'Entschuldigung, das kann ich gerade nicht nachschlagen. Bitte versuchen Sie es gleich noch einmal oder kontaktieren Sie unser Team per WhatsApp unter +86 13068660419.',
+		'fr'    => 'Désolé, je ne peux pas vérifier cela pour le moment. Veuillez réessayer dans un instant ou contacter notre équipe sur WhatsApp au +86 13068660419.',
+		'ar'    => 'عذرًا، لا يمكنني التحقق من ذلك حاليًا. يُرجى المحاولة مرة أخرى بعد لحظات، أو التواصل مع فريقنا عبر واتساب على الرقم ‎+86 13068660419.',
+		'id'    => 'Maaf, saya tidak dapat memeriksa informasi tersebut saat ini. Silakan coba lagi beberapa saat lagi, atau hubungi tim kami melalui WhatsApp di +86 13068660419.',
+		'vi'    => 'Xin lỗi, hiện tại tôi không thể tra cứu thông tin này. Vui lòng thử lại sau giây lát hoặc liên hệ với đội ngũ của chúng tôi qua WhatsApp tại +86 13068660419.',
 	);
 	return $messages[ $lang ] ?? $messages['en'];
 }

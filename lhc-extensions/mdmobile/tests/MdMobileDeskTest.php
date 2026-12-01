@@ -342,7 +342,7 @@ final class MdMobileDeskTest extends TestCase
                 'id' => 15,
                 'nick' => ' Ada ',
                 'email' => ' ada@example.com ',
-                'phone' => ' +852 6473 1687 ',
+                'phone' => ' +86 13068660419 ',
                 'city' => 'Central',
                 'country_name' => 'Hong Kong',
                 'country_code' => 'HK',
@@ -368,7 +368,7 @@ final class MdMobileDeskTest extends TestCase
         self::assertSame(
             array(
                 'ada@example.com',
-                '+852 6473 1687',
+                '+86 13068660419',
                 'Central · Hong Kong',
                 'zh_HK',
                 'Mobile',
@@ -385,7 +385,7 @@ final class MdMobileDeskTest extends TestCase
                 array('label' => 'Status', 'value' => 'Active', 'status_code' => 1),
                 array('label' => 'Name', 'value' => 'Ada'),
                 array('label' => 'Email', 'value' => 'ada@example.com'),
-                array('label' => 'Phone', 'value' => '+852 6473 1687'),
+                array('label' => 'Phone', 'value' => '+86 13068660419'),
                 array('label' => 'Location', 'value' => 'Central · Hong Kong'),
                 array('label' => 'Language', 'value' => 'zh_HK'),
                 array('label' => 'Device', 'value' => 'Mobile'),

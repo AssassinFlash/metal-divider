@@ -43,7 +43,7 @@ final class EmailsTest extends TestCase {
 			'name'           => 'Jane Chan',
 			'email'          => 'jane@studio.com',
 			'company'        => 'Chan Design Studio',
-			'phone'          => '+852 1234 5678',
+			'phone'          => '+86 130 1234 5678',
 			'country'        => 'Hong Kong',
 			'scope'          => 'Single zone',
 			'route'          => 'Interior partitions',
@@ -124,7 +124,7 @@ final class EmailsTest extends TestCase {
 
 	/**
 	 * The confirmation's wording: the receipt with the pattern named, the
-	 * 24-hour promise, the two faster channels with the number as
+	 * 1-business-day promise, the two faster channels with the number as
 	 * people read it, and the reply invitation the Reply-To backs.
 	 */
 	public function test_the_confirmation_carries_the_reviewed_wording(): void {
@@ -132,9 +132,11 @@ final class EmailsTest extends TestCase {
 
 		$this->assertStringContainsString( 'Hello Jane Chan,', $body, 'the full name, international B2B' );
 		$this->assertStringContainsString( 'Thank you for your inquiry about Apiary (APIARY) — this email confirms we have received it.', $body );
-		$this->assertStringContainsString( 'replies within 24 hours on business days', $body );
+		$this->assertStringContainsString( 'replies within 1 business day', $body );
+		$this->assertStringNotContainsString( '24 hours', $body );
 		$this->assertStringContainsString( 'Reply directly to this email', $body );
-		$this->assertStringContainsString( 'WhatsApp: +852 6473 1687 — https://wa.me/85264731687', $body, 'the number reads grouped; the link carries the wa.me digits' );
+		$this->assertStringContainsString( 'WhatsApp: +86 13068660419 — https://wa.me/8613068660419', $body, 'the number reads grouped; the link carries the wa.me digits' );
+		$this->assertStringNotContainsString( '85264731687', $body );
 		$this->assertStringContainsString( 'Email: info@metal-divider.com', $body );
 		$this->assertStringNotContainsString( '<', $body, 'the mail is plain text, no markup' );
 	}
@@ -177,7 +179,7 @@ final class EmailsTest extends TestCase {
 
 		foreach ( array(
 			'Request intent: Custom size & finish quote',
-			'Phone: +852 1234 5678',
+			'Phone: +86 130 1234 5678',
 			'Country: Hong Kong',
 			'Project scope: Single zone',
 			'Inquiry route: Interior partitions',

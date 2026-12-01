@@ -1,27 +1,23 @@
 /**
- * Google Analytics 4 bootstrapper (G-CNCN4C4XMP) & conversion events.
+ * Google Analytics 4 bootstrapper (G-CNCN4C4XMP) & conversion events, gated
+ * behind explicit analytics consent (`localStorage.md_consent_analytics === 'granted'`).
  *
  * Served as a first-party external script so script-src keeps 'unsafe-inline'
- * closed under md-site-guards.php.
+ * closed under md-site-guards.php. Emits zero network requests before consent.
  */
 ( function ( w, d, measurementId ) {
-	w.dataLayer = w.dataLayer || [];
-	w.gtag =
-		w.gtag ||
-		function () {
-			w.dataLayer.push( arguments );
-		};
-	w.gtag( 'js', new Date() );
-	w.gtag( 'config', measurementId );
+	'use strict';
 
-	var s = d.createElement( 'script' );
-	s.async = true;
-	s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent( measurementId );
-	var first = d.getElementsByTagName( 'script' )[ 0 ];
-	if ( first && first.parentNode ) {
-		first.parentNode.insertBefore( s, first );
-	} else if ( d.head ) {
-		d.head.appendChild( s );
+	var CONSENT_KEY = 'md_consent_analytics';
+	var CONSENT_EVENT = 'md:consent-granted';
+	var initialized = false;
+
+	function hasConsent() {
+		try {
+			return Boolean( w.localStorage && w.localStorage.getItem( CONSENT_KEY ) === 'granted' );
+		} catch ( err ) {
+			return false;
+		}
 	}
 
 	function currentLang() {
@@ -95,10 +91,42 @@
 		);
 	}
 
-	if ( d.readyState === 'loading' ) {
-		d.addEventListener( 'DOMContentLoaded', emitVerifiedLead );
-	} else {
-		emitVerifiedLead();
+	function init() {
+		if ( initialized ) {
+			return;
+		}
+		initialized = true;
+
+		w.dataLayer = w.dataLayer || [];
+		w.gtag =
+			w.gtag ||
+			function () {
+				w.dataLayer.push( arguments );
+			};
+		w.gtag( 'js', new Date() );
+		w.gtag( 'config', measurementId );
+
+		var s = d.createElement( 'script' );
+		s.async = true;
+		s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent( measurementId );
+		var first = d.getElementsByTagName( 'script' )[ 0 ];
+		if ( first && first.parentNode ) {
+			first.parentNode.insertBefore( s, first );
+		} else if ( d.head ) {
+			d.head.appendChild( s );
+		}
+
+		if ( d.readyState === 'loading' ) {
+			d.addEventListener( 'DOMContentLoaded', emitVerifiedLead, { once: true } );
+		} else {
+			emitVerifiedLead();
+		}
+		setupWhatsAppTracking();
 	}
-	setupWhatsAppTracking();
+
+	if ( hasConsent() ) {
+		init();
+	} else {
+		w.addEventListener( CONSENT_EVENT, init, { once: true } );
+	}
 } )( window, document, 'G-CNCN4C4XMP' );

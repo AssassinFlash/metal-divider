@@ -12,6 +12,7 @@ namespace MetalDivider\Site\Tests\Unit\Presentation;
 use MetalDivider\Site\Presentation\Assets;
 use MetalDivider\Site\Presentation\Templates;
 use MetalDivider\Site\Tests\TestCase;
+use WP_Mock;
 
 /**
  * The custom-screen faces' logos shipped broken: the templates pointed at
@@ -363,5 +364,110 @@ final class TemplateAssetsTest extends TestCase {
 			'the asset key is the plugin version plus a digest of the file'
 		);
 		$this->assertNotSame( $bare, $keyed, 'the key is not the bare release number: a code-only deploy must still bust the cache' );
+	}
+
+	/**
+	 * Anonymous visitors receive md-consent ahead of md-clarity and md-ga4
+	 * (with md-consent declared as their dependency) and zero inline scripts;
+	 * logged-in users skip all three analytics/consent scripts.
+	 */
+	public function test_assets_enqueues_consent_before_clarity_and_ga4_for_visitors(): void {
+		$enqueued = array();
+		WP_Mock::userFunction( 'plugin_dir_url' )->andReturn( 'https://metal-divider.com/wp-content/plugins/md-site/' );
+		WP_Mock::userFunction( 'wp_enqueue_script' )->andReturnUsing(
+			static function ( string $handle, string $src = '', array $deps = array() ) use ( &$enqueued ): void {
+				$enqueued[] = array(
+					'handle' => $handle,
+					'src'    => $src,
+					'deps'   => $deps,
+				);
+			}
+		);
+		WP_Mock::userFunction( 'is_user_logged_in' )->once()->andReturn( false );
+
+		( new Assets() )->enqueue();
+
+		$handles = array_column( $enqueued, 'handle' );
+		$by_name = array();
+		foreach ( $enqueued as $row ) {
+			$by_name[ $row['handle'] ] = $row;
+		}
+
+		$this->assertContains( 'md-consent', $handles );
+		$this->assertContains( 'md-clarity', $handles );
+		$this->assertContains( 'md-ga4', $handles );
+
+		$consent_pos = array_search( 'md-consent', $handles, true );
+		$clarity_pos = array_search( 'md-clarity', $handles, true );
+		$ga4_pos     = array_search( 'md-ga4', $handles, true );
+
+		$this->assertIsInt( $consent_pos );
+		$this->assertIsInt( $clarity_pos );
+		$this->assertIsInt( $ga4_pos );
+		$this->assertLessThan( $clarity_pos, $consent_pos, 'md-consent must enqueue before md-clarity' );
+		$this->assertLessThan( $ga4_pos, $consent_pos, 'md-consent must enqueue before md-ga4' );
+		$this->assertSame( array( 'md-consent' ), $by_name['md-clarity']['deps'] );
+		$this->assertSame( array( 'md-consent' ), $by_name['md-ga4']['deps'] );
+
+		// Logged-in users skip consent + analytics scripts cleanly.
+		$enqueued = array();
+		WP_Mock::userFunction( 'is_user_logged_in' )->once()->andReturn( true );
+		( new Assets() )->enqueue();
+		$logged_in_handles = array_column( $enqueued, 'handle' );
+		$this->assertNotContains( 'md-consent', $logged_in_handles );
+		$this->assertNotContains( 'md-clarity', $logged_in_handles );
+		$this->assertNotContains( 'md-ga4', $logged_in_handles );
+	}
+
+	/**
+	 * Consent controller and analytics bootstrappers enforce zero-network-before-consent,
+	 * idempotent `md:consent-granted` initialization, and phone-agnostic JS/CSS selectors.
+	 */
+	public function test_consent_gate_scripts_and_phone_agnostic_selectors(): void {
+		$root       = $this->plugin_root();
+		$consent_js = (string) file_get_contents( $root . '/assets/js/md-consent.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$ga4_js     = (string) file_get_contents( $root . '/assets/js/md-ga4.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$clarity_js = (string) file_get_contents( $root . '/assets/js/md-clarity.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$chrome_js  = (string) file_get_contents( $root . '/assets/js/md-chrome.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$custom_css = (string) file_get_contents( $root . '/content/windpress/custom-screens.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$chrome_css = (string) file_get_contents( $root . '/content/windpress/chrome.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$pdp_css    = (string) file_get_contents( $root . '/content/windpress/pdp.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+
+		// 1. md-consent.js contract.
+		$this->assertFileExists( $root . '/assets/js/md-consent.js' );
+		$this->assertStringContainsString( 'md_consent_analytics', $consent_js );
+		$this->assertStringContainsString( 'md-consent-banner', $consent_js );
+		$this->assertStringContainsString( '[data-md-consent-accept]', $consent_js );
+		$this->assertStringContainsString( '[data-md-consent-reject]', $consent_js );
+		$this->assertStringContainsString( '[data-md-consent-open]', $consent_js );
+		$this->assertStringContainsString( 'md:consent-granted', $consent_js );
+		$this->assertStringContainsString( 'Escape', $consent_js );
+
+		// 2. md-ga4.js and md-clarity.js gate third-party script injection behind consent.
+		$analytics_scripts = array(
+			'md-ga4.js'     => $ga4_js,
+			'md-clarity.js' => $clarity_js,
+		);
+		foreach ( $analytics_scripts as $name => $src ) {
+			$this->assertStringContainsString( 'md_consent_analytics', $src, "{$name} must read md_consent_analytics" );
+			$this->assertStringContainsString( 'md:consent-granted', $src, "{$name} must listen for md:consent-granted" );
+			$this->assertStringContainsString( 'once: true', $src, "{$name} must register a one-shot consent listener" );
+			$this->assertStringContainsString( 'if ( initialized )', $src, "{$name} must initialize idempotently" );
+		}
+
+		// 3. Phone-agnostic JS/CSS selectors (no hardcoded old HK number).
+		$this->assertStringNotContainsString( '85264731687', $chrome_js );
+		$this->assertStringContainsString( 'a[href*="wa.me/"][href*="?text="]', $chrome_js );
+		$this->assertStringNotContainsString( '85264731687', $custom_css );
+		$this->assertStringContainsString( 'a[href^="https://wa.me/"]', $custom_css );
+
+		// 4. Consent banner + footer button + PDP eyebrow link styles present and rem-free.
+		$this->assertStringContainsString( '#md-consent-banner.md-consent', $chrome_css );
+		$this->assertStringContainsString( '.md-footer__legal-btn', $chrome_css );
+		$this->assertStringContainsString( 'a.pdp-eyebrow', $pdp_css );
+		$consent_pos = strpos( $chrome_css, '/* --- Analytics Consent Banner' );
+		$this->assertIsInt( $consent_pos );
+		$consent_css = substr( $chrome_css, $consent_pos );
+		$this->assertDoesNotMatchRegularExpression( '/\drem\b/i', $consent_css, 'consent CSS must use px only, never rem' );
 	}
 }

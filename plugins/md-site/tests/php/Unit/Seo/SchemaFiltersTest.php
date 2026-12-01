@@ -60,7 +60,7 @@ final class SchemaFiltersTest extends TestCase {
 			 * @return string
 			 */
 			public function getSocialKnowledgePhone(): string { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- SEOPress's API name.
-				return '+85264731687';
+				return '+8613068660419';
 			}
 		};
 	}
@@ -259,8 +259,9 @@ final class SchemaFiltersTest extends TestCase {
 		$schema                         = ( new SchemaFilters() )->organization(
 			array(
 				'@type'        => 'Organization',
-				'telephone'    => '+85264731687',
+				'telephone'    => '+8613068660419',
 				'contactPoint' => array( array( '@type' => 'ContactPoint' ) ),
+				'sameAs'       => array( 'https://www.linkedin.com/in/chester-john-1800b4312/' ),
 			)
 		);
 		$this->assertSame( 'https://metal-divider.com/#organization', $schema['@id'] );
@@ -280,20 +281,13 @@ final class SchemaFiltersTest extends TestCase {
 				array(
 					'@type'             => 'ContactPoint',
 					'contactType'       => 'WhatsApp',
-					'telephone'         => '+85264731687',
+					'telephone'         => '+8613068660419',
 					'availableLanguage' => array( 'English', 'Chinese', 'Spanish', 'Portuguese', 'German', 'French', 'Arabic', 'Indonesian', 'Vietnamese' ),
 				),
 			),
 			$schema['contactPoint']
 		);
-		$this->assertSame(
-			array(
-				'https://www.facebook.com/stainlesssteeleverywhere',
-				'https://www.facebook.com/metaldivider',
-				'https://www.linkedin.com/in/chester-john-1800b4312/',
-			),
-			$schema['sameAs']
-		);
+		$this->assertArrayNotHasKey( 'sameAs', $schema, 'empty sameAs must be omitted rather than emitted as [] or carrying dead social links' );
 		$this->assertArrayNotHasKey( 'telephone', $schema );
 	}
 
@@ -362,25 +356,20 @@ final class SchemaFiltersTest extends TestCase {
 	/**
 	 * Without SEOPress's service (a site where SEOPress is absent),
 	 * the Organization keeps its builder shape minus the telephone —
-	 * no invented points, while confirmed brand sameAs profiles still attach.
+	 * no invented points, and sameAs is omitted when no verified public
+	 * directory/profile URLs are registered.
 	 */
 	public function test_organization_without_seopress_invents_nothing(): void {
 		$schema = ( new SchemaFilters() )->organization(
 			array(
 				'@type'     => 'Organization',
-				'telephone' => '+85264731687',
+				'telephone' => '+8613068660419',
+				'sameAs'    => array( 'https://www.facebook.com/metaldivider' ),
 			)
 		);
 		$this->assertArrayNotHasKey( 'contactPoint', $schema );
 		$this->assertArrayNotHasKey( 'telephone', $schema );
-		$this->assertSame(
-			array(
-				'https://www.facebook.com/stainlesssteeleverywhere',
-				'https://www.facebook.com/metaldivider',
-				'https://www.linkedin.com/in/chester-john-1800b4312/',
-			),
-			$schema['sameAs']
-		);
+		$this->assertArrayNotHasKey( 'sameAs', $schema );
 	}
 
 	/**

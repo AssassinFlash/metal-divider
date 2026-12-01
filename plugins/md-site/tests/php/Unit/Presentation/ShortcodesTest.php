@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Site\Tests\Unit\Presentation;
 
+use MetalDivider\Site\I18n\Languages;
 use MetalDivider\Site\Presentation\Shortcodes;
 use MetalDivider\Site\Tests\GalleryReadCounter;
 use MetalDivider\Site\Tests\TestCase;
@@ -31,7 +32,9 @@ final class ShortcodesTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 		$this->plain_text();
-		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturnUsing(
+			static fn( $thing ): bool => is_object( $thing ) && ! empty( $thing->md_is_wp_error )
+		);
 		WP_Mock::userFunction( 'untrailingslashit' )->zeroOrMoreTimes()->andReturnUsing( static fn( string $v ) => rtrim( $v, '/' ) );
 		WP_Mock::userFunction( 'wp_json_encode' )->zeroOrMoreTimes()->andReturnUsing( static fn( $v, $flags = 0 ) => json_encode( $v, $flags ) );
 		Shortcodes::flush();
@@ -69,6 +72,7 @@ final class ShortcodesTest extends TestCase {
 			$GLOBALS['md_hub_visible']
 		);
 		Shortcodes::flush();
+		Languages::force_for_tests( null );
 		\MetalDivider\Site\Catalog::reset_visible_counts();
 		parent::tearDown();
 	}
@@ -99,6 +103,7 @@ final class ShortcodesTest extends TestCase {
 				Shortcodes::RELATED,
 				Shortcodes::SERIES_GRID,
 				Shortcodes::LANG_SWITCHER,
+				Shortcodes::EYEBROW,
 			),
 			array_keys( $GLOBALS['shortcode_tags'] ),
 			'every shortcode registers, and nothing else'
@@ -185,19 +190,14 @@ final class ShortcodesTest extends TestCase {
 	}
 
 	/**
-	 * The lead is the series' style blurb — the first paragraph the old
-	 * PDP rendered — ahead of any pattern-specific field.
-	 *
-	 * This is the parity repair: the blurb is series-level editorial copy
-	 * (one sentence per family, measured identical for all 146 members),
-	 * so the term carries it and the product does not. Leading with
-	 * `summary` instead made 103 of 146 patterns read differently from the
-	 * old page.
+	 * The pattern's own ACF `summary` wins ahead of the series style blurb,
+	 * releasing per-pattern editorial summaries rather than shadowing them
+	 * behind series boilerplate.
 	 */
-	public function test_design_intent_lead_is_the_series_style_blurb(): void {
+	public function test_design_intent_lead_prefers_summary_over_series_style_blurb(): void {
 		$this->mock_pattern(
 			array(
-				'blurb'   => 'Abstract geometry gives this screen its project read.',
+				'blurb'   => 'Contemporary abstract cutwork balances solid stainless steel mass with irregular apertures.',
 				'summary' => 'A carried-over summary sentence.',
 				'excerpt' => 'The short description.',
 				'term'    => 'A series description nobody should see here.',
@@ -205,20 +205,20 @@ final class ShortcodesTest extends TestCase {
 		);
 
 		$this->assertSame(
-			'Abstract geometry gives this screen its project read.',
+			'A carried-over summary sentence.',
 			( new Shortcodes() )->design_intent( array( 'slot' => 'lead' ) ),
-			'the series blurb leads, exactly as the old PDP rendered it'
+			'pattern-specific summary must take priority over the series style blurb'
 		);
 	}
 
 	/**
-	 * The two paragraphs the old page showed: the series blurb, then the
-	 * pattern's own notable effect. This is the whole block's contract.
+	 * The two paragraphs when no pattern-specific summary exists: the series
+	 * style blurb leads, followed by the pattern's own notable effect.
 	 */
 	public function test_design_intent_renders_the_old_two_paragraph_block(): void {
 		$this->mock_pattern(
 			array(
-				'blurb'   => 'Abstract geometry gives this screen its project read.',
+				'blurb'   => 'Contemporary abstract cutwork balances solid stainless steel mass with irregular apertures.',
 				'notable' => 'Filtered light and pattern shadow',
 			)
 		);
@@ -226,7 +226,7 @@ final class ShortcodesTest extends TestCase {
 
 		$this->assertSame(
 			array(
-				'Abstract geometry gives this screen its project read.',
+				'Contemporary abstract cutwork balances solid stainless steel mass with irregular apertures.',
 				'Filtered light and pattern shadow',
 			),
 			array(
@@ -237,21 +237,21 @@ final class ShortcodesTest extends TestCase {
 	}
 
 	/**
-	 * A series with no blurb falls back to the pattern's own copy, so a
-	 * partially seeded site still says something true rather than nothing.
+	 * When `summary` is empty, lead_text() falls back to the series style blurb
+	 * ahead of the product excerpt and series description.
 	 */
-	public function test_design_intent_lead_falls_back_to_the_summary_without_a_blurb(): void {
+	public function test_design_intent_lead_falls_back_to_series_style_blurb_when_summary_is_empty(): void {
 		$this->mock_pattern(
 			array(
-				'blurb'   => '',
-				'summary' => 'A carried-over summary sentence.',
+				'blurb'   => 'Crisp architectural geometry aligns repeating facets and straight-line sightlines.',
+				'summary' => '',
 				'excerpt' => 'The short description.',
 				'term'    => 'A series description nobody should see here.',
 			)
 		);
 
 		$this->assertSame(
-			'A carried-over summary sentence.',
+			'Crisp architectural geometry aligns repeating facets and straight-line sightlines.',
 			( new Shortcodes() )->design_intent( array( 'slot' => 'lead' ) )
 		);
 	}
@@ -423,8 +423,9 @@ final class ShortcodesTest extends TestCase {
 	}
 
 	/**
-	 * The series word comes from the product_cat term slug's tail, for
-	 * the eyebrow and the spec bar's Style cell.
+	 * The formatted series label resolves through Dictionary even in English
+	 * (e.g. `Vintage / Retro`, `Moroccan & Arabic`), with Title Case fallback
+	 * for unmapped slugs.
 	 */
 	public function test_style_comes_from_the_term_slug_tail(): void {
 		$this->mock_pattern(
@@ -436,7 +437,111 @@ final class ShortcodesTest extends TestCase {
 			)
 		);
 
-		$this->assertSame( 'vintage-retro', Shortcodes::style() );
+		$this->assertSame( 'Vintage / Retro', Shortcodes::style() );
+	}
+
+	/**
+	 * Unmapped series slugs fall back cleanly to Title Case without hyphens.
+	 */
+	public function test_style_falls_back_to_title_case_for_unmapped_slugs(): void {
+		$this->mock_pattern(
+			array(
+				'summary' => '',
+				'excerpt' => '',
+				'term'    => '',
+				'slug'    => 'pattern-custom-weave',
+			)
+		);
+
+		$this->assertSame( 'Custom Weave', Shortcodes::style() );
+	}
+
+	/**
+	 * The [md_pdp_eyebrow] shortcode renders a clickable link to the series
+	 * archive using the formatted English series name.
+	 */
+	public function test_eyebrow_renders_clickable_series_link_in_english(): void {
+		$this->mock_pattern(
+			array(
+				'slug' => 'pattern-moroccan-arabic',
+			)
+		);
+		WP_Mock::userFunction( 'get_term_link' )->once()->andReturn( 'https://metal-divider.com/pattern-category/pattern-moroccan-arabic/' );
+
+		$this->assertSame(
+			'<a class="pdp-eyebrow pdp-eyebrow--link" href="https://metal-divider.com/pattern-category/pattern-moroccan-arabic/">Moroccan & Arabic Pattern</a>',
+			( new Shortcodes() )->eyebrow()
+		);
+	}
+
+	/**
+	 * On Arabic pages, [md_pdp_eyebrow] formats the series with native Arabic
+	 * noun-adjective order (`نمط هندسي`) rather than reversed concatenation.
+	 */
+	public function test_eyebrow_uses_arabic_word_order_on_arabic_locale(): void {
+		Languages::force_for_tests( 'ar' );
+		$this->mock_pattern(
+			array(
+				'slug' => 'pattern-geometric',
+			)
+		);
+		WP_Mock::userFunction( 'get_term_link' )->once()->andReturn( 'https://metal-divider.com/ar/pattern-category/pattern-geometric-ar/' );
+
+		$this->assertSame(
+			'<a class="pdp-eyebrow pdp-eyebrow--link" href="https://metal-divider.com/ar/pattern-category/pattern-geometric-ar/">نمط هندسي</a>',
+			( new Shortcodes() )->eyebrow()
+		);
+	}
+
+	/**
+	 * When the series archive link returns a WP_Error, [md_pdp_eyebrow]
+	 * degrades gracefully to a plain `<span class="pdp-eyebrow">`.
+	 */
+	public function test_eyebrow_degrades_to_span_when_term_link_fails(): void {
+		$this->mock_pattern(
+			array(
+				'slug' => 'pattern-abstract',
+			)
+		);
+		$error                 = new \stdClass();
+		$error->md_is_wp_error = true;
+		WP_Mock::userFunction( 'get_term_link' )->once()->andReturn( $error );
+
+		$this->assertSame(
+			'<span class="pdp-eyebrow">Abstract Pattern</span>',
+			( new Shortcodes() )->eyebrow()
+		);
+	}
+
+	/**
+	 * When the series archive link resolves to an empty string, [md_pdp_eyebrow]
+	 * degrades gracefully to a plain `<span class="pdp-eyebrow">`.
+	 */
+	public function test_eyebrow_degrades_to_span_when_term_link_is_empty(): void {
+		$this->mock_pattern(
+			array(
+				'slug' => 'pattern-abstract',
+			)
+		);
+		WP_Mock::userFunction( 'get_term_link' )->once()->andReturn( '' );
+
+		$this->assertSame(
+			'<span class="pdp-eyebrow">Abstract Pattern</span>',
+			( new Shortcodes() )->eyebrow()
+		);
+	}
+
+	/**
+	 * Outside a product or without a series term, [md_pdp_eyebrow] prints nothing.
+	 */
+	public function test_eyebrow_is_empty_without_a_series(): void {
+		$this->mock_pattern(
+			array(
+				'slug' => '',
+			)
+		);
+
+		$this->assertSame( '', ( new Shortcodes() )->eyebrow() );
 	}
 
 	/**

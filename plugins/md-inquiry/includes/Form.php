@@ -53,6 +53,11 @@ final class Form {
 	public const TURNSTILE_ONLOAD = 'mdInquiryTurnstileReady';
 
 	/**
+	 * Cloudflare Turnstile's explicit-render API script URL.
+	 */
+	public const TURNSTILE_API_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=' . self::TURNSTILE_ONLOAD;
+
+	/**
 	 * The configuration.
 	 *
 	 * @var Config
@@ -183,7 +188,7 @@ final class Form {
 		$version = '' === (string) $digest ? Plugin::VERSION : Plugin::VERSION . '.' . \substr( (string) $digest, 0, 10 );
 		\wp_register_script( self::SCRIPT, $url . 'assets/inquiry.js', array(), $version, true );
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Cloudflare rejects WordPress's unrelated ver parameter; this third-party API owns its versioning.
-		\wp_register_script( self::TURNSTILE_SCRIPT, 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=' . self::TURNSTILE_ONLOAD, array( self::SCRIPT ), null, true );
+		\wp_register_script( self::TURNSTILE_SCRIPT, self::TURNSTILE_API_URL, array( self::SCRIPT ), null, true );
 	}
 
 	/**
@@ -280,13 +285,13 @@ final class Form {
 		$out .= $this->notice_markup();
 		$out .= $this->field( 'name', $this->t( 'Name' ), 'text', true, 'name', $this->t( 'Jane Chan' ) );
 		$out .= $this->field( 'email', $this->t( 'Email' ), 'email', true, 'email', $this->t( 'jane@studio.com' ) );
-		$out .= $this->field( 'phone', $this->t( 'Phone / WhatsApp (optional)' ), 'tel', false, 'tel', $this->t( '+852 0000 0000' ) );
+		$out .= $this->field( 'phone', $this->t( 'Phone / WhatsApp (optional)' ), 'tel', false, 'tel', $this->t( '+86 130 0000 0000' ) );
 		$out .= $this->message_field( null !== $pattern );
 		$out .= $this->optional_fields();
 
 		$out .= $this->honeypot();
 		$out .= $this->turnstile( $source );
-		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 24 hours on business days. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
+		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
 		$note = null !== $pattern
 			? $this->t( 'The WhatsApp button opens a chat pre-filled with your details and this pattern. Choosing WhatsApp does not submit this form.' )
 			: $this->t( 'The WhatsApp button opens a chat pre-filled with your details. Choosing WhatsApp does not submit this form.' );
@@ -636,7 +641,14 @@ final class Form {
 		// defect, not as personalisation.
 		$lang = \esc_attr( Locale::to_turnstile( Locale::current() ) );
 		$out  = '<div class="md-inquiry-turnstile" data-sitekey="' . $sitekey . '" data-language="' . $lang . '" data-appearance="interaction-only" data-theme="auto" data-retry="auto"></div>';
-		$out .= '<p class="md-inquiry-turnstile-status" role="status" hidden></p>';
+		$out .= '<p class="md-inquiry-turnstile-status" role="status" hidden'
+			. ' data-turnstile-fallback="' . \esc_attr( $this->t( 'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).' ) ) . '"'
+			. ' data-turnstile-retry="' . \esc_attr( $this->t( 'Retry security check' ) ) . '"'
+			. ' data-turnstile-retrying="' . \esc_attr( $this->t( 'Retrying security check...' ) ) . '"'
+			. ' data-turnstile-email-label="' . \esc_attr( $this->t( 'Email info@metal-divider.com' ) ) . '"'
+			. ' data-turnstile-email="' . \esc_attr( Mail\Emails::REPLY_TO ) . '"'
+			. ' data-turnstile-script-src="' . \esc_attr( self::TURNSTILE_API_URL ) . '"'
+			. '></p>';
 		return $out;
 	}
 

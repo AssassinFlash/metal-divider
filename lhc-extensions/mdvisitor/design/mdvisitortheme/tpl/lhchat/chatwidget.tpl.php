@@ -702,7 +702,7 @@ if ($theme !== false && $theme->explain_text != '' && $onlyBotOnline == false) :
     </header>
     <div class="md-convert-bar" role="region" aria-label="<?php echo $mdvEsc($mdvT['channels_aria']); ?>">
       <button class="md-convert-btn md-convert-quote" type="button" data-mdv-open-quote><?php echo $mdvEsc($mdvT['request_quote']); ?></button>
-      <a class="md-convert-btn md-convert-wa" href="https://wa.me/85264731687" target="_blank" rel="noopener" data-mdv-wa><?php echo $mdvEsc($mdvT['whatsapp_cta']); ?></a>
+      <a class="md-convert-btn md-convert-wa" href="https://wa.me/8613068660419" target="_blank" rel="noopener" data-mdv-wa><?php echo $mdvEsc($mdvT['whatsapp_cta']); ?></a>
     </div>
     <div class="md-panel md-scroll">
       <a class="md-resume" href="#" hidden>
@@ -734,7 +734,7 @@ if ($theme !== false && $theme->explain_text != '' && $onlyBotOnline == false) :
         <button type="button" data-mdv-fill="<?php echo $mdvEsc($mdvT['chip3_fill']); ?>"><?php echo $mdvEsc($mdvT['chip3_label']); ?></button>
         <button type="button" data-mdv-fill="<?php echo $mdvEsc($mdvT['chip4_fill']); ?>"><?php echo $mdvEsc($mdvT['chip4_label']); ?></button>
       </div>
-      <div class="md-panel-foot"><span class="md-foot-mark">MD</span><a href="https://wa.me/85264731687" target="_blank" rel="noopener" data-mdv-wa>WhatsApp</a><span class="md-foot-dot"></span><a href="mailto:info@metal-divider.com"><?php echo $mdvEsc($mdvT['foot_email']); ?></a></div>
+      <div class="md-panel-foot"><span class="md-foot-mark">MD</span><a href="https://wa.me/8613068660419" target="_blank" rel="noopener" data-mdv-wa>WhatsApp</a><span class="md-foot-dot"></span><a href="mailto:info@metal-divider.com"><?php echo $mdvEsc($mdvT['foot_email']); ?></a></div>
     </div>
     <div class="md-composer md-start-composer">
 <form method="post" id="form-start-chat" action="<?php echo erLhcoreClassDesign::baseurl('chat/chatwidget')?><?php echo $append_mode?><?php $department !== false ? print '/(department)/'.$department : ''?><?php $input_data->priority !== false ? print '/(priority)/'.$input_data->priority : ''?><?php $input_data->vid !== false ? print '/(vid)/'.htmlspecialchars($input_data->vid) : ''?><?php $input_data->hash_resume !== false ? print '/(hash_resume)/'.htmlspecialchars($input_data->hash_resume) : ''?><?php $leaveamessage == true ? print '/(leaveamessage)/true' : ''?><?php $forceoffline == true ? print '/(offline)/true' : ''?><?php echo $append_mode_theme?>" onsubmit="return <?php if (isset($start_data_fields['message_auto_start']) && $start_data_fields['message_auto_start'] == true) : ?>lhinst.prestartChat('<?php echo time()?>',$(this))<?php else : ?>lhinst.addCaptchaSubmit('<?php echo time()?>',$(this))<?php endif?>">
@@ -890,7 +890,7 @@ if ($theme !== false && $theme->explain_text != '' && $onlyBotOnline == false) :
     </nav>
   </div>
 </div>
-<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor.js?v=20261111b', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor.js?v=20261201a', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 
 <?php if (isset($start_data_fields['pre_chat_html']) && $start_data_fields['pre_chat_html'] != '') : ?>
     <?php include(erLhcoreClassDesign::designtpl('lhchat/chatwidget/post_chat_html.tpl.php'));?>
@@ -949,7 +949,7 @@ jQuery('#id_Question').bind('keydown', 'return', function (evt){
   </header>
   <div class="md-convert-bar" role="region" aria-label="<?php echo $mdvEsc($mdvT['channels_aria']); ?>">
     <button class="md-convert-btn md-convert-quote" type="button" data-mdv-open-quote><?php echo $mdvEsc($mdvT['request_quote']); ?></button>
-    <a class="md-convert-btn md-convert-wa" href="https://wa.me/85264731687" target="_blank" rel="noopener" data-mdv-wa><?php echo $mdvEsc($mdvT['whatsapp_cta']); ?></a>
+    <a class="md-convert-btn md-convert-wa" href="https://wa.me/8613068660419" target="_blank" rel="noopener" data-mdv-wa><?php echo $mdvEsc($mdvT['whatsapp_cta']); ?></a>
   </div>
   <div class="md-panel md-scroll md-offline-panel">
     <a class="md-resume" href="#" hidden>
@@ -982,7 +982,7 @@ jQuery('#id_Question').bind('keydown', 'return', function (evt){
     <?php endif?>
 
 	<?php include(erLhcoreClassDesign::designtpl('lhchat/chatwidget/chatwidget_post_offline_form_multiinclude.tpl.php'));?>
-    <div class="md-panel-foot"><span class="md-foot-mark">MD</span><a href="https://wa.me/85264731687" target="_blank" rel="noopener" data-mdv-wa>WhatsApp</a><span class="md-foot-dot"></span><a href="mailto:info@metal-divider.com"><?php echo $mdvEsc($mdvT['foot_email']); ?></a></div>
+    <div class="md-panel-foot"><span class="md-foot-mark">MD</span><a href="https://wa.me/8613068660419" target="_blank" rel="noopener" data-mdv-wa>WhatsApp</a><span class="md-foot-dot"></span><a href="mailto:info@metal-divider.com"><?php echo $mdvEsc($mdvT['foot_email']); ?></a></div>
   </div>
   <nav class="md-tabs" aria-label="<?php echo $mdvEsc($mdvT['tabs_aria']); ?>">
     <button class="is-active" type="button" data-mdv-go="home" aria-label="<?php echo $mdvEsc($mdvT['tab_home']); ?>" aria-current="page"><span class="md-tab-icon" aria-hidden="true">⌂</span><span class="md-tab-label"><?php echo $mdvEsc($mdvT['tab_home']); ?></span></button>
@@ -1012,7 +1012,7 @@ jQuery('#id_Question').bind('keydown', 'return', function (evt){
     </nav>
   </div>
 </div>
-<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor.js?v=20261111b', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor.js?v=20261201a', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 
 <?php endif;?>
 

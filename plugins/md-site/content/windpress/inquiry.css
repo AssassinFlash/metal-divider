@@ -217,6 +217,63 @@
   min-height: 1px;
 }
 .md-inquiry .md-inquiry-turnstile-status { margin: 0; }
+.md-inquiry .md-inquiry-turnstile-status[hidden] { display: none; }
+.md-inquiry .md-inquiry-turnstile-status--fallback {
+  margin: 12px 0 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 169, 98, 0.42);
+  background: rgba(201, 169, 98, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.md-inquiry .md-inquiry-turnstile-status__message {
+  display: block;
+}
+.md-inquiry .md-inquiry-turnstile-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.md-inquiry .md-inquiry-turnstile-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 169, 98, 0.65);
+  background: rgba(201, 169, 98, 0.16);
+  color: #f3e6c8;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.md-inquiry .md-inquiry-turnstile-retry:hover,
+.md-inquiry .md-inquiry-turnstile-retry:focus-visible {
+  background: rgba(201, 169, 98, 0.28);
+  color: #ffffff;
+}
+.md-inquiry .md-inquiry-turnstile-status__sep {
+  color: rgba(255, 255, 255, 0.4);
+}
+.md-inquiry .md-inquiry-turnstile-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #e6cc8f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.md-inquiry .md-inquiry-turnstile-email:hover,
+.md-inquiry .md-inquiry-turnstile-email:focus-visible {
+  color: #ffffff;
+}
 /* At 320 the quote column is 230px: 16px container padding, 1px panel
    border and 28px quote-inner padding on each side (320 - 32 - 2 - 56).
    Cloudflare's manual challenge frame is 300px, so a slot that stays
@@ -300,6 +357,16 @@
   color: var(--md-whatsapp);
 }
 .md-inquiry .md-inquiry-whatsapp:hover { background: rgba(37, 211, 102, 0.1); }
+.md-inquiry .md-inquiry-whatsapp.md-inquiry-whatsapp--highlighted {
+  background: var(--md-whatsapp, #25d366);
+  border-color: var(--md-whatsapp, #25d366);
+  color: #082311;
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.28);
+}
+.md-inquiry .md-inquiry-whatsapp.md-inquiry-whatsapp--highlighted:hover {
+  background: #1ebe57;
+  border-color: #1ebe57;
+}
 .md-inquiry .md-inquiry-note,
 .md-inquiry .form-note {
   color: rgba(255, 255, 255, 0.55);

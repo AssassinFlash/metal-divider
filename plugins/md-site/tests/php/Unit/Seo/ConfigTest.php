@@ -156,7 +156,7 @@ final class ConfigTest extends TestCase {
 		$this->assertSame( 'Organization', $social['seopress_social_knowledge_type'] );
 		$this->assertSame( 'MetalDivider', $social['seopress_social_knowledge_name'] );
 		$this->assertSame( 'info@metal-divider.com', $social['seopress_social_knowledge_email'] );
-		$this->assertSame( '+85264731687', $social['seopress_social_knowledge_phone'] );
+		$this->assertSame( '+8613068660419', $social['seopress_social_knowledge_phone'] );
 		$this->assertSame( 'sales', $social['seopress_social_knowledge_contact_type'] );
 		$this->assertSame( '1', $social['seopress_social_facebook_og'] );
 		$this->assertSame( '1', $social['seopress_social_twitter_card_og'] );

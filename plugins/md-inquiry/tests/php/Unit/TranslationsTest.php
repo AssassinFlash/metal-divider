@@ -203,4 +203,76 @@ final class TranslationsTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * All 9 languages align on the 1-business-day reply window, the unified
+	 * +86 13068660419 WhatsApp contact, and Turnstile load-failure fallback copy.
+	 */
+	public function test_nine_languages_align_on_one_business_day_new_phone_and_turnstile_fallback(): void {
+		$this->mock_passthroughs();
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
+		$config = new Config( array() );
+
+		$promise_key    = 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.';
+		$fallback_key   = 'Security check could not load. Retry below, or send your inquiry directly via WhatsApp (+86 13068660419) or email (info@metal-divider.com).';
+		$retry_key      = 'Retry security check';
+		$retrying_key   = 'Retrying security check...';
+		$email_key      = 'Email info@metal-divider.com';
+		$expected_terms = array(
+			'en'    => 'within 1 business day',
+			'zh'    => '1 个工作日内',
+			'es'    => 'en un plazo de 1 día hábil',
+			'pt-br' => 'em até 1 dia útil',
+			'de'    => 'innerhalb von 1 Werktag',
+			'fr'    => 'sous 1 jour ouvré',
+			'ar'    => 'خلال يوم عمل واحد',
+			'id'    => 'dalam 1 hari kerja',
+			'vi'    => 'trong vòng 1 ngày làm việc',
+		);
+
+		foreach ( $expected_terms as $lang => $expected_window ) {
+			$form_promise = Translations::translate( $promise_key, $lang );
+			$this->assertStringContainsString( $expected_window, $form_promise, "Form promise window mismatch in {$lang}" );
+			$this->assertStringNotContainsString( '24', $form_promise, "Form promise leaked 24-hour claim in {$lang}" );
+
+			$email = Translations::confirmation_email(
+				$config,
+				array(
+					'name'         => 'Jane Chan',
+					'email'        => 'jane@studio.com',
+					'pattern_name' => 'Apiary',
+					'pattern_code' => 'APIARY',
+				),
+				$lang
+			);
+			$this->assertStringContainsString( $expected_window, $email['body'], "Confirmation email promise mismatch in {$lang}" );
+			$this->assertStringNotContainsString( '24', $email['body'], "Confirmation email leaked 24-hour claim in {$lang}" );
+			$this->assertStringContainsString( '- WhatsApp: +86 13068660419 — https://wa.me/8613068660419', $email['body'], "Confirmation email WhatsApp mismatch in {$lang}" );
+			$this->assertStringNotContainsString( '852', $email['body'], "Confirmation email leaked legacy number in {$lang}" );
+
+			$fallback = Translations::translate( $fallback_key, $lang );
+			$retry    = Translations::translate( $retry_key, $lang );
+			$retrying = Translations::translate( $retrying_key, $lang );
+			$mailto   = Translations::translate( $email_key, $lang );
+
+			$this->assertStringContainsString( '+86 13068660419', $fallback, "Fallback missing new phone in {$lang}" );
+			$this->assertStringContainsString( 'info@metal-divider.com', $fallback, "Fallback missing email in {$lang}" );
+			$this->assertStringContainsString( 'info@metal-divider.com', $mailto, "Fallback mailto label missing email in {$lang}" );
+
+			if ( 'en' !== $lang ) {
+				$this->assertNotSame( $fallback_key, $fallback, "Turnstile fallback untranslated in {$lang}" );
+				$this->assertNotSame( $retry_key, $retry, "Turnstile retry label untranslated in {$lang}" );
+				$this->assertNotSame( $retrying_key, $retrying, "Turnstile retrying label untranslated in {$lang}" );
+				$this->assertNotSame( $email_key, $mailto, "Turnstile email label untranslated in {$lang}" );
+			}
+			if ( 'ar' === $lang ) {
+				$this->assertStringContainsString( "\u{200E}+86 13068660419", $fallback, 'Arabic fallback must preserve LRM before +86 phone number' );
+			}
+			if ( 'zh' === $lang ) {
+				$this->assertStringContainsString( '询盘', $fallback );
+				$this->assertStringNotContainsString( '产品', $fallback );
+				$this->assertStringNotContainsString( '订单', $fallback );
+			}
+		}
+	}
 }

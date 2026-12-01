@@ -27,8 +27,8 @@ final class WhatsAppTest extends TestCase {
 	 * read it.
 	 */
 	public function test_the_number_is_the_one_and_only(): void {
-		$this->assertSame( '85264731687', WhatsApp::NUMBER );
-		$this->assertSame( '+852 6473 1687', WhatsApp::DISPLAY );
+		$this->assertSame( '8613068660419', WhatsApp::NUMBER );
+		$this->assertSame( '+86 13068660419', WhatsApp::DISPLAY );
 	}
 
 	/**
@@ -37,7 +37,7 @@ final class WhatsAppTest extends TestCase {
 	 */
 	public function test_the_url_is_the_official_shape(): void {
 		$this->assertSame(
-			'https://wa.me/85264731687?text=' . \rawurlencode( WhatsApp::GREETING ),
+			'https://wa.me/8613068660419?text=' . \rawurlencode( WhatsApp::GREETING ),
 			WhatsApp::url( WhatsApp::GREETING )
 		);
 	}
@@ -167,7 +167,7 @@ final class WhatsAppTest extends TestCase {
 
 		$html = ( new WhatsApp() )->render_shortcode( array( 'module' => 'faq' ), 'Chat on WhatsApp' );
 
-		$this->assertStringStartsWith( '<a class="md-inquiry-whatsapp-link" data-md-inquiry-module="faq" href="https://wa.me/85264731687?text=', $html );
+		$this->assertStringStartsWith( '<a class="md-inquiry-whatsapp-link" data-md-inquiry-module="faq" href="https://wa.me/8613068660419?text=', $html );
 		$this->assertStringEndsWith( '">Chat on WhatsApp</a>', $html );
 		$this->assertStringNotContainsString( ' style=', $html );
 		$this->assertStringContainsString( \rawurlencode( 'Pattern: Apiary (APIARY)' ), $html );

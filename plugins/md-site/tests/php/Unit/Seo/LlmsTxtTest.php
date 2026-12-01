@@ -346,8 +346,12 @@ final class LlmsTxtTest extends TestCase {
 		);
 		$this->assertCount( 146, $pattern_urls, 'All 146 unique English patterns must appear exactly once.' );
 
-		// 5. Forbidden routes, query strings, third-party brands, and non-stainless metals absent.
+		// 5. Official WhatsApp contact present and forbidden routes, query strings, legacy numbers, third-party brands, and non-stainless metals absent.
+		$this->assertStringContainsString( 'WhatsApp: +8613068660419', $out );
 		$forbidden_substrings = array(
+			'85264731687',
+			'24 hours',
+			'ISO 9001',
 			'thank-you',
 			'/blog/',
 			'/cart',

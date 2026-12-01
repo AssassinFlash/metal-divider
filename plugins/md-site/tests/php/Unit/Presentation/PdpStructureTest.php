@@ -198,6 +198,11 @@ final class PdpStructureTest extends TestCase {
 			substr_count( $html, '</section>' ),
 			'every <section> in the template is closed in the template'
 		);
+		$this->assertStringContainsString(
+			'[md_pdp_eyebrow]',
+			$html,
+			'the PDP eyebrow uses the clickable localized shortcode'
+		);
 	}
 
 	/**

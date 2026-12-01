@@ -142,7 +142,7 @@
   }
 
   function updateWhatsAppLinks() {
-    var base = 'https://wa.me/85264731687';
+    var base = 'https://wa.me/8613068660419';
     var copy = getCopy();
     var text = currentPageUrl ? (copy.wa + currentPageUrl) : copy.waBase;
     var href = base + '?text=' + encodeURIComponent(text);

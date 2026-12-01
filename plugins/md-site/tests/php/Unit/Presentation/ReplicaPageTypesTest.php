@@ -284,7 +284,7 @@ final class ReplicaPageTypesTest extends TestCase {
 	public function test_whatsapp_and_quote_ctas_are_present_in_the_touched_faces(): void {
 		foreach ( array( 'manufacturing', 'custom-screens', 'faqs' ) as $face ) {
 			$source = $this->template( $face );
-			$this->assertSame( 1, preg_match( '/wa\.me\/85264731687/i', $source ), "{$face} carries the official WhatsApp link" );
+			$this->assertSame( 1, preg_match( '/wa\.me\/8613068660419/i', $source ), "{$face} carries the official WhatsApp link" );
 			$this->assertStringContainsString( '#open-quote', $source, "{$face} carries in-place quote modal triggers" );
 		}
 	}

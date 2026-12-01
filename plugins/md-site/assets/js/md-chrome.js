@@ -5721,7 +5721,7 @@
       return;
     }
     each(
-      document.querySelectorAll('a[href*="wa.me/85264731687?text="]:not(.md-inquiry-whatsapp):not(.md-inquiry-whatsapp-link)'),
+      document.querySelectorAll('a[href*="wa.me/"][href*="?text="]:not(.md-inquiry-whatsapp):not(.md-inquiry-whatsapp-link)'),
       function (anchor) {
         var href = anchor.getAttribute('href') || '';
         var qIndex = href.indexOf('?text=');

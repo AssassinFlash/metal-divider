@@ -1178,45 +1178,23 @@ CSS;
 	 * presentation layer is LiveCanvas markup plus a WindPress volume, never
 	 * a `style` attribute).
 	 */
-	public function test_the_footer_social_block_carries_the_confirmed_account_only(): void {
+	/**
+	 * The footer drops retired/broken social profile links and exposes the
+	 * zero-CLS privacy consent banner plus a reopen trigger in the legal bar.
+	 */
+	public function test_the_footer_omits_deprecated_social_links_and_exposes_privacy_choices(): void {
 		$footer = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/livecanvas/partials/footer.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 
-		$this->assertMatchesRegularExpression(
-			'/<nav[^>]*aria-label="Social"[^>]*dir="ltr"[^>]*>/',
-			$footer,
-			'the social links are a labelled LTR navigation landmark (protects RTL pages)'
-		);
-		$this->assertSame(
-			3,
-			preg_match_all( '/class="md-footer__social-link"/', $footer ),
-			'only confirmed brand social accounts ship (two Facebook pages and LinkedIn)'
-		);
-		$this->assertStringContainsString(
-			'href="https://www.facebook.com/stainlesssteeleverywhere"',
-			$footer,
-			'the Stainless Steel Everywhere Facebook page URL is present'
-		);
-		$this->assertStringContainsString(
-			'href="https://www.facebook.com/metaldivider"',
-			$footer,
-			'the Metal Divider Facebook page URL is present'
-		);
-		$this->assertStringContainsString(
-			'href="https://www.linkedin.com/in/chester-john-1800b4312/"',
-			$footer,
-			'the Metal Divider LinkedIn profile URL is present'
-		);
-		$this->assertStringContainsString( 'aria-label="Facebook · Stainless Steel Everywhere"', $footer, 'first Facebook link accessible name matches visible label (WCAG 2.5.3)' );
-		$this->assertStringContainsString( 'aria-label="Facebook · Metal Divider"', $footer, 'second Facebook link accessible name matches visible label (WCAG 2.5.3)' );
-		$this->assertStringContainsString( 'aria-label="LinkedIn · Chester John (Metal Divider)"', $footer, 'LinkedIn link accessible name starts with visible label (WCAG 2.5.3)' );
-		$this->assertStringContainsString( 'rel="noopener"', $footer, 'external links open safely' );
+		$this->assertStringNotContainsString( 'aria-label="Social"', $footer, 'retired social nav landmark is removed' );
+		$this->assertStringNotContainsString( 'stainlesssteeleverywhere', $footer, 'retired Facebook account is removed' );
+		$this->assertStringNotContainsString( 'facebook.com/metaldivider', $footer, 'retired Facebook brand page is removed' );
+		$this->assertStringNotContainsString( 'chester-john-1800b4312', $footer, 'broken LinkedIn URL is removed' );
+		$this->assertStringContainsString( 'data-md-consent-open', $footer, 'footer legal bar provides a Privacy Choices button' );
+		$this->assertStringContainsString( 'id="md-consent-banner"', $footer, 'footer includes the fixed zero-CLS consent banner' );
+		$this->assertMatchesRegularExpression( '/<aside[^>]*id="md-consent-banner"[^>]*\bhidden\b/', $footer, 'consent banner starts hidden in raw HTML (CLS = 0)' );
+		$this->assertStringContainsString( 'data-md-consent-accept', $footer, 'consent banner exposes an Accept control' );
+		$this->assertStringContainsString( 'data-md-consent-reject', $footer, 'consent banner exposes a Reject control' );
 		$this->assertStringNotContainsString( 'style="', $footer, 'no inline style: the presentation rule keeps styling in WindPress' );
-
-		$this->assertMatchesRegularExpression(
-			'/\.md-footer__social-link\s*\{[^}]*display:\s*inline-flex/',
-			$this->volume( 'footer.css' ),
-			'the social link is styled from the footer volume'
-		);
 	}
 
 	/**
