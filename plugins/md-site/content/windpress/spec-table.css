@@ -66,7 +66,7 @@ min-height: 44px;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-border-radius: 9999px;
+border-radius: 3px;
 border: 1px solid rgba(255, 255, 255, 0.1);
 background: rgba(255, 255, 255, 0.03);
 padding: 10px 16px;
@@ -305,7 +305,7 @@ gap: 10px;
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__chip {
 border: 1px solid rgba(201, 169, 98, 0.42);
-border-radius: 999px;
+border-radius: 3px;
 color: rgba(255, 255, 255, 0.86);
 font-size: 14px;
 font-weight: 650;

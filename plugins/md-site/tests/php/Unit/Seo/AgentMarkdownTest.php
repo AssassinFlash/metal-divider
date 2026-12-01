@@ -206,6 +206,19 @@ final class AgentMarkdownTest extends TestCase {
 		$this->assertStringContainsString( '| Series | Organic |', $body );
 		$this->assertStringContainsString( '| Material | Stainless Steel (304 / 316) |', $body );
 		$this->assertStringContainsString( '| Open Area | On request |', $body );
+		$this->assertStringContainsString( '## Optical & Structural Performance', $body );
+		$this->assertStringContainsString( 'On request (Custom Scale)', $body );
+		$this->assertStringNotContainsString( '| Visual Privacy / Sightline Screening | 100% |', $body );
+		$this->assertStringContainsString( '## Stainless Steel Grade & Thickness Matrix (AISI 304 vs AISI 316)', $body );
+		$this->assertStringContainsString( 'ASTM A240 SS 304', $body );
+		$this->assertStringContainsString( 'ASTM A240 SS 316 / 316L', $body );
+		$this->assertStringContainsString( '## Vacuum PVD Architectural Finishes', $body );
+		$this->assertStringContainsString( 'Brushed Champagne Gold (PVD)', $body );
+		$this->assertStringContainsString( '## Concealed Architectural Mounting Nodes (CAD Details)', $body );
+		$this->assertStringContainsString( '40×40 Full-Seam TIG Frame', $body );
+		$this->assertStringContainsString( 'Floor-to-Ceiling Track', $body );
+		$this->assertStringContainsString( 'Concealed Wall Z-Clip', $body );
+		$this->assertStringContainsString( 'Pre-Cut Standoff', $body );
 		$this->assertStringContainsString( '| Visual Density | Balanced |', $body );
 		$this->assertStringContainsString( '| Repeat Behavior | Repeating |', $body );
 		$this->assertStringContainsString( '| Best Fit | Architectural screening |', $body );
@@ -225,6 +238,67 @@ final class AgentMarkdownTest extends TestCase {
 		$this->assertSame( 2, $terminated );
 		$this->assertSame( '', $head_body );
 		$this->assertContains( 'Content-Type: text/markdown; charset=utf-8', $sent_headers );
+	}
+
+	/**
+	 * Verifies numeric open-area patterns compute optical privacy, daylight, rigidity,
+	 * AISI 304 vs 316 matrix, and all 4 architectural concealed mounting CAD nodes.
+	 */
+	public function test_maybe_serve_numeric_pattern_emits_optical_metrics_and_mounting_nodes(): void {
+		$this->plain_text();
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->with( 'home' )->andReturn( 'https://metal-divider.com' );
+		WP_Mock::userFunction( 'is_admin' )->andReturn( false );
+		WP_Mock::userFunction( 'is_user_logged_in' )->andReturn( false );
+		WP_Mock::userFunction( 'is_404' )->andReturn( false );
+		WP_Mock::userFunction( 'is_search' )->andReturn( false );
+		WP_Mock::userFunction( 'wp_doing_ajax' )->andReturn( false );
+		WP_Mock::userFunction( 'wp_doing_cron' )->andReturn( false );
+		WP_Mock::userFunction( 'is_singular' )->with( 'product' )->andReturn( true );
+		WP_Mock::userFunction( 'get_queried_object_id' )->andReturn( 185 );
+		WP_Mock::userFunction( 'get_permalink' )->with( 185 )->andReturn( 'https://metal-divider.com/pattern/apiary-architectural-metal-screen-pattern/' );
+		WP_Mock::userFunction( 'get_the_title' )->with( 185 )->andReturn( 'Apiary | Architectural Metal Screen Pattern' );
+		WP_Mock::userFunction( 'get_post_modified_time' )->andReturn( '2026-12-01T10:00:00+00:00' );
+		WP_Mock::userFunction( 'get_post' )->with( 185 )->andReturn( null );
+		WP_Mock::userFunction( 'wp_get_post_terms' )->with( 185, 'product_cat', array( 'fields' => 'names' ) )->andReturn( array( 'Geometric' ) );
+		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
+			static function ( int $id, string $key ) {
+				$meta = array(
+					'_sku'            => 'MD-102',
+					'open_area'       => '33',
+					'visual_density'  => 'balanced',
+					'repeat_behavior' => 'repeating',
+					'best_fit'        => 'architectural-screening',
+				);
+				return $meta[ $key ] ?? '';
+			}
+		);
+		WP_Mock::userFunction( 'status_header' )->with( 200 )->once();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'agent-markdown' );
+
+		$md = new AgentMarkdown(
+			static function (): void {},
+			static function (): void {}
+		);
+
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_SERVER['HTTP_ACCEPT']    = 'text/markdown';
+		$_SERVER['REQUEST_URI']    = '/pattern/apiary-architectural-metal-screen-pattern/';
+
+		ob_start();
+		$md->maybe_serve();
+		$body = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '| Open Area | 33% |', $body );
+		$this->assertStringContainsString( '| Open Area Zone | Balanced Semi-Private (25%–55%) |', $body );
+		$this->assertStringContainsString( '| Visual Privacy / Sightline Screening | 67% |', $body );
+		$this->assertStringContainsString( '| Daylight & Airflow Pass-Through | 33% |', $body );
+		$this->assertStringContainsString( '| Relative Panel Structural Rigidity Index | 82 / 100 |', $body );
+		$this->assertStringContainsString( 'AISI 304 (Interior Architectural)', $body );
+		$this->assertStringContainsString( 'AISI 316 / 316L (Exterior & Coastal)', $body );
+		$this->assertStringContainsString( '40×40 Full-Seam TIG Frame', $body );
+		$this->assertStringContainsString( 'Floor-to-Ceiling Track', $body );
+		$this->assertStringContainsString( 'Concealed Wall Z-Clip', $body );
+		$this->assertStringContainsString( 'Pre-Cut Standoff', $body );
 	}
 
 	/**

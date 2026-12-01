@@ -855,11 +855,12 @@ padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
 .md-closing-band--wide .md-closing-wrap {
-  padding-right: max(40px, calc(100px - max(0px, (100vw - 1400px) / 2))) !important;
+  padding-inline: 20px !important;
+  padding-bottom: 112px;
 }
 @media (max-width: 767px) {
   .md-closing-band--wide .md-closing-wrap {
-    padding-left: 20px !important;
-    padding-right: 72px !important;
+    padding-inline: 20px !important;
+    padding-bottom: 112px;
   }
 }

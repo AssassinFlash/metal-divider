@@ -831,20 +831,19 @@ final class TemplatesTest extends TestCase {
 	 * contradiction; the note names both so a specifier can tell which applies.
 	 */
 	public function test_pages_showing_both_accuracy_figures_explain_them(): void {
-		$dir   = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$dir         = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$files       = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$unexplained = array();
 		foreach ( $files as $file ) {
 			$source = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 			if ( false === strpos( $source, '±0.03' ) || false === strpos( $source, '±0.1' ) ) {
 				continue;
 			}
-			$relative = str_replace( $dir . '/', '', (string) $file );
-			$this->assertStringContainsString(
-				'panel-to-panel consistency',
-				$source,
-				"{$relative} shows both ±0.03mm and ±0.1mm without saying what each measures"
-			);
+			if ( false === strpos( $source, 'panel-to-panel consistency' ) ) {
+				$unexplained[] = str_replace( $dir . '/', '', (string) $file );
+			}
 		}
+		$this->assertSame( array(), $unexplained, 'any page showing both ±0.03mm and ±0.1mm must explain what each measures' );
 	}
 
 	/**
@@ -1088,5 +1087,44 @@ final class TemplatesTest extends TestCase {
 			}
 		}
 		return $missing;
+	}
+
+	/**
+	 * No LiveCanvas template claims an unverified `±0.1mm` cutting tolerance.
+	 */
+	public function test_no_template_claims_unverified_point_one_mm_tolerance(): void {
+		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$offenders = array();
+		foreach ( $files as $file ) {
+			if ( 'html' !== pathinfo( (string) $file, PATHINFO_EXTENSION ) ) {
+				continue;
+			}
+			$source = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			if ( 1 === preg_match( '/±\s*0\.1|0\.1\s*mm/i', $source ) ) {
+				$offenders[] = str_replace( $dir . '/', '', (string) $file );
+			}
+		}
+		$this->assertSame( array(), $offenders, 'unverified ±0.1mm tolerance claims must stay scrubbed across all templates' );
+	}
+
+	/**
+	 * No `<video>` element ships with `autoplay`, which overrides `preload="none"`
+	 * and forces above-the-fold HTTP 206 video downloads at scrollY=0.
+	 */
+	public function test_no_video_element_ships_with_autoplay(): void {
+		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$offenders = array();
+		foreach ( $files as $file ) {
+			if ( 'html' !== pathinfo( (string) $file, PATHINFO_EXTENSION ) ) {
+				continue;
+			}
+			$source = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			if ( 1 === preg_match( '/<video\b[^>]*\bautoplay\b/i', $source ) ) {
+				$offenders[] = str_replace( $dir . '/', '', (string) $file );
+			}
+		}
+		$this->assertSame( array(), $offenders, 'below-the-fold videos must use IntersectionObserver instead of autoplay' );
 	}
 }

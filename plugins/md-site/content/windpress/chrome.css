@@ -2124,8 +2124,8 @@ top: calc(var(--md-header-h, 60px) + 16px);
    the header logo is the only mark. */
 @media (max-width: 1180px) {
   #HeaderV9-sections--21844031144189__header_v1_main xo-container {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
   #HeaderV9-sections--21844031144189__header_v1_main .xo-header-grid {
     gap: 8px;

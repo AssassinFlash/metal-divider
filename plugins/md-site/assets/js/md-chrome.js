@@ -4128,7 +4128,7 @@
           link.textContent = card.getAttribute('data-psd-cta') || '';
         }
 
-        var best = (card.getAttribute('data-psd-best') || '').split(',').map(function (item) {
+        var best = (card.getAttribute('data-psd-best') || '').split(/[,，、،]/).map(function (item) {
           return item.trim();
         }).filter(Boolean);
         fill('[data-psd-best-list]', best, 'span', 'psd__chip');
@@ -5917,7 +5917,7 @@
   }
 
   function setupWorkshopVideos() {
-    var videos = document.querySelectorAll('video[data-md-workshop-video]');
+    var videos = document.querySelectorAll('video[data-md-workshop-video], video[data-md-lazy-video]');
     if (!videos.length) {
       return;
     }
@@ -5973,7 +5973,7 @@
           }
         });
       },
-      { rootMargin: '120px 0px', threshold: 0.25 }
+      { rootMargin: '80px 0px', threshold: 0.2 }
     );
 
     each(videos, function (video) {

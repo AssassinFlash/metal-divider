@@ -542,6 +542,57 @@ final class AgentMarkdown {
 		$lines[] = self::row( array( 'en' === $lang ? 'Repeat Behavior' : Dictionary::text( 'spec_repeat_behavior', $lang ), '' !== $repeat_behavior ? $repeat_behavior : '—' ) );
 		$lines[] = self::row( array( 'en' === $lang ? 'Best Fit' : Dictionary::text( 'spec_best_fit', $lang ), '' !== $best_fit ? $best_fit : '—' ) );
 
+		$lines[] = '';
+		$lines[] = '## Optical & Structural Performance';
+		$lines[] = '';
+		$oa_num  = self::parse_open_area_numeric( $raw_open_area );
+		if ( null !== $oa_num ) {
+			$privacy  = (int) round( 100.0 - $oa_num );
+			$daylight = (int) round( $oa_num );
+			$rigidity = max( 35, min( 95, (int) round( 100.0 - ( $oa_num * 0.55 ) ) ) );
+			$zone     = $oa_num < 25.0
+				? 'Dense Privacy (0%–24%)'
+				: ( $oa_num <= 55.0 ? 'Balanced Semi-Private (25%–55%)' : 'Open Ventilation (56%–100%)' );
+			$lines[]  = self::row( array( 'Engineering Metric', 'Value' ) );
+			$lines[]  = '| --- | --- |';
+			$lines[]  = self::row( array( 'Open Area Zone', $zone ) );
+			$lines[]  = self::row( array( 'Visual Privacy / Sightline Screening', $privacy . '%' ) );
+			$lines[]  = self::row( array( 'Daylight & Airflow Pass-Through', $daylight . '%' ) );
+			$lines[]  = self::row( array( 'Relative Panel Structural Rigidity Index', $rigidity . ' / 100' ) );
+		} else {
+			$lines[] = 'Open area for this pattern is **On request (Custom Scale)**: aperture percentage, visual privacy, daylight pass-through, and web stiffness are calculated directly from your project panel dimensions and sheet gauge during shop-drawing review.';
+		}
+
+		$lines[] = '';
+		$lines[] = '## Stainless Steel Grade & Thickness Matrix (AISI 304 vs AISI 316)';
+		$lines[] = '';
+		$lines[] = self::row( array( 'Parameter', 'AISI 304 (Interior Architectural)', 'AISI 316 / 316L (Exterior & Coastal)' ) );
+		$lines[] = '| --- | --- | --- |';
+		$lines[] = self::row( array( 'Standard', 'ASTM A240 SS 304', 'ASTM A240 SS 316 / 316L (Molybdenum-alloyed)' ) );
+		$lines[] = self::row( array( 'Target Environments', 'Hotel lobbies, fine dining partitions, corporate reception, dry interiors', 'Coastal facades, pool surrounds, balconies, marine & high-humidity zones' ) );
+		$lines[] = self::row( array( 'Recommended Sheet Gauge', '1.5 mm – 2.0 mm (up to 3.0 mm for wide spans)', '2.5 mm – 3.0 mm+ (structural exterior & wind-load spans)' ) );
+		$lines[] = self::row( array( 'Perimeter Frame', '40×40 mm full-seam TIG welded stainless tube, ground flush', '40×40 mm full-seam TIG welded SS 316 tube with sealed drainage' ) );
+		$lines[] = self::row( array( 'Cutting & QC', 'CNC fiber laser kerf verified per approved shop drawing + 100% pre-ship photo QC', 'CNC fiber laser kerf verified per approved shop drawing + 100% pre-ship photo QC' ) );
+
+		$lines[] = '';
+		$lines[] = '## Vacuum PVD Architectural Finishes';
+		$lines[] = '';
+		$lines[] = '- **Brushed Champagne Gold (PVD)** — Satin hairline base with warm architectural champagne titanium nitride tone.';
+		$lines[] = '- **Matte Black Titanium (PVD)** — Deep low-glare obsidian PVD coating for modern hospitality & corporate interiors.';
+		$lines[] = '- **Brushed Antique Bronze (PVD)** — Rich brushed bronze tone suited to heritage, hotel, and dining spaces.';
+		$lines[] = '- **PVD Rose Gold** — Warm metallic rose-gold finish over brushed stainless steel.';
+		$lines[] = '- **Natural Hairline Brushed (SS 304 / 316)** — Raw directional #4 satin stainless finish with zero applied color coating.';
+		$lines[] = '- **8K Mirror Stainless** — High-reflectivity architectural mirror polish for luxury feature partitions.';
+		$lines[] = '- **Physical Swatches**: Paid 200 × 200 mm SS 304/316 finish swatches available for approval and credited toward the production order.';
+
+		$lines[] = '';
+		$lines[] = '## Concealed Architectural Mounting Nodes (CAD Details)';
+		$lines[] = '';
+		$lines[] = '1. **40×40 Full-Seam TIG Frame** — Mitered 40×40×1.5 mm stainless perimeter tube continuously TIG-welded and hand-blended flush before PVD coating, with concealed internal mounting tabs.';
+		$lines[] = '2. **Floor-to-Ceiling Track** — Recessed stainless U-channel ceiling and floor tracks (50×30 mm) with acoustic EPDM isolation gaskets and leveling shim clearance for rigid full-height lobby dividers.';
+		$lines[] = '3. **Concealed Wall Z-Clip** — Interlocking 2.0 mm stainless steel Z-clip cleats creating a ventilated 15–25 mm rear shadow gap with zero exposed front fasteners for feature wall cladding.';
+		$lines[] = '4. **Pre-Cut Standoff** — CNC laser pre-cut Ø10–12 mm perimeter mounting holes engineered for stainless architectural standoffs (25–50 mm projection) with nylon isolation washers.';
+
 		$summary = self::decode_text( $this->read_meta( $post_id, 'summary' ) );
 		$effect  = self::decode_text( $this->read_meta( $post_id, 'notable_effect' ) );
 		if ( '' === $summary && \function_exists( 'get_post' ) ) {
@@ -997,19 +1048,32 @@ final class AgentMarkdown {
 	}
 
 	/**
+	 * Parses numeric open-area percentage (`> 0` and `<= 100`), or null when custom/missing.
+	 *
+	 * @param string $raw Raw `open_area` meta value.
+	 */
+	private static function parse_open_area_numeric( string $raw ): ?float {
+		$trimmed = rtrim( trim( $raw ), '%' );
+		if ( '' !== $trimmed && is_numeric( $trimmed ) ) {
+			$number = (float) $trimmed;
+			if ( $number > 0.0 && $number <= 100.0 ) {
+				return $number;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Formats open area as `NN%` when numeric, or localized "On request" when missing.
 	 *
 	 * @param string $raw  Raw `open_area` meta value.
 	 * @param string $lang Canonical language code.
 	 */
 	private static function format_open_area( string $raw, string $lang ): string {
-		$trimmed = rtrim( trim( $raw ), '%' );
-		if ( '' !== $trimmed && is_numeric( $trimmed ) ) {
-			$number = (float) $trimmed;
-			if ( $number > 0.0 && $number <= 100.0 ) {
-				$digits = floor( $number ) === $number ? 0 : 2;
-				return number_format( $number, $digits ) . '%';
-			}
+		$number = self::parse_open_area_numeric( $raw );
+		if ( null !== $number ) {
+			$digits = floor( $number ) === $number ? 0 : 2;
+			return number_format( $number, $digits ) . '%';
 		}
 		return 'en' === $lang ? 'On request' : Dictionary::text( 'on_request', $lang );
 	}

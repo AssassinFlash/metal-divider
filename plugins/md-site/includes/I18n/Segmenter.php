@@ -62,7 +62,19 @@ final class Segmenter {
 	/**
 	 * Human-visible translatable attributes on tags.
 	 */
-	private const TEXT_ATTRIBUTES = array( 'alt', 'title', 'aria-label', 'placeholder' );
+	private const TEXT_ATTRIBUTES = array(
+		'alt',
+		'title',
+		'aria-label',
+		'placeholder',
+		'data-psd-label',
+		'data-psd-title',
+		'data-psd-desc',
+		'data-psd-cta',
+		'data-psd-best',
+		'data-psd-notes',
+		'data-psd-image-alt',
+	);
 
 	/**
 	 * Pattern for content that must be preserved verbatim inside text:
