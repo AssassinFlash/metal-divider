@@ -61,6 +61,68 @@ final class PatternMetadata {
 	);
 
 	/**
+	 * Legacy noisy name prefixes previously stamped into attachment `_wp_attachment_image_alt`
+	 * metadata across the 19 cleaned patterns (ordered longest-first per slug).
+	 *
+	 * @var array<string, list<string>>
+	 */
+	public const LEGACY_NOISY_PREFIXES = array(
+		'aztec-architectural-metal-screen-pattern'         => array( 'Aztec Corten Steel', 'Aztec Corten' ),
+		'geo-criss-cross-architectural-metal-screen-pattern' => array( 'Geo Criss Cross Corten Steel', 'Geo Criss Cross Corten' ),
+		'indian-nights-architectural-metal-screen-pattern' => array( 'Indian Nights Corten Steel', 'Indian Nights Corten', 'Indian Nights Laser Cut Screens' ),
+		'square-rage-architectural-metal-screen-pattern'   => array( 'Square Rage Decorative Screens Direct' ),
+		'kyoto-dynasty-architectural-metal-screen-pattern' => array( 'Kyoto Dynasty Lasercut Decorative Screens', 'Kyoto Dynasty Laser Cut Decorative Screens' ),
+		'baleine-architectural-metal-screen-pattern'       => array( 'Baleine Laser Cut Decorative Wall Art' ),
+		'tiger-lily-architectural-metal-screen-pattern'    => array( 'Tiger Lily Decorative Screening Panel' ),
+		'la-pente-gradient-architectural-metal-screen-pattern' => array( 'La Pente Gradient Screen Design' ),
+		'nara-gradient-architectural-metal-screen-pattern' => array( 'Nara Decorative Gradient Screening', 'Nara Gradient Screening' ),
+		'forrest-perforated-architectural-metal-screen-pattern' => array( 'Forrest Perforated Screens' ),
+		'lombok-architectural-metal-screen-pattern'        => array( 'Lombok Decorative Garden Screen' ),
+		'winderoo-architectural-metal-screen-pattern'      => array( 'Winderoo Decorative Room Divider' ),
+		'chase-blossom-architectural-metal-screen-pattern' => array( 'Chase Blossom Decorative Screens' ),
+		'birds-nest-architectural-metal-screen-pattern'    => array( 'Birds Nest Decorative Panel Designs' ),
+		'poseidon-architectural-metal-screen-pattern'      => array( 'Poseidon Decorative Screens' ),
+		'lace-circles-architectural-metal-screen-pattern'  => array( 'Lace Circles Laser Cut' ),
+		'leaf-skeleton-architectural-metal-screen-pattern' => array( 'Leaf Skeleton Laser Cut' ),
+		'leaf-vines-architectural-metal-screen-pattern'    => array( 'Leaf Vines Laser Cut' ),
+		'funk-architectural-metal-screen-pattern'          => array( 'Funk Divider' ),
+	);
+
+	/**
+	 * Normalizes a pattern attachment's `_wp_attachment_image_alt` string so legacy
+	 * third-party store suffixes, Corten mentions, and noisy display-name prefixes are
+	 * replaced with the pattern's canonical clean display name.
+	 *
+	 * @param string $slug       Canonical product `post_name`.
+	 * @param string $clean_name Canonical clean display name.
+	 * @param string $alt        Existing `_wp_attachment_image_alt` value.
+	 */
+	public static function clean_attachment_alt( string $slug, string $clean_name, string $alt ): string {
+		if ( '' === trim( $alt ) ) {
+			return $alt;
+		}
+
+		$norm_slug = strtolower( trim( $slug ) );
+		$result    = $alt;
+		$prefixes  = self::LEGACY_NOISY_PREFIXES[ $norm_slug ] ?? array();
+		foreach ( $prefixes as $prefix ) {
+			$pattern = '/^' . preg_quote( $prefix, '/' ) . '(?=\s|[|｜]|$)/iu';
+			$next    = (string) preg_replace( $pattern, $clean_name, $result, 1 );
+			if ( $next !== $result ) {
+				$result = $next;
+				break;
+			}
+		}
+
+		$result = (string) preg_replace( '/\s+Decorative\s+Screens\s+Direct\b/iu', '', $result );
+		$result = (string) preg_replace( '/\bCorten\s+Steel\b/iu', '', $result );
+		$result = (string) preg_replace( '/\bCorten\b/iu', '', $result );
+		$result = (string) preg_replace( '/ {2,}/u', ' ', $result );
+
+		return trim( $result );
+	}
+
+	/**
 	 * Resolves the canonical clean English display name (4–20 chars) for a pattern.
 	 *
 	 * Never modifies URL slugs; cleans the 19 approved slugs deterministically and

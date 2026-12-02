@@ -40,6 +40,32 @@ final class PatternMetadataTest extends TestCase {
 		// Generic fallback strips pipe suffix and third-party brand tokens without mutating valid names.
 		$this->assertSame( 'Agave', PatternMetadata::clean_display_name( 'agave-architectural-metal-screen-pattern', 'Agave | Architectural Metal Screen Pattern' ) );
 		$this->assertSame( 'Agave | Architectural Metal Screen Pattern', PatternMetadata::canonical_post_title( 'Agave' ) );
+
+		// Attachment alt cleaner removes third-party store names, Corten mentions, and noisy display prefixes.
+		$this->assertSame(
+			'Square Rage | Architectural Metal Screen Pattern local installation scene 6',
+			PatternMetadata::clean_attachment_alt(
+				'square-rage-architectural-metal-screen-pattern',
+				'Square Rage',
+				'Square Rage Decorative Screens Direct | Architectural Metal Screen Pattern local installation scene 6'
+			)
+		);
+		$this->assertSame(
+			'Square Rage pattern render',
+			PatternMetadata::clean_attachment_alt(
+				'square-rage-architectural-metal-screen-pattern',
+				'Square Rage',
+				'Square Rage Decorative Screens Direct pattern render'
+			)
+		);
+		$this->assertSame(
+			'Indian Nights | Architectural Metal Screen Pattern official installation scene 2',
+			PatternMetadata::clean_attachment_alt(
+				'indian-nights-architectural-metal-screen-pattern',
+				'Indian Nights',
+				'Indian Nights Laser Cut Screens | Architectural Metal Screen Pattern official installation scene 2'
+			)
+		);
 	}
 
 	/**

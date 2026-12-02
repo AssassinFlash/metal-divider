@@ -37,11 +37,17 @@ final class PatternSyncCommandTest extends TestCase {
 		$post->post_name   = 'indian-nights-architectural-metal-screen-pattern';
 		$post->post_title  = 'Indian Nights Corten | Architectural Metal Screen Pattern';
 
-		$meta = array(
-			'_sku'           => 'Indian Nights Corten',
-			'open_area'      => '30',
-			'visual_density' => 'balanced',
-			'summary'        => '',
+		$meta     = array(
+			'_sku'                   => 'Indian Nights Corten',
+			'open_area'              => '30',
+			'visual_density'         => 'balanced',
+			'summary'                => '',
+			'_thumbnail_id'          => '901',
+			'_product_image_gallery' => '902',
+		);
+		$att_alts = array(
+			901 => 'Indian Nights Laser Cut Screens | Architectural Metal Screen Pattern official installation scene 2',
+			902 => 'Indian Nights Corten pattern render',
 		);
 
 		$tmp_seed = sys_get_temp_dir() . '/md-sync-seed-' . uniqid( '', true ) . '.json';
@@ -56,14 +62,22 @@ final class PatternSyncCommandTest extends TestCase {
 
 		WP_Mock::userFunction( 'get_posts' )->andReturn( array( $post ) );
 		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
-			static function ( int $id, string $key ) use ( &$meta ) {
-				return 401 === $id ? ( $meta[ $key ] ?? '' ) : '';
+			static function ( int $id, string $key ) use ( &$meta, &$att_alts ) {
+				if ( 401 === $id ) {
+					return $meta[ $key ] ?? '';
+				}
+				if ( '_wp_attachment_image_alt' === $key ) {
+					return $att_alts[ $id ] ?? '';
+				}
+				return '';
 			}
 		);
 		WP_Mock::userFunction( 'update_post_meta' )->andReturnUsing(
-			static function ( int $id, string $key, $value ) use ( &$meta ): bool {
+			static function ( int $id, string $key, $value ) use ( &$meta, &$att_alts ): bool {
 				if ( 401 === $id ) {
 					$meta[ $key ] = $value;
+				} elseif ( '_wp_attachment_image_alt' === $key && isset( $att_alts[ $id ] ) ) {
+					$att_alts[ $id ] = (string) $value;
 				}
 				return true;
 			}
@@ -93,7 +107,9 @@ final class PatternSyncCommandTest extends TestCase {
 			$this->assertSame( PatternMetadata::build_seo_description( 'Indian Nights', '30', 'balanced' ), $meta['_seopress_titles_desc'] );
 			$this->assertSame( 'Indian Nights brings dense architectural lattice privacy in 304/316 stainless steel.', $meta['summary'] );
 			$this->assertSame( 'field_md_summary', $meta['_summary'] );
-			$this->assertStringContainsString( 'wp-cli success: sync-patterns: 1 patterns scanned; titles=1, skus=1, seo_titles=1, seo_descs=1, summaries=1', $run_output );
+			$this->assertSame( 'Indian Nights | Architectural Metal Screen Pattern official installation scene 2', $att_alts[901] );
+			$this->assertSame( 'Indian Nights pattern render', $att_alts[902] );
+			$this->assertStringContainsString( 'wp-cli success: sync-patterns: 1 patterns scanned; titles=1, skus=1, seo_titles=1, seo_descs=1, summaries=1 (seed=1), tr_names=0, alts=2.', $run_output );
 
 			// Subsequent `--check` must pass with 0 drift.
 			ob_start();

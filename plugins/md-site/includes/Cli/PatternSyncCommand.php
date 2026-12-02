@@ -126,6 +126,7 @@ final class PatternSyncCommand {
 		$seo_descs_updated   = 0;
 		$summaries_updated   = 0;
 		$translations_synced = 0;
+		$alts_updated        = 0;
 		$drift_rows          = array();
 		$seen_seo_titles     = array();
 
@@ -262,6 +263,9 @@ final class PatternSyncCommand {
 			if ( ! $check_only && \function_exists( 'has_filter' ) && \has_filter( 'wpml_object_id' ) ) {
 				$translations_synced += $this->sync_translated_pattern_names( $pid, $clean_name, $dry_run, $wpdb );
 			}
+
+			// Keep product thumbnail and gallery attachment `_wp_attachment_image_alt` free of legacy noisy prefixes across all languages.
+			$alts_updated += $this->sync_product_attachment_alts( $pid, $slug, $clean_name, $check_only, $dry_run, $drift_rows );
 		}
 
 		if ( $check_only ) {
@@ -275,7 +279,7 @@ final class PatternSyncCommand {
 			WP_CLI::error( sprintf( 'sync-patterns drift: %d row(s) detected.', count( $drift_rows ) ) );
 		}
 
-		$total_changes = $titles_updated + $skus_updated + $seo_titles_updated + $seo_descs_updated + $summaries_updated + $translations_synced;
+		$total_changes = $titles_updated + $skus_updated + $seo_titles_updated + $seo_descs_updated + $summaries_updated + $translations_synced + $alts_updated;
 		if ( ! $dry_run && $total_changes > 0 ) {
 			( new LlmsTxt() )->invalidate_cache();
 			if ( \function_exists( 'wp_cache_flush' ) ) {
@@ -285,7 +289,7 @@ final class PatternSyncCommand {
 
 		WP_CLI::success(
 			sprintf(
-				'sync-patterns%s: %d patterns scanned; titles=%d, skus=%d, seo_titles=%d, seo_descs=%d, summaries=%d (seed=%d), tr_names=%d.',
+				'sync-patterns%s: %d patterns scanned; titles=%d, skus=%d, seo_titles=%d, seo_descs=%d, summaries=%d (seed=%d), tr_names=%d, alts=%d.',
 				$dry_run ? ' (dry run)' : '',
 				count( $products ),
 				$titles_updated,
@@ -294,7 +298,8 @@ final class PatternSyncCommand {
 				$seo_descs_updated,
 				$summaries_updated,
 				count( $summaries_seed ),
-				$translations_synced
+				$translations_synced,
+				$alts_updated
 			)
 		);
 	}
@@ -391,6 +396,82 @@ final class PatternSyncCommand {
 
 			if ( $changed ) {
 				++$updated;
+			}
+		}
+
+		return $updated;
+	}
+
+	/**
+	 * Cleans legacy noisy display-name prefixes and third-party store strings from
+	 * `_wp_attachment_image_alt` across a pattern's thumbnail, gallery images, and
+	 * their WPML attachment translations.
+	 *
+	 * @param int               $product_id Product post ID.
+	 * @param string            $slug       Canonical product `post_name`.
+	 * @param string            $clean_name Canonical clean English pattern name.
+	 * @param bool              $check_only Whether running in `--check` mode.
+	 * @param bool              $dry_run    Whether to skip DB writes.
+	 * @param array<int,string> $drift_rows Drift log accumulator (passed by reference).
+	 * @return int Count of attachment alt rows updated.
+	 */
+	private function sync_product_attachment_alts(
+		int $product_id,
+		string $slug,
+		string $clean_name,
+		bool $check_only,
+		bool $dry_run,
+		array &$drift_rows
+	): int {
+		$att_ids = array();
+		$thumb   = (int) \get_post_meta( $product_id, '_thumbnail_id', true );
+		if ( $thumb > 0 ) {
+			$att_ids[ $thumb ] = true;
+		}
+		$gallery = (string) \get_post_meta( $product_id, '_product_image_gallery', true );
+		if ( '' !== trim( $gallery ) ) {
+			foreach ( explode( ',', $gallery ) as $part ) {
+				$gid = (int) trim( $part );
+				if ( $gid > 0 ) {
+					$att_ids[ $gid ] = true;
+				}
+			}
+		}
+
+		if ( array() === $att_ids ) {
+			return 0;
+		}
+
+		$all_ids = array_keys( $att_ids );
+		if ( \function_exists( 'has_filter' ) && \has_filter( 'wpml_object_id' ) ) {
+			foreach ( array_keys( $att_ids ) as $src_att_id ) {
+				foreach ( Languages::TARGETS as $lang ) {
+					$tr_att_id = Languages::post_translation( $src_att_id, $lang );
+					if ( $tr_att_id > 0 && ! isset( $att_ids[ $tr_att_id ] ) ) {
+						$att_ids[ $tr_att_id ] = true;
+						$all_ids[]             = $tr_att_id;
+					}
+				}
+			}
+		}
+
+		$updated = 0;
+		foreach ( $all_ids as $att_id ) {
+			$cur_alt = (string) \get_post_meta( $att_id, '_wp_attachment_image_alt', true );
+			if ( '' === trim( $cur_alt ) ) {
+				continue;
+			}
+			$target_alt = PatternMetadata::clean_attachment_alt( $slug, $clean_name, $cur_alt );
+			if ( $target_alt === $cur_alt ) {
+				continue;
+			}
+			if ( $check_only ) {
+				$drift_rows[] = sprintf( 'pattern %s: attachment %d alt carries legacy noise', $slug, $att_id );
+				continue;
+			}
+			++$updated;
+			if ( ! $dry_run ) {
+				\update_post_meta( $att_id, '_wp_attachment_image_alt', \function_exists( 'wp_slash' ) ? \wp_slash( $target_alt ) : $target_alt );
 			}
 		}
 
