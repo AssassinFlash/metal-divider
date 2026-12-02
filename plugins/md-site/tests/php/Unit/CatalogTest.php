@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace MetalDivider\Site\Tests\Unit;
 
 use MetalDivider\Site\Catalog;
+use MetalDivider\Site\I18n\Languages;
 use MetalDivider\Site\Tests\TestCase;
 use Mockery;
 use WP_Mock;
@@ -27,6 +28,7 @@ final class CatalogTest extends TestCase {
 	 * Cleans request globals after each test case.
 	 */
 	public function tearDown(): void {
+		Languages::force_for_tests( null );
 		unset(
 			$GLOBALS['wp_query'],
 			$GLOBALS['wpdb'],
@@ -48,9 +50,26 @@ final class CatalogTest extends TestCase {
 
 		WP_Mock::userFunction( 'add_shortcode' )->times( 15 );
 		WP_Mock::expectActionAdded( 'pre_get_posts', array( $catalog, 'filter_query' ), 20 );
+		WP_Mock::expectActionAdded( 'template_redirect', array( $catalog, 'redirect_blog_search' ), 5 );
 		WP_Mock::expectFilterAdded( 'posts_search', array( $catalog, 'expand_semantic_product_search' ), 20, 2 );
 
 		$catalog->register();
+		$this->assertConditionsMet();
+	}
+
+	/**
+	 * The journal index forwards the whole term to the current language's article search.
+	 */
+	public function test_the_blog_index_redirects_a_search_to_its_localized_results(): void {
+		Languages::force_for_tests( 'de' );
+		$_GET['s'] = 'Blätter & Blumen';
+		WP_Mock::userFunction( 'is_home' )->once()->andReturn( true );
+		WP_Mock::passthruFunction( 'wp_unslash' );
+		WP_Mock::passthruFunction( 'sanitize_text_field' );
+		WP_Mock::userFunction( 'get_option' )->with( 'home' )->andReturn( 'https://site.test' );
+		WP_Mock::userFunction( 'wp_safe_redirect' )->once()->with( 'https://site.test/de/?post_type=post&s=Bl%C3%A4tter%20%26%20Blumen', 302 )->andReturn( false );
+
+		( new Catalog() )->redirect_blog_search();
 		$this->assertConditionsMet();
 	}
 

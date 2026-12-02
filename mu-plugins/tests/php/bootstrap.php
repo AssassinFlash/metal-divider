@@ -421,8 +421,11 @@ class WP_Post {
  */
 function get_post_meta( int $post_id, string $key = '', bool $single = false ): mixed {
 	unset( $single );
+	if ( '' === $key ) {
+		return array_map( static fn ( $value ) => array( $value ), $GLOBALS['md_mu_test_postmeta'][ $post_id ] ?? array() );
+	}
 	if ( '_sku' !== $key ) {
-		return '';
+		return $GLOBALS['md_mu_test_postmeta'][ $post_id ][ $key ] ?? '';
 	}
 	foreach ( (array) ( $GLOBALS['md_mu_test_products'] ?? array() ) as $product ) {
 		if ( is_array( $product ) && (int) ( $product['ID'] ?? 0 ) === $post_id ) {
@@ -430,6 +433,22 @@ function get_post_meta( int $post_id, string $key = '', bool $single = false ): 
 		}
 	}
 	return '';
+}
+
+function update_post_meta( int $post_id, string $meta_key, mixed $meta_value ): bool {
+	if ( ( $GLOBALS['md_mu_test_postmeta'][ $post_id ][ $meta_key ] ?? null ) === $meta_value ) {
+		return false;
+	}
+	$GLOBALS['md_mu_test_postmeta'][ $post_id ][ $meta_key ] = $meta_value;
+	return true;
+}
+
+function admin_url( string $path = '' ): string {
+	return 'https://site.test/wp-admin/' . ltrim( $path, '/' );
+}
+
+function wp_cache_delete( int|string $key, string $group = '' ): bool {
+	return true;
 }
 
 function get_field( string $selector, int|false $post_id = false, bool $format_value = true ): mixed {

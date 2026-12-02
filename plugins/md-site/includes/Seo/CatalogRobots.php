@@ -40,7 +40,7 @@ namespace MetalDivider\Site\Seo;
  *
  * The parameters are the two the archive tools actually submit, read
  * through the same request shape `Catalog` reads them: `pattern_search`
- * (the search box) and `sort_by` (the order menu). `sort_by` counts only
+ * (or the predictive-search alias `q`) and `sort_by` (the order menu). `sort_by` counts only
  * when it names one of the archive's own accepted values — a stray
  * `sort_by=` or an unrecognised value leaves the query at its default, so
  * the page is the plain catalog and must stay indexable.
@@ -124,12 +124,16 @@ final class CatalogRobots {
 	 * Whether the search box submitted a non-empty term. `Catalog` treats
 	 * an empty term as no search at all, so this does too.
 	 *
-	 * @return bool True when `pattern_search` carries a term.
+	 * @return bool True when either search parameter carries a term.
 	 */
 	private function has_search_param(): bool {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing decision, no state change.
-		$raw = isset( $_GET[ self::SEARCH_PARAM ] ) ? sanitize_text_field( wp_unslash( (string) $_GET[ self::SEARCH_PARAM ] ) ) : '';
-		return '' !== trim( $raw );
+		foreach ( array( self::SEARCH_PARAM, 'q' ) as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing decision, no state change.
+			if ( isset( $_GET[ $key ] ) && '' !== trim( sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

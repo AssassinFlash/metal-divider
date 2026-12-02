@@ -105,7 +105,7 @@ final class QueueTest extends TestCase {
 	public function test_the_tick_is_kept_scheduled(): void {
 		$queue     = new Queue( new Config() );
 		$scheduled = array();
-		WP_Mock::userFunction( 'wp_next_scheduled' )->once()->with( Queue::CRON_HOOK )->andReturn( false );
+		$this->schedule_db( array() );
 		WP_Mock::userFunction( 'wp_schedule_event' )->once()->andReturnUsing(
 			static function ( int $when, string $schedule, string $hook ) use ( &$scheduled ): bool {
 				$scheduled = array( $when, $schedule, $hook );
@@ -119,21 +119,61 @@ final class QueueTest extends TestCase {
 	}
 
 	/**
-	 * A scheduled tick is left alone: the healer never double-books.
+	 * Only later copies of the tick are removed. Unrelated events are retained.
 	 */
-	public function test_an_existing_schedule_is_not_double_booked(): void {
-		$queue = new Queue( new Config() );
-		$asked = array();
-		WP_Mock::userFunction( 'wp_next_scheduled' )->once()->andReturnUsing(
-			static function ( string $hook ) use ( &$asked ): int {
-				$asked[] = $hook;
-				return 12345;
+	public function test_the_earliest_scheduled_tick_is_retained(): void {
+		$event = array( 'key' => array( 'args' => array() ) );
+		$this->schedule_db(
+			array(
+				120 => array(
+					Queue::CRON_HOOK => $event,
+					'other_hook'     => $event,
+				),
+				60  => array( Queue::CRON_HOOK => $event ),
+				30  => array( 'other_hook' => $event ),
+				180 => array( Queue::CRON_HOOK => $event ),
+			)
+		);
+		$remaining = array();
+		WP_Mock::userFunction( '_set_cron_array' )->once()->andReturnUsing(
+			static function ( array $crons ) use ( &$remaining ): bool {
+				$remaining = $crons;
+				return true;
 			}
 		);
 		WP_Mock::userFunction( 'wp_schedule_event' )->never();
-		$queue->schedule();
+		( new Queue( new Config() ) )->schedule();
+		$this->assertSame( array( 'other_hook' => $event ), $remaining[120] );
+		$this->assertSame( array( Queue::CRON_HOOK => $event ), $remaining[60] );
+		$this->assertSame( array( 'other_hook' => $event ), $remaining[30] );
+		$this->assertArrayNotHasKey( 180, $remaining );
+	}
 
-		$this->assertSame( array( Queue::CRON_HOOK ), $asked, 'the healer asks only about its own tick' );
+	/**
+	 * A recently checked schedule requires no lock or cron read.
+	 */
+	public function test_a_recent_schedule_check_skips_the_cron_table(): void {
+		$db = $this->fake_db();
+		WP_Mock::userFunction( 'wp_doing_cron' )->andReturn( false );
+		WP_Mock::userFunction( 'get_transient' )->once()->with( 'md_inquiry_cron_checked' )->andReturn( 1 );
+		WP_Mock::userFunction( '_get_cron_array' )->never();
+		( new Queue( new Config() ) )->schedule();
+		$this->assertSame( array(), $db->calls_of( 'query' ) );
+	}
+
+	/**
+	 * Supplies the cron option and expects a five-minute check interval.
+	 *
+	 * @param array<int, mixed> $crons WordPress's timestamp-indexed events.
+	 */
+	private function schedule_db( array $crons ): void {
+		$db                   = $this->fake_db();
+		$db->returns['query'] = 1;
+		WP_Mock::userFunction( 'wp_doing_cron' )->andReturn( false );
+		WP_Mock::userFunction( 'get_transient' )->andReturn( false );
+		WP_Mock::userFunction( 'wp_cache_delete' )->with( 'alloptions', 'options' )->andReturn( true );
+		WP_Mock::userFunction( '_get_cron_array' )->once()->andReturn( $crons );
+		WP_Mock::userFunction( 'set_transient' )->once()->with( 'md_inquiry_cron_checked', 1, 300 )->andReturn( true );
 	}
 
 	/**
@@ -179,6 +219,7 @@ final class QueueTest extends TestCase {
 		$db    = $this->tick_db( array( self::due_row( 1, 0 ) ), '0' );
 		$queue = new TestableQueue( new Config() );
 
+		WP_Mock::expectAction( 'md_inquiry_internal_mail_sent', 42, false );
 		$mail = array();
 		WP_Mock::userFunction( 'wp_mail' )->once()->andReturnUsing(
 			static function ( array|string $to, string $subject, string $body, array|string $headers = array() ) use ( &$mail ): bool {
@@ -204,6 +245,7 @@ final class QueueTest extends TestCase {
 		$db    = $this->tick_db( array( self::due_row( 1, 0 ), self::due_row( 2, 0 ) ), '0' );
 		$queue = new TestableQueue( new Config( array( 'MD_INQUIRY_TEST_RECIPIENT' => 'tester@example.test' ) ) );
 
+		WP_Mock::expectAction( 'md_inquiry_internal_mail_sent', 42, true );
 		$mails = array();
 		WP_Mock::userFunction( 'wp_mail' )->once()->andReturnUsing(
 			static function ( array|string $to ) use ( &$mails ): bool {
@@ -214,6 +256,90 @@ final class QueueTest extends TestCase {
 
 		$this->assertSame( 1, $queue->tick(), 'one mail leaves, however many are due' );
 		$this->assertSame( array( array( 'tester@example.test' ) ), $mails, 'the true recipients never leave the machine' );
+	}
+
+	/**
+	 * A second worker cannot dispatch mail while the first owns the tick.
+	 */
+	public function test_a_locked_tick_leaves_the_mail_for_its_owner(): void {
+		$db                   = $this->tick_db( array( self::due_row( 1, 0 ) ), '0' );
+		$db->returns['query'] = 0;
+		WP_Mock::userFunction( 'wp_mail' )->never();
+
+		$this->assertSame( 0, ( new TestableQueue( new Config() ) )->tick() );
+		$this->assertSame( array(), $db->calls_of( 'get_results' ) );
+	}
+
+	/**
+	 * A row claimed since the SELECT is skipped before sending.
+	 */
+	public function test_a_lost_row_claim_never_sends(): void {
+		$db                   = $this->tick_db( array( self::due_row( 1, 0 ) ), '0' );
+		$db->returns['query'] = static function ( string $sql ): int {
+			return str_contains( $sql, "SET status = 'sending'" ) ? 0 : 1;
+		};
+		WP_Mock::userFunction( 'wp_mail' )->never();
+
+		$this->assertSame( 0, ( new TestableQueue( new Config() ) )->tick() );
+	}
+
+	/**
+	 * Recovery measures the five-minute window from the claim, even when the mail was queued days ago.
+	 */
+	public function test_an_interrupted_send_is_recovered_by_its_claim_time(): void {
+		$db     = $this->tick_db( array( self::due_row( 1, 0 ) ), '0' );
+		$before = \time();
+		WP_Mock::userFunction( 'wp_mail' )->once()->andReturn( true );
+		WP_Mock::expectAction( 'md_inquiry_internal_mail_sent', 42, false );
+		( new TestableQueue( new Config() ) )->tick();
+
+		$recovery = $this->first_query_starting( $db, "UPDATE `wp_md_inquiry_mail_queue` SET status = 'pending' WHERE status = 'sending'" );
+		$claim    = $this->first_query_starting( $db, "UPDATE `wp_md_inquiry_mail_queue` SET status = 'sending'" );
+		if ( 1 !== preg_match( "/AND next_attempt < '([^']+)'$/", $recovery, $cutoff ) ||
+			1 !== preg_match( "/next_attempt = '([^']+)' WHERE id = 1 AND status = 'pending'/", $claim, $started ) ) {
+			$this->fail( 'Both the claim and recovery must use the sending timestamp.' );
+		}
+		$this->assertGreaterThanOrEqual( $before - 300, strtotime( $cutoff[1] . ' UTC' ) );
+		$this->assertLessThanOrEqual( time() - 300, strtotime( $cutoff[1] . ' UTC' ) );
+		$this->assertGreaterThanOrEqual( $before, strtotime( $started[1] . ' UTC' ) );
+	}
+
+	/**
+	 * A worker taking an expired lease releases exactly its own timestamp after a transport exception.
+	 */
+	public function test_takeover_releases_only_its_lease_on_interruption(): void {
+		$db                   = $this->tick_db( array( self::due_row( 1, 0 ) ), '0' );
+		$db->returns['query'] = static function ( string $sql ): int {
+			return str_starts_with( $sql, 'INSERT IGNORE' ) ? 0 : 1;
+		};
+		WP_Mock::userFunction( 'wp_mail' )->once()->andThrow( new \RuntimeException( 'transport interrupted' ) );
+		try {
+			( new TestableQueue( new Config() ) )->tick();
+			$this->fail( 'The mail transport should have interrupted the tick.' );
+		} catch ( \RuntimeException $error ) {
+			$this->assertSame( 'transport interrupted', $error->getMessage() );
+		}
+		$takeover = $this->first_query_starting( $db, 'UPDATE `wp_options` SET option_value' );
+		if ( 1 !== preg_match( "/SET option_value = '(\d+)' WHERE option_name = 'md_inquiry_queue_lock' AND CAST\(option_value AS UNSIGNED\) <= (\d+)$/", $takeover, $lease ) ) {
+			$this->fail( 'Lease takeover must compare its expiry in the write.' );
+		}
+		$this->assertSame( (int) $lease[1] - 180, (int) $lease[2] );
+		$this->assertSame( 'md_inquiry_queue_lock', $db->calls_of( 'delete' )[0][1]['option_name'] );
+		$this->assertSame( $lease[1], $db->calls_of( 'delete' )[0][1]['option_value'] );
+	}
+
+	/**
+	 * Customer receipts and unrecorded internal deliveries have no notification side effect.
+	 */
+	public function test_only_a_recorded_internal_mail_notifies(): void {
+		$receipt              = self::due_row( 2, 0 );
+		$receipt['mail_type'] = 'customer_confirmation';
+		$db                   = $this->tick_db( array( self::due_row( 1, 0 ), $receipt ), '0' );
+		$db->returns['query'] = static function ( string $sql ): int {
+			return str_contains( $sql, "SET status = 'sent'" ) && str_contains( $sql, 'WHERE id = 1 ' ) ? 0 : 1;
+		};
+		WP_Mock::userFunction( 'wp_mail' )->twice()->andReturn( true );
+		$this->assertSame( 2, ( new TestableQueue( new Config() ) )->tick() );
 	}
 
 	/**
@@ -326,6 +452,7 @@ final class QueueTest extends TestCase {
 			}
 		);
 		$db->returns['get_var'] = $sent_count;
+		$db->returns['query']   = 1;
 		// The due-rows fetch honors the SQL's LIMIT, as the real wpdb does —
 		// the cap tests read their meaning from it.
 		$db->returns['get_results'] = static function ( string $sql ) use ( $due_rows ): array {

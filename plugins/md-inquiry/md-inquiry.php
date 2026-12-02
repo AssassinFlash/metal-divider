@@ -64,11 +64,9 @@ boot();
 \register_activation_hook(
 	__FILE__,
 	static function (): void {
-		$config = new Config();
-		( new Mail\Queue( $config ) )->ensure_schema();
-		if ( ! \wp_next_scheduled( Mail\Queue::CRON_HOOK ) ) {
-			\wp_schedule_event( \time() + 60, Mail\Queue::CRON_SCHEDULE, Mail\Queue::CRON_HOOK );
-		}
+		$queue = new Mail\Queue( new Config() );
+		$queue->ensure_schema();
+		$queue->ensure_scheduled();
 	}
 );
 

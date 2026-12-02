@@ -99,6 +99,8 @@
 		if (!form) {
 			return null;
 		}
+		var inModal = !!form.closest('#md-quote-modal, #quote-modal');
+		var inInquiryPage = !!form.closest('#md-inquiry');
 
 		var formInitAt = Date.now();
 		var interacted = false;
@@ -413,6 +415,12 @@
 			}
 
 			if (!rawCode && !rawSlug && !rawName && !rawThumb && !rawIntent) {
+				if (inInquiryPage && cfg.pattern) {
+					cfg.intent = '';
+					app.setAttribute('data-md-inquiry', JSON.stringify(cfg));
+					updateWhatsApp();
+					return;
+				}
 				cfg.pattern = defaultPattern ? { name: defaultPattern.name, code: defaultPattern.code } : null;
 				cfg.intent = '';
 				app.setAttribute('data-md-inquiry', JSON.stringify(cfg));
@@ -528,8 +536,7 @@
 						codeEl.textContent = code;
 						codeEl.removeAttribute('hidden');
 					} else if (!codeEl && !codeIsLabel && name && code && name !== code && name.indexOf(code) === -1) {
-						// The slot has no code row of its own (the dialog's empty
-						// slot), so a genuinely different code shares the title line.
+						// A slot without a code row shows a distinct code with the name.
 						titleEl.textContent = name + ' (' + code + ')';
 					} else {
 						// No code, or a code that only repeats the name: one label.
@@ -602,8 +609,7 @@
 			writeDwell(interacted);
 		});
 
-		var inModal = form.closest ? !!form.closest('#md-quote-modal, #quote-modal') : false;
-		if (!inModal) {
+		if (inInquiryPage) {
 			try {
 				var storedSource = window.sessionStorage ? window.sessionStorage.getItem('md_inquiry_source') : null;
 				if (storedSource) {
@@ -620,6 +626,9 @@
 								}
 							}
 						});
+						if (parsedSource.patternSlug) {
+							applyQuoteDetail(parsedSource);
+						}
 					}
 				}
 			} catch (err) {}
@@ -627,7 +636,7 @@
 
 		updateWhatsApp();
 
-		if (form.closest && form.closest('#md-quote-modal, #quote-modal') && typeof window.addEventListener === 'function') {
+		if (inModal || inInquiryPage) {
 			window.addEventListener('open-quote', function (event) {
 				var detail = event && event.detail ? event.detail : null;
 				if (detail) {

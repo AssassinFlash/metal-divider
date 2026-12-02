@@ -453,14 +453,18 @@ function md_chat_email_record_inquiry( int $chat_id, string $email, object $row,
 		$field_keys['inquiry_locale'] = 'field_md_inquiry_locale';
 	}
 
+	$email_changed = false;
 	foreach ( $fields as $meta_key => $meta_value ) {
-		update_post_meta( $post_id, $meta_key, $meta_value );
+		$changed = update_post_meta( $post_id, $meta_key, $meta_value );
+		if ( 'customer_email' === $meta_key ) {
+			$email_changed = (bool) $changed;
+		}
 		if ( isset( $field_keys[ $meta_key ] ) && is_string( $field_keys[ $meta_key ] ) ) {
 			update_post_meta( $post_id, '_' . $meta_key, $field_keys[ $meta_key ] );
 		}
 	}
 
-	if ( $is_existing ) {
+	if ( $is_existing && ! $email_changed ) {
 		return $post_id;
 	}
 
@@ -498,7 +502,9 @@ function md_chat_email_record_inquiry( int $chat_id, string $email, object $row,
 		$confirm_fn  = array( $emails, 'confirmation' );
 		$enqueue_fn  = array( $queue, 'enqueue' );
 		if ( is_callable( $internal_fn ) && is_callable( $confirm_fn ) && is_callable( $enqueue_fn ) ) {
-			$enqueue_fn( $post_id, 'internal_notification', $internal_fn( $mail_record ) );
+			if ( ! $is_existing ) {
+				$enqueue_fn( $post_id, 'internal_notification', $internal_fn( $mail_record ) );
+			}
 			$enqueue_fn( $post_id, 'customer_confirmation', $confirm_fn( $mail_record ) );
 		}
 	}
@@ -579,12 +585,10 @@ function md_chat_email_respond( $request ) {
 	}
 
 	global $wpdb;
-	$row = $wpdb->get_row(
-		$wpdb->prepare(
-			'SELECT id, hash, status, anonymized, referrer, nick, phone FROM lh_chat WHERE id = %d',
-			$chat_id
-		)
-	);
+	$has_locale = md_chat_email_chat_has_locale_column();
+	$row        = $has_locale
+		? $wpdb->get_row( $wpdb->prepare( 'SELECT id, hash, status, anonymized, referrer, nick, phone, chat_locale FROM lh_chat WHERE id = %d', $chat_id ) )
+		: $wpdb->get_row( $wpdb->prepare( 'SELECT id, hash, status, anonymized, referrer, nick, phone FROM lh_chat WHERE id = %d', $chat_id ) );
 
 	if ( ! $row ) {
 		md_chat_email_record_failure();
@@ -629,7 +633,7 @@ function md_chat_email_respond( $request ) {
 		$data['referrer'] = $page_url;
 		$format[]         = '%s';
 	}
-	if ( md_chat_email_chat_has_locale_column() ) {
+	if ( $has_locale ) {
 		$data['chat_locale'] = $locale;
 		$format[]            = '%s';
 	}
@@ -654,8 +658,12 @@ function md_chat_email_respond( $request ) {
 
 	md_chat_email_record_inquiry( $chat_id, $email, $row, $page_url, $transcript, $locale );
 
-	if ( function_exists( 'md_wecom_notify_visitor_email' ) ) {
-		md_wecom_notify_visitor_email( $chat_id, $email, $effective_url, md_chat_email_latest_question( $transcript ), $locale );
+	if ( function_exists( 'md_wecom_notify_after_response' ) ) {
+		md_wecom_notify_after_response(
+			static function () use ( $chat_id, $email, $effective_url, $transcript, $locale ): void {
+				md_wecom_notify_visitor_email( $chat_id, $email, $effective_url, md_chat_email_latest_question( $transcript ), $locale );
+			}
+		);
 	}
 
 	return new \WP_REST_Response(

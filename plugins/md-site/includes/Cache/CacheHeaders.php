@@ -329,6 +329,24 @@ final class CacheHeaders {
 	public function register(): void {
 		add_action( 'template_redirect', array( $this, 'apply_nocache_markers' ), 5 );
 		add_action( 'template_redirect', array( $this, 'emit' ), 100 );
+		add_filter( 'rest_send_nocache_headers', array( $this, 'rest_search_nocache' ), 20 );
+	}
+
+	/**
+	 * REST dispatch finishes before template_redirect. Mark predictive search
+	 * private in the REST server and in LiteSpeed's response policy.
+	 *
+	 * @param bool $send Whether WordPress is already sending no-cache headers.
+	 */
+	public function rest_search_nocache( bool $send ): bool {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compare only the request path to the fixed REST endpoint.
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$path = self::without_locale_prefix( explode( '?', $uri, 2 )[0] );
+		if ( '/wp-json/wp/v2/search' !== rtrim( $path, '/' ) ) {
+			return $send;
+		}
+		$this->mark_nocache( 'rest-search' );
+		return true;
 	}
 
 	/**
@@ -665,7 +683,16 @@ final class CacheHeaders {
 	 * @param string $path Normalized request path.
 	 */
 	private static function is_system_path( string $path ): bool {
-		return 1 === preg_match( '#^/(?:(?:zh|es|pt-br|de|fr|ar|id|vi)/)?(?:wp-admin|wp-login\.php|wp-json|chat)(?:/|$)#i', $path );
+		return 1 === preg_match( '#^/(?:wp-admin|wp-login\.php|wp-json|chat)(?:/|$)#i', self::without_locale_prefix( $path ) );
+	}
+
+	/**
+	 * Returns the same endpoint path in each language directory.
+	 *
+	 * @param string $path Request path without the query string.
+	 */
+	private static function without_locale_prefix( string $path ): string {
+		return (string) preg_replace( '#^/(?:zh|es|pt-br|de|fr|ar|id|vi)(?=/)#i', '', $path );
 	}
 
 	/**

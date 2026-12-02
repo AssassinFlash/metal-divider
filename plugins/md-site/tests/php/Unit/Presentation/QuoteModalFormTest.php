@@ -158,6 +158,52 @@ final class QuoteModalFormTest extends TestCase {
 		$this->assertStringContainsString( 'x-trap.noscroll="isOpen"', $footer, 'the dialog still traps focus while open' );
 	}
 
+	/** The gallery CTA keeps its direct navigation while quote actions identify their source. */
+	public function test_family_navigation_and_quote_actions_have_distinct_targets(): void {
+		$expanded = $this->markup( 'family-expanded-metal.html' );
+		if ( 1 !== preg_match( '~(<a\b[^>]+>)\s*View Applications~s', $expanded, $gallery ) ) {
+			$this->fail( 'Expanded metal is missing its View Applications link.' );
+		}
+		$this->assertStringContainsString( 'href="/project-gallery/"', $gallery[1] );
+		$this->assertStringNotContainsString( 'data-quote-source', $gallery[1] );
+
+		$custom = $this->markup( 'custom-screens.html' );
+		if ( 1 !== preg_match( '~(<a\b[^>]+>)\s*Request Project Quote~s', $custom, $hero ) ) {
+			$this->fail( 'Custom screens is missing its Request Project Quote link.' );
+		}
+		$this->assertStringContainsString( 'href="#open-quote"', $hero[1] );
+
+		foreach ( array( 'family-perforated-panels.html', 'manufacturing.html' ) as $file ) {
+			preg_match_all( '~<a\b[^>]*href="#open-quote"[^>]*>~s', $this->markup( $file ), $quotes );
+			$this->assertNotEmpty( $quotes[0] );
+			foreach ( $quotes[0] as $quote ) {
+				$this->assertMatchesRegularExpression( '/\bdata-quote-source="[^"]+"/', $quote, $file );
+			}
+		}
+	}
+
+	/** WhatsApp receives the contact reference inside the message text. */
+	public function test_factory_contact_links_include_the_reference_in_the_whatsapp_message(): void {
+		foreach ( array( 'about', 'manufacturing' ) as $page ) {
+			preg_match_all( '~href="(https://wa\.me/8613068660419\?[^"]+)"~', $this->markup( $page . '.html' ), $links );
+			$messages = array_map( 'rawurldecode', $links[1] );
+			$this->assertStringContainsString( "\nRef: " . $page . '/contact/whatsapp', implode( "\n", $messages ) );
+			$this->assertStringNotContainsString( '&source_page=', implode( "\n", $links[1] ) );
+		}
+	}
+
+	/** Runs the public page script for each supported locale. */
+	public function test_navigation_carries_its_pattern_and_whatsapp_greets_in_the_page_language(): void {
+		$plugin  = dirname( __DIR__, 4 );
+		$command = array( 'node', $plugin . '/tests/js/quote-navigation.cjs', $plugin . '/assets/js/md-chrome.js' );
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Node runs the page script in its DOM fixture.
+		$process = proc_open( $command, array( 2 => array( 'pipe', 'w' ) ), $pipes );
+		$this->assertIsResource( $process );
+		$stderr = stream_get_contents( $pipes[2] );
+		fclose( $pipes[2] );
+		$this->assertSame( 0, proc_close( $process ), (string) $stderr );
+	}
+
 	/**
 	 * Every primary quote CTA on the PDP resolves to this one dialog, while
 	 * secondary contact-form links target clean `/inquiry/` URLs with

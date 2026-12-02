@@ -60,6 +60,11 @@ PLUGINS_DIR = "wp-content/plugins"
 MU_PLUGINS_REPO = "mu-plugins"
 MU_PLUGINS_DIR = "wp-content/mu-plugins"
 
+# The chat email control and the LHC template that selects its browser cache version.
+CHAT_WIDGET_DESIGN = "mdvisitor/design/mdvisitortheme"
+CHAT_WIDGET_TEMPLATE = f"{CHAT_WIDGET_DESIGN}/tpl/lhchat/part/chat_status.tpl.php"
+CHAT_WIDGET_FILES = (f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-chat.js", CHAT_WIDGET_TEMPLATE)
+
 # The mu-plugin of the review site only (noindex header, robots.txt fallback,
 # mail written to files — spec 20 §1.2/§1.3): it ships to the staging target
 # alone. Production's inventory filters it out; the local dev instance needs

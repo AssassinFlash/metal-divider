@@ -377,6 +377,33 @@ namespace Md\Mu\Tests\Unit {
 		}
 
 		/**
+		 * Saving the address returns the REST response before the operator notification calls upstream.
+		 */
+		public function test_saving_an_address_returns_before_the_wecom_request(): void {
+			$GLOBALS['md_mu_test_options']['md_wecom_notify']                 = array_fill_keys(
+				array( 'bearer_token', 'lhc_username', 'lhc_api_key', 'wecom_corp_id', 'wecom_secret', 'wecom_agent_id', 'wecom_to_user' ),
+				'test'
+			);
+			$GLOBALS['md_mu_test_options']['md_wecom_notify']['lhc_base_url'] = 'https://lhc.test';
+			$GLOBALS['md_mu_test_http']                                       = array();
+			$this->answer_row_with(
+				array(
+					'id'         => 70,
+					'hash'       => $this->stored_hash(),
+					'status'     => 0,
+					'anonymized' => 0,
+				)
+			);
+			try {
+				$response = $this->email_request( 70, $this->stored_hash() );
+				self::assertSame( 200, $response->status );
+				self::assertCount( 0, $GLOBALS['md_mu_test_http'] );
+			} finally {
+				unset( $GLOBALS['md_mu_test_options']['md_wecom_notify'] );
+			}
+		}
+
+		/**
 		 * Updates lh_chat.referrer through /chat/context when the capability hash
 		 * and page_url are valid, and refuses invalid URLs or wrong hashes.
 		 */
@@ -411,10 +438,10 @@ namespace Md\Mu\Tests\Unit {
 		/**
 		 * First email save creates an md_inquiry post with _md_chat_id, customer_email,
 		 * transcript message (excluding user_id = -1), pattern metadata, and enqueues
-		 * internal + confirmation emails; second email save for the same chat_id
-		 * updates the existing post without inserting a duplicate or re-enqueuing emails.
+		 * internal + confirmation emails. Correcting the address queues a
+		 * confirmation for the new mailbox once on the same inquiry.
 		 */
-		public function test_records_idempotent_inquiry_and_enqueues_emails_only_once_per_chat(): void {
+		public function test_correcting_the_chat_email_sends_only_one_new_confirmation(): void {
 			$GLOBALS['md_mu_test_lh_msgs'] = array(
 				array(
 					'user_id' => -1,
@@ -473,7 +500,15 @@ namespace Md\Mu\Tests\Unit {
 			self::assertSame( '42', $updated_meta['_md_chat_id'] ?? '' );
 			self::assertSame( 'updated@example.com', $updated_meta['customer_email'] ?? '' );
 			self::assertStringContainsString( 'Actually please use my work email.', (string) ( $updated_meta['message'] ?? '' ) );
-			self::assertCount( 2, $GLOBALS['md_mu_test_enqueued_mails'], 'Must not re-enqueue duplicate emails when updating an existing chat inquiry.' );
+			self::assertCount( 3, $GLOBALS['md_mu_test_enqueued_mails'] );
+			$confirmation = $GLOBALS['md_mu_test_enqueued_mails'][2];
+			self::assertSame( $post_id, $confirmation['post_id'] );
+			self::assertSame( 'customer_confirmation', $confirmation['type'] );
+			self::assertSame( 'updated@example.com', $confirmation['mail']['record']['email'] );
+
+			$GLOBALS['md_mu_test_transients'] = array();
+			self::assertSame( 200, $this->email_request( 42, $this->stored_hash(), 'updated@example.com' )->status );
+			self::assertCount( 3, $GLOBALS['md_mu_test_enqueued_mails'] );
 
 			unset( $GLOBALS['md_mu_test_lh_msgs'] );
 		}
@@ -550,6 +585,35 @@ namespace Md\Mu\Tests\Unit {
 			$meta    = $GLOBALS['md_mu_test_postmeta'][ $post_id ] ?? array();
 			self::assertSame( 'zh', $meta['inquiry_locale'] ?? '' );
 			self::assertSame( 'field_md_inquiry_locale', $meta['_inquiry_locale'] ?? '' );
+		}
+
+		/**
+		 * A chat saved without a localized page still confirms in the stored chat language.
+		 */
+		public function test_confirmation_uses_the_stored_chat_locale_when_the_column_exists(): void {
+			$GLOBALS['md_mu_test_has_chat_locale'] = true;
+			$hash                                  = $this->stored_hash();
+			$GLOBALS['md_mu_test_db_responder']    = static function ( string $sql ) use ( $hash ) {
+				if ( str_contains( $sql, 'FROM lh_chat' ) ) {
+					$row = array(
+						'id'         => 88,
+						'hash'       => $hash,
+						'status'     => 0,
+						'anonymized' => 0,
+					);
+					if ( str_contains( $sql, 'chat_locale' ) ) {
+						$row['chat_locale'] = 'fr';
+					}
+					return $row;
+				}
+				return str_starts_with( $sql, 'UPDATE ' ) ? 1 : null;
+			};
+			try {
+				self::assertSame( 200, $this->email_request( 88, $hash )->status );
+				self::assertSame( 'fr', $GLOBALS['md_mu_test_enqueued_mails'][1]['mail']['record']['locale'] );
+			} finally {
+				unset( $GLOBALS['md_mu_test_has_chat_locale'] );
+			}
 		}
 
 		/**
@@ -822,33 +886,6 @@ namespace {
 				$GLOBALS['md_mu_test_inquiries'][ $id ] = array_merge( $existing, $arr );
 			}
 			return $id;
-		}
-	}
-
-	if ( ! function_exists( 'update_post_meta' ) ) {
-		/**
-		 * Stores post meta in the in-memory test store.
-		 *
-		 * @param int    $post_id    The post ID.
-		 * @param string $meta_key   The meta key.
-		 * @param mixed  $meta_value The meta value.
-		 * @return bool
-		 */
-		function update_post_meta( int $post_id, string $meta_key, mixed $meta_value ): bool {
-			$GLOBALS['md_mu_test_postmeta'][ $post_id ][ $meta_key ] = $meta_value;
-			return true;
-		}
-	}
-
-	if ( ! function_exists( 'admin_url' ) ) {
-		/**
-		 * Builds a test admin URL.
-		 *
-		 * @param string $path The admin path.
-		 * @return string
-		 */
-		function admin_url( string $path = '' ): string {
-			return 'https://site.test/wp-admin/' . ltrim( $path, '/' );
 		}
 	}
 }

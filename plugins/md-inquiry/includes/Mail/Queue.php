@@ -106,7 +106,8 @@ class Queue {
 	public function register(): void {
 		\add_action( 'admin_init', array( $this, 'ensure_schema' ) );
 		\add_filter( 'cron_schedules', array( $this, 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- the queue's own schedule is one tick a minute: catching up inside Hostinger's 8-a-minute mail ceiling needs minute granularity, and a 15-minute tick would stretch first delivery and every ladder retry by that much.
-		\add_action( 'init', array( $this, 'schedule' ) );
+		\add_action( 'wp', array( $this, 'schedule' ) );
+		\add_action( 'admin_init', array( $this, 'schedule' ) );
 		\add_action( self::CRON_HOOK, array( $this, 'dispatch' ) );
 	}
 
@@ -196,9 +197,85 @@ class Queue {
 	 * check heals an instance whose events were cleared.
 	 */
 	public function schedule(): void {
-		if ( ! \wp_next_scheduled( self::CRON_HOOK ) ) {
-			\wp_schedule_event( \time() + 60, self::CRON_SCHEDULE, self::CRON_HOOK );
+		if ( \wp_doing_cron() || ( \defined( 'WP_CLI' ) && WP_CLI ) || ( \defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
 		}
+		if ( false === \get_transient( 'md_inquiry_cron_checked' ) ) {
+			$this->ensure_scheduled();
+		}
+	}
+
+	/**
+	 * Keeps the earliest tick and arms a missing one, including on activation.
+	 */
+	public function ensure_scheduled(): void {
+		$lock = 'md_inquiry_schedule_lock';
+		$now  = \time();
+		if ( ! $this->acquire_lock( $lock, $now ) ) {
+			return;
+		}
+		try {
+			// The request may have loaded the autoloaded cron option before it held the lock.
+			\wp_cache_delete( 'alloptions', 'options' );
+			$crons = \_get_cron_array();
+			$times = \array_keys( \array_filter( $crons, static fn( $events ): bool => isset( $events[ self::CRON_HOOK ] ) ) );
+			if ( array() === $times ) {
+				if ( ! \wp_schedule_event( $now + 60, self::CRON_SCHEDULE, self::CRON_HOOK ) ) {
+					return;
+				}
+			} elseif ( \count( $times ) > 1 ) {
+				$earliest = \min( $times );
+				foreach ( $times as $time ) {
+					if ( $time === $earliest ) {
+						continue;
+					}
+					unset( $crons[ $time ][ self::CRON_HOOK ] );
+					if ( array() === $crons[ $time ] ) {
+						unset( $crons[ $time ] );
+					}
+				}
+				if ( ! \_set_cron_array( $crons ) ) {
+					return;
+				}
+			}
+			\set_transient( 'md_inquiry_cron_checked', 1, 300 );
+		} finally {
+			$this->release_lock( $lock, $now );
+		}
+	}
+
+	/**
+	 * Acquires an option by unique name or takes over its expired lease.
+	 *
+	 * @param string $name The lock option.
+	 * @param int    $now  The owner's acquisition time.
+	 */
+	private function acquire_lock( string $name, int $now ): bool {
+		global $wpdb;
+		// Core's WP_Upgrader uses INSERT IGNORE because add_option() can overwrite a competing insert.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- lock ownership is decided by the database.
+		$inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $wpdb->options, $name, (string) $now ) );
+		if ( 1 === $inserted ) {
+			return true;
+		}
+		return 1 === $wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND CAST(option_value AS UNSIGNED) <= %d', $wpdb->options, (string) $now, $name, $now - 180 ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Releases only the lease held by this worker.
+	 *
+	 * @param string $name The lock option.
+	 * @param int    $now  The owner's acquisition time.
+	 */
+	private function release_lock( string $name, int $now ): void {
+		global $wpdb;
+		$owner = array(
+			'option_name'  => $name,
+			'option_value' => (string) $now,
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the owner's timestamp protects a replacement lease.
+		$wpdb->delete( $wpdb->options, $owner, array( '%s', '%s' ) );
 	}
 
 	/**
@@ -239,7 +316,28 @@ class Queue {
 	 * @return int
 	 */
 	public function tick(): int {
+		$lock = 'md_inquiry_queue_lock';
+		$now  = \time();
+		if ( ! $this->acquire_lock( $lock, $now ) ) {
+			return 0;
+		}
+		try {
+			return $this->send_due();
+		} finally {
+			$this->release_lock( $lock, $now );
+		}
+	}
+
+	/**
+	 * Recovers interrupted sends and dispatches rows claimed by this worker.
+	 */
+	private function send_due(): int {
+		global $wpdb;
 		$this->ensure_schema();
+		$table = $this->table();
+		// While sending, next_attempt records when the row was claimed.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- status_next indexes the recovery scan.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'pending' WHERE status = 'sending' AND next_attempt < %s", $table, self::now( \time() - 300 ) ) );
 		$test_mode = $this->config->is_test_mode();
 
 		$minute_count = $this->sent_since( 60 );
@@ -251,12 +349,18 @@ class Queue {
 
 		$sent = 0;
 		foreach ( $this->due_rows( $budget ) as $row ) {
+			$claimed_at = self::now();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- only the worker that advances the pending row may dispatch it.
+			$claimed = $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'sending', next_attempt = %s WHERE id = %d AND status = 'pending' AND next_attempt <= %s", $table, $claimed_at, (int) $row['id'], $claimed_at ) );
+			if ( false === $claimed || 1 !== $wpdb->rows_affected ) {
+				continue;
+			}
 			$recipients = \json_decode( (string) $row['recipients'], true );
 			$recipients = \is_array( $recipients ) ? \array_values( \array_filter( $recipients, 'is_string' ) ) : array();
 			if ( array() === $recipients ) {
 				// A row with no readable recipients can never send; it stays as
 				// evidence instead of retrying forever.
-				$this->mark_failed( (int) $row['id'], self::MAX_ATTEMPTS, 'Unreadable recipients' );
+				$this->mark_failed( (int) $row['id'], self::MAX_ATTEMPTS, 'Unreadable recipients', $claimed_at );
 				continue;
 			}
 			if ( $test_mode ) {
@@ -274,11 +378,21 @@ class Queue {
 			$this->clear_mail_failure_capture( $capture );
 
 			if ( $sent_ok ) {
-				$this->mark_sent( (int) $row['id'], (int) $row['attempts'] + 1, \implode( ', ', $recipients ) );
+				$recorded = $this->mark_sent( (int) $row['id'], (int) $row['attempts'] + 1, \implode( ', ', $recipients ), $claimed_at );
+				if ( $recorded && 'internal_notification' === $row['mail_type'] ) {
+					/**
+					 * Fires after the queue records a successful internal notification.
+					 *
+					 * @since 0.2.0
+					 * @param int  $inquiry_id The inquiry record.
+					 * @param bool $test_mode  Whether dispatch used the test recipient.
+					 */
+					\do_action( 'md_inquiry_internal_mail_sent', (int) $row['inquiry_id'], $test_mode );
+				}
 				++$sent;
 				continue;
 			}
-			$this->mark_failed( (int) $row['id'], (int) $row['attempts'] + 1, $error );
+			$this->mark_failed( (int) $row['id'], (int) $row['attempts'] + 1, $error, $claimed_at );
 		}
 		return $sent;
 	}
@@ -444,19 +558,18 @@ class Queue {
 	/**
 	 * Marks a row sent.
 	 *
-	 * @param int    $id       The row's id.
-	 * @param int    $attempts The attempts made.
-	 * @param string $to       The addresses the mail actually went to.
-	 * @return void
+	 * @param int    $id         The row's id.
+	 * @param int    $attempts   The attempts made.
+	 * @param string $to         The addresses the mail actually went to.
+	 * @param string $claimed_at When this worker claimed the row.
+	 * @return bool Whether this worker recorded delivery.
 	 */
-	private function mark_sent( int $id, int $attempts, string $to ): void {
+	private function mark_sent( int $id, int $attempts, string $to, string $claimed_at ): bool {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL -- the queue's own ledger, written on its own tick; the statement is prepared, and the table name is the queue's own constant shape.
 		global $wpdb;
 		$table = $this->table();
-		$sql   = $wpdb->prepare( "UPDATE {$table} SET status = 'sent', attempts = %d, sent_at = %s, dispatched_to = %s, last_error = '' WHERE id = %d", $attempts, self::now(), self::substr500( $to ), $id );
-		if ( \is_string( $sql ) ) {
-			$wpdb->query( $sql );
-		}
+		$sql   = $wpdb->prepare( "UPDATE {$table} SET status = 'sent', attempts = %d, sent_at = %s, dispatched_to = %s, last_error = '' WHERE id = %d AND status = 'sending' AND next_attempt = %s", $attempts, self::now(), self::substr500( $to ), $id, $claimed_at );
+		return \is_string( $sql ) && 1 === $wpdb->query( $sql );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL
 	}
 
@@ -464,20 +577,21 @@ class Queue {
 	 * Marks a row failed: terminal when the ladder is exhausted, otherwise
 	 * scheduled for the ladder's next level.
 	 *
-	 * @param int    $id       The row's id.
-	 * @param int    $attempts The attempts made.
-	 * @param string $error    The failure's message.
+	 * @param int    $id         The row's id.
+	 * @param int    $attempts   The attempts made.
+	 * @param string $error      The failure's message.
+	 * @param string $claimed_at When this worker claimed the row.
 	 * @return void
 	 */
-	private function mark_failed( int $id, int $attempts, string $error ): void {
+	private function mark_failed( int $id, int $attempts, string $error, string $claimed_at ): void {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL -- the queue's own ledger, written on its own tick; every statement is prepared, and the table name is the queue's own constant shape.
 		global $wpdb;
 		$table = $this->table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the queue's own ledger, written on its own tick.
 		if ( self::is_terminal( $attempts ) ) {
-			$sql = $wpdb->prepare( "UPDATE {$table} SET status = 'failed', attempts = %d, last_error = %s WHERE id = %d", $attempts, self::substr500( $error ), $id ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() owns every value.
+			$sql = $wpdb->prepare( "UPDATE {$table} SET status = 'failed', attempts = %d, last_error = %s WHERE id = %d AND status = 'sending' AND next_attempt = %s", $attempts, self::substr500( $error ), $id, $claimed_at ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() owns every value.
 		} else {
-			$sql = $wpdb->prepare( "UPDATE {$table} SET status = 'pending', attempts = %d, last_error = %s, next_attempt = %s WHERE id = %d", $attempts, self::substr500( $error ), self::now( \time() + self::delay_for_attempt( $attempts ) ), $id ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() owns every value.
+			$sql = $wpdb->prepare( "UPDATE {$table} SET status = 'pending', attempts = %d, last_error = %s, next_attempt = %s WHERE id = %d AND status = 'sending' AND next_attempt = %s", $attempts, self::substr500( $error ), self::now( \time() + self::delay_for_attempt( $attempts ) ), $id, $claimed_at ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() owns every value.
 		}
 		if ( \is_string( $sql ) ) {
 			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL -- the statement above prepared it.

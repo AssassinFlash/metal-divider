@@ -283,15 +283,21 @@ final class FormTest extends TestCase {
 		$state = new FormState();
 		$state->fail(
 			array(
-				'name'    => 'Jane Chan',
-				'email'   => 'jane@studio.com',
-				'message' => '40 panels',
+				'name'          => 'Jane Chan',
+				'email'         => 'jane@studio.com',
+				'message'       => '40 panels',
+				'pattern_slug'  => 'apiary-architectural-metal-screen-pattern',
+				'source_page'   => 'pattern-pdp',
+				'source_module' => 'hero',
+				'source_button' => 'request_quote',
 			),
 			array( 'email' => 'Please enter a valid email address.' ),
 			'validation'
 		);
-		$html = $this->render( 'apiary-architectural-metal-screen-pattern', array(), $state );
+		$html = $this->render( '', array(), $state );
 
+		$this->assertStringContainsString( 'name="md_inquiry_pattern_slug" value="apiary-architectural-metal-screen-pattern"', $html );
+		$this->assertStringContainsString( 'name="md_inquiry_source_module" value="hero"', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-notice md-inquiry-notice--error" role="alert"', $html );
 		$this->assertStringContainsString( 'Please complete the highlighted fields.', $html );
 		$this->assertStringContainsString( 'data-md-inquiry-failed="1"', $html, 'the failed app is marked for the behavior file' );
@@ -323,6 +329,7 @@ final class FormTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'this pattern', $html );
 		$this->assertStringContainsString( 'class="md-inquiry-pattern" data-md-inquiry-pattern-slot hidden', $html );
+		$this->assertMatchesRegularExpression( '/<span\b[^>]*data-md-inquiry-pattern-code[^>]* hidden><\/span>/', $html );
 		$this->assertStringContainsString( 'data-md-inquiry-pattern-input name="md_inquiry_pattern_slug" value=""', $html );
 		$this->assertStringContainsString( 'pre-filled with your details.', $html );
 		$this->assertStringContainsString( 'value="inquiry"', $html );
@@ -373,7 +380,7 @@ final class FormTest extends TestCase {
 		$js = dirname( __DIR__, 3 ) . '/assets/inquiry.js';
 		$this->assertFileExists( $js );
 
-		foreach ( array( 'page', 'modal', 'suffixed' ) as $scenario ) {
+		foreach ( array( 'page', 'modal', 'suffixed', 'handoff' ) as $scenario ) {
 			$descriptors = array(
 				0 => array( 'pipe', 'r' ),
 				1 => array( 'pipe', 'w' ),
@@ -961,7 +968,7 @@ DWELL_BEHAVIOR;
 	}
 
 	/**
-	 * The node program behind the interaction test: a minimal DOM, the three
+	 * The node program behind the interaction test: a minimal DOM, the
 	 * scenarios, and assertions that fail on the old behavior.
 	 *
 	 * @return string
@@ -1179,6 +1186,7 @@ function buildForm(opts) {
 	form.appendChild(name);
 
 	var message = new El('textarea');
+	message.setAttribute('id', 'md-inquiry-message');
 	message.setAttribute('name', 'md_inquiry_message');
 	form.appendChild(message);
 
@@ -1212,6 +1220,28 @@ var modalForm = null;
 if (scenario === 'page') {
 	page = buildForm({ failed: true });
 	body.appendChild(page.app);
+} else if (scenario === 'handoff') {
+	var inquiry = new El('section');
+	inquiry.setAttribute('id', 'md-inquiry');
+	page = buildForm({});
+	page.message.required = true;
+	page.message.setAttribute('required', 'required');
+	['page', 'module', 'button'].forEach(function (part) {
+		var source = new El('input');
+		source.setAttribute('name', 'md_inquiry_source_' + part);
+		page.form.appendChild(source);
+	});
+	inquiry.appendChild(page.app);
+	body.appendChild(inquiry);
+	var stored = JSON.stringify({
+		page: 'pattern-pdp', module: 'hero', button: 'request_quote',
+		patternSlug: 'agave', patternCode: 'Agave', patternName: 'Agave',
+		patternThumb: 'https://metal-divider.com/agave.webp'
+	});
+	global.sessionStorage = {
+		getItem: function (key) { return key === 'md_inquiry_source' ? stored : null; },
+		removeItem: function (key) { if (key === 'md_inquiry_source') stored = null; }
+	};
 } else if (scenario === 'suffixed') {
 	modal = new El('div');
 	modal.setAttribute('id', 'md-quote-modal');
@@ -1272,6 +1302,29 @@ if (scenario === 'suffixed') {
 	}
 	if (waLink.href.indexOf('pattern%3A%0AAgave%0A') === -1) {
 		fail('the WhatsApp text did not name the pattern: ' + waLink.href);
+	}
+} else if (scenario === 'handoff') {
+	var text = new URL(waLink.href).searchParams.get('text');
+	var thumb = page.slot.querySelector('[data-md-inquiry-pattern-thumb]');
+	if (stored || page.patternInput.value !== 'agave' || page.title.textContent !== 'Agave' ||
+			page.slot.hasAttribute('hidden') || thumb.getAttribute('src') !== 'https://metal-divider.com/agave.webp' ||
+			thumb.hasAttribute('hidden') || page.message.required || !text.includes('Agave') ||
+			!text.includes('Ref: pattern-pdp/hero/request_quote')) {
+		fail('the inquiry page did not restore the selected pattern, thumbnail and WhatsApp reference');
+	}
+	if (!listeners['open-quote']) fail('the inquiry page did not listen to quote selections');
+	listeners['open-quote'].forEach(function (fn) {
+		fn({ detail: { patternSlug: 'apiary', patternName: 'Apiary', patternCode: 'API-304' } });
+	});
+	text = new URL(waLink.href).searchParams.get('text');
+	if (page.patternInput.value !== 'apiary' || page.code.textContent !== 'API-304' ||
+			page.code.hasAttribute('hidden') || !text.includes('Apiary (API-304)') || text.includes('Agave')) {
+		fail('the selected page quote and its WhatsApp prefill differ');
+	}
+	listeners['open-quote'].forEach(function (fn) { fn({ detail: { sourceModule: 'footer' } }); });
+	text = new URL(waLink.href).searchParams.get('text');
+	if (page.patternInput.value !== 'apiary' || !text.includes('Apiary (API-304)') || !text.includes('/footer/')) {
+		fail('the generic quote button discarded the pattern already selected in the page form');
 	}
 } else if (waLink.href.indexOf('Hi%20Metal%20Divider') === -1 || waLink.href.indexOf('stainless%20steel%20screen%20project') === -1) {
 	fail('the empty form did not open with the greeting: ' + waLink.href);

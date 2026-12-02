@@ -61,10 +61,27 @@ final class CacheHeadersTest extends TestCase {
 
 		WP_Mock::expectActionAdded( 'template_redirect', array( $guard, 'apply_nocache_markers' ), 5 );
 		WP_Mock::expectActionAdded( 'template_redirect', array( $guard, 'emit' ), 100 );
+		WP_Mock::expectFilterAdded( 'rest_send_nocache_headers', array( $guard, 'rest_search_nocache' ), 20 );
 
 		$guard->register();
 
 		$this->assertConditionsMet();
+	}
+
+	/**
+	 * WordPress applies the private response policy to the live search URL in every language.
+	 */
+	public function test_anonymous_localized_rest_search_enables_wordpress_nocache_headers(): void {
+		WP_Mock::passthruFunction( 'wp_unslash' );
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-site:rest-search' );
+		$guard = new CacheHeaders();
+		foreach ( array( '', '/de', '/ar', '/zh', '/es', '/pt-br', '/fr', '/id', '/vi' ) as $prefix ) {
+			$_SERVER['REQUEST_URI'] = $prefix . '/wp-json/wp/v2/search?search=Agave';
+			$this->assertTrue( $guard->rest_search_nocache( false ), $prefix );
+		}
+		$_SERVER['REQUEST_URI'] = '/de/wp-json/wp/v2/posts';
+		$this->assertFalse( $guard->rest_search_nocache( false ) );
+		$this->assertTrue( $guard->rest_search_nocache( true ) );
 	}
 
 	/**

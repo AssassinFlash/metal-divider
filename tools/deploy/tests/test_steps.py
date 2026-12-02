@@ -590,6 +590,38 @@ def test_an_edited_excluded_file_is_not_dirty(tmp_path: Path) -> None:
     assert steps.source_state(root).dirty == ()
 
 
+def test_widget_edits_are_part_of_the_atomic_release_source(tmp_path: Path) -> None:
+    design = "lhc-extensions/mdvisitor/design/mdvisitortheme"
+    files = (
+        f"{design}/js/mdvisitor-chat.js",
+        f"{design}/tpl/lhchat/part/chat_status.tpl.php",
+    )
+    root = checkout(tmp_path, dict.fromkeys(files, "initial\n"))
+    for file in files:
+        (root / file).write_text("updated\n")
+    assert steps.source_state(root).dirty == tuple(sorted(files))
+
+
+def test_only_stale_compiled_chat_views_are_rebuilt(tmp_path: Path) -> None:
+    site = _site(tmp_path)
+    design = Path(site.root) / "chat/extension/mdvisitor/design/mdvisitortheme"
+    template = design / "tpl/lhchat/part/chat_status.tpl.php"
+    template.parent.mkdir(parents=True)
+    template.write_text("mdvisitor-chat.js?v=batch2")
+    cache = Path(site.root) / "chat/cache/compiledtemplates"
+    cache.mkdir(parents=True)
+    stale = cache / "chat_de.php"
+    stale.write_text("mdvisitor-chat.js?v=batch1")
+    current = cache / "chat_ar.php"
+    current.write_text("mdvisitor-chat.js?v=batch2")
+    unrelated = cache / "chat_admin.php"
+    unrelated.write_text("operator chat")
+
+    steps.invalidate_chat_widget_templates(site)
+    assert not stale.exists()
+    assert current.is_file() and unrelated.is_file()
+
+
 def test_an_untracked_shipped_file_is_dirty(tmp_path: Path) -> None:
     """rsync copies untracked files, so they ship and the commit does not have them."""
     root = checkout(tmp_path)

@@ -85,6 +85,7 @@ final class SubmissionTest extends TestCase {
 		$this->mock_pattern_resolves();
 		$this->mock_record_store();
 		$this->mock_thank_you_url();
+		$this->expect_submitted_inquiry( 'de' );
 		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
@@ -94,6 +95,8 @@ final class SubmissionTest extends TestCase {
 
 		$_POST = $this->valid_post(
 			array(
+				'md_inquiry_locale'        => 'de',
+				'md_inquiry_phone'         => '+49 30 5550100',
 				'md_inquiry_message'       => 'Quantity: 40 panels. Specs: https://studio.example/a and http://studio.example/b',
 				'md_inquiry_pattern_slug'  => 'apiary',
 				'md_inquiry_source_page'   => 'pattern-pdp',
@@ -129,6 +132,7 @@ final class SubmissionTest extends TestCase {
 		$this->mock_rate_window_allows();
 		$this->mock_pattern_resolves();
 		$this->mock_thank_you_url();
+		$this->expect_submitted_inquiry( 'en' );
 		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
@@ -238,6 +242,7 @@ final class SubmissionTest extends TestCase {
 		$this->mock_pattern_resolves();
 		$this->mock_record_store();
 		$this->mock_thank_you_url();
+		$this->expect_submitted_inquiry( 'en' );
 		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
@@ -541,5 +546,36 @@ final class SubmissionTest extends TestCase {
 				throw new TheRedirect( 'unexpected redirect: ' . $url . ' ' . $status );
 			}
 		);
+	}
+
+	/**
+	 * Observes the action before the redirect and compares its record with the two queued messages.
+	 *
+	 * @param string $expected_locale The submitted form's locale.
+	 */
+	private function expect_submitted_inquiry( string $expected_locale ): void {
+		$listener = $this->createMock( \WP_Mock\Action::class );
+		$listener->expects( $this->once() )->method( 'react' )->willReturnCallback(
+			function ( array $args ) use ( $expected_locale ): void {
+				[ $id, $record, $locale ] = $args;
+				$this->assertSame( 42, $id );
+				$this->assertSame( $expected_locale, $locale );
+				$this->assertSame( $locale, $record['locale'] );
+				$this->assertSame( $record['pattern_name'], $record['pattern_name_en'] );
+				$queued = self::$db?->calls_of( 'insert' ) ?? array();
+				$this->assertCount( 2, $queued, 'both queue writes precede the submission action' );
+				$emails = new Emails( new Config() );
+				$this->assertSame( $queued[0][1]['body'], $emails->internal( $record )['body'] );
+				$this->assertSame( $queued[1][1]['body'], $emails->confirmation( $record )['body'] );
+			}
+		);
+
+		// WP_Mock matches action arrays by exact value. Capture the actual record, including its timestamp.
+		$manager = ( new \ReflectionProperty( WP_Mock::class, 'event_manager' ) )->getValue();
+		$actions = new \ReflectionProperty( \WP_Mock\EventManager::class, 'actions' );
+		$hooks   = (array) $actions->getValue( $manager );
+
+		$hooks['md_inquiry_submitted'] = $listener;
+		$actions->setValue( $manager, $hooks );
 	}
 }

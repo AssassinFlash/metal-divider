@@ -259,7 +259,24 @@ final class Catalog {
 		\add_shortcode( self::ARCHIVE_ACTION, array( $this, 'archive_form_action' ) );
 		\add_shortcode( self::EMPTY_STATE, array( $this, 'empty_state' ) );
 		\add_action( 'pre_get_posts', array( $this, 'filter_query' ), 20 );
+		\add_action( 'template_redirect', array( $this, 'redirect_blog_search' ), 5 );
 		\add_filter( 'posts_search', array( $this, 'expand_semantic_product_search' ), 20, 2 );
+	}
+
+	/**
+	 * Sends a search on the static posts page to the localized article search.
+	 */
+	public function redirect_blog_search(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a public GET search has no state to change.
+		if ( ! isset( $_GET['s'] ) || ! \is_home() ) {
+			return;
+		}
+		$term = \sanitize_text_field( \wp_unslash( $_GET['s'] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$url = \MetalDivider\Site\I18n\Languages::home_url( '/' ) . '?post_type=post&s=' . rawurlencode( $term );
+		if ( \wp_safe_redirect( $url, 302 ) ) {
+			exit;
+		}
 	}
 
 	/**
@@ -345,11 +362,21 @@ final class Catalog {
 		usort( $by_slug, static fn( \WP_Term $a, \WP_Term $b ): int => strcasecmp( $a->name, $b->name ) );
 		$ordered = array_merge( $ordered, $by_slug );
 
-		$out = '';
+		$filters = array_filter(
+			array(
+				'pattern_search' => rawurlencode( $this->requested_search() ),
+				'sort_by'        => $this->named_sort(),
+			),
+			static fn( string $value ): bool => '' !== $value
+		);
+		$out     = '';
 		foreach ( $ordered as $term ) {
 			$link = \get_term_link( $term );
 			if ( \is_wp_error( $link ) ) {
 				continue;
+			}
+			if ( array() !== $filters ) {
+				$link = \add_query_arg( $filters, $link );
 			}
 			$canonical  = self::canonical_series_slug( $term );
 			$is_current = null !== $current && (

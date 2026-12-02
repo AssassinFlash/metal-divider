@@ -210,10 +210,8 @@ def absent_artifacts(repository: Path) -> list[str]:
 def deployment_artifacts(repository: Path, target: Target) -> list[atomic.Artifact]:
     """The single owned-path inventory used by publication and rollback.
 
-    Target-aware in exactly one way (spec 20 §3.2): the review site's own
-    mu-plugin ships to the staging target alone; production and the local dev
-    instance filter it out (the dev instance's isolation mu-plugin already
-    does everything it does).
+    The review site's own mu-plugin ships to staging. The chat email assets
+    ship to the hosted sites and to local instances with the visitor extension.
 
     The child theme ships as one tree, not file by file: on a dev instance
     the theme is a symlink into this checkout, and a file-by-file switch
@@ -243,6 +241,16 @@ def deployment_artifacts(repository: Path, target: Target) -> list[atomic.Artifa
     for slug in landed_plugins(repository):
         source = repository / plan.REPO / slug
         artifacts.append(atomic.Artifact(source, f"{plan.PLUGINS_DIR}/{slug}"))
+    if (
+        target.rsync_remote is not None
+        or (Path(target.root) / "chat/extension/mdvisitor").is_dir()
+    ):
+        for file in plan.CHAT_WIDGET_FILES:
+            artifacts.append(
+                atomic.Artifact(
+                    repository / "lhc-extensions" / file, f"chat/extension/{file}"
+                )
+            )
     return artifacts
 
 
@@ -379,6 +387,7 @@ def _shipped_roots(repository: Path) -> list[str]:
     tree added to the deploy cannot silently escape the dirty check.
     """
     roots = [f"{plan.MU_PLUGINS_REPO}/*.php", f"{plan.THEMES_REPO}/{plan.CHILD_THEME}"]
+    roots.extend(f"lhc-extensions/{file}" for file in plan.CHAT_WIDGET_FILES)
     roots += [
         f"{plan.REPO}/{slug}"
         for slug in plan.PLANNED_PLUGINS
@@ -1152,6 +1161,25 @@ def _page_cache_check(target: Target) -> tuple[list[str], list[str]]:
     return actions, notes
 
 
+def invalidate_chat_widget_templates(target: Target) -> None:
+    """Drop compiled chat views that still point browsers to the previous script."""
+    template = shlex.quote(
+        target.path_of(f"chat/extension/{plan.CHAT_WIDGET_TEMPLATE}")
+    )
+    directory = shlex.quote(target.path_of("chat/cache/compiledtemplates"))
+    target.shell(
+        f"""set -eu
+pattern='mdvisitor-chat[.]js[?]v=[[:alnum:]_.-]+'
+version=''
+if [ -f {template} ]; then version=$(grep -Eo "$pattern" {template}); fi
+for compiled in {directory}/chat_*.php; do
+  [ -f "$compiled" ] || continue
+  cached=$(grep -Eo "$pattern" "$compiled") || continue
+  if [ "$cached" != "$version" ]; then rm -- "$compiled"; fi
+done"""
+    )
+
+
 def finish_deploy(
     target: Target,
     receipt: atomic.Receipt,
@@ -1173,6 +1201,8 @@ def finish_deploy(
     otherwise have no way to learn what the switch phases reported.
     """
     atomic.write_phase_notes(target, receipt.backup_directory, list(phase_notes or []))
+    if f"chat/extension/{plan.CHAT_WIDGET_TEMPLATE}" in receipt.paths:
+        invalidate_chat_widget_templates(target)
     checked = verify(target, cache_buster=cache_buster)
     notes = [*(phase_notes or []), *checked.notes]
     if notes:
@@ -1227,6 +1257,8 @@ def rollback_deploy(target: Target, *, repository: Path) -> Result:
     del repository  # the manifest names the batch; the tree is not the authority
     relatives = _manifest_relatives(target)
     receipt = atomic.rollback(target, relatives)
+    if f"chat/extension/{plan.CHAT_WIDGET_TEMPLATE}" in relatives:
+        invalidate_chat_widget_templates(target)
     actions = [f"deploy id: {receipt.deploy_id}", *receipt.readbacks]
     listed = target.wp_json("plugin", "list", "--fields=name,status")
     statuses = {

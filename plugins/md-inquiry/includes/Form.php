@@ -171,8 +171,14 @@ final class Form {
 	 * @return string The form's markup, fully escaped.
 	 */
 	public function render( string $pattern_slug = '', string $source_page = '', string $source_module = '', string $source_button = '' ): string {
-		$pattern = '' !== $pattern_slug ? $this->pattern->resolve( $pattern_slug ) : $this->pattern->from_current_post();
-		$source  = $this->source( $pattern, $source_page, $source_module, $source_button );
+		$pattern_slug = '' !== $this->state->value( 'pattern_slug' ) ? $this->state->value( 'pattern_slug' ) : $pattern_slug;
+		$pattern      = '' !== $pattern_slug ? $this->pattern->resolve( $pattern_slug ) : $this->pattern->from_current_post();
+		$source       = $this->source(
+			$pattern,
+			'' !== $this->state->value( 'source_page' ) ? $this->state->value( 'source_page' ) : $source_page,
+			'' !== $this->state->value( 'source_module' ) ? $this->state->value( 'source_module' ) : $source_module,
+			'' !== $this->state->value( 'source_button' ) ? $this->state->value( 'source_button' ) : $source_button
+		);
 		$this->enqueue_assets();
 
 		// The first form on a request keeps the bare ids the PDP hero and FAQ
@@ -290,6 +296,7 @@ final class Form {
 		$out .= '<div class="md-inquiry-pattern__caption">';
 		$out .= '<span class="md-inquiry-pattern__note" data-md-inquiry-pattern-eyebrow>' . \esc_html( $this->t( 'Selected pattern' ) ) . '</span>';
 		$out .= '<strong class="md-inquiry-pattern__name" data-md-inquiry-pattern-title></strong>';
+		$out .= '<span class="md-inquiry-pattern__code" data-md-inquiry-pattern-code hidden></span>';
 		$out .= '</div>';
 		$out .= '</div>';
 		return $out;

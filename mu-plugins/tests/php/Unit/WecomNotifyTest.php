@@ -30,8 +30,84 @@ final class WecomNotifyTest extends TestCase {
 		$GLOBALS['md_mu_test_transients']     = array();
 		$GLOBALS['md_mu_test_transient_ttls'] = array();
 		$GLOBALS['md_mu_test_http']           = array();
+		$GLOBALS['md_mu_test_postmeta']       = array();
 		$GLOBALS['md_mu_test_routes']         = array();
 		$GLOBALS['md_mu_test_http_responder'] = null;
+	}
+
+	/**
+	 * A web inquiry is delivered once across the fast path and the mail tick.
+	 */
+	public function test_inquiry_card_uses_the_admin_link_and_survives_multibyte_fields(): void {
+		$this->configure();
+		$this->upstream_answers( '' );
+		$record = array(
+			'pattern_name' => str_repeat( '芦荟', 50 ),
+			'message'      => str_repeat( 'ألواح', 120 ),
+			'scope'        => 'Hotel lobby',
+			'company'      => 'A & B',
+			'country'      => 'DE',
+			'name'         => 'QA',
+			'email'        => 'qa@example.test',
+		);
+		md_wecom_notify_inquiry( 42, $record, 'ar' );
+		md_wecom_notify_inquiry_mail_sent( 42, false );
+		$calls = $this->calls();
+		self::assertCount( 2, $calls );
+		$card = json_decode( $calls[1][1]['body'], true )['textcard'];
+		self::assertSame( 'https://site.test/wp-admin/post.php?post=42&action=edit', $card['url'] );
+		self::assertStringStartsWith( 'New Inquiry #42 [AR]', $card['title'] );
+		self::assertStringContainsString( 'A &amp; B', $card['description'] );
+		self::assertStringContainsString( 'Hotel lobby', $card['description'] );
+		self::assertLessThanOrEqual( 128, strlen( $card['title'] ) );
+		self::assertLessThanOrEqual( 512, strlen( $card['description'] ) );
+		self::assertTrue( mb_check_encoding( $card['title'] . $card['description'], 'UTF-8' ) );
+		self::assertGreaterThan( 0, get_post_meta( 42, '_md_wecom_notified_at', true ) );
+	}
+
+	/**
+	 * Chat records have their own card. Test routing and the mute switch are silent.
+	 */
+	public function test_inquiry_mute_and_chat_ownership_skip_the_upstream(): void {
+		$this->configure();
+		$this->upstream_answers( '' );
+		update_post_meta( 41, '_md_chat_id', 512 );
+		md_wecom_notify_inquiry_mail_sent( 41, false );
+		md_wecom_notify_inquiry_mail_sent( 42, true );
+		$GLOBALS['md_mu_test_options']['md_inquiry_test_recipient'] = 'qa@example.test';
+		md_wecom_notify_inquiry( 42, array(), 'en' );
+		$GLOBALS['md_mu_test_options']['md_wecom_notify']['mute_inquiry']       = '1';
+		$GLOBALS['md_mu_test_options']['md_wecom_notify']['allow_in_test_mode'] = '1';
+		md_wecom_notify_inquiry_mail_sent( 42, true );
+		self::assertSame( array(), $this->calls() );
+		unset( $GLOBALS['md_mu_test_options']['md_wecom_notify']['mute_inquiry'] );
+		md_wecom_notify_inquiry_mail_sent( 42, true );
+		self::assertGreaterThan( 0, get_post_meta( 42, '_md_wecom_notified_at', true ) );
+	}
+
+	/**
+	 * A failed submission card leaves a retry to the queue using the saved snapshot.
+	 */
+	public function test_inquiry_mail_retry_uses_the_stored_locale_and_pattern(): void {
+		$this->configure();
+		$GLOBALS['md_mu_test_http_responder'] = static fn () => array(
+			'response' => array( 'code' => 503 ),
+			'body'     => '',
+		);
+		md_wecom_notify_inquiry( 43, array(), 'de' );
+		self::assertSame( '', get_post_meta( 43, '_md_wecom_notified_at', true ) );
+		update_post_meta( 43, 'pattern_name', 'Agave' );
+		update_post_meta( 43, 'inquiry_locale', 'de' );
+		update_post_meta( 43, 'customer_country', 'Germany' );
+		$this->upstream_answers( '' );
+		md_wecom_notify_inquiry_mail_sent( 43, false );
+		$calls = $this->calls();
+		self::assertCount( 3, $calls );
+		$payload = json_decode( $calls[2][1]['body'], true );
+		self::assertSame( 1, $payload['enable_duplicate_check'] );
+		self::assertSame( 'New Inquiry #43 [DE] — Agave', $payload['textcard']['title'] );
+		self::assertStringContainsString( 'Germany', $payload['textcard']['description'] );
+		self::assertGreaterThan( 0, get_post_meta( 43, '_md_wecom_notified_at', true ) );
 	}
 
 	/**

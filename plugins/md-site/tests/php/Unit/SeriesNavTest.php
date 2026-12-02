@@ -43,7 +43,24 @@ final class SeriesNavTest extends TestCase {
 	public function tearDown(): void {
 		Catalog::reset_visible_counts();
 		self::$hidden = array();
+		unset( $_GET['pattern_search'], $_GET['sort_by'] );
 		parent::tearDown();
+	}
+
+	/**
+	 * Following another series keeps the search (including a literal ampersand) and sort order.
+	 */
+	public function test_switching_series_preserves_the_effective_search_and_sort(): void {
+		$this->given_terms( 'pattern-organic' );
+		$_GET['pattern_search'] = 'leaf & flower';
+		$_GET['sort_by']        = 'title-descending';
+		WP_Mock::passthruFunction( 'wp_unslash' );
+		WP_Mock::passthruFunction( 'sanitize_text_field' );
+		WP_Mock::userFunction( 'add_query_arg' )->andReturnUsing(
+			static fn( array $args, string $url ): string => $url . '?pattern_search=' . $args['pattern_search'] . '&sort_by=' . $args['sort_by']
+		);
+		$nav = ( new Catalog() )->series_nav();
+		$this->assertStringContainsString( 'pattern-geometric/?pattern_search=leaf%20%26%20flower&sort_by=title-descending"', $nav );
 	}
 
 	/**

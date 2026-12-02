@@ -172,6 +172,15 @@ final class Submission {
 
 		$mail_record = $this->mail_record( (int) $post_id, $record, $pattern, $verification );
 		$this->enqueue_mails( (int) $post_id, $mail_record );
+		/**
+		 * Fires after the inquiry is stored and its mail has been queued.
+		 *
+		 * @since 0.2.0
+		 * @param int                  $post_id     The inquiry record.
+		 * @param array<string, mixed> $mail_record The submitted contact, pattern and project details.
+		 * @param string               $locale      The canonical inquiry locale.
+		 */
+		\do_action( 'md_inquiry_submitted', $post_id, $mail_record, $record['locale'] );
 
 		\wp_safe_redirect( ThankYou::url( (int) $post_id ), 303 );
 		exit;

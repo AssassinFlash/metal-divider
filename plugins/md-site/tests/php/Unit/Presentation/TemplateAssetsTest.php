@@ -464,7 +464,8 @@ final class TemplateAssetsTest extends TestCase {
 
 		// 3. Phone-agnostic JS/CSS selectors (no hardcoded old HK number).
 		$this->assertStringNotContainsString( '85264731687', $chrome_js );
-		$this->assertStringContainsString( 'a[href*="wa.me/"][href*="?text="]', $chrome_js );
+		$this->assertStringContainsString( 'a[href^="https://wa.me/"]', $chrome_js );
+		$this->assertDoesNotMatchRegularExpression( '~a\[href[^\]]*wa\.me/\d+~', $chrome_js );
 		$this->assertStringNotContainsString( '85264731687', $custom_css );
 		$this->assertStringContainsString( 'a[href^="https://wa.me/"]', $custom_css );
 

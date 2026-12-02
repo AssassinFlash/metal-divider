@@ -7,11 +7,32 @@ from pathlib import Path
 import pytest
 
 from md_deploy import plan, steps
-from md_deploy.target import DeployError, Target
+from md_deploy.target import DeployError, Target, remote_target
 
 
 def target(label: str, *, staging: bool = False) -> Target:
     return Target(label, "/site", "http://site", (), None, None, staging=staging)
+
+
+def test_the_hosted_chat_widget_script_and_its_versioned_template_ship_together() -> (
+    None
+):
+    repository = Path(__file__).resolve().parents[3]
+    design = "mdvisitor/design/mdvisitortheme"
+    files = (
+        f"{design}/js/mdvisitor-chat.js",
+        f"{design}/tpl/lhchat/part/chat_status.tpl.php",
+    )
+    expected = {
+        f"chat/extension/{file}": repository / "lhc-extensions" / file for file in files
+    }
+    for site in (remote_target("prod"), remote_target("staging"), target("dev")):
+        widget = {
+            item.relative: item.source
+            for item in steps.deployment_artifacts(repository, site)
+            if item.relative.startswith("chat/")
+        }
+        assert widget == (expected if site.rsync_remote else {})
 
 
 def test_the_staging_mu_ships_to_staging_alone() -> None:

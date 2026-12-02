@@ -37,6 +37,20 @@ final class CatalogRobotsTest extends TestCase {
 	}
 
 	/**
+	 * The predictive search's q alias also selects a filtered catalog view.
+	 */
+	public function test_a_legacy_search_term_is_noindex_even_with_a_blank_search_box(): void {
+		$this->given_catalog_request(
+			'shop',
+			array(
+				'pattern_search' => ' ',
+				'q'              => 'Agave',
+			)
+		);
+		$this->assertSame( 'noindex', ( new CatalogRobots() )->noindex( '' ) );
+	}
+
+	/**
 	 * A sorted shop view is noindex: the order menu submitted an accepted
 	 * value.
 	 */

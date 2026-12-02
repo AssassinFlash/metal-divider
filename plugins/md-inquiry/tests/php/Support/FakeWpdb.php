@@ -28,6 +28,20 @@ final class FakeWpdb {
 	public string $prefix = 'wp_';
 
 	/**
+	 * The WordPress option table used for queue locks.
+	 *
+	 * @var string
+	 */
+	public string $options = 'wp_options';
+
+	/**
+	 * Rows affected by the last write.
+	 *
+	 * @var int
+	 */
+	public int $rows_affected = 0;
+
+	/**
 	 * The charset dbDelta's statement carries.
 	 *
 	 * @var string
@@ -64,14 +78,13 @@ final class FakeWpdb {
 	 */
 	public function __call( string $name, array $args ): mixed {
 		$this->calls[ $name ][] = $args;
-		if ( ! \array_key_exists( $name, $this->returns ) ) {
-			return null;
+
+		$return = $this->returns[ $name ] ?? null;
+		$answer = $return instanceof \Closure ? $return( ...$args ) : $return;
+		if ( 'query' === $name ) {
+			$this->rows_affected = \is_int( $answer ) ? $answer : 0;
 		}
-		$return = $this->returns[ $name ];
-		if ( $return instanceof \Closure ) {
-			return $return( ...$args );
-		}
-		return $return;
+		return $answer;
 	}
 
 	/**
@@ -87,11 +100,14 @@ final class FakeWpdb {
 		$this->calls['prepare'][] = \array_merge( array( $query ), \array_values( $args ) );
 		$index                    = 0;
 		$result                   = \preg_replace_callback(
-			'/%[sd]/',
+			'/%[sdi]/',
 			static function ( array $matches ) use ( $args, &$index ): string {
 				$value = $args[ $index++ ] ?? '';
 				if ( '%d' === $matches[0] ) {
 					return (string) (int) $value;
+				}
+				if ( '%i' === $matches[0] ) {
+					return '`' . ( \is_string( $value ) ? $value : '' ) . '`';
 				}
 				return "'" . \addslashes( \is_scalar( $value ) ? (string) $value : '' ) . "'";
 			},

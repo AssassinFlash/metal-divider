@@ -49,6 +49,9 @@
   };
 
   var WA_LOCALIZED_GREETINGS = {
+    en: {
+      general: "Hi Metal Divider, I'd like to discuss a stainless steel screen project."
+    },
     zh: {
       general: '您好 Metal Divider，我想咨询定制不锈钢金属屏风项目报价。',
       pattern: '您好 Metal Divider，我想咨询 %s 图案的定制报价。'
@@ -406,8 +409,7 @@
       };
     });
 
-    // The quote dialog, opened by [data-quote-source] CTAs and by any
-    // anchor that targets #open-quote. The footer ships the only dialog
+    // The quote dialog, opened by quote buttons and quote anchors. The footer ships the only dialog
     // (#md-quote-modal) on every page — the custom-screens face used to carry
     // its own #quote-modal and no longer does; that id survives in the
     // selectors below only as a compatibility hook for the older markup.
@@ -425,7 +427,6 @@
         open: function (detail) {
           var page_form = pageInquiryForm();
           if (page_form) {
-            applyPageQuoteContext(page_form, detail);
             focusInquiryForm(page_form);
             return;
           }
@@ -558,101 +559,6 @@
   // and strip any trailing pipe segment so cards and dialogs show clean names.
   function cleanPatternTitle(value) {
     return decodeHtmlEntities(value).replace(/\s*[|｜].*$/, '').trim();
-  }
-
-  // A quote CTA can fire on the inquiry face too: the shared header and the
-  // footer dock are on every page. inquiry.js wires its open-quote listener to
-  // the dialog's copy of the form only — it looks for #md-quote-modal — and
-  // that copy is removed on this page, so the page form never heard the
-  // pattern the visitor named. This writes the same hooks inquiry.js's
-  // applyQuoteDetail writes (pattern input, hidden source inputs, quote
-  // intent, the pattern row and the message field's optional state), so an
-  // inquiry started from a CTA on /inquiry/ records the same context as one
-  // started in the dialog. The page form's WhatsApp href is generated when
-  // the page renders and stays as rendered; the submission does not use it.
-  function applyPageQuoteContext(app, detail) {
-    var form = app && app.querySelector ? app.querySelector('.md-inquiry-form') : null;
-    if (!form) {
-      return;
-    }
-    var info = detail || {};
-    var code = String(info.patternCode || '').trim();
-    // data-pattern-name used to carry the WooCommerce product title, SEO
-    // suffix included; the clean pattern name is the only part that belongs
-    // in the form's selected-pattern row.
-    var rawName = cleanPatternTitle(info.patternName);
-    var slug = String(info.patternSlug || '').trim();
-    var thumb = String(info.patternThumb || '').trim();
-    var intent = String(info.intentLabel || info.quoteIntent || '').trim();
-
-    var write = function (name, value) {
-      var input = form.querySelector('[name="' + name + '"]');
-      if (input) {
-        input.value = value;
-      }
-    };
-    var page = String(info.sourcePage || '').trim();
-    if (page) {
-      write('md_inquiry_source_page', page);
-    }
-    var module = String(info.sourceModule || info.source || '').trim();
-    if (module) {
-      write('md_inquiry_source_module', module);
-    }
-    var button = String(info.sourceButton || '').trim();
-    if (button) {
-      write('md_inquiry_source_button', button);
-    }
-    write('md_inquiry_quote_intent', intent);
-
-    if (!code && !slug) {
-      return;
-    }
-    var patternCode = (code || rawName || slug).toUpperCase();
-    var patternSlug = (slug || code).toLowerCase();
-    var patternInput = form.querySelector('[data-md-inquiry-pattern-input]');
-    if (patternInput) {
-      patternInput.value = patternSlug;
-    }
-    // The server requires the message only when no pattern is attached
-    // (Validator::validate), so the client-side requirement has to go with
-    // the pattern that now stands in for it.
-    var message = form.querySelector('[name="md_inquiry_message"]');
-    if (message) {
-      message.required = false;
-      message.removeAttribute('required');
-    }
-    var slot = form.querySelector('[data-md-inquiry-pattern-slot]');
-    if (!slot) {
-      return;
-    }
-    slot.removeAttribute('hidden');
-    var title = slot.querySelector('[data-md-inquiry-pattern-title]');
-    if (title) {
-      // The trigger's name is the readable label; the code row below keeps
-      // the SKU. Both are clean now that the SEO suffix is stripped.
-      title.textContent = rawName || patternCode;
-    }
-    var codeEl = slot.querySelector('[data-md-inquiry-pattern-code]');
-    if (codeEl) {
-      codeEl.textContent = patternCode;
-    }
-    var note = slot.querySelector('[data-md-inquiry-pattern-eyebrow]');
-    if (note && intent && intent !== 'Selected pattern') {
-      var appCfg = null;
-      try {
-        appCfg = JSON.parse(app.getAttribute('data-md-inquiry') || '{}');
-      } catch (err) {}
-      var intentMap = appCfg && appCfg.i18n && appCfg.i18n.intentLabels;
-      note.textContent = (intentMap && intentMap[intent]) ? intentMap[intent] : intent;
-    }
-    var thumbEl = slot.querySelector('[data-md-inquiry-pattern-thumb]');
-    if (thumbEl && thumb) {
-      thumbEl.setAttribute('src', thumb);
-      thumbEl.setAttribute('alt', patternCode);
-      thumbEl.removeAttribute('hidden');
-      slot.classList.remove('md-inquiry-pattern--no-thumb');
-    }
   }
 
   // Synchronizes the modal shell heading with the trigger's pattern or intent
@@ -1118,9 +1024,7 @@
         return;
       }
 
-      // A [data-quote-source] CTA, or any anchor to #open-quote, opens the
-      // quote dialog when one exists; elsewhere the anchor target handles it.
-      var quote = event.target.closest('[data-quote-source], a[href="#open-quote"]');
+      var quote = event.target.closest('a[href="#open-quote"], a[href="#contact"][data-quote-source], button[data-quote-source]');
       if (quote && document.querySelector('[x-data^="quoteModal"]')) {
         event.preventDefault();
         var activeLightbox = quote.closest('[data-pattern-lightbox].active');
@@ -5725,30 +5629,34 @@
 
   function setupLocalizedWhatsAppLinks() {
     var i18n = readI18nConfig();
-    if (!i18n.lang || i18n.lang === 'en') {
-      return;
-    }
     var dict = WA_LOCALIZED_GREETINGS[i18n.lang];
-    if (!dict) {
+    var contact = document.querySelector('a.md-inquiry-whatsapp');
+    if (!contact) {
       return;
     }
+    var contactPath = new URL(contact.href).pathname;
     each(
-      document.querySelectorAll('a[href*="wa.me/"][href*="?text="]:not(.md-inquiry-whatsapp):not(.md-inquiry-whatsapp-link)'),
+      document.querySelectorAll('a[href^="https://wa.me/"]:not(.md-inquiry-whatsapp):not(.md-inquiry-whatsapp-link)'),
       function (anchor) {
-        var href = anchor.getAttribute('href') || '';
-        var qIndex = href.indexOf('?text=');
-        if (qIndex === -1) {
+        var url = new URL(anchor.href);
+        if (url.pathname !== contactPath) {
           return;
         }
-        var base = href.slice(0, qIndex);
-        var rawQuery = href.slice(qIndex + 6).split('&')[0];
-        var decoded = '';
-        try {
-          decoded = decodeURIComponent(rawQuery.replace(/\+/g, '%20')).trim();
-        } catch (err) {
+        var decoded = (url.searchParams.get('text') || '').trim();
+        if (!decoded) {
+          var path = window.location.pathname.split('/').filter(Boolean);
+          if (path[0] === i18n.lang) {
+            path.shift();
+          }
+          var page = anchor.getAttribute('data-source-page') || path.join('-') || 'home';
+          var section = anchor.getAttribute('data-source-module') || 'contact';
+          var button = anchor.getAttribute('data-source-button') || 'whatsapp';
+          decoded = dict.general + '\nRef: ' + page + '/' + section + '/' + button;
+          url.searchParams.set('text', decoded);
+          anchor.href = url.href;
           return;
         }
-        if (!/^Hi(?:\b|,)/i.test(decoded)) {
+        if (i18n.lang === 'en' || !/^Hi(?:\b|,)/i.test(decoded)) {
           return;
         }
         var lines = decoded.split(/\r?\n/);
@@ -5769,7 +5677,8 @@
         refLines.forEach(function (ref) {
           nextLines.push(ref.trim());
         });
-        anchor.setAttribute('href', base + '?text=' + encodeURIComponent(nextLines.join('\n')));
+        url.searchParams.set('text', nextLines.join('\n'));
+        anchor.href = url.href;
       }
     );
   }
@@ -5806,17 +5715,29 @@
       if (!page) {
         return;
       }
-      var module = (link.getAttribute('data-source-module') || '').trim();
-      var button = (link.getAttribute('data-source-button') || '').trim();
+      var detail = {
+        page: page,
+        module: (link.getAttribute('data-source-module') || '').trim(),
+        button: (link.getAttribute('data-source-button') || '').trim()
+      };
+      var pdpQuote = page === 'pattern-pdp'
+        ? document.querySelector('.pdp-hero a[href="#open-quote"][data-pattern-slug]')
+        : null;
+      var patternAttribute = function (attr) {
+        return link.getAttribute(attr) || (pdpQuote && pdpQuote.getAttribute(attr)) || '';
+      };
+      detail.patternSlug = patternAttribute('data-pattern-slug');
+      if (detail.patternSlug) {
+        detail.patternCode = patternAttribute('data-pattern-code');
+        detail.patternName = cleanPatternTitle(patternAttribute('data-pattern-name'));
+        detail.patternThumb = patternAttribute('data-pattern-thumb');
+        if (!detail.patternThumb && pdpQuote) {
+          var thumbnail = document.querySelector('#md-quote-modal [data-md-inquiry-pattern-thumb]');
+          detail.patternThumb = thumbnail ? thumbnail.getAttribute('src') : '';
+        }
+      }
       try {
-        window.sessionStorage.setItem(
-          'md_inquiry_source',
-          JSON.stringify({
-            page: page,
-            module: module,
-            button: button
-          })
-        );
+        window.sessionStorage.setItem('md_inquiry_source', JSON.stringify(detail));
       } catch (err) {}
     });
   }

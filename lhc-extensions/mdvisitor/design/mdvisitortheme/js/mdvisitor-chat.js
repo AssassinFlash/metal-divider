@@ -8,6 +8,7 @@
   var chatHash = '';
   var chatStatus = 0;
   var emailSaved = false;
+  var editingEmail = false;
   var skipKey = '';
   var started = false;
   var lastStoreKey = 'mdv:lastChat';
@@ -24,6 +25,7 @@
       emailPlaceholder: 'you@company.com',
       emailAria: 'Email address',
       save: 'Save',
+      editEmail: 'Change email',
       notNow: 'Not now',
       enterEmail: 'Enter your email address.',
       saving: 'Saving...',
@@ -41,6 +43,7 @@
       emailPlaceholder: 'you@company.com',
       emailAria: '电子邮箱地址',
       save: '保存',
+      editEmail: '更正邮箱',
       notNow: '暂不需要',
       enterEmail: '请输入您的电子邮箱地址。',
       saving: '正在保存…',
@@ -58,6 +61,7 @@
       emailPlaceholder: 'usted@empresa.com',
       emailAria: 'Dirección de correo electrónico',
       save: 'Guardar',
+      editEmail: 'Cambiar correo electrónico',
       notNow: 'Ahora no',
       enterEmail: 'Introduzca su dirección de correo electrónico.',
       saving: 'Guardando...',
@@ -75,6 +79,7 @@
       emailPlaceholder: 'voce@empresa.com',
       emailAria: 'Endereço de e-mail',
       save: 'Salvar',
+      editEmail: 'Alterar e-mail',
       notNow: 'Agora não',
       enterEmail: 'Digite seu endereço de e-mail.',
       saving: 'Salvando...',
@@ -92,6 +97,7 @@
       emailPlaceholder: 'name@unternehmen.de',
       emailAria: 'E-Mail-Adresse',
       save: 'Speichern',
+      editEmail: 'E-Mail-Adresse ändern',
       notNow: 'Jetzt nicht',
       enterEmail: 'Bitte geben Sie Ihre E-Mail-Adresse ein.',
       saving: 'Wird gespeichert...',
@@ -109,6 +115,7 @@
       emailPlaceholder: 'vous@entreprise.fr',
       emailAria: 'Adresse e-mail',
       save: 'Enregistrer',
+      editEmail: 'Modifier l’adresse e-mail',
       notNow: 'Pas maintenant',
       enterEmail: 'Veuillez saisir votre adresse e-mail.',
       saving: 'Enregistrement...',
@@ -126,6 +133,7 @@
       emailPlaceholder: 'you@company.com',
       emailAria: 'عنوان البريد الإلكتروني',
       save: 'حفظ',
+      editEmail: 'تغيير البريد الإلكتروني',
       notNow: 'ليس الآن',
       enterEmail: 'يرجى إدخال عنوان بريدك الإلكتروني.',
       saving: 'جارٍ الحفظ...',
@@ -143,6 +151,7 @@
       emailPlaceholder: 'anda@perusahaan.com',
       emailAria: 'Alamat email',
       save: 'Simpan',
+      editEmail: 'Ubah alamat email',
       notNow: 'Nanti saja',
       enterEmail: 'Masukkan alamat email Anda.',
       saving: 'Menyimpan...',
@@ -160,6 +169,7 @@
       emailPlaceholder: 'ban@congty.com',
       emailAria: 'Địa chỉ email',
       save: 'Lưu',
+      editEmail: 'Đổi địa chỉ email',
       notNow: 'Để sau',
       enterEmail: 'Vui lòng nhập địa chỉ email của bạn.',
       saving: 'Đang lưu...',
@@ -229,6 +239,8 @@
     var inp = card.querySelector('input[name="email"]');
     var btn = card.querySelector('form button[type="submit"]');
     var skip = card.querySelector('.mdv-email-skip');
+    var saved = emailSaved && !editingEmail;
+    card.querySelector('.mdv-email-fields').hidden = saved;
     if (h2) { h2.textContent = c.emailTitle; }
     if (p) { p.textContent = c.emailDesc; }
     if (inp) {
@@ -236,7 +248,8 @@
       inp.setAttribute('aria-label', c.emailAria);
     }
     if (btn) { btn.textContent = c.save; }
-    if (skip) { skip.textContent = c.notNow; }
+    if (skip) { skip.textContent = saved ? c.editEmail : c.notNow; }
+    if (saved) { setStatus(c.saved, 'ok'); }
   }
 
   function setLocale(candidate, dirCandidate) {
@@ -618,14 +631,17 @@
     section.setAttribute('dir', getEffectiveLocale() === 'ar' ? 'rtl' : 'ltr');
     section.setAttribute('aria-labelledby', 'mdv-email-title');
 
+    var fields = document.createElement('div');
+    fields.className = 'mdv-email-fields';
+    section.appendChild(fields);
     var h2 = document.createElement('h2');
     h2.id = 'mdv-email-title';
     h2.textContent = c.emailTitle;
-    section.appendChild(h2);
+    fields.appendChild(h2);
 
     var desc = document.createElement('p');
     desc.textContent = c.emailDesc;
-    section.appendChild(desc);
+    fields.appendChild(desc);
 
     var form = document.createElement('form');
     form.noValidate = true;
@@ -645,7 +661,7 @@
     submitBtn.type = 'submit';
     submitBtn.textContent = c.save;
     form.appendChild(submitBtn);
-    section.appendChild(form);
+    fields.appendChild(form);
 
     var skip = document.createElement('button');
     skip.type = 'button';
@@ -696,9 +712,10 @@
           return;
         }
         emailSaved = true;
+        editingEmail = false;
+        submitBtn.disabled = false;
         writeStore('mdv:emailSaved:' + chatId, '1');
-        setStatus(latestCopy.saved, 'ok');
-        setTimeout(hideCard, 900);
+        refreshEmailCardCopy();
       }).catch(function () {
         setStatus(getCopy().saveError, 'error');
         submitBtn.disabled = false;
@@ -706,6 +723,15 @@
     });
 
     skip.addEventListener('click', function () {
+      if (emailSaved) {
+        editingEmail = !editingEmail;
+        refreshEmailCardCopy();
+        if (editingEmail) {
+          setStatus('', '');
+          input.focus();
+        }
+        return;
+      }
       writeStore(skipKey, '1');
       hideCard();
     });
@@ -714,7 +740,8 @@
   }
 
   function maybeShow() {
-    if (!block || !card || emailSaved || chatStatus === 2 || readStore(skipKey) === '1' || !visitorHasAnswer()) {
+    var closed = chatStatus === 2 || document.querySelector('.mdv-closed-actions:not([hidden])');
+    if (!block || !card || closed || (!emailSaved && (readStore(skipKey) === '1' || !visitorHasAnswer()))) {
       if (card) {
         hideCard();
       }
@@ -825,6 +852,7 @@
     started = true;
 
     card = buildCard();
+    refreshEmailCardCopy();
     var messages = document.getElementById('messages');
     if (messages && messages.parentNode) {
       messages.parentNode.insertBefore(card, messages);

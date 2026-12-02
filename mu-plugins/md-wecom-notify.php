@@ -13,6 +13,8 @@
 declare( strict_types = 1 );
 
 add_action( 'rest_api_init', 'md_wecom_notify_register' );
+add_action( 'md_inquiry_submitted', 'md_wecom_notify_inquiry_submitted', 10, 3 );
+add_action( 'md_inquiry_internal_mail_sent', 'md_wecom_notify_inquiry_mail_sent', 10, 2 );
 
 /**
  * The connector's settings, one option: the inbound bearer token the LHC
@@ -265,6 +267,125 @@ function md_wecom_notify_visitor_email( int $chat_id, string $email, string $ref
 }
 
 /**
+ * Runs a notification after the web server has closed the visitor response.
+ *
+ * @param callable $callback The notification to send.
+ */
+function md_wecom_notify_after_response( callable $callback ): void {
+	register_shutdown_function(
+		static function () use ( $callback ): void {
+			if ( function_exists( 'litespeed_finish_request' ) ) {
+				litespeed_finish_request();
+			} elseif ( function_exists( 'fastcgi_finish_request' ) ) {
+				fastcgi_finish_request();
+			} else {
+				return;
+			}
+			$callback();
+		}
+	);
+}
+
+/**
+ * Schedules the fast path without a network call on the submission request.
+ *
+ * @param int                  $inquiry_id The saved inquiry.
+ * @param array<string, mixed> $record     The submission snapshot.
+ * @param string               $locale     The visitor's language.
+ */
+function md_wecom_notify_inquiry_submitted( int $inquiry_id, array $record, string $locale ): void {
+	md_wecom_notify_after_response( static fn () => md_wecom_notify_inquiry( $inquiry_id, $record, $locale ) );
+}
+
+/**
+ * Retries a missing card after the internal notification leaves the queue.
+ *
+ * @param int  $inquiry_id The saved inquiry.
+ * @param bool $test_mode  Whether the queue redirected the email to a test mailbox.
+ */
+function md_wecom_notify_inquiry_mail_sent( int $inquiry_id, bool $test_mode ): void {
+	md_wecom_notify_inquiry( $inquiry_id, array(), '', $test_mode );
+}
+
+/**
+ * Delivers the web inquiry card once for the submission and mail callbacks.
+ *
+ * @param int                  $inquiry_id The saved inquiry.
+ * @param array<string, mixed> $record     The fast path's snapshot, empty on a queue retry.
+ * @param string               $locale     The submission language.
+ * @param bool                 $test_mode  Whether the queue used a test recipient.
+ * @return bool Whether this call delivered a card.
+ */
+function md_wecom_notify_inquiry( int $inquiry_id, array $record, string $locale, bool $test_mode = false ): bool {
+	if ( ( defined( 'MD_WECOM_NOTIFY_MUTE' ) && true === MD_WECOM_NOTIFY_MUTE )
+		|| '1' === md_wecom_notify_setting( 'mute_inquiry' )
+		|| ( '1' !== md_wecom_notify_setting( 'allow_in_test_mode' )
+			&& ( $test_mode || defined( 'MD_INQUIRY_TEST_RECIPIENT' ) || '' !== (string) get_option( 'md_inquiry_test_recipient', '' ) ) )
+		|| '' !== get_post_meta( $inquiry_id, '_md_chat_id', true )
+		|| (int) get_post_meta( $inquiry_id, '_md_wecom_notified_at', true ) > 0 ) {
+		return false;
+	}
+
+	$lock = 'md_wecom_notify_inq_lock_' . $inquiry_id;
+	if ( ! md_wecom_notify_acquire( $lock ) ) {
+		return false;
+	}
+	try {
+		// A concurrent worker may have delivered the card since this request primed post meta.
+		wp_cache_delete( $inquiry_id, 'post_meta' );
+		$meta = get_post_meta( $inquiry_id );
+		if ( (int) ( $meta['_md_wecom_notified_at'][0] ?? 0 ) > 0 || '' !== md_wecom_notify_rate_reason( md_wecom_notify_recent_sends() ) ) {
+			return false;
+		}
+		if ( array() === $record ) {
+			foreach ( array(
+				'name'           => 'customer_name',
+				'company'        => 'customer_company',
+				'country'        => 'customer_country',
+				'email'          => 'customer_email',
+				'scope'          => 'project_scope',
+				'quantity'       => 'project_quantity',
+				'message'        => 'message',
+				'pattern_name'   => 'pattern_name',
+				'quote_intent'   => 'quote_intent',
+				'submitted_time' => 'submitted_time',
+				'source_page'    => 'source_page',
+				'source_module'  => 'source_module',
+			) as $field => $meta_key ) {
+				$record[ $field ] = $meta[ $meta_key ][0] ?? '';
+			}
+			$locale = (string) ( $meta['inquiry_locale'][0] ?? '' );
+		}
+		$pattern = (string) ( $record['pattern_name'] ?? '' );
+		$source  = implode( '/', array_filter( array( $record['source_page'] ?? '', $record['source_module'] ?? '' ) ) );
+		$stamp   = trim( (string) ( $meta['submitted_time'][0] ?? $record['submitted_time'] ?? '' ) . ' UTC · ' . $source );
+		$contact = implode( ' · ', array_filter( array( $record['name'] ?? '', $record['company'] ?? '', $record['country'] ?? '', $record['email'] ?? '' ) ) );
+		$details = implode( ' · ', array_filter( array( $record['quote_intent'] ?? '', $record['scope'] ?? '', $record['quantity'] ?? '', mb_strcut( (string) ( $record['message'] ?? '' ), 0, 120, 'UTF-8' ) ) ) );
+		// The three content budgets plus the fixed WeCom div tags fit in 512 UTF-8 bytes.
+		$description = sprintf(
+			'<div class="gray">%s</div><div class="normal">%s</div><div class="highlight">%s</div>',
+			mb_strcut( htmlspecialchars( $stamp ), 0, 96, 'UTF-8' ),
+			mb_strcut( htmlspecialchars( $contact ), 0, 160, 'UTF-8' ),
+			mb_strcut( htmlspecialchars( $details ), 0, 173, 'UTF-8' )
+		);
+		$sent        = md_wecom_notify_send_textcard(
+			sprintf( 'New Inquiry #%d [%s] — %s', $inquiry_id, strtoupper( $locale ), '' === $pattern ? 'General' : $pattern ),
+			$description,
+			admin_url( 'post.php?post=' . $inquiry_id . '&action=edit' ),
+			'View',
+			true
+		);
+		if ( $sent ) {
+			update_post_meta( $inquiry_id, '_md_wecom_notified_at', time() );
+			md_wecom_notify_remember_send();
+		}
+		return $sent;
+	} finally {
+		delete_option( $lock );
+	}
+}
+
+/**
  * The chat's notification lock, WordPress's own atomic mechanism: an
  * add_option whose name is taken is refused, so of two concurrent first
  * events for one chat only the winner reaches the upstreams — the loser
@@ -276,8 +397,17 @@ function md_wecom_notify_visitor_email( int $chat_id, string $email, string $ref
  * @return bool Whether this request holds the chat's lock.
  */
 function md_wecom_notify_lock( int $chat_id ): bool {
-	$name = 'md_wecom_notify_lock_' . $chat_id;
-	$now  = time();
+	return md_wecom_notify_acquire( 'md_wecom_notify_lock_' . $chat_id );
+}
+
+/**
+ * Reserves an outbound notification while its upstream calls are in flight.
+ *
+ * @param string $name The option for this chat or inquiry.
+ * @return bool Whether this worker acquired the option.
+ */
+function md_wecom_notify_acquire( string $name ): bool {
+	$now = time();
 	if ( add_option( $name, $now, '', false ) ) {
 		return true;
 	}
@@ -738,26 +868,44 @@ function md_wecom_notify_locale_tag( array $chat ): string {
  * @return bool Whether the card was delivered.
  */
 function md_wecom_notify_send_card( int $chat_id, string $link, array $chat, array $msg ): bool {
-	$to_user = md_wecom_notify_setting( 'wecom_to_user' );
-	if ( '' === $to_user ) {
-		return false;
-	}
-
 	$nick       = is_string( $chat['nick'] ?? null ) && '' !== trim( (string) $chat['nick'] ) ? trim( (string) $chat['nick'] ) : 'Visitor';
 	$text       = is_string( $msg['msg'] ?? null ) && '' !== trim( (string) $msg['msg'] ) ? trim( (string) $msg['msg'] ) : 'Open the live chat conversation and reply to the visitor.';
 	$locale_tag = md_wecom_notify_locale_tag( $chat );
 
+	return md_wecom_notify_send_textcard( sprintf( 'Live chat #%d%s — %s', $chat_id, $locale_tag, $nick ), mb_substr( $text, 0, 120 ), $link, 'Open' );
+}
+
+/**
+ * Sends a byte-bounded textcard through the configured WeCom application.
+ *
+ * @param string $title       Card title.
+ * @param string $description Card description.
+ * @param string $link        Destination opened by the card.
+ * @param string $button      WeCom button label.
+ * @param bool   $deduplicate Suppress an identical inquiry card if its delivery receipt was lost.
+ * @return bool Whether WeCom accepted the card for the configured member.
+ */
+function md_wecom_notify_send_textcard( string $title, string $description, string $link, string $button, bool $deduplicate = false ): bool {
+	$to_user = md_wecom_notify_setting( 'wecom_to_user' );
+	$agent   = (int) md_wecom_notify_setting( 'wecom_agent_id' );
+	if ( '' === $to_user || $agent <= 0 ) {
+		return false;
+	}
 	$payload = array(
 		'touser'   => $to_user,
 		'msgtype'  => 'textcard',
-		'agentid'  => (int) md_wecom_notify_setting( 'wecom_agent_id' ),
+		'agentid'  => $agent,
 		'textcard' => array(
-			'title'       => sprintf( 'Live chat #%d%s — %s', $chat_id, $locale_tag, $nick ),
-			'description' => mb_substr( $text, 0, 120 ),
+			'title'       => mb_strcut( $title, 0, 128, 'UTF-8' ),
+			'description' => mb_strcut( $description, 0, 512, 'UTF-8' ),
 			'url'         => $link,
-			'btntxt'      => 'Open', // WeCom's button text is at most four characters (message/send: btntxt), so the longer label would be truncated.
+			'btntxt'      => $button,
 		),
 	);
+
+	if ( $deduplicate ) {
+		$payload['enable_duplicate_check'] = 1;
+	}
 
 	$attempts    = 0;
 	$token_stale = false;
@@ -798,7 +946,7 @@ function md_wecom_notify_send_card( int $chat_id, string $link, array $chat, arr
 		}
 		$errcode = (int) ( $decoded['errcode'] ?? 1 );
 		if ( 0 === $errcode ) {
-			return true;
+			return empty( $decoded['invaliduser'] ) && empty( $decoded['unlicenseduser'] );
 		}
 		if ( in_array( $errcode, array( 40014, 42001 ), true ) && ! $token_stale ) {
 			$token_stale = true;
