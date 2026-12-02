@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import tarfile
 import time
 from pathlib import Path
@@ -118,6 +119,17 @@ def test_chat_push_plan_names_every_layer_it_touches() -> None:
     assert chat.RAPLS_PLUGIN_DIR in plan
     for exclude in ("settings/", "cache/", "var/"):
         assert exclude in plan
+
+
+def test_chat_greetings_are_localized_and_do_not_enable_email_capture() -> None:
+    script = (
+        REPO_ROOT
+        / "lhc-extensions/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js"
+    )
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("chat-greeting.cjs")), str(script)],
+        check=True,
+    )
 
 
 def test_verify_probes_are_five_https_urls_under_the_base() -> None:

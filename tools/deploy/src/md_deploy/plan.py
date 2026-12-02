@@ -63,7 +63,16 @@ MU_PLUGINS_DIR = "wp-content/mu-plugins"
 # The chat email control and the LHC template that selects its browser cache version.
 CHAT_WIDGET_DESIGN = "mdvisitor/design/mdvisitortheme"
 CHAT_WIDGET_TEMPLATE = f"{CHAT_WIDGET_DESIGN}/tpl/lhchat/part/chat_status.tpl.php"
-CHAT_WIDGET_FILES = (f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-chat.js", CHAT_WIDGET_TEMPLATE)
+CHAT_START_TEMPLATE = f"{CHAT_WIDGET_DESIGN}/tpl/lhchat/chatwidget.tpl.php"
+CHAT_WIDGET_FILES = (
+    f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-chat.js",
+    f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-launcher.js",
+    f"{CHAT_WIDGET_DESIGN}/css/mdvisitor-launcher.css",
+    f"{CHAT_WIDGET_DESIGN}/css/mdvisitor-chat.css",
+    f"{CHAT_WIDGET_DESIGN}/css/mdvisitor.css",
+    CHAT_START_TEMPLATE,
+    CHAT_WIDGET_TEMPLATE,
+)
 
 # The mu-plugin of the review site only (noindex header, robots.txt fallback,
 # mail written to files — spec 20 §1.2/§1.3): it ships to the staging target

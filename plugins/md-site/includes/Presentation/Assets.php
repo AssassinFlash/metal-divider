@@ -95,12 +95,10 @@ final class Assets {
 			return;
 		}
 		$fonts_base = \plugin_dir_url( dirname( __DIR__, 2 ) . '/md-site.php' ) . 'assets/fonts/';
-		foreach ( array( 'inter-var.woff2', 'playfair-display-var.woff2' ) as $font_file ) {
-			printf(
-				'<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n",
-				\esc_url( $fonts_base . $font_file )
-			);
-		}
+		printf(
+			'<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n",
+			\esc_url( $fonts_base . 'inter-var.woff2' )
+		);
 
 		$current     = \MetalDivider\Site\I18n\Languages::current();
 		$config      = array(

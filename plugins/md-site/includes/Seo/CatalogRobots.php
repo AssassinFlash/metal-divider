@@ -104,7 +104,7 @@ final class CatalogRobots {
 		if ( ! $this->is_catalog_archive() ) {
 			return false;
 		}
-		return $this->has_search_param() || $this->has_sort_param();
+		return $this->has_search_param() || $this->has_sort_param() || '' !== \MetalDivider\Site\Catalog::requested_open_area();
 	}
 
 	/**

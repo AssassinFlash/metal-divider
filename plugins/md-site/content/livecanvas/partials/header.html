@@ -1,699 +1,156 @@
-<!-- md-section: header_v1_main -->
-<!-- The skip link comes first so it is the first thing Tab reaches.
-     It is clipped until focused (`clip: rect(0,0,0,0)`), so it paints nothing
-     until then and the pixel gate sees no change.
-
-     The styles are `.md-skip-link` in the WindPress chrome volume. They must be
-     in the COMPILED stylesheet before this anchor ships: an anchor without its
-     rules rendered as a plain visible "Skip to content" link at the top-left of
-     every page (measured on production 2026-10-29: position static, clip auto,
-     114x20px, visible). The compiled cache was verified to carry the rules on
-     2026-10-29 before this line was restored. -->
 <a class="md-skip-link" href="#theme-main">Skip to content</a>
-<header
-  id="HeaderV9-sections--21844031144189__header_v1_main"
-  class="xo-header-v9 color-background-1"
->
-  
-  
-  <!-- The old site's announcement strip stood here: a 37px band holding
-       `<p class="header-v9-top__text"></p><span class="header-v9-top__sub">
-       </span>`, both empty. Measured at 1440 on 2026-10-31 (visitor state):
-       the strip was 37px of pure blank above the header, and it is what the
-       owner called out when ruling the blank above the header too tall
-       (GOAL.md 2026-10-31). Nothing in this site writes into it — no shortcode,
-       no ACF field, no JS — so it is not a slot waiting for content, it is
-       converted markup whose text was stripped. Removed rather than kept
-       behind a guard: an empty band is not a feature. If an announcement is
-       ever wanted, it is a design decision with its own section, not this
-       leftover's blank. -->
-
-  
-  <div class="xo-header-v9__inner xo-section xo-section--sections--21844031144189__header_v1_main color-background-1 md-t546c7aa6">
-    <xo-sticky
-      xo-direction="down"
-      
-      class="xo-header-sticky"
-    >
-      <div class="xo-header-v9__wrapper">
-        <xo-container class="">
-          <div class="xo-header-grid">
-
-            
-            <div class="xo-header-logo">
-              <a class="xo-header-logo__link" href="/">
-                  <!-- The old site's own assets (Shopify CDN files
-                       metal-divider-primary-logo.webp 937x414 and
-                       metal-divider-icon-logo.webp 215x276), fetched and
-                       re-encoded to WebP by the local media pipeline; served
-                       from this plugin so every target gets the same bytes. -->
-                  <img src="/wp-content/plugins/md-site/assets/brand/metal-divider-logo-240w.webp" srcset="/wp-content/plugins/md-site/assets/brand/metal-divider-logo-240w.webp 240w, /wp-content/plugins/md-site/assets/brand/metal-divider-logo-480w.webp 480w" sizes="100px" alt="Metal customization experts" width="120" height="53" class="xo-header-logo__img xo-header-logo__img--desktop">
-
-                  <img src="/wp-content/plugins/md-site/assets/brand/metal-divider-icon-160w.webp" srcset="/wp-content/plugins/md-site/assets/brand/metal-divider-icon-160w.webp 160w, /wp-content/plugins/md-site/assets/brand/metal-divider-icon-215w.webp 215w" sizes="80px" alt="Metal customization experts" width="80" height="103" class="xo-header-logo__img xo-header-logo__img--mobile">
+<div id="md-masthead" class="md-mast">
+  <div class="md-shell md-mast__row">
+    <a class="md-mast__brand" href="/" aria-label="Metal Divider home"><img src="/wp-content/plugins/md-site/assets/brand/metal-divider-on-dark.webp" width="480" height="212" alt="Metal Divider"></a>
+    <nav class="md-mast__nav" aria-label="Main navigation">
+      <ul>
+        <li>
+          <button type="button" class="md-mast__nav-link" data-md-menu-toggle="screens" aria-controls="md-mega-screens" aria-expanded="false">Screens<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <section class="md-mega" id="md-mega-screens" aria-label="Screen families" hidden>
+            <div class="md-shell">
+              <div class="md-mega__beam">
+                <h2>Stainless steel screens and panels</h2>
+                <nav aria-label="Screen collections"><a href="/stainless-steel-screens/">Stainless Steel Screens Hub</a><a href="/custom-metal-divider-screens/">Custom Metal Divider Screens</a></nav>
+              </div>
+              <div class="md-mega__split">
+                <div class="md-mega__families">
+              <a class="md-family-card" href="/laser-cut-geometric-metal-screens/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-480w.webp" srcset="/wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-480w.webp 480w, /wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-768w.webp 768w, /wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-1024w.webp 1024w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="Stainless steel lattice in a restaurant dining room" decoding="async"></template>
+                <span>Laser-cut geometric</span>
               </a>
-            </div>
-
-            
-            <nav class="xo-header-nav desktop-only">
-              
-
-
-
-  <ul class='xo-menu-horizontal-v1 list-unstyled xo-menu-horizontal-v1--hover'>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a
-            class='
-              xo-menu-horizontal-v1__link '
-            href='/stainless-steel-screens/'
-            
-          >
-            
-              <h3
-                class='xo-menu-horizontal-v1__label'
-              >Screens
-              </h3>
-              
-                <span
-                  class='
-                    xo-menu-horizontal-v1__arrow
-                    
-                      xo-menu-horizontal-v1__arrow--hide
-                    
-                  '
-                >
-                  
-
-<svg
-  xmlns='http://www.w3.org/2000/svg'
-  width='1.2rem'
-  viewBox='0 0 24 22'
-  fill='none'
-  stroke='currentColor'
-  stroke-width='2'
-  stroke-linecap='round'
-  stroke-linejoin='round'
->
-  <polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-
-
-                </span>
-              
-            
-          </a>
-        <xo-mega-menu class='xo-menu-horizontal-v1__mega-menu' xo-name='header-mega-menu-v1' xo-index='0'></xo-mega-menu>
-        
-        
-          <ul class='xo-menu-horizontal-v1__sub-menu list-unstyled md-t14a7f425'>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub' href='/stainless-steel-screens/'>
-                  <span class='xo-menu-horizontal-v1__label'>Stainless steel screens</span>
-                </a>
-              </li>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/laser-cut-geometric-metal-screens/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Laser-Cut & Geometric Metal Screens
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/glass-hybrid-screens/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Glass & Hybrid Screens
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/chinese-style-artistic-screens/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Chinese-Style Artistic Screens
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/outdoor-privacy-landscape-screens/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Outdoor Privacy & Landscape Screens
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-          </ul>
-        
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a
-            class='xo-menu-horizontal-v1__link'
-            href='/patterns/'
-            aria-expanded='false'
-            aria-controls='header-patterns-menu'
-          >
-              <h3 class='xo-menu-horizontal-v1__label'>Pattern</h3>
-                <span class='xo-menu-horizontal-v1__arrow xo-menu-horizontal-v1__arrow--hide'>
-<svg xmlns='http://www.w3.org/2000/svg' width='1.2rem' viewBox='0 0 24 22' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
-  <polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-                </span>
-          </a>
-          <ul id='header-patterns-menu' class='xo-menu-horizontal-v1__sub-menu list-unstyled md-t14a7f425'>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub' href='/patterns/'>
-                  <span class='xo-menu-horizontal-v1__label'>All patterns</span>
-                </a>
-              </li>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub' href='/pattern-category/'>
-                  <span class='xo-menu-horizontal-v1__label'>Pattern series</span>
-                </a>
-              </li>
-          </ul>
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a
-            class='
-              xo-menu-horizontal-v1__link '
-            href='/manufacturing-process/'
-            
-          >
-            
-              <h3
-                class='xo-menu-horizontal-v1__label'
-              >Manufacturing Process
-              </h3>
-              
-                <span
-                  class='
-                    xo-menu-horizontal-v1__arrow
-                    
-                      xo-menu-horizontal-v1__arrow--hide
-                    
-                  '
-                >
-                  
-
-<svg
-  xmlns='http://www.w3.org/2000/svg'
-  width='1.2rem'
-  viewBox='0 0 24 22'
-  fill='none'
-  stroke='currentColor'
-  stroke-width='2'
-  stroke-linecap='round'
-  stroke-linejoin='round'
->
-  <polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-
-
-                </span>
-              
-            
-          </a>
-        <xo-mega-menu class='xo-menu-horizontal-v1__mega-menu' xo-name='header-mega-menu-v1' xo-index='2'></xo-mega-menu>
-        
-        
-          <ul class='xo-menu-horizontal-v1__sub-menu list-unstyled md-t14a7f425'>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub' href='/manufacturing-process/'>
-                  <span class='xo-menu-horizontal-v1__label'>Manufacturing process</span>
-                </a>
-              </li>
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/laser-cut-panels/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Laser Cut Panels
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/perforated-panels/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Perforated Panels
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-              <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--sub xo-menu-horizontal-v1__item--hover'>
-                <a
-                  class='xo-menu-horizontal-v1__link xo-menu-horizontal-v1__link--sub'
-                  href='/expanded-metal-panels/'
-                  
-                >
-                  <span class='xo-menu-horizontal-v1__label'>
-                    Expanded Metal Panels
-                  </span>
-                  
-                </a>
-                
-              </li>
-            
-          </ul>
-        
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a class='xo-menu-horizontal-v1__link' href='/project-gallery/'>
-              <h3 class='xo-menu-horizontal-v1__label'>Gallery</h3>
-          </a>
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a class='xo-menu-horizontal-v1__link' href='/faqs/'>
-              <h3 class='xo-menu-horizontal-v1__label'>Resources</h3>
-          </a>
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a class='xo-menu-horizontal-v1__link' href='/about-us/'>
-              <h3 class='xo-menu-horizontal-v1__label'>About</h3>
-          </a>
-      </li>
-    
-      <li class='xo-menu-horizontal-v1__item xo-menu-horizontal-v1__item--hover'>
-          <a class='xo-menu-horizontal-v1__link' href='/inquiry/'>
-              <h3 class='xo-menu-horizontal-v1__label'>Contact</h3>
-          </a>
-      </li>
-    
-  </ul>
-
-
-            </nav>
-
-            
-            <div class="xo-header-actions">
-              <xo-modal-trigger class="xo-header-icon-btn" xo-name="search" aria-label="Search">
-                
-
-<svg
-  xmlns='http://www.w3.org/2000/svg'
-  viewBox='0 0 400 400'
-  width='20'
-  id='svg2'
-  version='1.1'
-  xmlns:dc='http://purl.org/dc/elements/1.1/'
-  xmlns:cc='http://creativecommons.org/ns#'
-  xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'
-  xmlns:svg='http://www.w3.org/2000/svg'
-  xml:space='preserve'
->
-  <metadata id="metadata8"><rdf><work rdf:about=""><format>image/svg+xml</format><type rdf:resource="http://purl.org/dc/dcmitype/StillImage"></type></work></rdf></metadata><defs id="defs6"></defs><g transform="matrix(1.3333333,0,0,-1.3333333,0,400)" id="g10"><g transform="scale(0.1)" id="g12"><path id="path14" class="md-t5a1e6c53" d="m 1312.7,795.5 c -472.7,0 -857.204,384.3 -857.204,856.7 0,472.7 384.504,857.2 857.204,857.2 472.7,0 857.3,-384.5 857.3,-857.2 0,-472.4 -384.6,-856.7 -857.3,-856.7 z M 2783.9,352.699 2172.7,963.898 c 155.8,194.702 241.5,438.602 241.5,688.302 0,607.3 -494.1,1101.4 -1101.5,1101.4 -607.302,0 -1101.399,-494.1 -1101.399,-1101.4 0,-607.4 494.097,-1101.501 1101.399,-1101.501 249.8,0 493.5,85.5 687.7,241 L 2611.7,181 c 23,-23 53.6,-35.699 86.1,-35.699 32.4,0 63,12.699 86,35.699 23.1,22.801 35.8,53.301 35.8,85.898 0,32.602 -12.7,63 -35.7,85.801"  fill="currentColor"></path></g></g>
-</svg>
-
-
-              </xo-modal-trigger>
-
-              [md_lang_switcher context="header-desktop"]
-
-              <a
-                class="xo-btn-whatsapp"
-                href="https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project."
-                target="_blank"
-                rel="noopener"
-                aria-label="Chat on WhatsApp"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span class="xo-btn-whatsapp__label">WhatsApp</span>
+              <a class="md-family-card" href="/glass-hybrid-screens/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp" srcset="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp 480w, /wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-651w.webp 651w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="549" alt="Glass and stainless steel lobby screen" decoding="async"></template>
+                <span>Glass &amp; hybrid</span>
               </a>
-
-              <a
-                class="xo-btn-quote"
-                href="#open-quote"
-                data-quote-source="header-v1"
-                data-source-page="index"
-                data-source-module="header"
-                data-source-button="quote"
-              >
-                Request a Quote
+              <a class="md-family-card" href="/chinese-style-artistic-screens/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-480w.webp" srcset="/wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-480w.webp 480w, /wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-768w.webp 768w, /wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-800w.webp 800w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="PVD-finished partition in a hospitality interior" decoding="async"></template>
+                <span>Chinese artistic</span>
               </a>
-
-              <div class="mobile-only mobile-menu-trigger">
-                
-
-
-
-
-
-
-  <div class='xo-menu-hamburger-style1'>
-    <xo-modal-trigger class='xo-menu-hamburger-style1__trigger' xo-name='xo-menu-hamburger-style1-1' aria-label='Open menu'>
-      <div class='icon-hamburger-menu'></div>
-    </xo-modal-trigger>
-
-    <xo-modal
-      class='xo-menu-hamburger-style1__modal'
-      xo-portal
-      xo-name='xo-menu-hamburger-style1-1'
-      xo-animate='slide-right'
-      xo-duration='300'
-      xo-placement='top-left'
-    >
-      
-        <div class='xo-menu-hamburger-style1__content'>
-          
-  <div class='menu-hamburger-style1-top'>
-    <xo-modal-trigger class='xo-menu-hamburger-style1__link xo-menu-hamburger-style1__link--color md-drawer-close' aria-label='Close menu'>
-      <span class='md-drawer-close__icon' aria-hidden='true'>
-        <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
-          <path d='M6 6l12 12M18 6L6 18'/>
-        </svg>
-      </span>
-      <span class='xo-menu-hamburger-style1__tablist-item'>Close</span>
-    </xo-modal-trigger>
-  </div>
-  [md_lang_switcher context="header-mobile"]
-  <a class='md-drawer-cta' href='#open-quote' data-quote-source='mobile-drawer' data-source-page='header' data-source-module='drawer' data-source-button='quote'>Request a Quote</a>
-  <a class='md-drawer-whatsapp' href='https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project.' target='_blank' rel='noopener'>Chat on WhatsApp</a>
-
-
-          
-            
-              <xo-modal-trigger xo-name='xo-menu-hamburger-style1-link-0' class='xo-menu-hamburger-style1__link'>
-                <div class='xo-menu-hamburger-style1__label'>Screens</div>
-                
-                  <span class='xo-menu-hamburger-style1__arrow xo-menu-hamburger-style1__arrow--mega-menu'>
-                    
-
-<svg
-  xmlns='http://www.w3.org/2000/svg'
-  width='20'
-  viewBox='0 0 24 24'
-  fill='none'
-  stroke='currentColor'
-  stroke-width='2'
-  stroke-linecap='round'
-  stroke-linejoin='round'
->
-  <polyline points="9 18 15 12 9 6"></polyline>
-</svg>
-
-
-                  </span>
-                
-              </xo-modal-trigger>
-
-              <xo-modal
-                xo-portal
-                class='xo-menu-hamburger-style1__modal'
-                xo-name='xo-menu-hamburger-style1-link-0'
-                xo-animate='slide-right'
-                xo-duration='300'
-                xo-placement='top-left'
-                xo-backdrop-color='transparent'
-              >
-                <div class='xo-menu-hamburger-style1__content'>
-                  
-  <div class='menu-hamburger-style1-top'>
-    <xo-modal-trigger class='xo-menu-hamburger-style1__link xo-menu-hamburger-style1__link--color md-drawer-close' aria-label='Close menu'>
-      <span class='md-drawer-close__icon' aria-hidden='true'>
-        <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
-          <path d='M6 6l12 12M18 6L6 18'/>
-        </svg>
-      </span>
-      <span class='xo-menu-hamburger-style1__tablist-item'>Close</span>
-    </xo-modal-trigger>
-  </div>
-  <a class='md-drawer-cta' href='#open-quote' data-quote-source='mobile-drawer' data-source-page='header' data-source-module='drawer' data-source-button='quote'>Request a Quote</a>
-  <a class='md-drawer-whatsapp' href='https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project.' target='_blank' rel='noopener'>Chat on WhatsApp</a>
-
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/stainless-steel-screens/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Stainless steel screens</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/laser-cut-geometric-metal-screens/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Laser-Cut & Geometric Metal Screens</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/glass-hybrid-screens/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Glass & Hybrid Screens</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/chinese-style-artistic-screens/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Chinese-Style Artistic Screens</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/outdoor-privacy-landscape-screens/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Outdoor Privacy & Landscape Screens</div>
-                      </a>
+              <a class="md-family-card" href="/outdoor-privacy-landscape-screens/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp" srcset="/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp 480w, /wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-550w.webp 550w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="Laser-cut stainless steel garden screen" decoding="async"></template>
+                <span>Outdoor privacy</span>
+              </a>
+              <a class="md-family-card" href="/stainless-steel-screens/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-480w.webp" srcset="/wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-480w.webp 480w, /wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-768w.webp 768w, /wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-1024w.webp 1024w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="Metal mesh partitions in a hotel lobby" decoding="async"></template>
+                <span>Stainless steel screens</span>
+              </a>
+              <a class="md-family-card" href="/laser-cut-panels/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-480w.webp" srcset="/wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-480w.webp 480w, /wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-700w.webp 700w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="Laser-cut stainless steel panels at the workshop" decoding="async"></template>
+                <span>Laser-cut panels</span>
+              </a>
+              <a class="md-family-card" href="/perforated-panels/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp" srcset="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp 480w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-768w.webp 768w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-1024w.webp 1024w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="320" alt="Perforated architectural screen on an exterior facade" decoding="async"></template>
+                <span>Perforated panels</span>
+              </a>
+              <a class="md-family-card" href="/expanded-metal-panels/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp" srcset="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp 480w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-768w.webp 768w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-1024w.webp 1024w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="480" alt="Expanded metal facade screen" decoding="async"></template>
+                <span>Expanded metal</span>
+              </a>
                 </div>
-              </xo-modal>
-
-              <xo-modal-trigger xo-name='xo-menu-hamburger-style1-link-patterns' class='xo-menu-hamburger-style1__link'>
-                <div class='xo-menu-hamburger-style1__label'>Pattern</div>
-                <span class='xo-menu-hamburger-style1__arrow xo-menu-hamburger-style1__arrow--mega-menu'>
-<svg xmlns='http://www.w3.org/2000/svg' width='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
-  <polyline points="9 18 15 12 9 6"></polyline>
-</svg>
-                </span>
-              </xo-modal-trigger>
-              <xo-modal
-                xo-portal
-                class='xo-menu-hamburger-style1__modal'
-                xo-name='xo-menu-hamburger-style1-link-patterns'
-                xo-animate='slide-right'
-                xo-duration='300'
-                xo-placement='top-left'
-                xo-backdrop-color='transparent'
-              >
-                <div class='xo-menu-hamburger-style1__content'>
-                  <div class='menu-hamburger-style1-top'>
-                    <xo-modal-trigger class='xo-menu-hamburger-style1__link xo-menu-hamburger-style1__link--color md-drawer-close' aria-label='Close menu'>
-                      <span class='md-drawer-close__icon' aria-hidden='true'>
-                        <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
-                          <path d='M6 6l12 12M18 6L6 18'/>
-                        </svg>
-                      </span>
-                      <span class='xo-menu-hamburger-style1__tablist-item'>Close</span>
-                    </xo-modal-trigger>
-                  </div>
-                  <a class='md-drawer-cta' href='#open-quote' data-quote-source='mobile-drawer' data-source-page='header' data-source-module='drawer' data-source-button='quote'>Request a Quote</a>
-  <a class='md-drawer-whatsapp' href='https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project.' target='_blank' rel='noopener'>Chat on WhatsApp</a>
-                  <a class='xo-menu-hamburger-style1__link' href='/patterns/'>
-                    <div class='xo-menu-hamburger-style1__label'>All patterns</div>
-                  </a>
-                  <a class='xo-menu-hamburger-style1__link' href='/pattern-category/'>
-                    <div class='xo-menu-hamburger-style1__label'>Pattern series</div>
-                  </a>
-                </div>
-              </xo-modal>
-
-              <xo-modal-trigger xo-name='xo-menu-hamburger-style1-link-2' class='xo-menu-hamburger-style1__link'>
-                <div class='xo-menu-hamburger-style1__label'>Manufacturing Process</div>
-                
-                  <span class='xo-menu-hamburger-style1__arrow xo-menu-hamburger-style1__arrow--mega-menu'>
-                    
-
-<svg
-  xmlns='http://www.w3.org/2000/svg'
-  width='20'
-  viewBox='0 0 24 24'
-  fill='none'
-  stroke='currentColor'
-  stroke-width='2'
-  stroke-linecap='round'
-  stroke-linejoin='round'
->
-  <polyline points="9 18 15 12 9 6"></polyline>
-</svg>
-
-
-                  </span>
-                
-              </xo-modal-trigger>
-
-              <xo-modal
-                xo-portal
-                class='xo-menu-hamburger-style1__modal'
-                xo-name='xo-menu-hamburger-style1-link-2'
-                xo-animate='slide-right'
-                xo-duration='300'
-                xo-placement='top-left'
-                xo-backdrop-color='transparent'
-              >
-                <div class='xo-menu-hamburger-style1__content'>
-                  
-  <div class='menu-hamburger-style1-top'>
-    <xo-modal-trigger class='xo-menu-hamburger-style1__link xo-menu-hamburger-style1__link--color md-drawer-close' aria-label='Close menu'>
-      <span class='md-drawer-close__icon' aria-hidden='true'>
-        <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
-          <path d='M6 6l12 12M18 6L6 18'/>
-        </svg>
-      </span>
-      <span class='xo-menu-hamburger-style1__tablist-item'>Close</span>
-    </xo-modal-trigger>
-  </div>
-  <a class='md-drawer-cta' href='#open-quote' data-quote-source='mobile-drawer' data-source-page='header' data-source-module='drawer' data-source-button='quote'>Request a Quote</a>
-  <a class='md-drawer-whatsapp' href='https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project.' target='_blank' rel='noopener'>Chat on WhatsApp</a>
-
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/manufacturing-process/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Manufacturing process</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/laser-cut-panels/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Laser Cut Panels</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/perforated-panels/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Perforated Panels</div>
-                      </a>
-                      <a
-                        class='xo-menu-hamburger-style1__link'
-                        href='/expanded-metal-panels/'
-                      >
-                        <div class='xo-menu-hamburger-style1__label'>Expanded Metal Panels</div>
-                      </a>
-                </div>
-              </xo-modal>
-
-              <a class='xo-menu-hamburger-style1__link' href='/project-gallery/'>
-                <div class='xo-menu-hamburger-style1__label'>Gallery</div>
-              </a>
-              <a class='xo-menu-hamburger-style1__link' href='/faqs/'>
-                <div class='xo-menu-hamburger-style1__label'>Resources</div>
-              </a>
-              <a class='xo-menu-hamburger-style1__link' href='/about-us/'>
-                <div class='xo-menu-hamburger-style1__label'>About</div>
-              </a>
-              <a class='xo-menu-hamburger-style1__link' href='/inquiry/'>
-                <div class='xo-menu-hamburger-style1__label'>Contact</div>
-              </a>
-              
-
-            
-          
-        </div>
-      
-    </xo-modal>
-  </div>
-
-
+                <aside class="md-mega__spot">
+                  <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp" srcset="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp 480w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-768w.webp 768w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-1024w.webp 1024w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="320" alt="TIG welding a screen frame in the Foshan workshop" decoding="async"></template>
+                  <h3>Inside the Foshan workshop</h3>
+                  <p>Our team welds each stainless steel frame to the approved project drawing.</p>
+                  <a href="/manufacturing-process/">Manufacturing process <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+                </aside>
               </div>
             </div>
-
-          </div>
-        </xo-container>
-      </div>
-    </xo-sticky>
+          </section>
+        </li>
+        <li>
+          <button type="button" class="md-mast__nav-link" data-md-menu-toggle="patterns" aria-controls="md-mega-patterns" aria-expanded="false">Patterns<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <section class="md-mega" id="md-mega-patterns" aria-label="Pattern series" hidden>
+            <div class="md-shell">
+              <div class="md-mega__beam">
+                <h2><a href="/pattern-category/">146 patterns</a></h2>
+                <nav class="md-mega__openness" aria-label="Filter by open area">
+              <a href='[md_open_area_url tier="dense"]'>Under 21%</a>
+              <a href='[md_open_area_url tier="balanced"]'>21% to under 36%</a>
+              <a href='[md_open_area_url tier="open"]'>36% and above</a>
+              <a href='[md_open_area_url tier="on-request"]'>On request</a>
+                  <a href="/patterns/">All 146 Patterns</a>
+                </nav>
+              </div>
+              <div class="md-mega__split">
+                <div class="md-mega__series">[md_series_nav face="shop" images="1"]</div>
+                <aside class="md-mega__spot">
+                  <template data-md-menu-image><img src="/wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-480w.webp" srcset="/wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-480w.webp 480w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-768w.webp 768w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-1024w.webp 1024w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-1200w.webp 1200w" sizes="(max-width: 1180px) 33vw, 280px" width="480" height="240" alt="PVD stainless steel finish samples" decoding="async"></template>
+                  <h3>Six PVD finishes</h3>
+                  <p>Compare the metal swatches alongside your project finishes.</p>
+                  <a href="/wp-content/uploads/2026/10/finish-reference.pdf">Finish reference <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+                </aside>
+              </div>
+            </div>
+          </section>
+        </li>
+        <li><a class="md-mast__nav-link" href="/project-gallery/">Projects</a></li>
+        <li>
+          <button type="button" class="md-mast__nav-link" data-md-menu-toggle="craft" aria-controls="md-mega-craft" aria-expanded="false">Craft<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <section class="md-mega md-mega--craft" id="md-mega-craft" aria-label="Manufacturing and engineering" hidden>
+            <div class="md-shell md-mega__craft">
+              <a class="md-family-card" href="/manufacturing-process/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-480w.webp" srcset="/wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-480w.webp 480w, /wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-768w.webp 768w, /wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-800w.webp 800w" sizes="(max-width: 1180px) 30vw, 440px" width="480" height="720" alt="Fiber laser cutting in the Foshan workshop" decoding="async"></template>
+                <span>Manufacturing process</span>
+              </a>
+              <a class="md-family-card" href="/about-us/">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp" srcset="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp 480w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-768w.webp 768w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-1024w.webp 1024w" sizes="(max-width: 1180px) 30vw, 440px" width="480" height="320" alt="TIG welding a screen frame in the Foshan workshop" decoding="async"></template>
+                <span>Foshan workshop</span>
+              </a>
+              <a class="md-family-card" href="/#specification-library">
+                <template data-md-menu-image><img src="/wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-480w.webp" srcset="/wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-480w.webp 480w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-768w.webp 768w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-1024w.webp 1024w, /wp-content/uploads/2026/10/gold-pvd-stainless-steel-finish-samples-1200w.webp 1200w" sizes="(max-width: 1180px) 30vw, 440px" width="480" height="240" alt="PVD stainless steel finish samples" decoding="async"></template>
+                <span>Engineering documents</span>
+              </a>
+            </div>
+          </section>
+        </li>
+        <li><a class="md-mast__nav-link" href="/blog/">Journal</a></li>
+        <li><a class="md-mast__nav-link" href="/inquiry/">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="md-mast__tools">
+      <xo-modal-trigger class="md-mast__icon" xo-name="search" aria-label="Search patterns"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></xo-modal-trigger>
+      <div class="md-mast__lang">[md_lang_switcher context="header-desktop"]</div>
+      <a class="md-mast__icon md-mast__wa" href="https://wa.me/8613068660419" data-source-page="chrome" data-source-module="header" data-source-button="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 20.8l1.2-4a8.6 8.6 0 1 1 3 3z"/><path d="M8 7.4c.6 3 3.4 6.3 6.5 7.5l1.7-1.8-2.2-1.1-1 1a8.7 8.7 0 0 1-2.8-3.1l.8-.9-1-2.2z"/></svg></a>
+      <a class="md-mast__gold" href="#open-quote" data-quote-source="header" data-source-page="chrome" data-source-module="header" data-source-button="request_quote">Request a Quote</a>
+      <xo-modal-trigger class="md-mast__icon md-mast__burger" xo-name="md-menu-drawer" aria-label="Open menu"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></xo-modal-trigger>
+    </div>
   </div>
-</header>
+</div>
 
+<xo-modal class="md-drawer" xo-name="md-menu-drawer">
+  <div class="md-drawer__sheet">
+    <div class="md-drawer__top"><h2>Menu</h2><xo-modal-trigger class="md-mast__icon" aria-label="Close menu"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></xo-modal-trigger></div>
+    <nav class="md-drawer__nav" aria-label="Mobile navigation">
+      <details><summary>Screens<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="md-drawer__families">
+            <a href="/laser-cut-geometric-metal-screens/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-480w.webp" srcset="/wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-480w.webp 480w, /wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-768w.webp 768w, /wp-content/uploads/2026/10/our-shanghai-lattice-dining-detail-1024w.webp 1024w" sizes="38px" width="480" height="480" alt="Stainless steel lattice in a restaurant dining room" decoding="async"></template><span>Laser-cut geometric</span></a>
+            <a href="/glass-hybrid-screens/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp" srcset="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp 480w, /wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-651w.webp 651w" sizes="38px" width="480" height="549" alt="Glass and stainless steel lobby screen" decoding="async"></template><span>Glass &amp; hybrid</span></a>
+            <a href="/chinese-style-artistic-screens/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-480w.webp" srcset="/wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-480w.webp 480w, /wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-768w.webp 768w, /wp-content/uploads/2026/10/our-bronze-hospitality-screen-wall-800w.webp 800w" sizes="38px" width="480" height="480" alt="PVD-finished partition in a hospitality interior" decoding="async"></template><span>Chinese artistic</span></a>
+            <a href="/outdoor-privacy-landscape-screens/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp" srcset="/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp 480w, /wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-550w.webp 550w" sizes="38px" width="480" height="480" alt="Laser-cut stainless steel garden screen" decoding="async"></template><span>Outdoor privacy</span></a>
+            <a href="/stainless-steel-screens/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-480w.webp" srcset="/wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-480w.webp 480w, /wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-768w.webp 768w, /wp-content/uploads/2026/10/our-park-hyatt-mesh-screen-hero-1024w.webp 1024w" sizes="38px" width="480" height="480" alt="Metal mesh partitions in a hotel lobby" decoding="async"></template><span>Stainless steel screens</span></a>
+            <a href="/laser-cut-panels/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-480w.webp" srcset="/wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-480w.webp 480w, /wp-content/uploads/2026/10/decorative-laser-stainless-panel-workshop-03-700w.webp 700w" sizes="38px" width="480" height="480" alt="Laser-cut stainless steel panels at the workshop" decoding="async"></template><span>Laser-cut panels</span></a>
+            <a href="/perforated-panels/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp" srcset="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp 480w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-768w.webp 768w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-1024w.webp 1024w" sizes="38px" width="480" height="320" alt="Perforated architectural screen on an exterior facade" decoding="async"></template><span>Perforated panels</span></a>
+            <a href="/expanded-metal-panels/"><template data-md-menu-image><img src="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp" srcset="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp 480w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-768w.webp 768w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-1024w.webp 1024w" sizes="38px" width="480" height="480" alt="Expanded metal facade screen" decoding="async"></template><span>Expanded metal</span></a>
+        </div>
+        <a href="/custom-metal-divider-screens/">Custom Metal Divider Screens</a>
+      </details>
+      <details><summary>Patterns<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="md-drawer__series">[md_series_nav face="shop"]</div>
+        <a href="/patterns/">All 146 Patterns</a>
+      </details>
+      <a href="/project-gallery/">Projects</a><a href="/manufacturing-process/">Craft</a><a href="/blog/">Journal</a><a href="/inquiry/">Contact</a>
+    </nav>
+    <div class="md-drawer__actions"><a class="md-mast__gold" href="#open-quote" data-quote-source="mobile-drawer" data-source-page="chrome" data-source-module="mobile-drawer" data-source-button="request_quote">Request a Quote</a><a class="md-mast__outline" href="https://wa.me/8613068660419" data-source-page="chrome" data-source-module="mobile-drawer" data-source-button="whatsapp" target="_blank" rel="noopener">WhatsApp</a></div>
+    [md_lang_switcher context="header-mobile"]
+  </div>
+</xo-modal>
 
-
-
-<!-- md-section: search -->
-
-
-<xo-modal
-  class='search'
-  xo-name='search'
-  xo-scroll-disabled
-  xo-animate='slide-down'
-  xo-placement='top-left'
-  xo-autofocus
->
-  
-
-
-
-
-
-<div
-  class='xo-modal-content'
->
-  <div class='xo-modal-content__inner xo-modal-content__inner--full-width'>
-    
-      
-  
-    <xo-modal-trigger class='xo-modal-content__close xo-modal-content__close--abs'>
-      
-
-<svg class='m-svg-icon--large' fill='currentColor' stroke='currentColor' width='15' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'>
-  <path d="M193.94 256L296.5 153.44l21.15-21.15c3.12-3.12 3.12-8.19 0-11.31l-22.63-22.63c-3.12-3.12-8.19-3.12-11.31 0L160 222.06 36.29 98.34c-3.12-3.12-8.19-3.12-11.31 0L2.34 120.97c-3.12 3.12-3.12 8.19 0 11.31L126.06 256 2.34 379.71c-3.12 3.12-3.12 8.19 0 11.31l22.63 22.63c3.12 3.12 8.19 3.12 11.31 0L160 289.94 262.56 392.5l21.15 21.15c3.12 3.12 8.19 3.12 11.31 0l22.63-22.63c3.12-3.12 3.12-8.19 0-11.31L193.94 256z"></path>
-</svg>
-
-
-    </xo-modal-trigger>
-  
-
-    
-    <div
-      class='xo-modal-content__body'
-    >
-      <div class='xo-modal-content__content'>
-        
-    <xo-container>
-      <!-- md-data: the header's search is the site-wide one, and stays that way.
-           The old site's header posted to Shopify's global /search, carried no
-           collection context, and the theme had no scoped-search setting — so
-           "search from a series" was never something this UX offered. The
-           contextual search is each catalog face's own tool, whose action is
-           the md_archive_form_action data arm (the term archive on a series,
-           the shop on the shop). Making this form contextual would need the
-           header to know which series the visitor came from, which a site-wide
-           header rendered on every page cannot know without new state. -->
-      <form action='/patterns/' method='get' role='search' class='search'>
+<xo-modal class="search" xo-name="search" xo-autofocus>
+  <div class="xo-modal-content">
+    <div class="xo-modal-content__inner">
+      <xo-modal-trigger class="xo-modal-content__close xo-modal-content__close--abs" aria-label="Close search"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></xo-modal-trigger>
+      <div class="xo-modal-content__body">
+        <form action='/patterns/' method='get' role='search' class='search'>
         <div class='xo-predictive-search'>
           <div class='xo-predictive-search__input'>
             <label class='xo-field-input'>
@@ -739,286 +196,8 @@
             </li>
           </template>
         </div>
-      </form>      
-    </xo-container>
-  
+      </form>
       </div>
     </div>
-    
   </div>
-</div>
-
 </xo-modal>
-
-
-
-<!-- md-section: mega_menu_v2_HEAtbw -->
-
-<template xo-mega-menu-name="header-mega-menu-v1" xo-mega-menu-index="0">
-  <div
-    data-id="sections--21844031144189__mega_menu_v2_HEAtbw"
-    class="mmv2 md-tb71e296f xo-section xo-section--sections--21844031144189__mega_menu_v2_HEAtbw color-background-1"
-  >
-    <xo-container>
-      <div class="mmv2__wrap">
-        <p class="mmv2__hub"><a class="mmv2__hub-link" href="/stainless-steel-screens/" data-md-i18n="Stainless steel screens">Stainless steel screens</a></p>
-        <xo-grid class="mmv2__grid"><div class="mmv2__item">
-                <a class="mmv2__img" href="/laser-cut-geometric-metal-screens/">
-                  
-
-
-
-<div class='xo-image md-ratio-100'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/ext-gold-laser-cut-screen-collage-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/ext-gold-laser-cut-screen-collage-480w.webp 480w, /wp-content/uploads/2026/10/ext-gold-laser-cut-screen-collage-750w.webp 750w'
-        sizes='323px'
-        loading='lazy'
-      alt='Gold laser-cut stainless steel partition screens in four decorative patterns'
-      width='550'
-      height='550'
-      xo-intrinsic-width='550'
-      xo-intrinsic-height='550'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/laser-cut-geometric-metal-screens/" data-md-i18n="Laser-Cut &amp; Geometric Metal Screens">
-                      Laser-Cut & Geometric Metal Screens
-                    </a>
-                  </h4></div><div class="mmv2__item">
-                <a class="mmv2__img" href="/glass-hybrid-screens/">
-                  
-
-
-
-<div class='xo-image md-ratio-87-5'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp 480w, /wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-651w.webp 651w'
-        sizes='323px'
-        loading='lazy'
-      alt='Our stainless glass-hybrid divider used for lobby zoning.'
-      width='651'
-      height='744'
-      xo-intrinsic-width='651'
-      xo-intrinsic-height='744'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/glass-hybrid-screens/" data-md-i18n="Glass &amp; Hybrid Screens">
-                      Glass & Hybrid Screens
-                    </a>
-                  </h4></div><div class="mmv2__item">
-                <a class="mmv2__img" href="/chinese-style-artistic-screens/">
-                  
-
-
-
-<div class='xo-image md-ratio-100'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-480w.webp 480w, /wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-768w.webp 768w, /wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-1024w.webp 1024w, /wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-1536w.webp 1536w, /wp-content/uploads/2026/10/ext-cn-mountain-profile-screen-2048w.webp 2048w'
-        sizes='323px'
-        loading='lazy'
-      alt='large antique-bronze metal feature screen with a mountain-landscape motif in a luxury hote — visualization'
-      width='1024'
-      height='1024'
-      xo-intrinsic-width='1024'
-      xo-intrinsic-height='1024'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/chinese-style-artistic-screens/" data-md-i18n="Chinese-Style Artistic Screens">
-                      Chinese-Style Artistic Screens
-                    </a>
-                  </h4></div><div class="mmv2__item">
-                <a class="mmv2__img" href="/outdoor-privacy-landscape-screens/">
-                  
-
-
-
-<div class='xo-image md-ratio-100'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-480w.webp 480w, /wp-content/uploads/2026/10/outdoor-black-leaf-garden-privacy-screen-01-550w.webp 550w'
-        sizes='323px'
-        loading='lazy'
-      alt='Black stainless steel leaf-pattern privacy screen in a landscaped garden.'
-      width='550'
-      height='550'
-      xo-intrinsic-width='550'
-      xo-intrinsic-height='550'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/outdoor-privacy-landscape-screens/" data-md-i18n="Outdoor Privacy &amp; Landscape Screens">
-                      Outdoor Privacy & Landscape Screens
-                    </a>
-                  </h4></div></xo-grid>
-      </div>
-    </xo-container>
-  </div>
-
-</template>
-
-
-
-<!-- md-section: mega_menu_v2_x7pRC4 -->
-
-<template xo-mega-menu-name="header-mega-menu-v1" xo-mega-menu-index="2">
-  <div
-    data-id="sections--21844031144189__mega_menu_v2_x7pRC4"
-    class="mmv2 md-t03bb2ded xo-section xo-section--sections--21844031144189__mega_menu_v2_x7pRC4 color-background-1"
-
-  >
-    <xo-container>
-      <div class="mmv2__wrap">
-        <p class="mmv2__hub"><a class="mmv2__hub-link" href="/manufacturing-process/" data-md-i18n="Manufacturing process">Manufacturing process</a></p>
-        <xo-grid class="mmv2__grid"><div class="mmv2__item">
-                <a class="mmv2__img" href="/laser-cut-panels/">
-                  
-
-
-
-<div class='xo-image md-ratio-100'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/ext-gold-lattice-restaurant-screen-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/ext-gold-lattice-restaurant-screen-480w.webp 480w, /wp-content/uploads/2026/10/ext-gold-lattice-restaurant-screen-768w.webp 768w, /wp-content/uploads/2026/10/ext-gold-lattice-restaurant-screen-800w.webp 800w'
-        sizes='437px'
-        loading='lazy'
-      alt='gold rose-pattern laser-cut metal balustrade and lounge screen in a boutique hotel mezzani — visualization'
-      width='1024'
-      height='1024'
-      xo-intrinsic-width='1024'
-      xo-intrinsic-height='1024'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/laser-cut-panels/" data-md-i18n="Laser Cut Panels">
-                      Laser Cut Panels
-                    </a>
-                  </h4></div><div class="mmv2__item">
-                <a class="mmv2__img" href="/perforated-panels/">
-                  
-
-
-
-<div class='xo-image md-ratio-177-7'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/ext-pp-panel-slot-detail-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/ext-pp-panel-slot-detail-480w.webp 480w, /wp-content/uploads/2026/10/ext-pp-panel-slot-detail-768w.webp 768w, /wp-content/uploads/2026/10/ext-pp-panel-slot-detail-1024w.webp 1024w, /wp-content/uploads/2026/10/ext-pp-panel-slot-detail-1536w.webp 1536w, /wp-content/uploads/2026/10/ext-pp-panel-slot-detail-2048w.webp 2048w'
-        sizes='437px'
-        loading='lazy'
-      alt='Perforated metal panels with round and slotted hole patterns'
-      width='750'
-      height='422'
-      xo-intrinsic-width='750'
-      xo-intrinsic-height='422'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/perforated-panels/" data-md-i18n="Perforated Panels">
-                      Perforated Panels
-                    </a>
-                  </h4></div><div class="mmv2__item">
-                <a class="mmv2__img" href="/expanded-metal-panels/">
-                  
-
-
-
-<div class='xo-image md-ratio-100'><img
-        is='xo-lazyload'
-        xo-src='/wp-content/uploads/2026/10/ext-expanded-gold-mesh-balcony-facade-480w.webp'
-        xo-srcset='/wp-content/uploads/2026/10/ext-expanded-gold-mesh-balcony-facade-480w.webp 480w, /wp-content/uploads/2026/10/ext-expanded-gold-mesh-balcony-facade-768w.webp 768w, /wp-content/uploads/2026/10/ext-expanded-gold-mesh-balcony-facade-960w.webp 960w'
-        sizes='437px'
-        loading='lazy'
-      alt='Expanded metal mesh panels installed as fencing and balustrade screens'
-      width='750'
-      height='750'
-      xo-intrinsic-width='750'
-      xo-intrinsic-height='750'><div class='xo-image__overlay xo-lazyload-overlay'>
-        <div class='xo-image__loading'>
-          
-
-<div
-  class='xo-loader-3'
->
-  <div></div>
-</div>
-
-        </div>
-      </div></div>
-
-                </a><h4 class="mmv2__title">
-                    <a class="mmv2__link" href="/expanded-metal-panels/" data-md-i18n="Expanded Metal Panels">
-                      Expanded Metal Panels
-                    </a>
-                  </h4></div></xo-grid>
-      </div>
-    </xo-container>
-  </div>
-
-</template>
-
-
-

@@ -130,40 +130,6 @@ final class Emails {
 	 */
 	public function confirmation( array $record ): array {
 		$locale = isset( $record['locale'] ) && \is_string( $record['locale'] ) ? $record['locale'] : '';
-		if ( '' === $locale || 'en' === $locale ) {
-			$pattern = self::pattern( $record );
-			$subject = null !== $pattern
-				? 'We\'ve received your inquiry about ' . $pattern['name']
-				: 'We\'ve received your inquiry';
-
-			$lines = array( 'Hello ' . $record['name'] . ',', '' );
-			if ( null !== $pattern ) {
-				$lines[] = 'Thank you for your inquiry about ' . $pattern['name'] . ' (' . $pattern['code'] . ') — this email confirms we have received it.';
-			} else {
-				$lines[] = 'Thank you for your inquiry — this email confirms we have received it.';
-			}
-			$lines[] = '';
-			$lines[] = 'Our team replies within 1 business day with pattern availability, material options and pricing. If you sent dimensions, quantities or a timeline, we will address them in that reply. If you have drawings or site photos, attaching them to your reply helps us quote faster.';
-			$lines[] = '';
-			$lines[] = 'Need to reach us sooner? Reply directly to this email, or use:';
-			$lines[] = '- WhatsApp: +86 13068660419 — https://wa.me/8613068660419';
-			$lines[] = '- Email: info@metal-divider.com';
-			$lines[] = '';
-			$lines[] = 'Kind regards,';
-			$lines[] = 'The MetalDivider team';
-			$lines[] = 'metal-divider.com';
-
-			return array(
-				'to'      => array( $record['email'] ),
-				'subject' => $subject,
-				'body'    => \implode( "\n", $lines ),
-				'headers' => array(
-					'From: MetalDivider <' . $this->config->from_email() . '>',
-					'Reply-To: ' . self::REPLY_TO,
-				),
-			);
-		}
-
 		return Translations::confirmation_email( $this->config, $record, $locale );
 	}
 

@@ -133,6 +133,7 @@ final class Templates {
 		'partials/md-where-works.html'     => array( 'md-where-works', 'Where this pattern works', null ),
 		'partials/md-pdp-faq.html'         => array( 'md-pdp-faq', 'Pattern technical FAQ', null ),
 		'partials/md-inquiry-cta.html'     => array( 'md-inquiry-cta', 'Inquiry CTA band', null ),
+		'partials/md-family-fixings.html'  => array( 'md-family-fixings', 'Screen fixing details', null ),
 		'partials/card-editorial.html'     => array( 'card-editorial', 'Pattern card (home)', null ),
 		'partials/card-catalog.html'       => array( 'card-catalog', 'Pattern card (catalog)', null ),
 		'partials/pattern-tile.html'       => array( 'pattern-tile', 'Pattern tile and lightbox', null ),

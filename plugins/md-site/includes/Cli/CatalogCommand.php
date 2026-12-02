@@ -155,6 +155,11 @@ final class CatalogCommand {
 				continue;
 			}
 			$term_id = (int) $term->term_id;
+			if ( 'pattern-gradient' === $term->slug ) {
+				$this->update_series_photo( $term_id, 'skyfall-gradient-architectural-metal-screen-pattern-01', 'skyfall-gradient-architectural-metal-screen-pattern-05-1000w.webp', $dry_run );
+			} elseif ( 'pattern-organic' === $term->slug ) {
+				$this->update_series_photo( $term_id, 'leaf-vines', 'autumn-leaves-architectural-metal-screen-pattern-06-1000w.webp', $dry_run );
+			}
 
 			$thumbnail = (int) \get_term_meta( $term_id, 'thumbnail_id', true );
 			$masked    = $thumbnail > 0 && $repoint && $this->is_invisible_on_card( $thumbnail );
@@ -249,6 +254,40 @@ final class CatalogCommand {
 				array() === $copy_unavailable ? '' : '; no seed copy for ' . implode( ', ', $copy_unavailable )
 			)
 		);
+	}
+
+	/**
+	 * Replaces a series drawing with the photograph of its installed screen.
+	 * A cover selected later in WooCommerce remains the editor's choice.
+	 *
+	 * @param int    $term_id English series term.
+	 * @param string $drawing Media stem of the existing drawing.
+	 * @param string $filename Installed screen photograph.
+	 * @param bool   $dry_run Whether to leave the existing cover in place.
+	 */
+	private function update_series_photo( int $term_id, string $drawing, string $filename, bool $dry_run ): void {
+		$photo = null;
+		foreach ( \MetalDivider\Site\I18n\Languages::ALL as $language ) {
+			$localized = 'en' === $language ? $term_id : \MetalDivider\Site\I18n\Languages::term_translation( $term_id, 'product_cat', $language );
+			if ( $localized <= 0 ) {
+				continue;
+			}
+			$current = (int) \get_term_meta( $localized, 'thumbnail_id', true );
+			if ( ! $current || ! preg_match( '/^' . preg_quote( $drawing, '/' ) . '-\d+w(?:-\d+)?\.webp$/', basename( (string) \get_attached_file( $current ) ) ) ) {
+				continue;
+			}
+			if ( null === $photo ) {
+				$upload = \wp_get_upload_dir();
+				$photo  = \attachment_url_to_postid( $upload['baseurl'] . '/2026/10/' . $filename );
+				if ( $photo <= 0 ) {
+					WP_CLI::error( 'The series installation photograph is missing from the media library: ' . $filename );
+					return;
+				}
+			}
+			if ( ! $dry_run ) {
+				\update_term_meta( $localized, 'thumbnail_id', $photo );
+			}
+		}
 	}
 
 	/**

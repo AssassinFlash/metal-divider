@@ -409,7 +409,6 @@ function md_chat_email_record_inquiry( int $chat_id, string $email, object $row,
 		if ( is_wp_error( $post_id ) || $post_id < 1 ) {
 			return null;
 		}
-		update_post_meta( $post_id, '_md_chat_id', (string) $chat_id );
 	}
 
 	$nick  = isset( $row->nick ) && is_string( $row->nick ) ? trim( $row->nick ) : '';
@@ -453,19 +452,27 @@ function md_chat_email_record_inquiry( int $chat_id, string $email, object $row,
 		$field_keys['inquiry_locale'] = 'field_md_inquiry_locale';
 	}
 
-	$email_changed = false;
-	foreach ( $fields as $meta_key => $meta_value ) {
-		$changed = update_post_meta( $post_id, $meta_key, $meta_value );
-		if ( 'customer_email' === $meta_key ) {
-			$email_changed = (bool) $changed;
+	if ( $is_existing ) {
+		$email_changed = false;
+		foreach ( $fields as $meta_key => $meta_value ) {
+			$changed = update_post_meta( $post_id, $meta_key, $meta_value );
+			if ( 'customer_email' === $meta_key ) {
+				$email_changed = (bool) $changed;
+			}
+			if ( isset( $field_keys[ $meta_key ] ) && is_string( $field_keys[ $meta_key ] ) ) {
+				update_post_meta( $post_id, '_' . $meta_key, $field_keys[ $meta_key ] );
+			}
 		}
-		if ( isset( $field_keys[ $meta_key ] ) && is_string( $field_keys[ $meta_key ] ) ) {
-			update_post_meta( $post_id, '_' . $meta_key, $field_keys[ $meta_key ] );
+		if ( ! $email_changed ) {
+			return $post_id;
 		}
-	}
-
-	if ( $is_existing && ! $email_changed ) {
-		return $post_id;
+	} else {
+		$fields['_md_chat_id'] = (string) $chat_id;
+		$meta_class            = md_chat_email_inquiry_class( 'Fields\InquiryMeta' );
+		if ( ! $meta_class::insert( $post_id, $fields, $field_keys ) ) {
+			wp_delete_post( $post_id, true );
+			return null;
+		}
 	}
 
 	$config_class = md_chat_email_inquiry_class( 'Config' );
@@ -652,11 +659,15 @@ function md_chat_email_respond( $request ) {
 		);
 	}
 
-	set_transient( $rate_key, 1, 60 );
-
 	$transcript = md_chat_email_transcript( $chat_id );
-
-	md_chat_email_record_inquiry( $chat_id, $email, $row, $page_url, $transcript, $locale );
+	$inquiry_id = md_chat_email_record_inquiry( $chat_id, $email, $row, $page_url, $transcript, $locale );
+	if ( null === $inquiry_id && class_exists( md_chat_email_inquiry_class( 'PostType' ) ) ) {
+		return new \WP_REST_Response(
+			array( 'message' => 'Could not save the email right now. Please try again.' ),
+			500
+		);
+	}
+	set_transient( $rate_key, 1, 60 );
 
 	if ( function_exists( 'md_wecom_notify_after_response' ) ) {
 		md_wecom_notify_after_response(

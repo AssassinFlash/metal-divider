@@ -938,6 +938,7 @@
     if (!modal.__mdOpener) {
       modal.__mdOpener = trigger || document.activeElement;
     }
+    document.dispatchEvent(new Event('md:menu-close'));
     syncTriggerState(modal.__mdOpener, true);
     labelModal(modal, trigger);
     modal.classList.add('is-open');
@@ -1270,266 +1271,93 @@
     });
   }
 
-  // The nav's mega menus. The header ships each panel as an empty
-  // <xo-mega-menu xo-name="header-mega-menu-v1" xo-index="N"> and the panel's
-  // content as a <template xo-mega-menu-name="header-mega-menu-v1"
-  // xo-mega-menu-index="N">, the same split the old theme's runtime consumed:
-  // it cloned the template into the empty tag, then set the item's own
-  // position to static so a full-width panel lays out against the header
-  // instead of a 76px-tall menu row. An unfilled tag stays display:none
-  // (chrome.css .xo-menu-horizontal-v1__mega-menu:empty), so without this
-  // pass the dropdown has no content at all.
-  function fillMegaMenus() {
-    var templates = {};
-    each(document.querySelectorAll('template[xo-mega-menu-name]'), function (template) {
-      var key = template.getAttribute('xo-mega-menu-name') + '|' + template.getAttribute('xo-mega-menu-index');
-      if (!templates[key]) {
-        templates[key] = template;
-      }
+  function showMenuImages(surface) {
+    each(surface.querySelectorAll('template[data-md-menu-image]'), function (template) {
+      template.replaceWith(template.content.cloneNode(true));
     });
-
-    each(document.querySelectorAll('xo-mega-menu'), function (panel) {
-      // The drawer lists the same destinations as text links. Cloning the
-      // desktop image grid into it hid those links (the sibling rule in
-      // chrome.css) and left leaf items pointing at an empty modal.
-      if (panel.classList.contains('xo-menu-hamburger-style1__mega-menu')) {
-        return;
-      }
-      if (panel.children.length) {
-        return;
-      }
-      var name = panel.getAttribute('xo-name');
-      var template = name && templates[name + '|' + (panel.getAttribute('xo-index') || '0')];
-      if (!template || !template.content) {
-        return;
-      }
-      panel.appendChild(template.content.cloneNode(true));
-      var section = panel.firstElementChild;
-      if (section && section.getAttribute('data-id')) {
-        panel.setAttribute('xo-section-id', section.getAttribute('data-id'));
+    each(surface.querySelectorAll('.md-mega__series [data-md-series-photo]'), function (link) {
+      var src = link.getAttribute('data-md-series-photo');
+      if (src && !link.querySelector('img')) {
+        var image = document.createElement('img');
+        image.alt = '';
+        image.width = 76;
+        image.height = 60;
+        image.src = src;
+        link.prepend(image);
       }
     });
   }
 
-  // The desktop panel is the nav's own full-width dropdown: it hangs from the
-  // header's bottom edge and stays hidden until the item is hovered or
-  // focused. Its presentation is chrome.css's job now (position, fade,
-  // visibility); this function owns only the state. A filled panel replaces
-  // the item's narrow sub-menu, which still carries the same links.
-  //
-  // The open state belongs to the header, not the item: the pointer leaves
-  // the 16px-tall item to reach a panel that starts at the header's bottom
-  // edge, and closing on the item's own mouseleave would shut the panel
-  // before the pointer arrives. Leaving the header (or moving over the logo
-  // or the actions) is what closes it.
-  //
-  // Keyboard contract, which the CSS alone cannot express:
-  // - The panel is a disclosure, not a dialog: it does not trap Tab. It opens
-  //   on focus and closes when focus leaves it, so tabbing through the nav
-  //   passes through the panel's own links in document order and then moves
-  //   on — the panel never strands focus inside a hidden subtree.
-  // - Escape closes the panel and returns focus to the item's link, so the
-  //   user resumes where they started instead of at the top of the document.
   function setupDesktopMegaPanels() {
-    var entries = [];
-    var closeAll = function (except) {
-      entries.forEach(function (entry) {
-        if (entry.panel !== except) {
-          entry.setOpen(false);
-        }
-      });
-    };
-
-    each(document.querySelectorAll('xo-mega-menu.xo-menu-horizontal-v1__mega-menu'), function (panel) {
-      var item = panel.parentElement;
-      if (!item || !panel.firstElementChild) {
-        return;
-      }
-      // No inline geometry: the closed state must also remove the panel from
-      // the tab order, which `inert` plus the stylesheet's visibility rule do
-      // together (see setOpen). Starting state is the closed one.
-      panel.setAttribute('aria-hidden', 'true');
-      panel.setAttribute('inert', '');
-
-      var link = item.querySelector('.xo-menu-horizontal-v1__link');
-      if (link) {
-        link.setAttribute('aria-expanded', 'false');
-        // The one control that opens the panel says so, and the panel it
-        // controls is named for a screen reader.
-        if (!panel.id) {
-          panel.id = 'md-mega-panel-' + (panel.getAttribute('xo-index') || entries.length);
-        }
-        link.setAttribute('aria-controls', panel.id);
-      }
-
-      var setOpen = function (open) {
-        item.classList.toggle('md-mega-open', open);
-        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        // `inert` is what makes the closed state immediate. The stylesheet
-        // hides the panel with a delayed `visibility` so the 300ms fade can
-        // play, and during that fade the links would still be tabbable;
-        // inert removes them from the tab order and the accessibility tree on
-        // the same tick, and the fade is unaffected because inert changes no
-        // computed style.
-        if (open) {
-          panel.removeAttribute('inert');
-          // The panel's own images resolve here, on first open, rather than at
-          // load. `setupLazyload()` writes every `xo-src` to `src`, and a
-          // closed panel is hidden with `opacity`/`visibility` — it still
-          // occupies layout, so `loading="lazy"` never defers anything and
-          // every page downloaded the whole menu's imagery (measured
-          // 2026-10-27: pages with no images of their own still fetched 382KB
-          // of closed-menu pictures at 1440). Resolving on open is what the
-          // dropdown actually needs.
-          each(panel.querySelectorAll('img[xo-src]'), function (image) {
-            image.src = image.getAttribute('xo-src');
-            var srcset = image.getAttribute('xo-srcset');
-            if (srcset) {
-              image.srcset = srcset;
-            }
-            image.removeAttribute('xo-src');
-          });
-        } else {
-          panel.setAttribute('inert', '');
-        }
-        if (link) {
-          link.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-      };
-
-      entries.push({ panel: panel, setOpen: setOpen });
-
-      item.addEventListener('mouseenter', function () {
-        closeAll(panel);
-        setOpen(true);
-      });
-      item.addEventListener('focusin', function () {
-        closeAll(panel);
-        setOpen(true);
-      });
-      // A coarse pointer synthesises mouseenter and then still follows the
-      // parent link. Toggle the panel instead of navigating; the hub link
-      // inside the panel is how that pointer reaches the parent page.
-      if (link && link.tagName === 'A') {
-        link.addEventListener('click', function (event) {
-          if (!window.matchMedia('(hover: none), (pointer: coarse)').matches) {
-            return;
-          }
-          event.preventDefault();
-          var open = !item.classList.contains('md-mega-open');
-          closeAll(open ? panel : null);
-          setOpen(open);
-        });
-      }
-      item.addEventListener('focusout', function (event) {
-        if (!item.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      });
-      item.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && item.classList.contains('md-mega-open')) {
-          event.preventDefault();
-          // Order matters: focus the trigger FIRST, then close. Focusing is
-          // what fires the item's own focusin handler, which opens the panel —
-          // closing first meant Escape reopened the panel it had just shut
-          // (measured: aria-expanded stayed true after Escape). With focus
-          // already on the trigger, the focusin handler is a no-op for this
-          // panel and the close below is the last word.
-          if (link) {
-            link.focus();
-          }
-          setOpen(false);
-          closeAll(null);
-        }
-      });
-    });
-
-    // Every top-level item closes a panel it does not own. The loop above
-    // only listens on items whose mega menu already has children, so moving
-    // onto Patterns, About, or Inquiry left the previous panel open.
-    // Resources keeps its own CSS :hover menu; this only clears the mega panel.
-    each(document.querySelectorAll('nav.xo-header-nav > ul > li'), function (item) {
-      item.addEventListener('mouseenter', function () {
-        if (!item.classList.contains('md-mega-open')) {
-          closeAll(null);
-        }
-      });
-    });
-
-    // A text submenu with no image panel (Patterns) is hover-only too. On a
-    // coarse pointer the click toggles the same disclosure class Resources
-    // uses, and the first row of the submenu is the hub link.
-    var coarseNav = window.matchMedia('(hover: none), (pointer: coarse)');
-    each(document.querySelectorAll('nav.xo-header-nav > ul > li'), function (item) {
-      var parentLink = item.querySelector('.xo-menu-horizontal-v1__link');
-      var submenu = item.querySelector('.xo-menu-horizontal-v1__sub-menu');
-      var mega = item.querySelector('.xo-menu-horizontal-v1__mega-menu');
-      if (!parentLink || parentLink.tagName !== 'A' || !submenu) {
-        return;
-      }
-      if (mega && mega.firstElementChild) {
-        return;
-      }
-      parentLink.addEventListener('click', function (event) {
-        if (!coarseNav.matches) {
-          return;
-        }
-        event.preventDefault();
-        closeAll(null);
-        var open = !item.classList.contains('is-disclosure-open');
-        item.classList.toggle('is-disclosure-open', open);
-        parentLink.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
-
-    if (!entries.length) {
-      return;
+    var header = document.getElementById('md-masthead');
+    if (!header) return;
+    var active = null;
+    var pinned = false;
+    function close() {
+      if (!active) return;
+      document.getElementById(active.getAttribute('aria-controls')).hidden = true;
+      active.setAttribute('aria-expanded', 'false');
+      active = null;
+      pinned = false;
     }
-
-    var header = entries[0].panel.closest('header');
-    if (header) {
-      header.addEventListener('mouseleave', function () {
-        closeAll(null);
+    function open(button) {
+      if (button === active) return;
+      close();
+      var panel = document.getElementById(button.getAttribute('aria-controls'));
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      active = button;
+      showMenuImages(panel);
+    }
+    each(header.querySelectorAll('[data-md-menu-toggle]'), function (button) {
+      button.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'mouse') open(button);
       });
-      each(header.querySelectorAll('.xo-header-logo, .xo-header-actions'), function (region) {
-        region.addEventListener('mouseenter', function () {
-          closeAll(null);
+      button.addEventListener('click', function () {
+        if (active === button && pinned) {
+          close();
+        } else {
+          open(button);
+          pinned = true;
+        }
+      });
+      button.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          open(button);
+          document.getElementById(button.getAttribute('aria-controls')).querySelector('a').focus();
+        }
+      });
+    });
+    each(header.querySelectorAll('.md-mast__nav-link[href], .md-mast__brand, .md-mast__tools'), function (link) {
+      link.addEventListener('pointerenter', close);
+    });
+    header.addEventListener('pointerleave', function () { if (!pinned) close(); });
+    header.addEventListener('focusout', function (event) {
+      if (active && !active.parentElement.contains(event.relatedTarget)) close();
+    });
+    document.addEventListener('pointerdown', function (event) { if (!header.contains(event.target)) close(); });
+    document.addEventListener('keydown', function (event) {
+      if (active && event.key === 'Escape') {
+        var trigger = active;
+        close();
+        trigger.focus();
+      }
+    });
+    window.matchMedia('(max-width: 960px)').addEventListener('change', close);
+    document.addEventListener('md:menu-close', close);
+    window.addEventListener('open-quote', close);
+
+    var drawer = findModal('md-menu-drawer');
+    if (drawer) {
+      each(drawer.querySelectorAll('details'), function (details) {
+        details.addEventListener('toggle', function () {
+          if (details.open) showMenuImages(details);
         });
       });
     }
   }
 
-  // Inside the mobile drawer the panel is the accordion's content: it takes
-  // the place of the row list the drawer prints beside it, because both list
-  // the same destinations. chrome.css states that replacement as a sibling
-  // rule now (`.xo-menu-hamburger-style1__mega-menu:not(:empty) ~ …`), so the
-  // drawer has no presentation path of its own: filling the panel is enough.
-  // Nothing to run here; the pass stays so the start order names every stage
-  // the chrome has.
-
-  // The header band sticks to the top. OWNER-APPROVED UPGRADE (2026-10-26):
-  // the old site's header scrolls away with the page, and the owner ruled
-  // that this defect is fixed — registered in docs/deploy/visual-parity-gate.md
-  // § 升级台账, not claimed as parity.
-  //
-  // The sticking element is declared in chrome.css (`body > header#lc-header`):
-  // LiveCanvas wraps the header partial in that <body> child, so the selector
-  // states exactly which box owns the band. This function used to infer the
-  // same box by walking up from <xo-sticky> until a parent measured taller
-  // than the band (+40px slack) — a guess any wrapper of near-band height
-  // could move. What is left is the fallback for a header partial rendered
-  // outside the LiveCanvas wrapper: it sets the contract on the tag itself
-  // and marks the page, so a missing host is inspectable rather than silent.
-  // The pattern library's per-tile preview.
-  //
-  // Every tile on the custom-screens page shipped a `role="button"
-  // data-pattern-preview` control and a complete lightbox — dialog, stage,
-  // prev/next arrows, thumbnail strip — and nothing in the site bound either
-  // of them: the preview control was a dead tab stop on all nineteen tiles,
-  // and the dialog's 19 `src=""` images were empty requests waiting on a
-  // click that could not happen. The markup and its CSS are unchanged; this
-  // is the behaviour the strip was drawn for, using the same surface stack,
-  // focus restore and Tab containment the gallery lightbox already uses.
   function setupPatternLightbox() {
     each(document.querySelectorAll('[data-pattern-preview]'), function (trigger) {
       var item = trigger.closest('.pattern-item');
@@ -1794,320 +1622,6 @@
           close();
         }
       });
-    });
-  }
-
-  // The expanded-mesh sections: several scenes on one sticky stage.
-  //
-  // The outer element is a tall scroll track (1200vh on the home page, 800vh
-  // on the expanded-metal page) and the stage inside it is sticky at 100vh, so
-  // the section holds the viewport while the page scrolls through it. The
-  // markup ships every scene — background, copy, FAQ group, nav item — and the
-  // volumes already carry the state classes that show one of them
-  // (.emt-bg-active / .emt-bg-prev with the .emt-rev variant for travelling
-  // up, .emt-active on the copy and FAQ groups). Nothing ever set those
-  // classes, so the track scrolled through the whole 1200vh with the stage
-  // frozen on scene one: the page read as thousands of pixels of nothing.
-  //
-  // The scene is a function of scroll progress through the track, and nothing
-  // else — one source of truth. A nav click is a scroll to that scene's
-  // slice, not a separate state, so the two can never disagree.
-  //
-  // The scene count comes from the markup (six here, four there) rather than a
-  // literal, which is what lets one function serve both sections.
-  function setupMeshTypes() {
-    each(document.querySelectorAll('[id^="emt-outer-"]'), function (root) {
-      var stage = root.querySelector('[id^="emt-stage-"]');
-      if (!stage) {
-        return;
-      }
-
-      var groups = [
-        { attr: 'data-emt-bg', items: [].slice.call(root.querySelectorAll('[data-emt-bg]')) },
-        { attr: 'data-emt-content', items: [].slice.call(root.querySelectorAll('[data-emt-content]')) },
-        { attr: 'data-emt-faq', items: [].slice.call(root.querySelectorAll('[data-emt-faq]')) },
-        { attr: 'data-emt-nav', items: [].slice.call(root.querySelectorAll('[data-emt-nav]')) }
-      ];
-
-      var sceneOf = function (element, attr) {
-        var value = parseInt(element.getAttribute(attr), 10);
-        return isNaN(value) ? -1 : value;
-      };
-
-      var count = 0;
-      groups.forEach(function (group) {
-        group.items.forEach(function (item) {
-          var scene = sceneOf(item, group.attr);
-          if (scene + 1 > count) {
-            count = scene + 1;
-          }
-        });
-      });
-      if (!count || !groups[0].items.length) {
-        return;
-      }
-
-      var current = -1;
-
-      // The inactive scenes' copy and FAQ buttons are only faded out
-      // (opacity 0, pointer-events none), which leaves their buttons in the
-      // tab order: without this, Tab walks into answers for a scene the
-      // visitor cannot see. `inert` is the mechanism the rest of this file
-      // uses for exactly that.
-      var showGroup = function (group, index) {
-        group.items.forEach(function (item) {
-          var active = sceneOf(item, group.attr) === index;
-          item.classList.toggle('emt-active', active);
-          if (group.attr === 'data-emt-content' || group.attr === 'data-emt-faq') {
-            if (active) {
-              item.removeAttribute('inert');
-              item.removeAttribute('aria-hidden');
-            } else {
-              item.setAttribute('inert', '');
-              item.setAttribute('aria-hidden', 'true');
-            }
-          }
-          if (group.attr === 'data-emt-nav') {
-            // The active item is the current one in a set of six, which is
-            // what aria-current states; it also tells a screen reader why the
-            // item is styled differently.
-            if (active) {
-              item.setAttribute('aria-current', 'true');
-            } else {
-              item.removeAttribute('aria-current');
-            }
-          }
-        });
-      };
-
-      var apply = function (index) {
-        if (index === current) {
-          return;
-        }
-        // Direction is what the volume's four keyframes are keyed on:
-        // travelling up must bring the incoming scene in from above and send
-        // the outgoing one down, or a reversed scroll plays the forward
-        // animation and the section reads as broken.
-        if (index < current) {
-          root.classList.add('emt-rev');
-        } else {
-          root.classList.remove('emt-rev');
-        }
-
-        // The outgoing background keeps one class until the next change: it
-        // animates away underneath the incoming scene.
-        //
-        // It has to lose the class when that animation ends, though. The
-        // volume's `.emt-bg-prev` rule is `visibility: visible; z-index: 1`
-        // with the slide-out animation on top, and nothing ever removed it:
-        // the outgoing scene's image stayed visible under the incoming one
-        // indefinitely (measured at 2.5s after the click, still
-        // `visible`). Between two scenes with any transparency in the
-        // incoming art the stale frame shows through, and after a few
-        // swipes every scene the visitor has passed through is stacked
-        // under the current one. Removing it at animationend — with a
-        // timer as the floor, because a reduced-motion or backgrounded tab
-        // may never fire that event — leaves the finished state as "the
-        // current scene only", which is what the class name says.
-        groups[0].items.forEach(function (bg) {
-          var scene = sceneOf(bg, 'data-emt-bg');
-          bg.classList.toggle('emt-bg-active', scene === index);
-          bg.classList.toggle('emt-bg-prev', scene === current && current !== index);
-          if (scene === current && current !== index) {
-            clearTimeout(bg.__emtPrevTimer);
-            var settle = function (event) {
-              if (event && event.target !== bg) {
-                return;
-              }
-              bg.removeEventListener('animationend', settle);
-              clearTimeout(bg.__emtPrevTimer);
-              bg.classList.remove('emt-bg-prev');
-            };
-            bg.addEventListener('animationend', settle);
-            bg.__emtPrevTimer = setTimeout(settle, 900);
-          } else {
-            clearTimeout(bg.__emtPrevTimer);
-            bg.classList.remove('emt-bg-prev');
-          }
-        });
-
-        showGroup(groups[1], index);
-        showGroup(groups[2], index);
-        showGroup(groups[3], index);
-
-        current = index;
-      };
-
-      var distance = function () {
-        return root.offsetHeight - stage.offsetHeight;
-      };
-
-      var scrollTopFor = function (index) {
-        var top = root.getBoundingClientRect().top + window.pageYOffset;
-        var total = distance();
-        if (total <= 0) {
-          return top;
-        }
-        // Each scene owns [index/count, (index+1)/count). Aiming a click at the
-        // leading edge lands on the previous scene: the browser stores an
-        // integer scroll offset, so the edge rounds one pixel short and
-        // floor() reports the slice before it. Measured on the home track at
-        // 390: Wall Cladding (index 5 of 6) arrived on scene 4. The last slice
-        // is therefore the end of the track, which sync already treats as the
-        // last scene. Earlier slices are aimed at their midpoint, one pixel
-        // inside the leading edge at minimum.
-        if (index >= count - 1) {
-          return top + total;
-        }
-        var start = (total * index) / count;
-        var end = (total * (index + 1)) / count;
-        var inset = Math.max(1, Math.min((end - start) / 2, end - start - 1));
-        return top + start + inset;
-      };
-
-      var sync = function () {
-        var total = distance();
-        if (total <= 0) {
-          apply(0);
-          return;
-        }
-        var travelled = -root.getBoundingClientRect().top;
-        var progress = travelled / total;
-        if (progress < 0) {
-          progress = 0;
-        } else if (progress > 1) {
-          progress = 1;
-        }
-        // The final pixel belongs to the last scene. A scroll that stops one
-        // pixel short of the track end — the integer clamp of scrollTo — must
-        // not fall back into the previous slice.
-        var index = travelled >= total - 1 ? count - 1 : Math.floor(progress * count);
-        if (index > count - 1) {
-          index = count - 1;
-        }
-        if (index < 0) {
-          index = 0;
-        }
-        apply(index);
-      };
-
-      // Throttled with setTimeout, NOT requestAnimationFrame: rAF does not
-      // fire at all in some environments (HeadlessChrome has no compositor),
-      // and it also pauses in a background tab. Wrapping sync in rAF meant
-      // the scene never changed on scroll — the section read as dead. A
-      // timeout runs in every environment, including a backgrounded tab.
-      var frame = 0;
-      var onScroll = function () {
-        if (frame) {
-          return;
-        }
-        frame = window.setTimeout(function () {
-          frame = 0;
-          sync();
-        }, 16);
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-
-      // Sync once at startup. The listener only fires on the next scroll, so
-      // a visitor who scrolled while the script was still downloading (169KB
-      // on a cold connection) would otherwise sit on the first scene with no
-      // way to know the section is interactive until they scroll again —
-      // which is exactly the "this whole block is dead" report. The initial
-      // pass also lands the aria-current marker on whichever scene the page
-      // actually opens on, not necessarily the first.
-      sync();
-
-      groups[3].items.forEach(function (button) {
-        button.addEventListener('click', function () {
-          var index = sceneOf(button, 'data-emt-nav');
-          if (index < 0) {
-            return;
-          }
-          // Apply the scene directly, and scroll to it. The scroll alone
-          // cannot be relied on to switch the scene: programmatic
-          // `window.scrollTo` does not fire a scroll event in every
-          // environment (measured 2026-10-27 — the nav click landed on the
-          // right offset and the scene still read as the first one, until a
-          // manual scroll event was dispatched). Selecting the scene here is
-          // what the click means; the scroll is just how the visitor gets
-          // there. Reduced motion still jumps.
-          apply(index);
-          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          smoothScrollTo(scrollTopFor(index), reduced);
-        });
-      });
-
-      /* --- FAQ ------------------------------------------------------- *
-       * The answer element is the one that animates: its volume rule is
-       * max-height:0 with overflow hidden, so the open height has to be
-       * measured for the transition to have somewhere to go. The button's
-       * aria-expanded is the state a screen reader reads, and it is also what
-       * the volume styles the joined corner on. */
-
-      var answerOf = function (wrap) {
-        return wrap ? wrap.querySelector('[data-emt-faq-ans]') : null;
-      };
-      var buttonOf = function (wrap) {
-        return wrap ? wrap.querySelector('[data-emt-faq-btn]') : null;
-      };
-
-      var setAnswer = function (wrap, open) {
-        var button = buttonOf(wrap);
-        var answer = answerOf(wrap);
-        if (button) {
-          button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-        if (!answer) {
-          return;
-        }
-        if (open) {
-          answer.removeAttribute('aria-hidden');
-          // scrollHeight is the content's own height, measured while the box is
-          // clipped to zero — that is what makes it the height to open to.
-          answer.style.maxHeight = answer.scrollHeight + 'px';
-        } else {
-          answer.style.maxHeight = '';
-          answer.setAttribute('aria-hidden', 'true');
-        }
-      };
-
-      each(root.querySelectorAll('[data-emt-faq-wrap]'), function (wrap) {
-        var button = buttonOf(wrap);
-        if (!button) {
-          return;
-        }
-        setAnswer(wrap, false);
-        button.addEventListener('click', function () {
-          var open = button.getAttribute('aria-expanded') === 'true';
-          var group = button.closest('[data-emt-faq]') || root;
-          // One answer at a time within the group: a second open answer pushes
-          // the rest of the list past the bottom of the stage, where it is
-          // unreachable.
-          each(group.querySelectorAll('[data-emt-faq-wrap]'), function (other) {
-            if (other !== wrap) {
-              setAnswer(other, false);
-            }
-          });
-          setAnswer(wrap, !open);
-        });
-      });
-
-      // An open answer's measured height is a snapshot: re-measure on resize,
-      // where the copy reflows and the old number would clip the text.
-      window.addEventListener('resize', function () {
-        each(root.querySelectorAll('[data-emt-faq-btn][aria-expanded="true"]'), function (button) {
-          var wrap = button.closest('[data-emt-faq-wrap]');
-          var answer = answerOf(wrap);
-          if (answer) {
-            answer.style.maxHeight = answer.scrollHeight + 'px';
-          }
-        });
-      });
-
-      // The markup marks scene one with the same classes apply() would set, so
-      // this first call only records where the page already is.
-      sync();
     });
   }
 
@@ -2859,80 +2373,29 @@
   // both 1440 and 390). The behaviour belongs in this file by the site's own
   // ruling, not in the template.
   function setupBlogArticleMap() {
-    var root = document.getElementById('md-blog-single');
-    if (!root) {
-      return;
-    }
-
-    each(root.querySelectorAll('.reader-share-links a'), function (link) {
-      var name = (link.textContent || '').trim();
-      if (name) {
-        link.setAttribute('aria-label', name);
-        link.setAttribute('title', name);
-      }
-    });
-
-    var disclosure = root.querySelector('.reader-toc');
-    var desktop = window.matchMedia('(min-width:1000px)');
-    if (disclosure) {
-      var sizeDisclosure = function () {
-        disclosure.open = desktop.matches;
-      };
-      sizeDisclosure();
-      if (desktop.addEventListener) {
-        desktop.addEventListener('change', sizeDisclosure);
-      }
-    }
-
-    var content = root.querySelector('.md-blog-single-content');
-    var map = root.querySelector('.md-blog-single-map-nav');
-    var first = map && map.querySelector('a[href="#md-blog-single-body"]');
-    var relatedLink = map && map.querySelector('a[href="#md-blog-single-related"]');
-    if (relatedLink && !root.querySelector('.md-blog-single-related-card')) {
-      relatedLink.remove();
-    }
-    if (!content || !first) {
-      return;
-    }
-
-    var headings = [].filter.call(content.querySelectorAll('h2'), function (heading) {
-      return !heading.closest('.md-inquiry-cta');
-    });
-
-    var previous = first;
-    headings.forEach(function (heading, index) {
+    var content = document.querySelector('[data-journal-content]');
+    var nav = document.querySelector('[data-journal-toc]');
+    if (!content || !nav) return;
+    var list = nav.querySelector('[data-journal-toc-list]');
+    var nextIndex = 1;
+    content.querySelectorAll('h2, h3').forEach(function (heading) {
+      var title = heading.textContent.trim();
+      if (!title) return;
       if (!heading.id) {
-        var base = 'md-article-section-' + (index + 1);
-        var id = base;
-        var suffix = 2;
-        while (document.getElementById(id)) {
-          id = base + '-' + suffix++;
-        }
-        heading.id = id;
+        while (document.getElementById('journal-section-' + nextIndex)) nextIndex++;
+        heading.id = 'journal-section-' + nextIndex++;
       }
-
+      var item = document.createElement('li');
       var link = document.createElement('a');
-      link.className = 'md-blog-single-map-section';
-      link.href = '#' + heading.id;
-
-      var line = document.createElement('span');
-      line.className = 'md-blog-single-map-line';
-      line.setAttribute('aria-hidden', 'true');
-
-      var label = document.createElement('span');
-      label.textContent = (heading.textContent || '').trim();
-
-      link.appendChild(line);
-      link.appendChild(label);
-      if (previous.insertAdjacentElement) {
-        previous.insertAdjacentElement('afterend', link);
-      }
-      previous = link;
+      link.href = '#' + encodeURIComponent(heading.id);
+      link.textContent = title;
+      item.appendChild(link);
+      list.appendChild(item);
     });
-
+    nav.hidden = !list.children.length;
     var markCurrent = function () {
-      each(map.querySelectorAll('a[href^="#"]'), function (link) {
-        if (link.hash === window.location.hash && link.hash !== '') {
+      list.querySelectorAll('a').forEach(function (link) {
+        if (link.hash === window.location.hash) {
           link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
@@ -3808,7 +3271,9 @@
             tiles.forEach(function (row) {
               var node = seed.cloneNode(true);
               var image = row.image || {};
-              fillTile(node, row.permalink, image.thumbnail || image.src, image.alt || row.name, row.name);
+              var menuLink = document.querySelector('.md-mega__series [data-md-series="' + canonicalSeriesSlug(row.slug) + '"]');
+              var photo = menuLink && menuLink.getAttribute('data-md-series-photo');
+              fillTile(node, row.permalink, photo || image.thumbnail || image.src, '', row.name);
               series.appendChild(node);
             });
             if (tiles.length) {
@@ -3910,51 +3375,6 @@
   // button, which is what a pure disclosure should be; this opens and closes
   // it for pointer and keyboard alike, and Escape closes it like every other
   // layer on the site.
-  function setupNavDisclosure() {
-    each(document.querySelectorAll('[data-nav-disclosure]'), function (button) {
-      var item = button.closest('li');
-      var menu = item ? item.querySelector('.xo-menu-horizontal-v1__sub-menu') : null;
-      if (!menu) {
-        return;
-      }
-
-      var setOpen = function (open) {
-        button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        item.classList.toggle('is-disclosure-open', open);
-      };
-
-      var isOpen = function () {
-        return button.getAttribute('aria-expanded') === 'true';
-      };
-
-      setOpen(false);
-
-      button.addEventListener('click', function (event) {
-        event.preventDefault();
-        setOpen(!isOpen());
-      });
-
-      document.addEventListener('click', function (event) {
-        if (isOpen() && !item.contains(event.target)) {
-          setOpen(false);
-        }
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && isOpen()) {
-          setOpen(false);
-          button.focus();
-        }
-      });
-
-      item.addEventListener('focusout', function (event) {
-        if (isOpen() && !item.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      });
-    });
-  }
-
   // The series archive's specification-decision cards: picking a card fills the
   // one detail panel beside them from that card's own data attributes. The
   // cards carry every value the panel needs, so nothing is duplicated in markup.
@@ -4533,92 +3953,24 @@
     });
   }
 
-  // The back-to-top control is part of the first-party floating chrome
-  // (ticket #67): it appears after the first viewport and returns to the
-  // top. It is the only float since the WhatsApp entry was removed
-  // (owner ruling 2026-10-30).
-  // The footer's tab dock.
-  //
-  // Ported from de-linker's footer (its inline `footer-app.js`) at the
-  // owner's direction on 2026-10-27. The dock is a phone shape — five icons
-  // along the bottom of the footer — and on desktop the same nodes become an
-  // inline tab strip; one panel shows at a time either way, so twenty
-  // destinations cost one screen instead of two.
-  //
-  // The gate matters: `is-ready` is what un-hides the dock and turns the
-  // panels into a single visible one. Without this function the block shows
-  // every panel stacked and no dock at all, which is exactly what a visitor
-  // without JavaScript should get — readable, complete, nothing hidden behind
-  // a control that cannot work.
-  //
-  // Keyboard behaviour is de-linker's: arrows move between tabs, Home and End
-  // jump to the ends, and selecting moves focus with the selection (the ARIA
-  // tabs pattern's automatic activation).
-  function setupFooterDock() {
+  function setupFooter() {
     var root = document.getElementById('md-footer');
-    if (!root) {
-      return;
-    }
-    var dock = root.querySelector('[data-md-footer-nav]');
-    if (!dock) {
-      return;
-    }
-    var tabs = [].slice.call(dock.querySelectorAll('[data-md-footer-tab]'));
-    if (!tabs.length) {
-      return;
-    }
-    var panels = tabs.map(function (tab) {
-      return root.querySelector('#' + tab.getAttribute('aria-controls'));
-    });
-
-    var select = function (index, focus) {
-      tabs.forEach(function (tab, position) {
-        var selected = position === index;
-        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-        tab.tabIndex = selected ? 0 : -1;
-        if (panels[position]) {
-          panels[position].hidden = !selected;
-        }
+    if (!root) return;
+    var narrow = window.matchMedia('(max-width: 767px)');
+    var groups = root.querySelectorAll('details.md-footer__group');
+    function layout() {
+      each(groups, function (group) {
+        group.open = !narrow.matches;
+        group.querySelector('summary').tabIndex = narrow.matches ? 0 : -1;
       });
-      if (focus && tabs[index]) {
-        tabs[index].focus();
-      }
-    };
-
-    dock.setAttribute('role', 'tablist');
-    tabs.forEach(function (tab, index) {
-      tab.setAttribute('role', 'tab');
-      if (panels[index]) {
-        panels[index].setAttribute('role', 'tabpanel');
-      }
-      tab.addEventListener('click', function () {
-        select(index);
-      });
-      tab.addEventListener('keydown', function (event) {
-        var isRtl = document.documentElement.dir === 'rtl';
-        var steps = isRtl ? { ArrowRight: -1, ArrowLeft: 1 } : { ArrowRight: 1, ArrowLeft: -1 };
-        if (!(event.key in steps) && event.key !== 'Home' && event.key !== 'End') {
-          return;
-        }
-        event.preventDefault();
-        var next = event.key === 'Home' ? 0
-          : event.key === 'End' ? tabs.length - 1
-            : (index + steps[event.key] + tabs.length) % tabs.length;
-        select(next, true);
+    }
+    each(groups, function (group) {
+      group.querySelector('summary').addEventListener('click', function (event) {
+        if (!narrow.matches) event.preventDefault();
       });
     });
-
-    root.classList.add('is-ready');
-
-    // The contact heading's arrow is a decorative suffix; de-linker appends it
-    // to the link so the two travel together when the heading is copied or
-    // read out. Kept because the markup ships the arrow as a sibling.
-    var arrow = root.querySelector('[data-md-footer-contact-arrow]');
-    if (arrow && arrow.previousElementSibling && arrow.previousElementSibling.append) {
-      arrow.previousElementSibling.append(' ', arrow);
-    }
-
-    select(0);
+    narrow.addEventListener('change', layout);
+    layout();
 
     // Copy-to-clipboard on the enquiries address. The status element is the
     // accessible half (a live region); the button's own label flips so a
@@ -4667,10 +4019,6 @@
     });
   }
 
-  // The project gallery: nine projects at a time, category filters, and the
-  // lightbox. The old section shipped this as an inline <script> that the
-  // conversion dropped, so every project rendered at once and the page was
-  // twice the old height (old section 1911px, ours 4198px).
   function setupGallery() {
     var root = document.querySelector('section.project-gallery');
     if (!root) {
@@ -4681,6 +4029,15 @@
     if (!cards.length) {
       return;
     }
+    filterBtns.forEach(function (button) {
+      var count = button.querySelector('[data-gallery-filter-count]');
+      var category = button.getAttribute('data-filter');
+      if (count) {
+        count.textContent = String(cards.filter(function (card) {
+          return category === 'all' || card.getAttribute('data-category') === category;
+        }).length);
+      }
+    });
     var emptyState = root.querySelector('[id^="emptyState"]');
     var loadMoreWrap = root.querySelector('[id^="loadMoreWrap"]');
     var loadMoreBtn = root.querySelector('[id^="loadMoreBtn"]');
@@ -5052,9 +4409,11 @@
     }
 
     var projectOf = function (card) {
+      var heading = card.querySelector('.md-gallery-card-title');
+      var provenance = card.querySelector('.md-gallery-truth');
       return {
-        title: card.getAttribute('data-title') || '',
-        subtitle: card.getAttribute('data-subtitle') || '',
+        title: heading ? heading.textContent.trim() : card.getAttribute('data-title') || '',
+        subtitle: provenance ? provenance.textContent.trim() : card.getAttribute('data-subtitle') || '',
         location: card.getAttribute('data-location') || ''
       };
     };
@@ -5919,24 +5278,15 @@
     setupModals();
     setupTabs();
     setupLangSwitcher();
-    // The cloned panels carry <img xo-src>, so the fill runs before the
-    // lazy-load pass resolves those sources. The drawer's panels are filled
-    // by the same pass and need no runtime of their own (chrome.css owns
-    // their presentation).
-    fillMegaMenus();
     setupDesktopMegaPanels();
-    // Replace [data-md-i18n] text nodes with localised strings from the i18n
-    // config. Runs after fillMegaMenus() so that cloned mega-menu panels are
-    // already in the live DOM when the selector runs.
     localizeStaticTexts(readI18nConfig());
     setupLazyload();
     setupSticky();
-    setupFooterDock();
+    setupFooter();
     setupFloats();
     setupGallery();
     setupPatternLightbox();
     setupProcessVideos();
-    setupMeshTypes();
 
     // The control families. Each is markup plus a stylesheet state class that
     // nothing set, so every one of them was drawn and dead.
@@ -5953,7 +5303,6 @@
     setupCompareDrag();
     setupPatternRouteCards();
     setupPredictiveSearchReset();
-    setupNavDisclosure();
     setupSpecDecisionCards();
 
     // The custom-screens landing face, converted from a theme whose whole

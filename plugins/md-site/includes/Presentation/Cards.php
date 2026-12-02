@@ -95,13 +95,14 @@ final class Cards {
 	}
 
 	/**
-	 * One home-page pattern-direction card.
+	 * One editorial pattern card.
 	 *
-	 * @param int    $post_id The product id.
-	 * @param string $eyebrow The section's family wording ("Mashrabiya pattern").
+	 * @param int    $post_id       The product id.
+	 * @param string $eyebrow       The section's family wording ("Mashrabiya pattern").
+	 * @param string $source_module The section that presents this pattern.
 	 * @return string The card, '' when the product has no image.
 	 */
-	public function editorial( int $post_id, string $eyebrow ): string {
+	public function editorial( int $post_id, string $eyebrow, string $source_module = 'home-pattern-library' ): string {
 		if ( ! $this->is_product( $post_id ) ) {
 			return '';
 		}
@@ -112,7 +113,10 @@ final class Cards {
 		return $this->partials->render_post(
 			self::EDITORIAL,
 			$post_id,
-			array( 'eyebrow' => $eyebrow )
+			array(
+				'eyebrow'       => $eyebrow,
+				'source_module' => $source_module,
+			)
 		);
 	}
 

@@ -1,152 +1,101 @@
-<!-- The inquiry face (spec 07 D2, spec 19 §2.2 R2): one page, one
-     step. The form itself is the inquiry plugin's assembly — the
-     md_inquiry_form shortcode renders the fields, the Turnstile slot
-     and the WhatsApp switch (ticket #33); this template owns the page
-     around it: the heading, the reply promise and the reassurance
-     copy, per the approved prototype docs/prototypes/2026-10-24-inquiry/.
-     Chrome: the site partials. Styles: content/windpress/inquiry.css.
-     Keep this comment free of square-bracket shortcode syntax. WordPress
-     expands shortcodes before it treats the comment as a comment, so a
-     bracketed name here renders a second, hidden form and suffixes every
-     id on the visible one. -->
-<section class="md-inquiry" id="md-inquiry">
-  <div class="container-narrow">
-    <div class="inquiry-head">
-      <p class="inquiry-eyebrow">Project inquiry</p>
-      <h1>Tell us your project scope.</h1>
-      <p class="inquiry-lede">Share dimensions, finish targets, and timeline. Our team replies with next steps within 1 business day.</p>
-    </div>
-    <div class="quote-panel" id="quotePanel">
-      <div class="quote-inner">
+<div id="md-inquiry">
+  <section class="md-inquiry-stage">
+    <div class="md-shell md-inquiry-desk">
+      <aside class="md-inquiry-advisor">
+        <p class="md-ed-eyebrow">Foshan engineering desk</p>
+        <h1>Tell us about your opening and finish target.</h1>
+        <p>Send a drawing, a pattern name or the opening dimensions. Our factory team will review your project and reply within 1 business day.</p>
+        <dl class="md-inquiry-metrics">
+          <div><dt>First response</dt><dd>1 business day</dd>
+          </div>
+          <div><dt>Stainless steel</dt><dd>AISI 304 / 316L</dd>
+          </div>
+          <div><dt>Frame welding</dt><dd>40 × 40 mm · Full TIG</dd>
+          </div>
+          <div><dt>Export packaging</dt><dd>Fumigation-free crates</dd>
+          </div>
+        </dl>
+        <figure class="md-inquiry-samples"><img src="/wp-content/uploads/2026/10/our-stainless-finish-sample-wall-768w.webp" srcset="/wp-content/uploads/2026/10/our-stainless-finish-sample-wall-480w.webp 480w, /wp-content/uploads/2026/10/our-stainless-finish-sample-wall-768w.webp 768w, /wp-content/uploads/2026/10/our-stainless-finish-sample-wall-1024w.webp 1024w, /wp-content/uploads/2026/10/our-stainless-finish-sample-wall-1142w.webp 1142w" sizes="(min-width: 1440px) 537px, (min-width: 961px) 36vw, calc(100vw - 40px)" alt="Foshan stainless steel finish sample wall" loading="lazy" decoding="async" width="768" height="1076">
+          <figcaption><strong>200 × 200 mm finish samples</strong>
+            <ul class="md-ed-finishes"><li><span class="md-ed-finish md-ed-finish--champagne" aria-hidden="true"></span><span>Champagne gold</span></li><li><span class="md-ed-finish md-ed-finish--black" aria-hidden="true"></span><span>Black titanium</span></li><li><span class="md-ed-finish md-ed-finish--bronze" aria-hidden="true"></span><span>Antique bronze</span></li><li><span class="md-ed-finish md-ed-finish--rose" aria-hidden="true"></span><span>Rose gold</span></li><li><span class="md-ed-finish md-ed-finish--hairline" aria-hidden="true"></span><span>Natural hairline</span></li><li><span class="md-ed-finish md-ed-finish--mirror" aria-hidden="true"></span><span>Mirror polished</span></li>
+            </ul>
+          </figcaption>
+        </figure>
+        <div class="md-inquiry-direct">
+          <h2>Send drawings directly</h2>
+          <a href="mailto:info@metal-divider.com" dir="ltr">info@metal-divider.com</a>
+          <a href="https://wa.me/8613068660419" target="_blank" rel="noopener">WhatsApp <bdi>+86 13068660419</bdi></a>
+        </div>
+      </aside>
+      <div class="md-inquiry-form-card" id="quotePanel">
+        <h2>Project inquiry</h2>
         [md_inquiry_form source_page="inquiry" source_module="contact-hub" source_button="send-inquiry"]
-        <p class="form-note">Prefer chat? The WhatsApp button in the form opens a message pre-filled with your details. Nothing is submitted through this page.</p>
       </div>
     </div>
-    <div class="inquiry-side">
-      <div class="inquiry-side-card">
-        <h2>What happens next</h2>
-        <ol class="inquiry-steps">
-          <li>We read the project details in your inquiry.</li>
-          <li>A person replies within 1 business day — with questions, or with a quote.</li>
-          <li>Everything after that happens directly with the team.</li>
-        </ol>
+  </section>
+  <section class="md-ed-band md-ed-band--alt">
+    <div class="md-shell">
+      <div class="md-ed-head">
+        <div>
+          <p class="md-ed-eyebrow">Fabrication process</p>
+          <h2>From opening dimensions to export crating</h2>
+        </div>
       </div>
-      <div class="inquiry-side-card">
-        <h2>Direct contact</h2>
-        <p class="inquiry-contact-row"><span>Email</span> <a class="inquiry-mail" href="mailto:info@metal-divider.com">info@metal-divider.com</a></p>
-        <p class="inquiry-contact-row"><span>Phone / WhatsApp</span> <a class="inquiry-wa" href="https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20to%20discuss%20a%20stainless%20steel%20screen%20project." rel="noopener">+86 13068660419</a></p>
-        <p class="inquiry-contact-row"><span>Factory base</span> <span>Foshan, Guangdong, China</span></p>
-        <p class="inquiry-contact-row"><span>Response window</span> <span>Within 1 business day</span></p>
-      </div>
-      <div class="inquiry-side-card">
-        <h2>What to include for faster quoting</h2>
-        <ul class="inquiry-prep">
-          <li>Opening width, height, and installation zone</li>
-          <li>Material and finish target</li>
-          <li>Quantity band and target delivery date</li>
-          <li>Drawing link or reference photo</li>
-        </ul>
-      </div>
-    </div>
-
-    <section class="inquiry-routes" aria-labelledby="inquiry-routes-title">
-      <p class="inquiry-eyebrow">Select your route</p>
-      <h2 id="inquiry-routes-title">Route your inquiry to the right screen family.</h2>
-      <p class="inquiry-routes-lede">Pick a route before you submit details. This helps us assign your project to the right technical team on the first pass.</p>
-      <ul class="inquiry-route-grid" role="list">
-        <li><a class="inquiry-route-card" href="/stainless-steel-screens/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/hotel-lobby-decorative-stainless-steel-screen-divider-480w.webp" srcset="/wp-content/uploads/2026/10/hotel-lobby-decorative-stainless-steel-screen-divider-480w.webp 480w, /wp-content/uploads/2026/10/hotel-lobby-decorative-stainless-steel-screen-divider-768w.webp 768w" width="480" height="479" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Decorative stainless steel divider separating a hotel lobby seating area."></span><span class="inquiry-route-num">1</span><h3>Stainless steel screens</h3><p>Facade, interior, and custom architectural screen projects.</p><span class="inquiry-route-cta">Open page</span></a></li>
-        <li><a class="inquiry-route-card" href="/laser-cut-panels/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/noodle-screen-2-480w.webp" srcset="/wp-content/uploads/2026/10/noodle-screen-2-480w.webp 480w, /wp-content/uploads/2026/10/noodle-screen-2-768w.webp 768w" width="768" height="512" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Laser-cut laser noodle pattern panel screening a restaurant interior."></span><span class="inquiry-route-num">2</span><h3>Laser cut panels</h3><p>Precise geometric and branded pattern panel systems.</p><span class="inquiry-route-cta">Open page</span></a></li>
-        <li><a class="inquiry-route-card" href="/perforated-panels/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp" srcset="/wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-480w.webp 480w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-768w.webp 768w, /wp-content/uploads/2026/10/ext-pp-hero-perforated-facade-1024w.webp 1024w" width="1024" height="683" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Perforated metal facade screen across the exterior of a building."></span><span class="inquiry-route-num">3</span><h3>Perforated panels</h3><p>Airflow-focused metal screens with calibrated open area.</p><span class="inquiry-route-cta">Open page</span></a></li>
-        <li><a class="inquiry-route-card" href="/expanded-metal-panels/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp" srcset="/wp-content/uploads/2026/10/our-expanded-facade-shading-hero-480w.webp 480w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-768w.webp 768w, /wp-content/uploads/2026/10/our-expanded-facade-shading-hero-1024w.webp 1024w" width="1024" height="683" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Expanded metal facade panels shading a building exterior."></span><span class="inquiry-route-num">4</span><h3>Expanded metal panels</h3><p>Mesh-based divider systems for long runs and guard zones.</p><span class="inquiry-route-cta">Open page</span></a></li>
-        <li><a class="inquiry-route-card" href="/glass-hybrid-screens/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp" srcset="/wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-480w.webp 480w, /wp-content/uploads/2026/10/our-stainless-glass-hybrid-lobby-zoning-651w.webp 651w" width="651" height="434" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Stainless steel and glass hybrid divider zoning a hotel lobby."></span><span class="inquiry-route-num">5</span><h3>Glass hybrid partitions</h3><p>Metal frame and glass combinations for enclosed spaces.</p><span class="inquiry-route-cta">Open page</span></a></li>
-        <li><a class="inquiry-route-card" href="/outdoor-privacy-landscape-screens/"><span class="inquiry-route-figure"><img src="/wp-content/uploads/2026/10/quill-window-cover-2-480w.webp" srcset="/wp-content/uploads/2026/10/quill-window-cover-2-480w.webp 480w, /wp-content/uploads/2026/10/quill-window-cover-2-768w.webp 768w, /wp-content/uploads/2026/10/quill-window-cover-2-1000w.webp 1000w" width="1000" height="667" loading="lazy" sizes="(min-width: 1024px) 340px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 54px)" alt="Quill pattern metal window cover screening an outdoor opening."></span><span class="inquiry-route-num">6</span><h3>Outdoor privacy screens</h3><p>Weather-exposed screen systems for landscape and terrace use.</p><span class="inquiry-route-cta">Open page</span></a></li>
-      </ul>
-    </section>
-
-    <section class="inquiry-flow" aria-labelledby="inquiry-flow-title">
-      <p class="inquiry-eyebrow">Response flow</p>
-      <h2 id="inquiry-flow-title">From Inquiry to Quote Route — 5 Steps</h2>
-      <p class="inquiry-flow-lede">Each step has a gate. You know who reviews the brief, what gets confirmed, and what comes back next.</p>
-      <ol class="inquiry-flow-list">
-        <li>
-          <p class="inquiry-flow-kicker">Inquiry Intake</p>
-          <h3>Inquiry Intake + Scope Triage</h3>
-          <ul class="inquiry-flow-points">
-            <li>We read the project type, dimensions, finish intent, and delivery target from your brief</li>
-            <li>Missing inputs are flagged before the request moves deeper</li>
-          </ul>
-          <p class="inquiry-flow-label">What We Check</p>
-          <p class="inquiry-flow-value">Project type, size, finish, delivery target</p>
-          <p class="inquiry-flow-label">Response Window</p>
-          <p class="inquiry-flow-value">Within 1 business day</p>
-          <figure class="inquiry-flow-figure"><img src="/wp-content/uploads/2026/10/caliper-measurement-drawing-1024w.webp" srcset="/wp-content/uploads/2026/10/caliper-measurement-drawing-480w.webp 480w, /wp-content/uploads/2026/10/caliper-measurement-drawing-768w.webp 768w, /wp-content/uploads/2026/10/caliper-measurement-drawing-1024w.webp 1024w, /wp-content/uploads/2026/10/caliper-measurement-drawing-1536w.webp 1536w, /wp-content/uploads/2026/10/caliper-measurement-drawing-2048w.webp 2048w" width="1600" height="1066" loading="lazy" sizes="(min-width: 1024px) 860px, calc(100vw - 40px)" alt="Inquiry Intake + Scope Triage"></figure>
-        </li>
-        <li>
-          <p class="inquiry-flow-kicker">Technical Review</p>
-          <h3>Technical Review + Feasibility Check</h3>
-          <ul class="inquiry-flow-points">
-            <li>Our team checks grade, thickness, open area, mounting assumptions, and exposure condition against the files you shared</li>
-            <li>Risks are identified before price direction is confirmed</li>
-          </ul>
-          <p class="inquiry-flow-label">What We Check</p>
-          <p class="inquiry-flow-value">Grade, thickness, mounting, exposure</p>
-          <p class="inquiry-flow-label">Response Window</p>
-          <p class="inquiry-flow-value">Within 1 business day</p>
-          <figure class="inquiry-flow-figure"><img src="/wp-content/uploads/2026/10/caliper-digital-check-1024w.webp" srcset="/wp-content/uploads/2026/10/caliper-digital-check-480w.webp 480w, /wp-content/uploads/2026/10/caliper-digital-check-768w.webp 768w, /wp-content/uploads/2026/10/caliper-digital-check-1024w.webp 1024w, /wp-content/uploads/2026/10/caliper-digital-check-1536w.webp 1536w, /wp-content/uploads/2026/10/caliper-digital-check-2048w.webp 2048w" width="1600" height="1067" loading="lazy" sizes="(min-width: 1024px) 860px, calc(100vw - 40px)" alt="Technical Review + Feasibility Check"></figure>
-        </li>
-        <li>
-          <p class="inquiry-flow-kicker">Clarification</p>
-          <h3>Clarification Request if Inputs Are Missing</h3>
-          <ul class="inquiry-flow-points">
-            <li>If drawings, finish references, or quantity bands are incomplete, we reply with the exact missing items</li>
-            <li>This keeps the quote cycle tight instead of sending a vague estimate</li>
-          </ul>
-          <p class="inquiry-flow-label">What We Check</p>
-          <p class="inquiry-flow-value">Missing files, finish refs, quantity bands</p>
-          <p class="inquiry-flow-label">Response Window</p>
-          <p class="inquiry-flow-value">Next reply</p>
-          <figure class="inquiry-flow-figure"><img src="/wp-content/uploads/2026/10/laser-cutting-cnc-1024w.webp" srcset="/wp-content/uploads/2026/10/laser-cutting-cnc-480w.webp 480w, /wp-content/uploads/2026/10/laser-cutting-cnc-768w.webp 768w, /wp-content/uploads/2026/10/laser-cutting-cnc-1024w.webp 1024w, /wp-content/uploads/2026/10/laser-cutting-cnc-1536w.webp 1536w, /wp-content/uploads/2026/10/laser-cutting-cnc-2048w.webp 2048w" width="1600" height="900" loading="lazy" sizes="(min-width: 1024px) 860px, calc(100vw - 40px)" alt="Clarification Request if Inputs Are Missing"></figure>
-        </li>
-        <li>
-          <p class="inquiry-flow-kicker">Quote Route</p>
-          <h3>Quote Route + Lead-Time Direction</h3>
-          <ul class="inquiry-flow-points">
-            <li>Once the brief is aligned, we return the pricing route, lead-time band, and sample or production path that fits the project stage</li>
-            <li>The buyer sees what can move now and what needs approval first</li>
-          </ul>
-          <p class="inquiry-flow-label">What We Check</p>
-          <p class="inquiry-flow-value">Price route, lead-time band, project stage</p>
-          <p class="inquiry-flow-label">Response Window</p>
-          <p class="inquiry-flow-value">After alignment</p>
-          <figure class="inquiry-flow-figure"><img src="/wp-content/uploads/2026/10/welder-perforated-sheet-1024w.webp" srcset="/wp-content/uploads/2026/10/welder-perforated-sheet-480w.webp 480w, /wp-content/uploads/2026/10/welder-perforated-sheet-768w.webp 768w, /wp-content/uploads/2026/10/welder-perforated-sheet-1024w.webp 1024w, /wp-content/uploads/2026/10/welder-perforated-sheet-1536w.webp 1536w, /wp-content/uploads/2026/10/welder-perforated-sheet-2048w.webp 2048w" width="1600" height="900" loading="lazy" sizes="(min-width: 1024px) 860px, calc(100vw - 40px)" alt="Quote Route + Lead-Time Direction"></figure>
-        </li>
-        <li>
-          <p class="inquiry-flow-kicker">Next Files</p>
-          <h3>Next Files for Sample or Production Booking</h3>
-          <ul class="inquiry-flow-points">
-            <li>We close the loop with the exact files or sign-offs needed for sample release, finish approval, or production booking</li>
-            <li>You know what the next handoff is before the thread goes quiet</li>
-          </ul>
-          <p class="inquiry-flow-label">What We Check</p>
-          <p class="inquiry-flow-value">Sample release, finish approval, booking docs</p>
-          <p class="inquiry-flow-label">Response Window</p>
-          <p class="inquiry-flow-value">Same thread</p>
-          <figure class="inquiry-flow-figure"><img src="/wp-content/uploads/2026/10/export-shipping-wooden-crate-packaging-1024w.webp" srcset="/wp-content/uploads/2026/10/export-shipping-wooden-crate-packaging-480w.webp 480w, /wp-content/uploads/2026/10/export-shipping-wooden-crate-packaging-768w.webp 768w, /wp-content/uploads/2026/10/export-shipping-wooden-crate-packaging-1024w.webp 1024w" width="800" height="534" loading="lazy" sizes="(min-width: 1024px) 860px, calc(100vw - 40px)" alt="Next Files for Sample or Production Booking"></figure>
+      <ol class="md-inquiry-timeline"><li>
+          <figure><img src="/wp-content/uploads/2026/10/ext-shop-drawing-review-480w.webp" srcset="/wp-content/uploads/2026/10/ext-shop-drawing-review-480w.webp 480w, /wp-content/uploads/2026/10/ext-shop-drawing-review-768w.webp 768w, /wp-content/uploads/2026/10/ext-shop-drawing-review-1024w.webp 1024w, /wp-content/uploads/2026/10/ext-shop-drawing-review-1080w.webp 1080w" sizes="(min-width: 1440px) 250px, (min-width: 961px) 18vw, (min-width: 681px) 48vw, calc(100vw - 40px)" alt="" role="presentation" loading="lazy" decoding="async" width="480" height="640">
+          </figure>
+          <div><span class="md-ed-meta">01</span>
+            <h3>Drawing review</h3>
+            <p>Confirm the opening, panel splits and mounting points.</p>
+          </div>
+        </li><li>
+          <figure><img src="/wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-768w.webp" srcset="/wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-480w.webp 480w, /wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-768w.webp 768w, /wp-content/uploads/2026/10/stainless-steel-fiber-laser-cutting-factory-800w.webp 800w" sizes="(min-width: 1440px) 250px, (min-width: 961px) 18vw, (min-width: 681px) 48vw, calc(100vw - 40px)" alt="" role="presentation" loading="lazy" decoding="async" width="768" height="1152">
+          </figure>
+          <div><span class="md-ed-meta">02</span>
+            <h3>Pattern cutting</h3>
+            <p>Cut the selected pattern from 304 or 316 stainless sheet.</p>
+          </div>
+        </li><li>
+          <figure><img src="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-768w.webp" srcset="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp 480w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-768w.webp 768w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-1024w.webp 1024w" sizes="(min-width: 1440px) 250px, (min-width: 961px) 18vw, (min-width: 681px) 48vw, calc(100vw - 40px)" alt="" role="presentation" loading="lazy" decoding="async" width="768" height="512">
+          </figure>
+          <div><span class="md-ed-meta">03</span>
+            <h3>Frame assembly</h3>
+            <p>TIG-weld the frame and dress the joints before finishing.</p>
+          </div>
+        </li><li>
+          <figure><img src="/wp-content/uploads/2026/10/our-finish-color-check-768w.webp" srcset="/wp-content/uploads/2026/10/our-finish-color-check-480w.webp 480w, /wp-content/uploads/2026/10/our-finish-color-check-768w.webp 768w, /wp-content/uploads/2026/10/our-finish-color-check-1024w.webp 1024w" sizes="(min-width: 1440px) 250px, (min-width: 961px) 18vw, (min-width: 681px) 48vw, calc(100vw - 40px)" alt="" role="presentation" loading="lazy" decoding="async" width="768" height="480">
+          </figure>
+          <div><span class="md-ed-meta">04</span>
+            <h3>Finish inspection</h3>
+            <p>Check the surface and PVD tone against the approved sample.</p>
+          </div>
+        </li><li>
+          <figure><img src="/wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-768w.webp" srcset="/wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-480w.webp 480w, /wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-768w.webp 768w, /wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-1024w.webp 1024w, /wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-1536w.webp 1536w, /wp-content/uploads/2026/10/ext-wooden-export-crates-loading-yard-2048w.webp 2048w" sizes="(min-width: 1440px) 250px, (min-width: 961px) 18vw, (min-width: 681px) 48vw, calc(100vw - 40px)" alt="" role="presentation" loading="lazy" decoding="async" width="768" height="480">
+          </figure>
+          <div><span class="md-ed-meta">05</span>
+            <h3>Export crating</h3>
+            <p>Label the panels by elevation and protect them for shipment.</p>
+          </div>
         </li>
       </ol>
-      <p class="inquiry-flow-close">5-step review · technical route first <a href="#quotePanel">Send Project Brief</a></p>
-    </section>
-
-    <section class="inquiry-faq" aria-labelledby="inquiry-faq-title">
-      <p class="inquiry-eyebrow">Contact FAQ</p>
-      <h2 id="inquiry-faq-title">Questions before you submit a project brief.</h2>
-      <p class="inquiry-faq-lede">Use these answers to prepare your files and shorten the quote cycle.</p>
-      <div class="inquiry-faq-list">
-        <details class="inquiry-faq-item"><summary>What files should I send first?</summary><p>Share plan or elevation files, target dimensions, finish direction, and delivery timeline in your first message.</p></details>
-        <details class="inquiry-faq-item"><summary>Can I ask for grade and thickness advice if details are not final?</summary><p>Yes. Share exposure condition and intended use so we can recommend a draft route before your final drawing package is complete.</p></details>
-        <details class="inquiry-faq-item"><summary>Do you support phased shipments for large projects?</summary><p>Yes. Tell us package sequence and site handover windows, then we can align production and packing by phase.</p></details>
-        <details class="inquiry-faq-item"><summary>How fast can I get a first response?</summary><p>Most inquiry routes receive a first technical reply within 1 business day once basic project scope is provided.</p></details>
+    </div>
+  </section>
+  <section class="md-ed-band">
+    <div class="md-shell">
+      <div class="md-ed-head">
+        <div>
+          <p class="md-ed-eyebrow">Before you send</p>
+          <h2>Project questions</h2>
+        </div>
       </div>
-    </section>
-  </div>
-</section>
+      <div class="md-inquiry-faq">
+        <details><summary>What should I include?</summary>
+          <p>Include the opening width and height, the installation location, panel quantity and any preferred pattern or finish.</p>
+        </details>
+        <details><summary>How can I send drawings?</summary>
+          <p>Email your drawings to <a href="mailto:info@metal-divider.com">info@metal-divider.com</a> and include the project name used on your inquiry.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</div>

@@ -412,3 +412,5 @@ body:has(.md-back-to-top:not([hidden])) #laser-cut-panels-faq-template--21844033
   .lcp-side-float,
   .lcp-accent-float { animation: none; }
 }
+
+.md-family--laser-cut-panels { --md-family-photo-focus: center 50%; }

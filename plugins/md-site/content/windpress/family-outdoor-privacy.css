@@ -116,7 +116,7 @@ transition: padding 0.5s ease;
 padding: 24px;
 }
 #outdoor-solutions-template--21873710596349__outdoor_solutions .os-panel-title {
-font-family: 'Playfair Display', serif;
+font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
@@ -736,3 +736,5 @@ html.md-js #outdoor-collaboration-modes-template--21873710596349__outdoor_collab
   .oh-side-float,
   .oh-accent-float { animation: none; }
 }
+
+.md-family--outdoor-privacy { --md-family-photo-focus: center 52%; }

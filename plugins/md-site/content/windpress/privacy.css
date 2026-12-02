@@ -99,3 +99,22 @@
 @media (max-width: 749px) {
   .privacy-table { display: block; overflow-x: auto; }
 }
+
+.md-privacy {
+  padding-block: var(--md-section-compact) var(--md-section-space);
+  background: var(--md-bg-page);
+}
+.md-privacy .privacy-head { max-width: 780px; margin-bottom: var(--md-section-head-gap); }
+.md-privacy :is(.privacy-lede, .privacy-chapters p, .privacy-chapters li) { line-height: 1.8; font-size: 16px; }
+.md-privacy .privacy-chapters { max-width: 70ch; min-width: 0; }
+.md-privacy .privacy-chapters section { margin-block-end: 60px; scroll-margin-top: calc(var(--md-header-h) + 20px); }
+.md-privacy .privacy-toc { border-radius: 4px; padding: 28px; background: var(--md-bg-band); }
+@media (min-width: 961px) {
+  .md-privacy .container-narrow {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 70ch);
+    gap: 60px 88px;
+  }
+  .md-privacy .privacy-head { grid-column: 1 / -1; margin-bottom: 0; }
+  .md-privacy .privacy-toc { display: flex; flex-direction: column; align-self: start; position: sticky; top: calc(var(--md-header-h) + 24px); gap: 0; }
+}

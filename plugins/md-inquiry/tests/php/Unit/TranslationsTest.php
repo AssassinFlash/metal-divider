@@ -256,7 +256,11 @@ final class TranslationsTest extends TestCase {
 			);
 			$this->assertStringContainsString( $expected_window, $email['body'], "Confirmation email promise mismatch in {$lang}" );
 			$this->assertStringNotContainsString( '24', $email['body'], "Confirmation email leaked 24-hour claim in {$lang}" );
-			$this->assertStringContainsString( '- WhatsApp: +86 13068660419 — https://wa.me/8613068660419', $email['body'], "Confirmation email WhatsApp mismatch in {$lang}" );
+			$this->assertStringContainsString( '- WhatsApp / Tel: +86 13068660419', $email['body'] );
+			$this->assertStringNotContainsString( 'wa.me', $email['body'] );
+			$this->assertStringContainsString( 'https://metal-divider.com/' . ( 'en' === $lang ? '' : $lang . '/' ) . 'inquiry/', $email['body'] );
+			$this->assertContains( 'Content-Type: text/plain; charset=UTF-8', $email['headers'] );
+			$this->assertNotContains( 'Reply-To: info@metal-divider.com', $email['headers'] );
 			$this->assertStringNotContainsString( '852', $email['body'], "Confirmation email leaked legacy number in {$lang}" );
 
 			$expired = Translations::translate( $expired_key, $lang );

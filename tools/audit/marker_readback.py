@@ -42,7 +42,7 @@ MARKERS: list[tuple[str, str, bool, str]] = [
     ),
     (
         "dropdown contain",
-        r"mmv2__img img[^{]*\{[^}]*object-fit:\s*contain",
+        r"(?:mmv2__img img|md-family-card img)[^{]*\{[^}]*object-fit:\s*contain",
         True,
         "square menu images shrank into a grey box",
     ),
@@ -65,8 +65,8 @@ MARKERS: list[tuple[str, str, bool, str]] = [
         "the replacement cap for copy that carries no width of its own",
     ),
     (
-        "cover, not contain",
-        r"mmv2__img img[^{]*\{[^}]*object-fit:\s*cover",
+        "menu photos cover",
+        r"md-family-card img[^{]*\{[^}]*object-fit:\s*cover",
         False,
         "menu images now fill their card",
     ),

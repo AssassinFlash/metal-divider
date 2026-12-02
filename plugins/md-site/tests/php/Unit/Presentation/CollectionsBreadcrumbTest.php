@@ -94,7 +94,7 @@ final class CollectionsBreadcrumbTest extends TestCase {
 		$css = $this->volume();
 
 		$this->assertMatchesRegularExpression(
-			'/\.xo-section\[class\*="__breadcrumb"\]\s*\{[^}]*background-color:\s*var\(--md-bg-deep/s',
+			'/\.xo-section\[class\*="__breadcrumb"\]\s*\{[^}]*background-color:\s*var\(--md-bg-page/s',
 			$css,
 			'the band paints the site ground; transparent let the white canvas through (measured 2026-10-31)'
 		);

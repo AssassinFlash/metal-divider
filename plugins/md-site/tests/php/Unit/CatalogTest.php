@@ -35,7 +35,8 @@ final class CatalogTest extends TestCase {
 			$_GET['pattern_search'],
 			$_GET['q'],
 			$_GET['s'],
-			$_GET['sort_by']
+			$_GET['sort_by'],
+			$_GET['open_area']
 		);
 		Catalog::reset_visible_counts();
 		parent::tearDown();
@@ -48,13 +49,58 @@ final class CatalogTest extends TestCase {
 	public function test_register_hooks_archive_and_semantic_search_filters(): void {
 		$catalog = new Catalog();
 
-		WP_Mock::userFunction( 'add_shortcode' )->times( 15 );
+		WP_Mock::userFunction( 'add_shortcode' )->times( 16 );
 		WP_Mock::expectActionAdded( 'pre_get_posts', array( $catalog, 'filter_query' ), 20 );
 		WP_Mock::expectActionAdded( 'template_redirect', array( $catalog, 'redirect_blog_search' ), 5 );
 		WP_Mock::expectFilterAdded( 'posts_search', array( $catalog, 'expand_semantic_product_search' ), 20, 2 );
 
 		$catalog->register();
 		$this->assertConditionsMet();
+	}
+
+	/**
+	 * Filtering for high privacy excludes empty measurements and keeps existing catalog constraints.
+	 */
+	public function test_open_area_filter_keeps_the_existing_meta_query(): void {
+		$this->mock_text_helpers();
+		WP_Mock::passthruFunction( 'sanitize_key' );
+		WP_Mock::userFunction( 'is_admin' )->andReturn( false );
+		$_GET['open_area'] = 'dense';
+		/**
+		 * Main pattern catalog query.
+		 *
+		 * @var \WP_Query&\Mockery\MockInterface $query
+		 */
+		$query = Mockery::mock( \WP_Query::class );
+		$query->shouldReceive( 'is_main_query' )->andReturn( true );
+		$query->shouldReceive( 'is_post_type_archive' )->with( 'product' )->andReturn( true );
+		$query->shouldReceive( 'get' )->with( 'meta_query' )->andReturn( array( array( 'key' => 'material' ) ) );
+		$query->shouldReceive( 'set' )->with( 'posts_per_page', 24 );
+		$query->shouldReceive( 'set' )->with( 'orderby', 'title' );
+		$query->shouldReceive( 'set' )->with( 'order', 'ASC' );
+		$query->shouldReceive( 'set' )->once()->with(
+			'meta_query',
+			array(
+				'relation' => 'AND',
+				array( array( 'key' => 'material' ) ),
+				array(
+					'relation' => 'AND',
+					array(
+						'key'     => 'open_area',
+						'value'   => '',
+						'compare' => '!=',
+					),
+					array(
+						'key'     => 'open_area',
+						'type'    => 'DECIMAL(7,3)',
+						'value'   => 21,
+						'compare' => '<',
+					),
+				),
+			)
+		);
+		( new Catalog() )->filter_query( $query );
+		$this->assertSame( 'dense', Catalog::requested_open_area() );
 	}
 
 	/**

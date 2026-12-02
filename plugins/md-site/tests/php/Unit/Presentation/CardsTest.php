@@ -183,6 +183,42 @@ final class CardsTest extends TestCase {
 		$this->assertStringNotContainsString( '[md_', $html, 'no shortcode may survive the render' );
 	}
 
+	/** Only the pattern's line drawing can appear above its real application image. */
+	public function test_editorial_hover_uses_the_sourced_finish_preview(): void {
+		$this->mock_product(
+			array( 901, 902 ),
+			true,
+			'58',
+			'product',
+			array( 400, 800 ),
+			null,
+			array(
+				'roles' => array(
+					901 => 'application scene',
+					902 => 'finish preview',
+				),
+			)
+		);
+		WP_Mock::userFunction( 'wp_get_attachment_image' )->once()->with( 902, 'medium', false, \Mockery::on( static fn( array $attrs ): bool => 'md-ed-pattern-stencil' === $attrs['class'] && 'presentation' === $attrs['role'] ) )->andReturn( '<img class="md-ed-pattern-stencil" src="/drawing.webp">' );
+		$html = ( new Cards() )->editorial( self::PRODUCT, '' );
+		$this->assertStringContainsString( 'src="/drawing.webp"', $html );
+		$this->assertSame( 3, substr_count( $html, 'data-source-module="home-pattern-library"' ) );
+	}
+
+	/** Retargeting Woo's primary photograph must keep this pattern's archived drawing available. */
+	public function test_detached_pattern_drawing_is_resolved_by_canonical_pattern_slug(): void {
+		$this->mock_product();
+		$product = get_post( self::PRODUCT );
+		$this->assertInstanceOf( \WP_Post::class, $product );
+		$product->post_name = 'sunfire-architectural-metal-screen-pattern';
+		$plate              = new \WP_Post( (object) array( 'ID' => 902 ) );
+		$plate->ID          = 902;
+		WP_Mock::userFunction( 'get_page_by_path' )->once()->with( 'sunfire-architectural-metal-screen-pattern-04-500w', 'OBJECT', 'attachment' )->andReturn( $plate );
+		WP_Mock::userFunction( 'wp_get_attachment_image' )->once()->with( 902, 'medium', false, \Mockery::type( 'array' ) )->andReturn( '<img class="md-ed-pattern-stencil" src="/sunfire.webp">' );
+		$html = ( new Cards() )->editorial( self::PRODUCT, '' );
+		$this->assertStringContainsString( 'src="/sunfire.webp"', $html );
+	}
+
 	/**
 	 * The catalog card draws the pattern's four spec rows from the product,
 	 * including the family, which no other card carries.
@@ -1282,17 +1318,17 @@ final class CardsTest extends TestCase {
 	/**
 	 * The product the fixtures draw.
 	 *
-	 * @param int[]                                                                                                $gallery    The gallery attachment ids.
-	 * @param bool                                                                                                 $with_thumb Whether the product has a featured image.
-	 * @param string                                                                                               $open_area  The open-area field.
-	 * @param non-empty-string                                                                                     $post_type  The post type the id resolves to.
-	 * @param array{0: int, 1: int}                                                                                $dimensions The attachment's width and height.
-	 * @param \stdClass|null                                                                                       $counter    Counts the gallery-meta reads when given.
-	 * @param array{file?: string, basedir?: string, baseurl?: string, url?: string, native_srcset?: string|false} $media Overrides for the srcset inputs.
-	 * @param int[]                                                                                                $related_ids Product ids that resolve as their own post (the related-cards case).
-	 * @param int[]                                                                                                $imageless  Product ids whose featured image resolves to nothing.
-	 * @param string                                                                                               $best_fit   The best-fit field.
-	 * @param bool                                                                                                 $with_series Whether the product carries a product_cat term.
+	 * @param int[]                                                                                                                           $gallery    The gallery attachment ids.
+	 * @param bool                                                                                                                            $with_thumb Whether the product has a featured image.
+	 * @param string                                                                                                                          $open_area  The open-area field.
+	 * @param non-empty-string                                                                                                                $post_type  The post type the id resolves to.
+	 * @param array{0: int, 1: int}                                                                                                           $dimensions The attachment's width and height.
+	 * @param \stdClass|null                                                                                                                  $counter    Counts the gallery-meta reads when given.
+	 * @param array{file?: string, basedir?: string, baseurl?: string, url?: string, native_srcset?: string|false, roles?: array<int,string>} $media Overrides for the srcset inputs.
+	 * @param int[]                                                                                                                           $related_ids Product ids that resolve as their own post (the related-cards case).
+	 * @param int[]                                                                                                                           $imageless  Product ids whose featured image resolves to nothing.
+	 * @param string                                                                                                                          $best_fit   The best-fit field.
+	 * @param bool                                                                                                                            $with_series Whether the product carries a product_cat term.
 	 */
 	private function mock_product( array $gallery = array(), bool $with_thumb = true, string $open_area = '58', string $post_type = 'product', array $dimensions = array( 400, 800 ), ?\stdClass $counter = null, array $media = array(), array $related_ids = array(), array $imageless = array(), string $best_fit = 'architectural-screening', bool $with_series = true ): void {
 		$related          = array_fill_keys( array_map( 'intval', $related_ids ), true );
@@ -1405,8 +1441,10 @@ final class CardsTest extends TestCase {
 			}
 		);
 		WP_Mock::userFunction( 'get_post_meta' )->andReturnUsing(
-			static function ( int $id, string $key ) use ( $gallery, $open_area, $counter, $best_fit ) {
-				unset( $id );
+			static function ( int $id, string $key ) use ( $gallery, $open_area, $counter, $best_fit, $media ) {
+				if ( '_md_role' === $key ) {
+					return $media['roles'][ $id ] ?? '';
+				}
 				if ( '_product_image_gallery' === $key ) {
 					if ( null !== $counter ) {
 						++$counter->gallery_reads;

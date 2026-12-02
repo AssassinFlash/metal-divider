@@ -229,17 +229,16 @@ final class Form {
 		$out .= $this->optional_fields();
 
 		$out .= $this->honeypot();
-		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
+		$out .= '</div>';
 		$note = null !== $pattern
 			? $this->t( 'The WhatsApp button opens a chat pre-filled with your details and this pattern. Choosing WhatsApp does not submit this form.' )
 			: $this->t( 'The WhatsApp button opens a chat pre-filled with your details. Choosing WhatsApp does not submit this form.' );
-		$out .= '<p class="md-inquiry-note">' . \esc_html( $note ) . '</p>';
-		$out .= '</div>';
-
 		$out .= '<div class="md-inquiry-actions">';
 		$out .= '<button type="submit" class="md-inquiry-submit">' . \esc_html( $this->t( 'Send inquiry' ) ) . '</button>';
 		$out .= '<a class="md-inquiry-whatsapp" href="' . $this->whatsapp_href( WhatsApp::cta_text( $source['module'], $pattern, $source['page'], $form_locale ) ) . '" target="_blank" rel="noopener">' . \esc_html( $this->t( 'Send via WhatsApp instead' ) ) . '</a>';
 		$out .= '</div>';
+		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
+		$out .= '<p class="md-inquiry-note">' . \esc_html( $note ) . '</p>';
 		$out .= '</form>';
 		$out .= '</div>';
 		$out .= '</div>';

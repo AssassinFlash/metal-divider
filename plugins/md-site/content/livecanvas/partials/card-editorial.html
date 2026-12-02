@@ -1,32 +1,13 @@
-<article class="hpl__card overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-[#c9a962]/20 hover:shadow-[0_8px_32px_rgba(201,169,98,0.1)]">
-                        <a href="[md_pattern_permalink]" data-source-page="home" data-source-module="home-pattern-library" class="flex flex-col no-underline">
-                          <div class="relative aspect-[16/10] overflow-hidden bg-white/[0.02]"><img src="[md_pattern_image_url]" alt="[md_pattern_code]"[md_pattern_image_srcset sizes="(min-width: 768px) 33vw, 100vw"] width="[md_pattern_image_width]" height="[md_pattern_image_height]" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]">
-<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/12 to-transparent"></div>
-                          </div>
-
-                          <div class="p-5 md:p-6">
-                            <p class="mb-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#c9a962]">[md_pattern_context name=eyebrow]</p>
-                            <h3 class="font-['Playfair_Display'] text-2xl font-bold leading-[1.15] text-white md-t722f84cd">[md_pattern_code]</h3>
-                            <div class="mt-4 h-[1px] w-12 bg-gradient-to-r from-[#c9a962]/60 to-transparent"></div>
-
-                            <p class="mt-4 line-clamp-2 text-sm leading-relaxed text-white/80">[md_pattern_best_fit]</p>
-
-                            <div class="mt-4 flex flex-wrap gap-3 text-[13px] text-white/90">
-                              <span class="inline-flex items-center rounded-[3px] md-arch-tag border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 empty:hidden">[md_pattern_series]</span>
-                              <span class="inline-flex items-center rounded-[3px] md-arch-tag border border-white/[0.08] bg-white/[0.04] px-3 py-1.5">[md_pattern_badge]</span>
-                            </div>
-
-                            <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#c9a962]">
-                              <span>View pattern</span>
-                              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M5 12h14"></path>
-                                <path d="m13 6 6 6-6 6"></path>
-                              </svg>
-                            </span>
-                          </div>
-                        </a>
-                        <div class="hpl__card-actions flex items-center gap-2 border-t border-white/[0.06] px-5 py-3 md:px-6">
-                          <a class="hpl__card-quote-btn" href="#open-quote" data-quote-source="editorial-card" data-source-module="home-pattern-library" data-source-button="quick_quote" data-pattern-code="[md_pattern_code]" data-pattern-slug="[md_pattern_slug]" data-pattern-thumb="[md_pattern_image_url]" data-pattern-url="[md_pattern_permalink]" aria-label="Quote [md_pattern_code]">Quote Pattern</a>
-                          <a class="hpl__card-wa-btn" href="https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20a%20quote%20for%20pattern%20[md_pattern_code]%20([md_pattern_permalink])." target="_blank" rel="noopener" aria-label="WhatsApp about [md_pattern_code]">WhatsApp</a>
-                        </div>
-                      </article>
+<article class="hpl__card md-ed-pattern">
+  <a href="[md_pattern_permalink]" data-source-module="[md_pattern_context name='source_module']">
+    <div class="md-ed-pattern-media">
+      <img class="md-ed-pattern-photo" src="[md_pattern_image_url]" alt="[md_pattern_code]"[md_pattern_image_srcset sizes="(min-width: 1181px) 25vw, (min-width: 681px) 50vw, 100vw"] width="[md_pattern_image_width]" height="[md_pattern_image_height]" loading="lazy" decoding="async">
+      [md_pattern_stencil]
+    </div>
+    <div class="md-ed-pattern-copy" data-series="[md_pattern_series]"><span class="md-ed-meta">[md_pattern_context name="eyebrow"]</span><h3>[md_pattern_code]</h3><p title="[md_pattern_best_fit]">[md_pattern_family] · [md_pattern_badge]</p></div>
+  </a>
+  <div class="md-ed-pattern-actions hpl__card-actions">
+    <a class="hpl__card-quote-btn" href="#open-quote" data-quote-source="editorial-card" data-source-module="[md_pattern_context name='source_module']" data-source-button="quick_quote" data-pattern-code="[md_pattern_code]" data-pattern-name="[md_pattern_code]" data-pattern-slug="[md_pattern_slug]" data-pattern-thumb="[md_pattern_image_url]" data-pattern-url="[md_pattern_permalink]">Quote pattern</a>
+    <a class="hpl__card-wa-btn" href="https://wa.me/8613068660419?text=Hi%20Metal%20Divider%2C%20I%27d%20like%20a%20quote%20for%20pattern%20[md_pattern_code]%20([md_pattern_permalink])." data-source-module="[md_pattern_context name='source_module']" data-source-button="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</article>

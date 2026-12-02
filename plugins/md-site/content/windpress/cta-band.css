@@ -51,12 +51,12 @@ transform: rotate(360deg)
 .font-bold { font-weight: 700 }
 .font-medium { font-weight:500 }
 .font-medium { font-weight: 500 }
-.font-sans { font-family:Inter,sans-serif }
+.font-sans { font-family: var(--md-font-sans) }
 .font-sans { font-family: "Inter", ui-sans-serif, system-ui, sans-serif }
 .font-semibold { font-weight:600 }
 .font-semibold { font-weight: 600 }
-.font-serif { font-family:Playfair Display,serif }
-.font-serif { font-family: "Playfair Display", ui-serif, Georgia, serif }
+.font-serif { font-family: var(--md-font-display)}
+.font-serif { font-family: var(--md-font-display)}
 .from-transparent { --tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to) }
 .gap-2 { gap:8px }
 .gap-2\.5 { gap:10px }
@@ -429,7 +429,7 @@ background-size: 56px 98px;
 color: #fff;
 padding: 100px 20px;
 overflow: hidden;
-font-family: 'Inter', sans-serif;
+font-family: var(--md-font-sans);
 }
 /* 遮罩层 */
 #mid-cta-template--22465876033789__mid_cta_section_4T7kBC::after {
@@ -455,7 +455,7 @@ z-index: 0;
 }
 .scrolling-text {
 display: inline-block;
-font-family: 'Inter', sans-serif;
+font-family: var(--md-font-sans);
 font-size: 10vw;
 font-weight: 900;
 text-transform: uppercase;
@@ -492,7 +492,7 @@ background: rgba(212, 175, 55, 0.05); /* 微弱金色背景 */
 }
 /* 大标题 */
 .cta-title {
-font-family: 'Playfair Display', serif;
+font-family: var(--md-font-display);
 font-size: clamp(42px, 5vw, 72px);
 font-weight: 600;
 line-height: 1.1;

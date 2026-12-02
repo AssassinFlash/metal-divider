@@ -25,9 +25,7 @@ final class TemplatesTest extends TestCase {
 	/**
 	 * Every face the spec names (25 templates, spec 19 §3) exists as a
 	 * repository file: the page-type files, the per-page files, and the
-	 * partials — the five PDP/chrome partials plus the cards' eleven markup
-	 * partials: the editorial, catalog and tile faces, the PDP's related card
-	 * and gallery-slot image, and the hub's series card and its image.
+	 * partials — the chrome, family fixing details, cards and PDP partials.
 	 * Deploying them is what puts their utilities into WindPress's compile and
 	 * makes the repository file the copy the site renders.
 	 */
@@ -50,7 +48,7 @@ final class TemplatesTest extends TestCase {
 		}
 		$this->assertCount( 7, $reflection->getConstant( 'FILES' ) );
 		$this->assertCount( 18, $reflection->getConstant( 'PAGES' ) );
-		$this->assertCount( 17, $reflection->getConstant( 'PARTIALS' ) );
+		$this->assertCount( 18, $reflection->getConstant( 'PARTIALS' ) );
 	}
 
 	/**
@@ -871,7 +869,7 @@ final class TemplatesTest extends TestCase {
 			if ( '' === trim( $alt ) ) {
 				continue;
 			}
-			if ( false === stripos( $alt, 'visualization' ) && false === stripos( $alt, 'project image' ) ) {
+			if ( false === stripos( $alt, 'visualization' ) && false === stripos( $alt, 'project image' ) && false === stripos( $alt, 'workshop photograph' ) ) {
 				$unlabelled[] = $alt;
 			}
 		}

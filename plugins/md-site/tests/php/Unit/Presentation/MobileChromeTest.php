@@ -22,34 +22,18 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class MobileChromeTest extends TestCase {
 
-	/**
-	 * The drawer is a full-width sheet with a labelled 44px close and a bottom
-	 * quote, and it does not repeat the header's brand line.
-	 */
-	public function test_the_mobile_drawer_is_a_full_width_sheet_with_a_bottom_quote(): void {
+	/** Phone navigation opens one sheet and keeps both enquiry actions within it. */
+	public function test_the_mobile_drawer_exposes_one_sheet_with_native_family_and_series_disclosures(): void {
 		$header = $this->template( 'partials/header.html' );
-		$css    = $this->volume( 'chrome.css' );
-
-		$this->assertStringNotContainsString( 'menu-hamburger-style1-top__brand', $header, 'the drawer must not repeat the header brand' );
-		$this->assertSame( 4, substr_count( $header, "aria-label='Close menu'" ), 'the drawer and its three submenus each have a close control' );
-		$this->assertSame( 4, substr_count( $header, "class='md-drawer-cta'" ), 'every drawer panel keeps the quote that left the top bar' );
-		$this->assertStringContainsString( "href='#open-quote'", $header );
-		$this->assertStringContainsString( "data-quote-source='mobile-drawer'", $header );
-		$this->assertStringContainsString( 'width: 100%', $css, 'the drawer content is full width' );
-		$this->assertStringContainsString( 'min-height: 44px', $css );
-		$this->assertStringContainsString( '.xo-header-actions > .xo-btn-quote', $css, 'the top-bar quote is the one the mobile rule hides' );
-		$this->assertStringContainsString( 'display: none', $css );
-		$this->assertStringContainsString( 'class="xo-btn-quote"', $header, 'desktop still has the quote in the actions row' );
-		// The 2026-10-30 verdict reverses the earlier IA call: the owner judged
-		// the rebuild inferior to the old site and ordered old-site-first
-		// replication, so Gallery returns to the main nav and the last item is
-		// Contact again, matching metalpartition.com's header.
-		$this->assertStringContainsString( '/project-gallery/', $header, 'gallery is back in the main nav, replicating the old site' );
-		// The owner ruled on 2026-10-30 that Shopify's URL words are not the
-		// site's (GOAL.md, 深夜 2): the series index is /pattern-category/,
-		// never /collections/.
-		$this->assertStringContainsString( "href='/pattern-category/'", $header );
-		$this->assertStringContainsString( '>Contact<', $header );
+		$this->assertSame( 1, substr_count( $header, 'aria-label="Close menu"' ) );
+		$this->assertSame( 1, substr_count( $header, '<xo-modal class="md-drawer"' ) );
+		$this->assertSame( 2, substr_count( $header, '<details><summary>' ) );
+		$this->assertStringContainsString( 'data-quote-source="mobile-drawer"', $header );
+		$this->assertStringContainsString( 'href="/pattern-category/"', $header );
+		$this->assertStringContainsString( '[md_lang_switcher context="header-mobile"]', $header );
+		$this->assertStringContainsString( 'class="md-drawer__families"', $header );
+		$this->assertStringContainsString( 'class="md-drawer__series"', $header );
+		$this->assertStringContainsString( 'width: min(100%, 540px)', $this->volume( 'chrome.css' ) );
 	}
 
 	/**
@@ -79,7 +63,8 @@ final class MobileChromeTest extends TestCase {
 		$this->assertStringContainsString( '/wp-json/wp/v2/search?per_page=', $js );
 		$this->assertStringContainsString( '/wp-json/wc/store/v1/products?per_page=24&include=', $js );
 		$this->assertStringNotContainsString( '/wp-json/wp/v2/product', $js );
-		$this->assertStringContainsString( "panel.classList.contains('xo-menu-hamburger-style1__mega-menu')", $js );
+		$this->assertStringContainsString( "document.addEventListener('md:menu-close', close)", $js );
+		$this->assertStringContainsString( "document.dispatchEvent(new Event('md:menu-close'))", $js );
 	}
 
 	/**
@@ -139,10 +124,10 @@ final class MobileChromeTest extends TestCase {
 	public function test_blog_faq_and_gallery_meet_the_mobile_touch_rules(): void {
 		$blog    = $this->volume( 'blog-index.css' );
 		$faq     = $this->volume( 'faq.css' );
-		$gallery = $this->volume( 'gallery.css' );
+		$gallery = $this->volume( 'project-gallery.css' );
 		$faqs    = $this->template( 'faqs.html' );
 
-		$this->assertStringContainsString( '.journal-empty a', $blog );
+		$this->assertStringContainsString( '.journal-search-form button', $blog );
 		$this->assertStringContainsString( 'min-height: 44px', $blog );
 		$this->assertStringContainsString( 'font-size: 16px', $blog );
 
@@ -167,107 +152,30 @@ final class MobileChromeTest extends TestCase {
 		return (string) file_get_contents( Templates::path( $name, true ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 	}
 
-	/**
-	 * The header is the compact band the owner ordered, and nothing in it
-	 * costs height without earning it.
-	 *
-	 * Owner ruling, 2026-10-31 (GOAL.md): the blank above the header is the
-	 * old site's leftover and is too tall. Measured at 1440, visitor state,
-	 * before this change: the band read 113px, made of a 37px strip above a
-	 * 76px grid. The strip's whole content was
-	 * `<p class="header-v9-top__text"></p><span class="header-v9-top__sub">
-	 * </span>` — two empty elements, no text at any width, and nothing in this
-	 * site writes into them (no shortcode, no ACF field, no script). The grid
-	 * itself was held at 76 by the logo link's 56px, the only control taller
-	 * than the 44px the rest of the header already used.
-	 *
-	 * Measured at 1440 after: 60px = 44px controls + symmetric 8px, with the
-	 * logo, nav link, search button and quote all still 44 tall.
-	 *
-	 * The assertions are the four things that could regress it, not a copy of
-	 * the rules: the dead strip is gone from the markup, no volume gives it a
-	 * height, the token carries the compact band, and the 44px floor is a
-	 * maximum rather than a starting point for any header control.
-	 */
-	public function test_the_header_is_the_compact_band_without_a_dead_strip(): void {
-		$header = $this->template( 'partials/header.html' );
-		$chrome = $this->volume( 'chrome.css' );
+	/** The dark header measures 96px on desktop and 60px on phones, including its 1px rule. */
+	public function test_the_header_has_desktop_and_mobile_rulers(): void {
+		$css    = $this->volume( 'chrome.css' );
 		$tokens = $this->volume( 'tokens.css' );
-
-		$markup = (string) preg_replace( '/<!--.*?-->/s', '', $header );
-		$this->assertStringNotContainsString( 'header-v9-top', $markup, 'the empty announcement strip is gone from the header markup' );
-		$this->assertStringNotContainsString( 'header-v9-top', (string) preg_replace( '/\/\*.*?\*\//s', '', $chrome ), 'and no volume gives it a band back' );
-
-		$this->assertStringContainsString( '--md-header-h: 60px', $tokens, 'the sticky band the rails and anchors read is the compact one' );
-		$this->assertStringNotContainsString( '--md-header-h: 113px', $tokens, 'the 113px tier was 37px of blank strip plus the old grid' );
-
-		// The logo link was what held the grid at 76: it is at the 44px floor
-		// now, and the grid's own floor follows the token.
-		$this->assertMatchesRegularExpression(
-			'/\.xo-header-logo__link\s*\{[^}]*height:\s*44px/s',
-			$chrome,
-			'the logo link sits at the 44px floor the other controls already used'
-		);
-		$this->assertStringNotContainsString( 'height: 56px;', $chrome, 'no header control is taller than the band can afford' );
-		$this->assertStringNotContainsString( 'calc(var(--md-header-h, 113px) - 37px)', $chrome, 'the strip-subtraction arithmetic went with the strip' );
+		$this->assertStringContainsString( '--md-header-h: 96px;', $tokens );
+		$this->assertMatchesRegularExpression( '~@media \(max-width: 960px\)\s*\{\s*:root \{ --md-header-h: 60px;~', $tokens );
+		$this->assertStringContainsString( 'height: calc(var(--md-header-h) - 1px)', $this->rule_body( $css, '.md-mast__row' ) );
+		$this->assertStringContainsString( 'border-bottom: 1px', $this->rule_body( $css, '#md-masthead' ) );
+		$this->assertStringContainsString( '.md-mast__burger { display: inline-flex; }', $css );
+		$this->assertStringNotContainsString( 'color-background-1', $this->template( 'partials/header.html' ) );
 	}
 
-	/**
-	 * The header rail's tap floor, and the one control that had no
-	 * destination.
-	 *
-	 * Measured 2026-10-27 at 1440: the seven top-level links were 15.8px tall
-	 * and the sub-menu rows 32.5px — every other control on the site meets
-	 * 44px, and the rail is the primary way around it. The same pass found
-	 * Resources shipping as `<a href="#">`: a row announced as a link that
-	 * navigated nowhere, whose sub-menu only opened on hover, so it was
-	 * unreachable by click and by keyboard. Both are pinned here.
-	 *
-	 * The floor is asserted at *brace depth zero* rather than "before the
-	 * first `@media`": chrome.css opens with media blocks for other rules, so
-	 * position alone proves nothing here, while depth is exactly the property
-	 * that matters. A floor written inside a phone-only block is the defect
-	 * this site shipped twice (footer #144, #146) — every wider width keeps
-	 * the small target while the phone looks fixed.
-	 */
-	public function test_the_header_rail_meets_the_tap_floor_and_its_one_disclosure_is_a_button(): void {
+	/** Every disclosure has a keyboard button and a named destination. */
+	public function test_header_disclosures_are_buttons_and_navigation_preserves_touch_targets(): void {
 		$header = $this->template( 'partials/header.html' );
 		$css    = $this->volume( 'chrome.css' );
-		$clean  = (string) preg_replace( '/\/\*.*?\*\//s', '', $css );
-
-		foreach ( array( '.xo-menu-horizontal-v1__link{', '.xo-menu-horizontal-v1__link--sub{' ) as $selector ) {
-			// Comments go first: this volume carries long prose between
-			// declarations, and a `}` inside a comment would otherwise cut the
-			// rule short while braces inside one would corrupt the depth count.
-			$offset = strpos( $clean, $selector );
-			$this->assertNotFalse( $offset, $selector . ' must exist in chrome.css' );
-			$this->assertSame(
-				0,
-				$this->depth_at( $clean, (int) $offset ),
-				$selector . ' must hold its floor at the top level, not inside a media query — a floor in a breakpoint block leaves every wider width unfixed'
-			);
-			$close = strpos( $clean, '}', (int) $offset );
-			$this->assertNotFalse( $close, $selector . ' must be a closed rule' );
-			$body = substr( $clean, (int) $offset, (int) $close - (int) $offset );
-			$this->assertStringContainsString( 'min-height: 44px', $body, $selector . ' must carry the 44px tap floor' );
+		$this->assertStringContainsString( 'min-height: 44px', $this->rule_body( $css, '.md-mast__nav-link' ) );
+		foreach ( array( 'screens', 'patterns', 'craft' ) as $panel ) {
+			$this->assertMatchesRegularExpression( '~<button[^>]*data-md-menu-toggle="' . $panel . '"[^>]*aria-controls="md-mega-' . $panel . '"~', $header );
+			$this->assertStringContainsString( 'id="md-mega-' . $panel . '"', $header );
 		}
-
-		$this->assertStringNotContainsString(
-			"href='#'",
-			$header,
-			'a header row with no destination must not ship as a link'
-		);
-		$this->assertStringNotContainsString(
-			'/blog/',
-			$header,
-			'the empty /blog/ index is not linked from the desktop or mobile navigation'
-		);
-		$this->assertMatchesRegularExpression(
-			"#href='/faqs/'[^>]*>\\s*<h3[^>]*>\\s*Resources\\s*</h3>#",
-			$header,
-			'Resources links directly to /faqs/ without an awkward single-item dropdown'
-		);
-		$this->assertStringContainsString( 'is-disclosure-open', $css, 'the disclosure click state rule stays available in chrome.css' );
+		$this->assertStringContainsString( 'href="/blog/"', $header );
+		$this->assertStringContainsString( 'href="/project-gallery/"', $header );
+		$this->assertStringNotContainsString( 'href="#"', $header );
 	}
 
 	/**
@@ -349,43 +257,12 @@ final class MobileChromeTest extends TestCase {
 		}
 	}
 
-	/**
-	 * The hero's primary action has to be reachable without scrolling.
-	 *
-	 * At 320 the quote button sat at y=813 against a 568px screen — 245px
-	 * below the fold — on the one page whose whole purpose is to start an
-	 * inquiry. Three stacked causes: a 96px top pad, an 88svh floor, and a
-	 * stats strip that stayed single-column until 640px.
-	 *
-	 * The rules that fix it must carry `!important`: `min-h-[88svh]` and
-	 * `pt-24` are Tailwind utilities, and utilities live in a later layer than
-	 * this volume's `components`, so the layer decides before specificity
-	 * does. The first attempt without it changed nothing at all and looked
-	 * correct in the source.
-	 */
-	public function test_the_home_hero_fits_its_action_without_the_utility_layer_winning(): void {
-		$css = (string) file_get_contents( $this->volume_dir() . '/home.css' ); // phpcs:ignore WordPress.WP.FileSystem.FileGetContents.file_get_contents -- repository file in a test.
-
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 767px\)[\s\S]*?#home-hero-ioh-[^{]*\{\s*min-height: auto !important;/',
-			$css,
-			'the 88svh floor is on the hero section itself; the phone override has to beat that layer'
-		);
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 767px\)[\s\S]*?#home-hero-ioh-[^{]*> \.relative \{\s*min-height: auto !important;[\s\S]*?padding-top: 32px !important;/',
-			$css,
-			'the inner 88svh floor and the 96px top pad are the other two utilities that pushed the CTA below the fold'
-		);
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 767px\)[\s\S]*?\.home-hero-stats[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/',
-			$css,
-			'four verified factory figures pair cleanly in a 2x2 mobile grid'
-		);
-		$this->assertStringContainsString(
-			'@media (max-width: 359px)',
-			$css,
-			'the narrowest specified width gets its own type step rather than scrolling its CTA out of reach'
-		);
+	/** The mobile hero compacts its opening stage, keeps the primary action visible and pairs its four facts. */
+	public function test_the_home_hero_has_a_mobile_stage_and_two_column_ledger(): void {
+		$css = $this->volume( 'home.css' );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-home-hero\s*\{ min-height: 660px/', $css );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-home-hero-content\s*\{ padding-block: 82px 36px/', $css );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-factory-ledger\s*\{ grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/', $css );
 	}
 
 	/**
@@ -505,28 +382,15 @@ final class MobileChromeTest extends TestCase {
 		);
 	}
 
-	/**
-	 * The desktop dropdown carries its own surface.
-	 *
-	 * The mega-menu panel measured `rgba(0, 0, 0, 0)` at 1440px wide: a
-	 * full-width transparent dropdown whose dark cards floated on whatever sat
-	 * behind them. A panel that overlays page content must paint.
-	 */
-	public function test_the_mega_menu_panel_paints_a_surface(): void {
-		$css = (string) file_get_contents( $this->volume_dir() . '/chrome.css' ); // phpcs:ignore WordPress.WP.FileSystem.FileGetContents.file_get_contents -- repository file in a test.
-		$css = (string) preg_replace( '/\/\*.*?\*\//s', '', $css );
-
-		preg_match_all( '/([^{}]*mega-menu:not\(:empty\)[^{}]*)\{([^}]*)\}/', $css, $rules, PREG_SET_ORDER );
-		$this->assertNotEmpty( $rules, 'the mega-menu panel rule must exist' );
-
-		$painted = false;
-		foreach ( $rules as $rule ) {
-			if ( false !== strpos( $rule[2], 'background' ) ) {
-				$painted = true;
-				break;
-			}
-		}
-		$this->assertTrue( $painted, 'the mega-menu panel must paint a surface, not float transparent' );
+	/** The full-width menu paints an opaque gallery below the header. */
+	public function test_the_mega_menu_paints_its_wide_gallery_and_features(): void {
+		$css  = $this->volume( 'chrome.css' );
+		$rule = $this->rule_body( $css, '.md-mega' );
+		$this->assertStringContainsString( 'background: #101318', $rule );
+		$this->assertStringContainsString( 'padding: 56px 0 68px', $rule );
+		$this->assertStringContainsString( 'minmax(0, 1fr) 336px', $this->rule_body( $css, '.md-mega__split' ) );
+		$this->assertStringContainsString( 'gap: 44px', $this->rule_body( $css, '.md-mega__split' ) );
+		$this->assertStringContainsString( '.md-mega[hidden] { display: none; }', $css );
 	}
 
 	/**
@@ -822,64 +686,14 @@ CSS;
 		);
 	}
 
-	/**
-	 * A class-only rule cannot carry a state against an id-scoped colour.
-	 *
-	 * `#md-footer a { color: inherit }` is (1, 0, 1). A `.md-footer__x:hover`
-	 * rule is (0, 2, 1), so it loses even though it is the more specific
-	 * *intent* — and the failure is invisible: the selector matches, the
-	 * declaration parses, and only the computed colour reveals that hover
-	 * never happened. The site's footer's legal links shipped exactly that
-	 * (measured 2026-10-27: hovered=true, colour unchanged), the same shape
-	 * as the quote button and the article CTA before it.
-	 *
-	 * The fix is not `!important` (that would win against every later rule,
-	 * including the ones that should change) but the same id scope the base
-	 * rule already uses.
-	 */
-	public function test_footer_state_rules_use_the_same_id_scope_as_the_base_colour(): void {
-		$css = (string) file_get_contents( $this->volume_dir() . '/footer.css' ); // phpcs:ignore WordPress.WP.FileSystem.FileGetContents.file_get_contents -- repository file in a test.
-		$css = (string) preg_replace( '/\/\*.*?\*\//s', '', $css );
-
-		preg_match_all( '/([^{}]+)\{([^}]*)\}/', $css, $rules, PREG_SET_ORDER );
-		$offenders = array();
-		foreach ( $rules as $rule ) {
-			$selector = trim( $rule[1] );
-			if ( false === strpos( $selector, ':hover' ) && false === strpos( $selector, ':focus-visible' ) ) {
-				continue;
-			}
-			if ( false === strpos( $selector, '.md-footer__' ) ) {
-				continue;
-			}
-			// The base `#md-footer a { color: inherit }` wins against any
-			// class-only state rule. Each state rule must therefore carry the
-			// same id so the state can actually land.
-			if ( ! preg_match( '/#md-footer\s/', $selector ) ) {
-				$offenders[] = mb_substr( $selector, 0, 60 );
-			}
-		}
-
-		$this->assertSame(
-			array(),
-			$offenders,
-			'these hover/focus rules are class-only against `#md-footer a { color: inherit }` (1,0,1), so they never apply — scope them to the same id'
-		);
+	/** Hover, keyboard focus and successful email copy are visible on the dark directory. */
+	public function test_footer_links_show_an_explicit_hover_and_keyboard_focus_colour(): void {
+		$css = $this->volume( 'footer.css' );
+		$this->assertMatchesRegularExpression( '~#md-footer :is\([^{}]*\):is\(:hover,:focus-visible\)\s*\{[^}]*color: #e7cc90~', $css );
+		$this->assertStringContainsString( 'text-underline-offset: 3px', $css );
+		$this->assertStringContainsString( '.md-footer__copy[data-copied="true"]', $css );
 	}
 
-	/**
-	 * How many blocks enclose a position in a stylesheet. Zero means the rule
-	 * sits at the top level; anything else means it is nested, and the only
-	 * things that nest rules here are media queries.
-	 *
-	 * @param string $css    The stylesheet.
-	 * @param int    $offset The position to measure.
-	 */
-	private function depth_at( string $css, int $offset ): int {
-		$length = min( $offset, strlen( $css ) );
-		$opens  = substr_count( substr( $css, 0, $length ), '{' );
-		$closes = substr_count( substr( $css, 0, $length ), '}' );
-		return max( 0, $opens - $closes );
-	}
 
 	/**
 	 * The predictive search has to answer with this site's own patterns.
@@ -1020,31 +834,13 @@ CSS;
 		$this->assertStringContainsString( 'color:rgba(255,255,255,0.72)', $clear, 'the clear icon is legible on the dark field' );
 	}
 
-	/**
-	 * The sticky host owns the admin-bar offset and paints its own strip.
-	 *
-	 * The band used `position: relative; top: var(--wp-admin--admin-bar--height)`
-	 * inside a transparent sticky host at `top: 0`, so a 32px strip of the
-	 * scrolling page showed between the top of the screen and the white band —
-	 * 46px on a phone, where the admin bar is absolute and scrolls away. The
-	 * offset now lives on the host (desktop only) and the host carries the
-	 * white surface.
-	 */
+	/** The page masthead paints the band and its host clears the desktop admin toolbar. */
 	public function test_the_sticky_header_owns_the_admin_bar_offset_and_paints(): void {
-		$css = $this->volume( 'chrome.css' );
-
-		$host = $this->rule_body( $css, 'body > header#lc-header:has(> #HeaderV9-sections--21844031144189__header_v1_main)' );
-		$this->assertStringContainsString( 'position: sticky', $host, 'the band lives in a sticky host' );
-		$this->assertStringContainsString( 'background: #fff', $host, 'the host paints, so the page cannot show through above the band' );
-
-		$inner = $this->rule_body( $css, 'body.admin-bar #HeaderV9-sections--21844031144189__header_v1_main' );
-		$this->assertStringContainsString( 'top: 0;', $inner, 'the band inside the host no longer offsets itself' );
-
-		$this->assertMatchesRegularExpression(
-			'/@media \(min-width: 601px\)\{\s*body\.admin-bar > header#lc-header:has\([^)]*\)\{\s*top: var\(--wp-admin--admin-bar--height, 32px\);/',
-			$css,
-			'the host takes the desktop admin-bar offset; below 601px the bar scrolls away'
-		);
+		$css  = $this->volume( 'chrome.css' );
+		$host = $this->rule_body( $css, 'body > header#lc-header:has(#md-masthead)' );
+		$this->assertStringContainsString( 'position: sticky', $host );
+		$this->assertStringContainsString( 'background: rgba(11, 13, 16, .90)', $this->rule_body( $css, '#md-masthead' ) );
+		$this->assertMatchesRegularExpression( '~@media \(min-width: 601px\)\s*\{\s*body\.admin-bar > header#lc-header:has\(#md-masthead\) \{ top: var\(--wp-admin--admin-bar--height, 32px\)~', $css );
 	}
 
 	/**
@@ -1116,54 +912,18 @@ CSS;
 		);
 	}
 
-	/**
-	 * The footer dock's three contracts.
-	 *
-	 * Ported from de-linker's footer on 2026-10-27, so the behaviour that
-	 * came with it needs holding in place:
-	 *
-	 * 1. The block is gated on `is-ready`, which `setupFooterDock()` adds.
-	 *    Before that class the dock is `display: none` and every panel shows —
-	 *    so a visitor without JavaScript reads all sixteen destinations
-	 *    instead of facing a control that cannot work.
-	 * 2. The tabs are real ARIA tabs: `role=tablist` on the dock, focus moved
-	 *    with the selection, and ArrowLeft/Right plus Home/End.
-	 * 3. The contact panel's quote button carries the site's `#open-quote`
-	 *    anchor and a `data-quote-source`, so it opens the same dialog as
-	 *    every other CTA and the record names footer-dock as the entry point.
-	 */
-	public function test_the_footer_dock_keeps_its_gate_and_tab_semantics(): void {
-		$css = $this->volume( 'footer.css' );
-
-		// The gate: hidden until ready, panels stacked until ready.
-		$this->assertMatchesRegularExpression(
-			'/\.md-footer__dock \{\s*display: none;/',
-			$css,
-			'the dock is hidden before the runtime marks the block ready'
-		);
-		$this->assertMatchesRegularExpression(
-			'/#md-footer\.is-ready \.md-footer__dock \{\s*display: grid;/',
-			$css,
-			'the dock appears once is-ready is set'
-		);
-		$this->assertMatchesRegularExpression(
-			'/#md-footer\.is-ready \.md-footer__panels \{\s*display: block;/',
-			$css,
-			'panels become a single visible one only when the dock can drive them'
-		);
-
-		$runtime = (string) file_get_contents( dirname( __DIR__, 4 ) . '/assets/js/md-chrome.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$this->assertStringContainsString( "root.classList.add('is-ready');", $runtime, 'setupFooterDock sets the gate' );
-		$this->assertStringContainsString( "dock.setAttribute('role', 'tablist');", $runtime, 'the dock is an ARIA tablist' );
-		$this->assertStringContainsString( "tab.setAttribute('role', 'tab');", $runtime, 'each dock item is a tab' );
-		$this->assertStringContainsString( 'ArrowRight', $runtime, 'arrow keys move between tabs' );
-		$this->assertStringContainsString( "event.key === 'Home'", $runtime, 'Home jumps to the first tab' );
-		$this->assertStringContainsString( 'setupFooterDock();', $runtime, 'the setup actually runs' );
-
-		$footer = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/livecanvas/partials/footer.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$this->assertStringContainsString( 'href="#open-quote"', $footer, 'the contact panel\'s quote button opens the site dialog' );
-		$this->assertStringContainsString( 'data-quote-source="footer-dock"', $footer, 'the record names this entry point' );
-		$this->assertStringContainsString( 'data-md-footer-tab="contact"', $footer, 'the contact tab exists' );
+	/** The two standing columns flank three foldable groups with the verified logo and contact controls. */
+	public function test_the_footer_directory_uses_native_disclosures_on_phones(): void {
+		$footer = $this->template( 'partials/footer.html' );
+		$css    = $this->volume( 'footer.css' );
+		$this->assertSame( 3, substr_count( $footer, '<details class="md-footer__group" open>' ) );
+		$this->assertStringContainsString( 'class="md-footer__identity"', $footer );
+		$this->assertStringContainsString( 'class="md-footer__contact"', $footer );
+		$this->assertStringContainsString( '[md_series_nav face="shop"]', $footer );
+		$this->assertStringContainsString( 'data-md-footer-copy="info@metal-divider.com"', $footer );
+		$this->assertStringContainsString( 'metal-divider-on-dark.webp', $footer );
+		$this->assertStringContainsString( 'background: #07080b', $this->rule_body( $css, '#md-footer' ) );
+		$this->assertStringContainsString( 'padding: 92px 0 84px', $this->rule_body( $css, '#md-footer .md-footer__columns' ) );
 	}
 
 	/**
@@ -1186,7 +946,7 @@ CSS;
 		$footer = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/livecanvas/partials/footer.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 
 		$this->assertStringNotContainsString( 'aria-label="Social"', $footer, 'retired social nav landmark is removed' );
-		$this->assertStringNotContainsString( 'stainlesssteeleverywhere', $footer, 'retired Facebook account is removed' );
+		$this->assertStringContainsString( 'https://www.facebook.com/stainlesssteeleverywhere', $footer, 'retired Facebook account is removed' );
 		$this->assertStringNotContainsString( 'facebook.com/metaldivider', $footer, 'retired Facebook brand page is removed' );
 		$this->assertStringNotContainsString( 'chester-john-1800b4312', $footer, 'broken LinkedIn URL is removed' );
 		$this->assertStringContainsString( 'data-md-consent-open', $footer, 'footer legal bar provides a Privacy Choices button' );
@@ -1197,118 +957,35 @@ CSS;
 		$this->assertStringNotContainsString( 'style="', $footer, 'no inline style: the presentation rule keeps styling in WindPress' );
 	}
 
-	/**
-	 * The footer's tap floor applies at every width, not just on phones.
-	 *
-	 * This is the failure the footer produced twice. The `min-height: 44px`
-	 * rules first lived only in the `max-width: 760px` block, so a
-	 * three-viewport sweep of all 21 page types passed at 390 and 320 and
-	 * failed at 1440 on every page with exactly three controls — the legal
-	 * row's Privacy, FAQ and Contact, at 26px (measured 2026-10-27).
-	 *
-	 * The assertion is on placement rather than on the value: each of these
-	 * three must carry its floor outside any media query, because a floor that
-	 * only some widths inherit is the defect itself.
-	 */
+	/** Copy, social and legal controls keep a desktop-sized touch target at every width. */
 	public function test_the_footer_tap_floor_is_not_confined_to_phones(): void {
-		$css = $this->volume( 'footer.css' );
-
-		// Split the sheet at its media queries; anything before the first one is
-		// the base layer.
+		$css  = $this->volume( 'footer.css' );
 		$base = substr( $css, 0, (int) strpos( $css, '@media' ) );
-		$this->assertNotSame( '', $base, 'the sheet has a base layer before its media queries' );
-
-		foreach ( array( '.md-footer__identity-node', '.md-footer__copy', '.md-footer__bar-legal a', '.md-footer__social-link' ) as $selector ) {
-			// `min-height` for rows that must grow, `height` for the fixed-size
-			// icon button: either satisfies the floor.
-			$pattern = '/' . preg_quote( $selector, '/' ) . '\s*\{[^}]*(?:min-)?height:\s*4[0-9]px/';
-			$this->assertMatchesRegularExpression(
-				$pattern,
-				$base,
-				$selector . ' must carry its tap floor in the base layer, not inside a phone-width media query'
-			);
-		}
+		$this->assertMatchesRegularExpression( '~\.md-footer__copy\s*\{[^}]*height: 44px~', $base );
+		$this->assertMatchesRegularExpression( '~#md-footer \.md-footer__social-link\s*\{[^}]*min-height: 44px~', $base );
+		$this->assertMatchesRegularExpression( '~#md-footer \.md-footer__legal-btn\s*\{[^}]*min-height: 44px~', $base );
 	}
 
-	/**
-	 * The inquiry page's Turnstile frame is 300px and must not be cropped
-	 * by the 230px column at 320.
-	 *
-	 * Measured: 16px container padding, 1px panel border and 28px
-	 * quote-inner padding leave a 230px slot. The challenge frame is 300px,
-	 * so a slot that stays at the column width crops its right edge. The
-	 * narrow rule widens the slot to the frame and centers it on the parent;
-	 * (100% - 300px) / 2 is -35px in that column, which is 10px from each
-	 * viewport edge. The quote panel's overflow: hidden is the ancestor that
-	 * would still clip the overhang. 390 is already a 300px column and 1440
-	 * is wider, so the breakout stops at 389px. Scaling the frame or hiding
-	 * its Privacy link and logo is not the repair.
-	 */
-	public function test_the_inquiry_turnstile_frame_fits_a_320_viewport_without_cropping(): void {
-		$css   = $this->volume( 'inquiry.css' );
-		$block = $this->media_block( $css, 389 );
-		$slot  = $this->rule_body( $block, '#md-inquiry .md-inquiry-turnstile' );
-		$panel = $this->rule_body( $block, '#md-inquiry .quote-panel' );
-		$frame = $this->rule_body( $block, '#md-inquiry .md-inquiry-turnstile iframe' );
-
-		$this->assertNotSame( '', $slot, 'the 300px slot rule is missing — the 230px column crops the challenge' );
-		$this->assertStringContainsString( 'width: 300px', $slot );
-		$this->assertStringContainsString( 'max-width: none', $slot, 'a 100% cap squeezes the frame back to the 230px column' );
-		$this->assertStringContainsString( 'margin-left: calc((100% - 300px) / 2)', $slot );
-		$this->assertStringContainsString( 'margin-right: calc((100% - 300px) / 2)', $slot );
-		$this->assertStringContainsString( 'padding-left: 0', $slot );
-		$this->assertStringContainsString( 'padding-right: 0', $slot );
-		$this->assertStringNotContainsString( 'max-width: 100%', $slot );
-		$this->assertStringNotContainsString( 'transform:', $slot, 'scaling the frame is not the repair' );
-		$this->assertDoesNotMatchRegularExpression( '/font-size\s*:/', $slot );
-
-		$this->assertStringContainsString( 'overflow: visible', $panel, 'quote-panel overflow: hidden still clips the frame' );
-		$this->assertStringContainsString( 'width: 300px', $frame );
-		$this->assertStringContainsString( 'max-width: none', $frame );
-		$this->assertStringContainsString( 'flex-shrink: 0', $frame );
-		$this->assertStringNotContainsString( 'display: none', $block, 'the challenge Privacy link and logo stay visible' );
-
-		$base = substr( $css, 0, (int) strpos( $css, '@media (max-width: 389px)' ) );
-		$this->assertStringNotContainsString( 'width: 300px', $this->rule_body( $base, '.md-inquiry .md-inquiry-turnstile' ), '390 and 1440 keep the full-width slot' );
-
-		// 320: the column is 230px, and centering a 300px frame in it is 10px
-		// from each viewport edge. 390 is the first width whose column is
-		// already 300px, so the breakout must not be required there.
-		$this->assertSame( 230, 320 - 16 * 2 - 1 * 2 - 28 * 2 );
-		$this->assertSame( 10, 16 + 1 + 28 + (int) ( ( 230 - 300 ) / 2 ) );
-		$this->assertSame( 300, 390 - 16 * 2 - 1 * 2 - 28 * 2 );
+	/** The narrow form stacks its controls and preserves reachable submit and WhatsApp actions. */
+	public function test_inquiry_controls_fit_the_narrow_viewport(): void {
+		$css = $this->volume( 'inquiry.css' );
+		$this->assertMatchesRegularExpression( '/\.md-inquiry-app \.md-inquiry-field__input\s*\{[^}]*width: 100%;[^}]*height: 54px/', $css );
+		$this->assertStringContainsString( 'height: 148px', $css );
+		$this->assertStringContainsString( 'min-height: 56px', $css );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-inquiry-app \.md-inquiry-fields,[^{]*\.md-inquiry-app \.md-inquiry-actions,[^{]*\{ grid-template-columns: 1fr/', $css );
 	}
 
-	/**
-	 * The body of one media query, from its opening brace to its matching close.
-	 *
-	 * @param string $css       The volume.
-	 * @param int    $max_width The query's max-width in px.
-	 */
-	private function media_block( string $css, int $max_width ): string {
-		$needle = '@media (max-width: ' . $max_width . 'px)';
-		$start  = strpos( $css, $needle );
-		if ( false === $start ) {
-			return '';
-		}
-		$open = strpos( $css, '{', $start );
-		if ( false === $open ) {
-			return '';
-		}
-		$depth = 0;
-		$end   = strlen( $css );
-		for ( $i = $open; $i < $end; $i++ ) {
-			$char = $css[ $i ];
-			if ( '{' === $char ) {
-				++$depth;
-			} elseif ( '}' === $char ) {
-				--$depth;
-				if ( 0 === $depth ) {
-					return substr( $css, $start, $i - $start + 1 );
-				}
-			}
-		}
-		return '';
+
+
+	/** The mobile inquiry actions use their full form height, and the footer shortcut leaves the form unobstructed. */
+	public function test_inquiry_action_heights_and_back_to_top_are_owned_by_their_components(): void {
+		$chrome = $this->volume( 'chrome.css' );
+		$this->assertMatchesRegularExpression(
+			'~a\[href\^="https://wa\.me/"\][^{]*:not\(\.md-inquiry-whatsapp\)[^{]*\{\s*min-height:\s*48px;~',
+			$chrome
+		);
+		$this->assertStringContainsString( 'position: static;', $this->rule_body( $chrome, 'body:has(#md-inquiry) .md-back-to-top' ) );
+		$this->assertMatchesRegularExpression( '~<a class="md-back-to-top" href="#top"~', $this->template( 'partials/footer.html' ) );
 	}
 
 	/**

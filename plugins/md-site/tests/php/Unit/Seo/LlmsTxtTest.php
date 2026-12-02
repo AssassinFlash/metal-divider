@@ -475,6 +475,7 @@ final class LlmsTxtTest extends TestCase {
 		$this->assertStringContainsString( '40×40 full-seam TIG-welded framing', $full );
 		$this->assertStringContainsString( 'info@metal-divider.com', $full );
 		$this->assertStringContainsString( '+86 13068660419 (https://wa.me/8613068660419)', $full );
+		$this->assertStringContainsString( 'https://www.facebook.com/stainlesssteeleverywhere', $full );
 		$this->assertStringContainsString( '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL |', $full );
 		$this->assertStringContainsString( '| Motif 010 | MD-0010 | Geometric | Stainless Steel (304 / 316) | On request | Dense | Repeating | Architectural screening | https://metal-divider.com/pattern/motif-010-metal-screen-pattern/ |', $full );
 		$this->assertStringContainsString( '| Motif 001 | MD-0001 | Organic | Stainless Steel (304 / 316) | 16% | Dense | Repeating | Architectural screening | https://metal-divider.com/pattern/motif-001-metal-screen-pattern/ |', $full );

@@ -293,15 +293,12 @@ final class Submission {
 			'turnstile_status' => $verification,
 			'inquiry_locale'   => $record['locale'],
 		);
-		$keys   = Fields\FieldGroup::field_keys();
-		foreach ( $fields as $name => $value ) {
-			\update_post_meta( $post_id, $name, $value );
-			if ( isset( $keys[ $name ] ) ) {
-				\update_post_meta( $post_id, '_' . $name, $keys[ $name ] );
-			}
-		}
 		if ( '' !== ( $record['quote_intent'] ?? '' ) ) {
-			\update_post_meta( $post_id, 'quote_intent', $record['quote_intent'] );
+			$fields['quote_intent'] = $record['quote_intent'];
+		}
+		if ( ! Fields\InquiryMeta::insert( $post_id, $fields, Fields\FieldGroup::field_keys() ) ) {
+			\wp_delete_post( $post_id, true );
+			return false;
 		}
 		return $post_id;
 	}

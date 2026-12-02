@@ -382,7 +382,7 @@ final class SchemaFiltersTest extends TestCase {
 			),
 			$schema['contactPoint']
 		);
-		$this->assertArrayNotHasKey( 'sameAs', $schema, 'empty sameAs must be omitted rather than emitted as [] or carrying dead social links' );
+		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $schema['sameAs'] );
 		$this->assertArrayNotHasKey( 'telephone', $schema );
 	}
 
@@ -451,7 +451,7 @@ final class SchemaFiltersTest extends TestCase {
 	/**
 	 * Even without SEOPress's SocialOption service, Organization emits the
 	 * complete Foshan direct-factory entity with canonical contact points,
-	 * strips top-level telephone, and omits empty/dead sameAs.
+	 * publishes the official Facebook profile and both factory contact points.
 	 */
 	public function test_organization_without_seopress_carries_canonical_factory_defaults(): void {
 		$schema = ( new SchemaFilters() )->organization(
@@ -468,7 +468,7 @@ final class SchemaFiltersTest extends TestCase {
 		$this->assertSame( 'info@metal-divider.com', $schema['contactPoint'][0]['email'] );
 		$this->assertSame( '+8613068660419', $schema['contactPoint'][1]['telephone'] );
 		$this->assertArrayNotHasKey( 'telephone', $schema );
-		$this->assertArrayNotHasKey( 'sameAs', $schema );
+		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $schema['sameAs'] );
 	}
 
 	/**
@@ -532,7 +532,7 @@ final class SchemaFiltersTest extends TestCase {
 		$this->assertSame( 'https://metal-divider.com/#organization', $org['@id'] );
 		$this->assertSame( 'Foshan', $org['address']['addressLocality'] );
 		$this->assertArrayNotHasKey( 'telephone', $org );
-		$this->assertArrayNotHasKey( 'sameAs', $org );
+		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $org['sameAs'] );
 
 		// 2. WebSite node.
 		$this->assertSame( 'WebSite', $website['@type'] );

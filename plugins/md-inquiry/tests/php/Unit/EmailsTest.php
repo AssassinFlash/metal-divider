@@ -106,19 +106,17 @@ final class EmailsTest extends TestCase {
 		$this->assertSame( array( 'info@metal-divider.com' ), $emails->internal( self::record() )['to'] );
 	}
 
-	/**
-	 * The confirmation goes to the customer alone, from the site-domain
-	 * address, and its Reply-To is that same site-domain mailbox: a customer
-	 * who answers the receipt writes to the domain they wrote to, while the
-	 * internal notification keeps its own routing.
-	 */
+	/** The customer can reply to the site mailbox with either configured sender. */
 	public function test_the_confirmation_reaches_the_customer_from_the_site_address(): void {
 		$mail = ( new Emails( new Config() ) )->confirmation( self::record() );
 
 		$this->assertSame( array( 'jane@studio.com' ), $mail['to'] );
 		$this->assertSame( "We've received your inquiry about Apiary", $mail['subject'] );
 		$this->assertContains( 'From: MetalDivider <info@metal-divider.com>', $mail['headers'] );
-		$this->assertContains( 'Reply-To: info@metal-divider.com', $mail['headers'] );
+		$this->assertNotContains( 'Reply-To: info@metal-divider.com', $mail['headers'] );
+		$this->assertContains( 'Content-Type: text/plain; charset=UTF-8', $mail['headers'] );
+		$alternate = new Emails( new Config( array( 'MD_INQUIRY_FROM_EMAIL' => 'notifications@metal-divider.com' ) ) );
+		$this->assertContains( 'Reply-To: info@metal-divider.com', $alternate->confirmation( self::record() )['headers'] );
 		$this->assertNotContains( 'Reply-To: sunriverinverter.com', $mail['headers'], 'the customer-facing reply address stays on our own domain' );
 	}
 
@@ -135,10 +133,25 @@ final class EmailsTest extends TestCase {
 		$this->assertStringContainsString( 'replies within 1 business day', $body );
 		$this->assertStringNotContainsString( '24 hours', $body );
 		$this->assertStringContainsString( 'Reply directly to this email', $body );
-		$this->assertStringContainsString( 'WhatsApp: +86 13068660419 — https://wa.me/8613068660419', $body, 'the number reads grouped; the link carries the wa.me digits' );
+		$this->assertStringContainsString( 'WhatsApp / Tel: +86 13068660419', $body );
+		$this->assertStringNotContainsString( 'wa.me', $body );
+		$this->assertStringContainsString( '- Pattern page: ' . self::record()['pattern_url'], $body );
 		$this->assertStringNotContainsString( '85264731687', $body );
 		$this->assertStringContainsString( 'Email: info@metal-divider.com', $body );
 		$this->assertStringNotContainsString( '<', $body, 'the mail is plain text, no markup' );
+	}
+
+	/**
+	 * A receipt only links to an official HTTPS pattern page or its localized inquiry page.
+	 */
+	public function test_confirmation_replaces_other_destinations_with_the_localized_inquiry_url(): void {
+		$record           = self::record();
+		$record['locale'] = 'fr';
+		$emails           = new Emails( new Config() );
+		foreach ( array( 'https://staging.metal-divider.com/pattern/apiary/', 'http://metal-divider.com/pattern/apiary/', 'https://metal-divider.com/inquiry/' ) as $url ) {
+			$record['pattern_url'] = $url;
+			$this->assertStringContainsString( '- Site web: https://metal-divider.com/fr/inquiry/', $emails->confirmation( $record )['body'] );
+		}
 	}
 
 	/**

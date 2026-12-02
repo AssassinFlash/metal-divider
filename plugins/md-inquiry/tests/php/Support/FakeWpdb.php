@@ -35,6 +35,13 @@ final class FakeWpdb {
 	public string $options = 'wp_options';
 
 	/**
+	 * The post metadata table when a test exercises bulk writes.
+	 *
+	 * @var string
+	 */
+	public string $postmeta = '';
+
+	/**
 	 * Rows affected by the last write.
 	 *
 	 * @var int
@@ -85,6 +92,15 @@ final class FakeWpdb {
 			$this->rows_affected = \is_int( $answer ) ? $answer : 0;
 		}
 		return $answer;
+	}
+
+	/**
+	 * Runs a prepared write against the configured database double.
+	 *
+	 * @param string $sql The prepared statement.
+	 */
+	public function query( string $sql ): mixed {
+		return $this->__call( 'query', array( $sql ) );
 	}
 
 	/**

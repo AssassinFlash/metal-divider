@@ -1,0 +1,66 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(process.argv[2], 'utf8');
+const english = "Hi — I'm Metal Divider's AI assistant. Ask about our patterns.";
+
+function element(attributes = {}) {
+  return {
+    getAttribute: key => attributes[key] || null,
+    setAttribute: (key, value) => { attributes[key] = value; },
+    querySelector: () => element(),
+    appendChild() {},
+    addEventListener() {}
+  };
+}
+
+function message(kind, text) {
+  const row = element();
+  const body = { textContent: text };
+  row.classList = { contains: name => name === kind };
+  row.querySelector = () => body;
+  return row;
+}
+
+for (const lang of ['en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi']) {
+  const welcome = message('message-admin', english);
+  const rows = [message('response', 'Agave?'), welcome];
+  let card, refresh;
+  const block = {
+    querySelectorAll: selector => selector.includes('message-admin')
+      ? rows.filter(row => row.classList.contains('message-admin')) : rows,
+    parentNode: { insertBefore(node) { card = node; } }
+  };
+  const head = element({ 'data-chat-id': '1', 'data-chat-hash': 'receipt-test', 'data-mdv-lang': lang });
+  const document = {
+    documentElement: element(),
+    readyState: 'complete',
+    querySelector: selector => selector === '.mdv-chat-head' ? head : null,
+    querySelectorAll: () => [],
+    getElementById: id => id === 'messagesBlock' ? block : null,
+    createElement: () => element(),
+    addEventListener() {}
+  };
+  class MutationObserver {
+    constructor(callback) { refresh = callback; }
+    observe() {}
+  }
+  const window = {
+    location: new URL('https://metal-divider.com/chat/'),
+    MutationObserver,
+    addEventListener() {}
+  };
+  vm.runInNewContext(source, { window, document, URL, URLSearchParams, MutationObserver });
+  const text = welcome.querySelector('.msg-body').textContent;
+  assert.equal(welcome.getAttribute('data-mdv-greeting'), '1', lang);
+  if (lang === 'en') assert.equal(text, english);
+  else assert.notEqual(text, english, lang);
+  if (lang === 'vi') assert.match(text, /^Xin chào — Tôi là trợ lý AI của Metal Divider/);
+  assert.equal(card.hidden, true, lang);
+  const answer = message('message-admin', 'Agave: 17%');
+  rows.push(answer);
+  refresh();
+  assert.equal(card.hidden, false, lang);
+  assert.equal(answer.querySelector('.msg-body').textContent, 'Agave: 17%');
+}

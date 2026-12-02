@@ -497,55 +497,19 @@ final class ImageSizesTest extends TestCase {
 		return array_map( 'count', $widths );
 	}
 
-	/**
-	 * The home face's most expensive slots, named one by one.
-	 *
-	 * Rule 1 proves a `sizes` exists; it cannot tell a correct one from
-	 * `100vw` on a 326px card. These are the slots the anonymous baseline
-	 * measured (2026-10-26, home ~4.2 MB) with the geometry each renders at,
-	 * so widening a declaration past its real box fails here.
-	 */
-	public function test_the_high_cost_home_slots_declare_their_measured_width(): void {
-		$home = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-
-		$expected = array(
-			// Full-bleed hero background: the layer is inset:0 over the
-			// viewport, so 100vw is exactly right.
-			'our-rose-gold-deco-screen-lobby'    => '100vw',
-			// Screen 2 workshop commercial proof card (4 columns desktop, 2 tablet, 1 mobile).
-			'our-paris-lounge-brass-screen-hero' => '(max-width: 749px) calc(100vw - 40px)',
-			// The spec-map card: 4 columns at 1280+, 2 at 768+, one below.
-			'our-park-hyatt-mesh-screen-hero'    => '(min-width: 1400px) 330px',
-			// The proof section: 4 columns on desktop (`>=1024px`), one card per
-			// screen in the horizontal snap carousel below 1024px.
-			'ext-pp-cnc-turret-punching'         => '(min-width: 1600px) 365px',
-			// The fixed-width factory scroller — and the same asset reused in
-			// the restored Proof grid, which draws a 258px cell. Both slots are
-			// real, so the assertion is satisfied by either measured width.
-			'laser-cutter-working'               => '(min-width: 768px) 320px',
-			// Marks the 24px process carousel thumbs.
-			'ext-shop-drawing-review-480w'       => '(min-width: 768px) 56px',
-		);
-
-		// One asset can serve two slots with different measured widths: the
-		// factory scroller draws it at 320px and the Proof grid at 258px. The
-		// guard accepts any slot whose width the template actually renders,
-		// which is what "declares its measured width" has to mean once an
-		// asset is reused.
-		$alternates = array( 'laser-cutter-working' => '(min-width: 1024px) 258px' );
-
-		foreach ( $expected as $needle => $fragment ) {
-			$tag = $this->image_naming( $home, $needle );
-			$this->assertNotNull( $tag, "the home face renders {$needle}" );
-			$this->assertMatchesRegularExpression( '/\bsizes\s*=\s*"/i', $tag, "{$needle} declares sizes" );
-			$ok = false !== strpos( $tag, $fragment )
-				|| ( isset( $alternates[ $needle ] ) && false !== strpos( $tag, $alternates[ $needle ] ) );
-			$this->assertTrue(
-				$ok,
-				"{$needle} declares a measured width ({$fragment}"
-					. ( isset( $alternates[ $needle ] ) ? ' or ' . $alternates[ $needle ] : '' )
-					. ')'
-			);
+	/** Hero, family, sample-wall and project images declare different slots in the architectural shell. */
+	public function test_the_high_cost_home_slots_declare_their_grid_width(): void {
+		$home = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		foreach ( array(
+			'our-rose-gold-deco-screen-lobby'  => 'sizes="100vw"',
+			'our-glass-office-zoning-screens'  => '663px',
+			'our-yuanlin-floral-screen-hero'   => '431px',
+			'our-stainless-finish-sample-wall' => '389px',
+			'our-expanded-facade-shading-hero' => '431px',
+		) as $stem => $slot ) {
+			$tag = $this->image_naming( $home, $stem );
+			$this->assertNotNull( $tag, $stem );
+			$this->assertStringContainsString( $slot, $tag, $stem );
 		}
 	}
 

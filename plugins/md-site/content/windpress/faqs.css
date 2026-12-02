@@ -5,3 +5,19 @@
 .md-t09274b5a { --pt: 20;--pb: 20 }
 .md-t2a320089 { background-image: linear-gradient(45deg, #c9a962 1px, transparent 1px);background-size: 48px 48px }
 .md-t312247e4 { scrollbar-width: none }
+
+[id*="faqs_download"] :is(h1,h2,h3) { font-family: var(--md-font-display); font-weight: 600; line-height: 1.27; }
+[id*="faqs_download"] :is(.fd-answer p,.fd-answer li) { font-size: 16px; line-height: 1.8; }
+[id*="faqs_download"] .fd-answer :is(th,td) { padding: 20px 24px; }
+[data-section-name="faqs-download"] > :first-child > .md-shell,
+[data-section-name="faqs-download"] > [id^="faq-download-"] {
+  padding-block: var(--md-section-space) !important;
+}
+[data-section-name="faqs-download"] > :first-child,
+#faq-download-questions { background: var(--md-bg-page); }
+#faq-download-files,
+#faq-download-review { background: var(--md-bg-band); }
+[data-section-name="faqs-download"] :is(a[href="#open-quote"], a[href^="https://wa.me/"]) {
+  min-height: 54px;
+  border-radius: 4px;
+}

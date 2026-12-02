@@ -1,27 +1,44 @@
-<!-- Reader workspace, owner references 2026-10-18 (the de-linker design source
-     forked for this site, spec 19 §2.2 R1). LiveCanvas owns composition and its
-     native post/share/navigation fields; the category and related-post loops
-     and the inquiry band supply data; WindPress owns design. The tangible
-     wrapper below is the processing boundary LiveCanvas's bundled template
-     system renders — without it Tangible's tags would print as visible source
-     text. -->
 <tangible class="live-refresh">
-<article id="md-blog-single">
-  <div class="reader-layout">
-    <aside class="reader-left"><details class="reader-toc" open><summary>On this page</summary><nav class="md-blog-single-map-nav" aria-label="Post sections"><a href="#md-blog-single-body">Overview</a><a href="#md-blog-single-meta">Post details</a><a href="#md-blog-single-related">Related reading</a></nav></details></aside>
-    <div class="md-blog-single-main-card">
+  <article id="md-blog-single" class="md-journal-reader">
+    <div class="md-shell">
       <header id="md-blog-single-hero" class="reader-head">
-        <div class="reader-title"><div class="md-blog-single-meta-cats"><loop type="taxonomy_term" taxonomy="category" post="current"><a href="{Field url}"><field name="title"></field></a></loop></div><h1 class="md-blog-single-hero-title"><field name="title"></field></h1><div class="reader-byline"><span><field name="author_full_name"></field></span><span><field name="publish_date" date_format="M j, Y"></field></span></div></div>
-        <div class="reader-cover"><if field="image"><img src="{Field image_url}" srcset="{Field image_srcset}" sizes="(min-width: 1000px) 720px, 100vw" loading="eager" alt="{Field image_alt}"><else><div class="md-blog-single-img-fallback" aria-hidden="true"></div></else></if></div>
+        <p class="md-ed-eyebrow"><a href="/blog/">Architectural engineering journal</a>
+        </p>
+        <h1 class="md-blog-single-hero-title"><field name="title"></field>
+        </h1>
+        <div class="reader-byline"><span><field name="author_full_name"></field></span><time datetime="{Field publish_date date_format='c'}"><field name="publish_date" date_format="M j, Y"></field></time>
+        </div>
+        <div class="reader-cover"><if field="image"><img src="{Field image_url}" srcset="{Field image_srcset}" sizes="(min-width:1440px) 1360px, 100vw" alt="{Field image_alt}" loading="eager"><else><img src="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-1024w.webp" srcset="/wp-content/uploads/2026/10/our-frame-welding-tig-bench-480w.webp 480w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-768w.webp 768w, /wp-content/uploads/2026/10/our-frame-welding-tig-bench-1024w.webp 1024w" sizes="(min-width: 1440px) 1360px, calc(100vw - 40px)" alt="" role="presentation" loading="eager" width="1024" height="682"></else></if>
+        </div>
       </header>
-      <section id="md-blog-single-body" class="reader-body"><div class="lc-block md-blog-single-content"><field name="content"></field>[lc_get_partial slug="md-inquiry-cta"]</div>
-        <div id="md-blog-single-meta" class="reader-meta"><span>Published: <field name="publish_date" date_format="M j, Y"></field></span><div class="md-blog-single-meta-cats"><loop type="taxonomy_term" taxonomy="category" post="current"><a href="{Field url}"><field name="title"></field></a></loop></div></div>
-        <section id="md-blog-single-cta" class="reader-actions"><a class="md-blog-single-btn-primary-lg" href="/inquiry/">Start an inquiry →</a><a href="/blog/">Back to blog</a></section>
-        <nav class="reader-adjacent" aria-label="More posts"><div><span>Previous post</span>[lc_the_previous_post_link class="md-blog-single-nav-link"]</div><div><span>Next post</span>[lc_the_next_post_link class="md-blog-single-nav-link"]</div></nav>
-      </section>
+      <div class="reader-grid">
+        <aside class="reader-left">
+          <nav class="reader-toc" aria-label="Article contents" data-journal-toc hidden>
+            <h2>On this page</h2>
+            <ol data-journal-toc-list>
+            </ol>
+          </nav>
+        </aside>
+        <section id="md-blog-single-body" class="reader-body">
+          <div class="lc-block md-blog-single-content" data-journal-content><field name="content"></field>
+          </div>
+          [lc_get_partial slug="md-inquiry-cta"]
+          <nav class="reader-adjacent" aria-label="More posts">
+            <div><span>Previous post</span>[lc_the_previous_post_link class="md-blog-single-nav-link"]</div>
+            <div><span>Next post</span>[lc_the_next_post_link class="md-blog-single-nav-link"]</div>
+          </nav>
+        </section>
+        <aside class="reader-right">
+          <section class="reader-specification">
+            <p class="md-ed-eyebrow">Engineering desk</p>
+            <h2>Review your screen specification.</h2>
+            <p>Share the opening, material grade and mounting conditions with our Foshan team.</p>
+            <a href="/inquiry/" class="md-ed-button md-ed-button--gold">Start an inquiry</a>
+          </section>
+          <div class="reader-share">
+            <h2>Share</h2>[lc_the_sharing class="reader-share-links"]</div>
+        </aside>
+      </div>
     </div>
-    <aside class="reader-right"><div class="reader-share"><h2>Share</h2>[lc_the_sharing class="reader-share-links"]</div><section id="md-blog-single-related"><h2>Related reading</h2><div class="md-blog-single-related-grid"><loop type="post" count="3" category="current" exclude="current" orderby="date" order="desc"><article class="lc-block"><a href="{Field url}" class="md-blog-single-related-card"><div class="md-blog-single-related-img"><if field="image"><img src="{Field image_url size='medium_large'}" srcset="{Field image_srcset}" sizes="(max-width: 300px) 100vw, 300px" loading="lazy" alt="{Field image_alt}"><else><div class="md-blog-single-img-fallback" aria-hidden="true"></div></else></if></div><div class="md-blog-single-related-body"><div class="md-blog-single-related-meta"><time datetime="{Field publish_date date_format='c'}"><field name="publish_date" date_format="M j, Y"></field></time><span aria-hidden="true">&middot;</span></div><h3 class="md-blog-single-related-card-title"><field name="title"></field></h3><div class="md-blog-single-related-excerpt"><field name="excerpt"></field></div><span class="md-blog-single-related-arrow">Read article <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></span></div></a></article></loop></div><a class="reader-all" href="/blog/">All posts <span aria-hidden="true">↗</span></a></section></aside>
-  </div>
-
-</article>
+  </article>
 </tangible>

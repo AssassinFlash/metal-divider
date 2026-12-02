@@ -21,6 +21,11 @@ def test_the_hosted_chat_widget_script_and_its_versioned_template_ship_together(
     design = "mdvisitor/design/mdvisitortheme"
     files = (
         f"{design}/js/mdvisitor-chat.js",
+        f"{design}/js/mdvisitor-launcher.js",
+        f"{design}/css/mdvisitor-launcher.css",
+        f"{design}/css/mdvisitor-chat.css",
+        f"{design}/css/mdvisitor.css",
+        f"{design}/tpl/lhchat/chatwidget.tpl.php",
         f"{design}/tpl/lhchat/part/chat_status.tpl.php",
     )
     expected = {

@@ -18,6 +18,7 @@
 
   var COPY = {
     en: {
+      greeting: 'Hi — I’m Metal Divider’s AI assistant. Ask about patterns, 304/316 stainless steel, PVD finishes or lead times, or ask to speak with our team.',
       wa: 'Hi Metal Divider team, I have an inquiry from: ',
       waBase: 'Hi Metal Divider team, I have an inquiry about your stainless steel screens.',
       emailTitle: 'Get a reply by email',
@@ -36,6 +37,7 @@
       deleteError: 'Could not delete this conversation right now. Please try again.'
     },
     zh: {
+      greeting: '你好，我是 Metal Divider 的 AI 助手。可以向我咨询屏风图案、304/316 不锈钢、PVD 表面处理或交期，也可以转接人工顾问。',
       wa: '您好 Metal Divider 团队，我想咨询关于此页面的屏风图案：',
       waBase: '您好 Metal Divider 团队，我想咨询定制不锈钢屏风图案。',
       emailTitle: '通过邮件接收回复',
@@ -54,6 +56,7 @@
       deleteError: '暂时无法删除此对话，请稍后重试。'
     },
     es: {
+      greeting: 'Hola, soy el asistente de IA de Metal Divider. Puedes preguntarme por patrones, acero inoxidable 304/316, acabados PVD o plazos de entrega, o pedirme que te ponga en contacto con nuestro equipo.',
       wa: 'Hola equipo de Metal Divider, tengo una consulta desde: ',
       waBase: 'Hola equipo de Metal Divider, tengo una consulta sobre sus paneles metálicos.',
       emailTitle: 'Recibir respuesta por correo',
@@ -72,6 +75,7 @@
       deleteError: 'No se pudo eliminar esta conversación ahora. Inténtelo de nuevo.'
     },
     'pt-br': {
+      greeting: 'Olá, sou o assistente de IA da Metal Divider. Posso ajudar com padrões, aço inoxidável 304/316, acabamentos PVD e prazos de entrega. Se preferir, peça para falar com nossa equipe.',
       wa: 'Olá equipe Metal Divider, tenho uma consulta a partir de: ',
       waBase: 'Olá equipe Metal Divider, gostaria de informações sobre seus painéis metálicos.',
       emailTitle: 'Receber resposta por e-mail',
@@ -90,6 +94,7 @@
       deleteError: 'Não foi possível excluir esta conversa agora. Tente novamente.'
     },
     de: {
+      greeting: 'Hallo, ich bin der KI-Assistent von Metal Divider. Fragen Sie mich zu Mustern, Edelstahl 304/316, PVD-Oberflächen oder Lieferzeiten. Gern verbinde ich Sie auch mit unserem Team.',
       wa: 'Hallo Metal Divider Team, ich habe eine Anfrage zu dieser Seite: ',
       waBase: 'Hallo Metal Divider Team, ich habe eine Anfrage zu Ihren Edelstahlpaneelen.',
       emailTitle: 'Antwort per E-Mail erhalten',
@@ -108,6 +113,7 @@
       deleteError: 'Gespräch konnte gerade nicht gelöscht werden. Bitte erneut versuchen.'
     },
     fr: {
+      greeting: 'Bonjour, je suis l’assistant IA de Metal Divider. Posez-moi vos questions sur les motifs, l’acier inoxydable 304/316, les finitions PVD ou les délais de livraison. Vous pouvez aussi demander à parler à notre équipe.',
       wa: 'Bonjour l’équipe Metal Divider, j’ai une question depuis : ',
       waBase: 'Bonjour l’équipe Metal Divider, j’ai une question concernant vos panneaux métalliques.',
       emailTitle: 'Recevoir une réponse par e-mail',
@@ -126,6 +132,7 @@
       deleteError: 'Impossible de supprimer cette conversation pour le moment. Veuillez réessayer.'
     },
     'ar': {
+      greeting: 'مرحباً، أنا مساعد Metal Divider بالذكاء الاصطناعي. يمكنك سؤالي عن الأنماط والفولاذ المقاوم للصدأ 304 و316 وتشطيبات PVD ومواعيد التسليم، أو طلب التحدث مع أحد أعضاء فريقنا.',
       wa: 'مرحباً فريق Metal Divider، لدي استفسار بخصوص هذه الصفحة: ',
       waBase: 'مرحباً فريق Metal Divider، لدي استفسار حول القواطع المعدنية المعمارية.',
       emailTitle: 'استلام الرد عبر البريد الإلكتروني',
@@ -144,6 +151,7 @@
       deleteError: 'تعذر حذف هذه المحادثة حالياً. يرجى المحاولة مرة أخرى.'
     },
     id: {
+      greeting: 'Halo, saya asisten AI Metal Divider. Silakan tanyakan tentang pola, baja tahan karat 304/316, lapisan PVD, atau waktu pengiriman. Anda juga dapat meminta untuk berbicara dengan tim kami.',
       wa: 'Halo tim Metal Divider, saya memiliki pertanyaan dari halaman: ',
       waBase: 'Halo tim Metal Divider, saya ingin bertanya mengenai panel baja tahan karat Anda.',
       emailTitle: 'Terima balasan melalui email',
@@ -162,6 +170,7 @@
       deleteError: 'Tidak dapat menghapus percakapan ini sekarang. Silakan coba lagi.'
     },
     vi: {
+      greeting: 'Xin chào — Tôi là trợ lý AI của Metal Divider. Hãy hỏi về hoa văn, inox 304/316, bề mặt PVD, tiến độ giao hàng, hoặc yêu cầu gặp chuyên viên tư vấn.',
       wa: 'Xin chào đội ngũ Metal Divider, tôi có câu hỏi từ trang: ',
       waBase: 'Xin chào đội ngũ Metal Divider, tôi muốn tư vấn về tấm vách ngăn inox của bên mình.',
       emailTitle: 'Nhận phản hồi qua email',
@@ -269,6 +278,7 @@
     refreshEmailCardCopy();
     updateWhatsAppLinks();
     if (changed) {
+      localizeGreetings();
       syncInFlightUrl = '';
       try {
         if (chatId) {
@@ -577,10 +587,32 @@
     }));
   }
 
+  var englishGreeting = /^Hi\s*[—–-]\s*I['’]?m\s+Metal Divider['’]?s AI assistant\b/i;
+
   function isGreeting(row) {
+    if (row.getAttribute('data-mdv-greeting') === '1') {
+      return true;
+    }
     var body = row.querySelector('.msg-body');
-    var text = body ? (body.textContent || '').replace(/\s+/g, ' ').trim() : '';
-    return /^Hi\s*[—–-]\s*I['’]?m\s+Metal Divider['’]?s AI assistant\b/i.test(text);
+    return !!body && englishGreeting.test((body.textContent || '').replace(/\s+/g, ' ').trim());
+  }
+
+  function localizeGreetings() {
+    if (!block) {
+      return;
+    }
+    var locale = getEffectiveLocale();
+    var text = getCopy().greeting;
+    block.querySelectorAll('.message-row.message-admin').forEach(function (row) {
+      if (!isGreeting(row)) {
+        return;
+      }
+      var body = row.querySelector('.msg-body');
+      row.setAttribute('data-mdv-greeting', '1');
+      if (body && body.textContent !== text && (locale !== 'en' || !englishGreeting.test(body.textContent.trim()))) {
+        body.textContent = text;
+      }
+    });
   }
 
   function visitorHasAnswer() {
@@ -740,6 +772,7 @@
   }
 
   function maybeShow() {
+    localizeGreetings();
     var closed = chatStatus === 2 || document.querySelector('.mdv-closed-actions:not([hidden])');
     if (!block || !card || closed || (!emailSaved && (readStore(skipKey) === '1' || !visitorHasAnswer()))) {
       if (card) {

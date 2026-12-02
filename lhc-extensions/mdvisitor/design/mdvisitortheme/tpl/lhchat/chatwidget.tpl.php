@@ -595,7 +595,7 @@ $mdvI18nAll = array(
 );
 $mdvT = $mdvI18nAll[$mdvLang] ?? $mdvI18nAll['en'];
 ?>
-<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor.css?v=20261111b', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor.css?v=20261203a', ENT_QUOTES, 'UTF-8'); ?>">
 <script>
 (function(){
   var lang = <?php echo json_encode($mdvLang); ?>;
@@ -688,10 +688,10 @@ if ($theme !== false && $theme->explain_text != '' && $onlyBotOnline == false) :
   <div class="md-view md-home is-active" data-mdv-view="home">
     <header class="md-hero">
       <div class="md-topline">
-        <div class="md-brand"><svg class="md-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="0.75" y="0.75" width="26.5" height="26.5" fill="none" stroke="currentColor" stroke-width="1"/><text x="14" y="17.5" text-anchor="middle" font-size="9" font-family="Georgia, Times New Roman, serif" fill="currentColor">MD</text></svg><span class="md-brand-name">Metal Divider</span><span class="md-brand-tag"><?php echo $mdvEsc($mdvT['brand_tag']); ?></span></div>
+        <div class="md-brand"><svg class="md-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="0.75" y="0.75" width="26.5" height="26.5" fill="none" stroke="currentColor" stroke-width="1"/><text x="14" y="17.5" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="currentColor">MD</text></svg><span class="md-brand-name">Metal Divider</span><span class="md-brand-tag"><?php echo $mdvEsc($mdvT['brand_tag']); ?></span></div>
         <button class="md-icon-btn md-close" type="button" data-mdv-close aria-label="<?php echo $mdvEsc($mdvT['close_aria']); ?>">×</button>
       </div>
-      <div class="md-avatar md-avatar-hero" aria-hidden="true"><svg viewBox="0 0 32 32"><text x="16" y="20" text-anchor="middle" font-size="11" font-family="Georgia, Times New Roman, serif" fill="currentColor">MD</text></svg><i></i></div>
+      <div class="md-avatar md-avatar-hero" aria-hidden="true"><svg viewBox="0 0 32 32"><text x="16" y="20" text-anchor="middle" font-size="11" font-family="Inter, sans-serif" fill="currentColor">MD</text></svg><i></i></div>
       <h1><?php echo $mdvEsc($mdvT['welcome']); ?></h1>
       <p class="md-hero-sub"><?php echo $mdvEsc($mdvT['hero_sub']); ?></p>
       <?php if ($onlyBotOnline) : ?>
@@ -939,10 +939,10 @@ jQuery('#id_Question').bind('keydown', 'return', function (evt){
   <div class="md-view md-home is-active" data-mdv-view="home">
   <header class="md-hero">
     <div class="md-topline">
-      <div class="md-brand"><svg class="md-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="0.75" y="0.75" width="26.5" height="26.5" fill="none" stroke="currentColor" stroke-width="1"/><text x="14" y="17.5" text-anchor="middle" font-size="9" font-family="Georgia, Times New Roman, serif" fill="currentColor">MD</text></svg><span class="md-brand-name">Metal Divider</span><span class="md-brand-tag"><?php echo $mdvEsc($mdvT['desk_closed']); ?></span></div>
+      <div class="md-brand"><svg class="md-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="0.75" y="0.75" width="26.5" height="26.5" fill="none" stroke="currentColor" stroke-width="1"/><text x="14" y="17.5" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="currentColor">MD</text></svg><span class="md-brand-name">Metal Divider</span><span class="md-brand-tag"><?php echo $mdvEsc($mdvT['desk_closed']); ?></span></div>
       <button class="md-icon-btn md-close" type="button" data-mdv-close aria-label="<?php echo $mdvEsc($mdvT['close_aria']); ?>">×</button>
     </div>
-    <div class="md-avatar md-avatar-hero" aria-hidden="true"><svg viewBox="0 0 32 32"><text x="16" y="20" text-anchor="middle" font-size="11" font-family="Georgia, Times New Roman, serif" fill="currentColor">MD</text></svg></div>
+    <div class="md-avatar md-avatar-hero" aria-hidden="true"><svg viewBox="0 0 32 32"><text x="16" y="20" text-anchor="middle" font-size="11" font-family="Inter, sans-serif" fill="currentColor">MD</text></svg></div>
     <h1><?php echo $mdvEsc($mdvT['leave_msg_title']); ?></h1>
     <p class="md-hero-sub"><?php echo $mdvEsc($mdvT['leave_msg_sub']); ?></p>
     <div class="md-status"><span class="md-pulse md-pulse-off"></span><span><?php echo $mdvEsc($mdvT['desk_closed']); ?></span><span class="md-status-sep">·</span><span><?php echo $mdvEsc($mdvT['leave_msg_title']); ?></span></div>

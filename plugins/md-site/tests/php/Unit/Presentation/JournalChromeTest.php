@@ -80,30 +80,35 @@ final class JournalChromeTest extends TestCase {
 	public function test_the_reader_keeps_its_article_header(): void {
 		$source = (string) file_get_contents( Templates::path( 'blog-single' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 
-		$this->assertStringContainsString( '<article id="md-blog-single">', $source, 'the article element is the reader face' );
+		$this->assertStringContainsString( '<article id="md-blog-single"', $source, 'the article element is the reader face' );
 		$this->assertStringContainsString( '<header id="md-blog-single-hero"', $source, 'the article keeps its own header' );
 		$this->assertStringContainsString( '<h1 class="md-blog-single-hero-title">', $source, 'with the post title inside it' );
 	}
 
-	/**
-	 * The journal sits on the site's surface, not on the fork's light one.
-	 *
-	 * All four faces declare the same surface variables and read them, so a
-	 * future palette change is one block rather than a hunt through two
-	 * volumes. The guard checks both halves: the variables are declared against
-	 * the site's tokens (not the old literal), and the face paints itself from
-	 * them.
-	 */
+	/** The index and the reader use the same page and card surfaces as the rest of the site. */
 	public function test_the_journal_paints_the_site_surface(): void {
 		foreach ( array( 'blog-index', 'blog' ) as $volume ) {
-			$css = (string) file_get_contents( $this->volume_path( $volume . '.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-			$css = (string) preg_replace( '/\/\*.*?\*\//s', '', $css );
-
-			$this->assertMatchesRegularExpression( '/--journal-surface:\s*var\(--md-bg-deep\)/', $css, "{$volume}.css: the journal's ground is the site's deep surface" );
-			$this->assertMatchesRegularExpression( '/--journal-panel:\s*var\(--md-bg\)/', $css, "{$volume}.css: its raised panels are the site's raised surface" );
-			$this->assertMatchesRegularExpression( '/background:\s*var\(--journal-surface\)/', $css, "{$volume}.css: and the face paints itself from it" );
-			$this->assertStringNotContainsString( '#f7f8f8', $css, "{$volume}.css: the fork's light page ground is gone" );
+			$css = (string) file_get_contents( $this->volume_path( $volume . '.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+			$this->assertStringContainsString( 'background: var(--md-bg-page)', $css );
+			$this->assertStringContainsString( 'background: var(--md-bg-card)', $css );
 		}
+	}
+
+
+	/** The empty journal uses real technical downloads and preserves a reader's search in the pattern archive. */
+	public function test_empty_archives_and_cross_catalog_search_are_actionable(): void {
+		foreach ( array( 'blog-index', 'blog-category' ) as $face ) {
+			$html = (string) file_get_contents( Templates::path( $face ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+			$this->assertStringContainsString( '<if previous_total="" value="0">', $html );
+			$this->assertStringContainsString( 'href="/#specification-library"', $html );
+			$this->assertSame( 4, preg_match_all( '/<a class="md-spec-download" href="[^"]+\.pdf"/', $html ) );
+		}
+		$search = (string) file_get_contents( Templates::path( 'blog-search' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		$this->assertMatchesRegularExpression( '~<form method="get" action="/patterns/"><input type="hidden" name="pattern_search" value="\[md_search_value\]">~', $search );
+		$reader = (string) file_get_contents( Templates::path( 'blog-single' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		$this->assertStringContainsString( 'data-journal-content', $reader );
+		$this->assertStringContainsString( 'data-journal-toc', $reader );
+		$this->assertStringContainsString( '<field name="content"></field>', $reader );
 	}
 
 	/**

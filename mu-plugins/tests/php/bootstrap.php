@@ -779,6 +779,13 @@ final class wpdb {
 	public string $prefix = 'wp_';
 
 	/**
+	 * Post metadata table when a test exercises batch inserts.
+	 *
+	 * @var string|null
+	 */
+	public ?string $postmeta = null;
+
+	/**
 	 * The queries the code under test made.
 	 *
 	 * @var array<int, string>
@@ -915,6 +922,8 @@ final class wpdb {
 			$value = $args[ $arg_i++ ];
 			if ( 'd' === $next ) {
 				$replaced .= (string) (int) $value;
+			} elseif ( 'i' === $next ) {
+				$replaced .= '`' . (string) $value . '`';
 			} elseif ( 'f' === $next ) {
 				$replaced .= (string) (float) $value;
 			} else {

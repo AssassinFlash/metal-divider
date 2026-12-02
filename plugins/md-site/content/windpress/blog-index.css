@@ -1,249 +1,35 @@
-/* md-site volume: blog-index.css — the journal face forked from the
- * approved design source (AGENTS.md 2026-10-24; spec 19 §2.2 R1),
- * with this site's tokens (the mapping lives in the fork command
- * of tools/template-convert, ticket #32).
- */
-/* The face's own rules. Owner's content-platform reference, 2026-10-18.
- * The shared navigation/search/feed rules are folded into this volume below
- * (the site's thirty-six-volume inventory has no separate journal volume);
- * only this face has a featured cover. Ratios and overlay follow the supplied
- * reference; mobile moves real text below its 16:9 image instead of hiding it
- * inside the cover.
- */
-#md-blog-index .journal-feature { display: grid; position: relative; min-width: 0; overflow: hidden; border-radius: 22px; background: var(--journal-panel); color: var(--journal-ink); }
-#md-blog-index .journal-feature-image { grid-area: 1/1; aspect-ratio: 16 / 8; min-height: 340px; }
-#md-blog-index .journal-feature-image img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: right center; }
-#md-blog-index .journal-feature-copy { grid-area: 1/1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; position: relative; padding: 32px; background: linear-gradient(90deg,rgba(20,20,20,.97),rgba(20,20,20,.7) 55%,rgba(20,20,20,.08)); }
-#md-blog-index .journal-feature-label { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.16); color: #fff; font-size: 11px; font-weight: 600; }
-#md-blog-index .journal-feature h2 { max-width: 25ch; margin-top: 12px; color: #fff; font-size: clamp(24px,2.2vw,32px); font-weight: 600; line-height: 1.3; letter-spacing: -.025em; }
-#md-blog-index .journal-feature .journal-card-meta { color: var(--journal-muted); }
-#md-blog-index .journal-read { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; padding: 8px 16px; border-radius: 8px; background: var(--md-gold); color: var(--md-bg-darkest); font-size: 13px; font-weight: 600; }
-#md-blog-index .journal-tool { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--journal-line); font-size: 14px; }
-#md-blog-index .journal-tool a { display: inline-flex; gap: 12px; color: var(--md-gold); font-weight: 600; }
-@media (max-width:639px) {
-  #md-blog-index .journal-feature { display: block; border-radius: 12px; background: var(--journal-panel); color: var(--journal-ink); }
-  #md-blog-index .journal-feature-image { aspect-ratio: 16 / 9; min-height: 0; }
-  #md-blog-index .journal-feature-image img { object-position: center; }
-  #md-blog-index .journal-feature-copy { padding: 24px; background: transparent; }
-  #md-blog-index .journal-feature-label { background: var(--md-gold-light); color: var(--md-bg-darkest); }
-  #md-blog-index .journal-feature h2 { color: var(--journal-ink); font-size: 22px; }
-  #md-blog-index .journal-feature .journal-card-meta { color: var(--journal-muted); }
-  #md-blog-index .journal-read { min-height: 44px; padding: 0; background: transparent; color: var(--md-gold); }
-}
-
-/* The shared journal layout: topic rail, native search, featured cover and
- * the uninterrupted thumbnail feed (the de-linker journal volume, forked for
- * this site with the md-site tokens, spec 19 §2.2 R1). The three discovery
- * faces share these rules; the per-face volumes carry only their own deltas.
- *
- * Folded into this volume because the site's inventory is fixed at thirty-six
- * volumes (spec 19 §7 carries the four blog volumes, not de-linker's fifth
- * shared one) and every volume compiles into the one WindPress cache. The
- * de-linker category-icon mappings are dropped: this site's categories do not
- * carry de-linker's slugs, and the generic topic icon covers them all.
- */
-/* The journal geometry de-linker kept in its tokens volume. They are face
- * variables, so they live with the faces rather than in the site tokens. */
-:is(#md-blog-index,#md-blog-category,#md-blog-search) {
-  --journal-topic-rail: 224px;
-  --journal-reading-rail: 220px;
-  --journal-shell-max: 1600px;
-  --journal-search-width: 280px;
-  --journal-search-icon: 19px;
-  --journal-related-thumb: 80px;
-  --journal-mobile-thumb: 104px;
-  --journal-topic-icon: 18px;
-  --journal-topic-fade: 20px;
-  --journal-hairline: 1px;
-  /* The surface, as variables so the whole journal answers to one block.
-   *
-   * The fork carried de-linker's light reader palette (`#f7f8f8` page ground,
-   * `#fff` panels, `#5a6363` muted ink). Measured at 1440 on 2026-10-31: on
-   * every other page type the site's header sits on the deep charcoal ground
-   * (`/` opens on #141414, the PDP and About on #0a0a0a), and on /blog/ the
-   * same white header sat on #f7f8f8 for the full height of the page — the
-   * owner read that as a different header, and the pixel diff confirms it:
-   * the header band itself is identical to `/` down to y=59, and the two pages
-   * diverge from y=60. The journal is not a separate publication, so it takes
-   * the site's own surface and the site's own ink. */
-  --journal-surface: var(--md-bg-deep);
-  --journal-panel: var(--md-bg);
-  --journal-ink: rgba(255, 255, 255, .92);
-  --journal-muted: rgba(255, 255, 255, .58);
-  --journal-line: rgba(255, 255, 255, .14);
-  --journal-wash: rgba(201, 169, 98, .12);
-}
-:is(#md-blog-index,#md-blog-category,#md-blog-search) {
-  color: var(--journal-ink); background: var(--journal-surface);
-  font-family: var(--md-font-sans); font-weight: 400;
-}
-:is(#md-blog-index,#md-blog-category,#md-blog-search) :is(h1,h2,h3,p,ul) { margin: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) a { color: inherit; text-decoration: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) a:focus-visible,
-:is(#md-blog-index,#md-blog-category,#md-blog-search) button:focus-visible { outline: 2px solid var(--md-gold); outline-offset: 2px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-shell {
-  display: grid; grid-template-columns: var(--journal-topic-rail) minmax(0,1fr); gap: 48px;
-  max-width: var(--journal-shell-max); margin-inline: auto; padding: 32px;
-}
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-sidebar {
-  position: sticky; top: calc(var(--md-header-h, 60px) + 24px); align-self: start;
-  max-height: calc(100dvh - var(--md-header-h, 60px) - 48px); overflow-y: auto; padding: 16px; border: var(--journal-hairline) solid var(--journal-line); border-radius: 22px; background: var(--journal-panel);
-}
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 24px; margin-top: 24px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics ul { min-width: 0; list-style: none; padding: 0; margin: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--journal-muted); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories > ul { display: grid; gap: 4px; margin-top: 12px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics :is(.journal-all,.cat-item > a) { display: flex; min-width: 0; overflow-wrap: anywhere; align-items: center; min-height: 44px; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--journal-muted); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics :is(a[aria-current="page"],.current-cat > a) { background: var(--journal-wash); color: var(--md-gold); font-weight: 600; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics a:not([aria-current="page"]):hover { background: var(--journal-wash); color: var(--md-gold); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-resources { display: grid; gap: 8px; margin-top: 32px; padding-top: 24px; border-top: var(--journal-hairline) solid var(--journal-line); font-size: 13px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-resources > p { margin-bottom: 8px; color: var(--journal-muted); font-size: 11px; font-weight: 600; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-resources > a { display: flex; justify-content: space-between; gap: 8px; padding-block: 8px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-main { min-width: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topbar { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 32px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-intro { min-width: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-eyebrow { color: var(--md-gold); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) h1 { max-width: 28ch; font-family: var(--md-font-display); font-size: clamp(24px,2.2vw,32px); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-intro > p:last-child:not(.journal-eyebrow) { margin-top: 12px; max-width: 60ch; color: var(--journal-muted); font-size: 14px; line-height: 1.65; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search { display: flex; flex-shrink: 0; align-items: center; width: var(--journal-search-width); min-height: 44px; border: var(--journal-hairline) solid var(--journal-line); border-radius: 12px; background: var(--journal-panel); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search input[type="search"] { min-width: 0; width: 100%; padding: 12px 16px; border: 0; border-radius: inherit; background: transparent; color: var(--journal-ink); font: 400 13px/1.5 var(--md-font-sans); box-shadow: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search:focus-within { outline: 2px solid var(--md-gold); outline-offset: 2px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search input:focus-visible { outline: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-left: var(--journal-hairline) solid var(--journal-line); border-radius: 0 12px 12px 0; background: transparent; color: var(--journal-ink); cursor: pointer; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search svg { width: var(--journal-search-icon); height: var(--journal-search-icon); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content,
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content-with-rail { display: grid; grid-template-columns: minmax(0,1fr); gap: 32px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-stream { min-width: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-feed { margin-top: 32px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-feed > h2 { margin-bottom: 24px; font-size: 18px; font-weight: 600; line-height: 1.5; }
-/* A grid that adapts to how many posts it holds. `repeat(2, …)` left half the
-   row empty whenever the journal had one post — which it does today, so
-   /blog/ opened with a 400px card beside 400px of blank (measured
-   2026-10-27). `auto-fit` with a minimum collapses to one full-width column
-   at that count and still gives two columns the moment a second post lands;
-   the layout follows the content instead of assuming a count. */
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap: 32px 24px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card { min-width: 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card > a:hover { border-color: var(--md-gold-dark); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card > a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: var(--journal-hairline) solid var(--journal-line); border-radius: 12px; background: var(--journal-panel); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) :is(.journal-card-image,.journal-suggestion-image) { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--journal-line); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) :is(.journal-card-image,.journal-suggestion-image) img { display: block; width: 100%; height: 100%; object-fit: contain; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-image-fallback { display: block; width: 100%; height: 100%; background: var(--journal-line); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card h3 { margin-top: 8px; color: var(--journal-ink); font-size: 18px; font-weight: 600; line-height: 1.45; letter-spacing: -.015em; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-image { aspect-ratio: 16 / 10; padding: 24px; border-radius: 0; background: var(--journal-line); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-copy { display: flex; flex-direction: column; flex: 1; padding: 24px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-category { color: var(--md-gold); font-size: 12px; font-weight: 500; line-height: 1.5; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-date { margin-top: auto; padding-top: 16px; color: var(--journal-muted); font-size: 12px; line-height: 1.5; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card a:hover h3 { color: var(--md-gold); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; color: var(--journal-muted); font-size: 11px; line-height: 1.6; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestions { display: none; align-self: start; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestions > h2 { margin-bottom: 24px; font-size: 16px; font-weight: 600; line-height: 1.5; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestion { display: grid; grid-template-columns: var(--journal-related-thumb) minmax(0,1fr); gap: 12px; align-items: start; padding-bottom: 24px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestion h3 { font-size: 13px; font-weight: 500; line-height: 1.5; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestion-date { display: block; margin-top: 8px; color: var(--journal-muted); font-size: 11px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-pagination { margin-top: 48px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-pagination :is(.page-numbers,.pagination) { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-pagination :is(a,span.page-numbers) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px 12px; border: var(--journal-hairline) solid var(--journal-line); border-radius: 12px; background: var(--journal-panel); font-size: 13px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-pagination .current { background: var(--md-gold-dark); color: var(--md-bg-darkest); border-color: var(--md-gold-dark); }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty { padding: 48px 0; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty h3 { font-size: 18px; font-weight: 600; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty p { margin-block: 12px; color: var(--journal-muted); font-size: 15px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty a { color: var(--md-gold); text-decoration: underline; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty-links a { display: inline-flex; align-items: center; min-height: 44px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics ul:empty,
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics ul:not(:has(a)) { display: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-feed:not(:has(.journal-card)) > h2 { display: none; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestions:not(:has(.journal-suggestion)) { display: none; }
-/* Existing site wide-layout band; keep the approved three-column composition. */
-@media (min-width:1280px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content-with-rail:has(> .journal-suggestions:not([hidden]):has(.journal-suggestion)) { grid-template-columns: minmax(0,1fr) var(--journal-reading-rail); }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-suggestions { display: block; }
-}
-@media (max-width:1024px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content-with-rail,
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content-with-rail:has(> .journal-suggestions:not([hidden])) { grid-template-columns: 1fr; }
-}
-/* Below the existing 1000px desktop band, topics use the approved horizontal rail. */
-@media (max-width:999px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-shell { display: flex; flex-direction: column; gap: 0; padding: 24px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-main { display: contents; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topbar { order: 0; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-sidebar { order: 1; width: 100%; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-content { order: 2; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-sidebar { position: static; max-height: none; overflow: visible; margin-bottom: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-resources { display: none; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics { display: flex; gap: 8px; align-items: center; margin: 0; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg,#000 calc(100% - var(--journal-topic-fade)),transparent); }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics > ul { display: contents; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories { display: contents; font-size: 0; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories > ul { display: flex; gap: 8px; margin: 0; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics :is(.journal-all,.cat-item > a) { flex-shrink: 0; white-space: nowrap; padding: 8px 12px; gap: 8px; background: var(--journal-panel); border: 0; border-radius: 999px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics a[aria-current="page"] { background: var(--md-gold-dark); color: var(--md-bg-darkest); }
-}
-/* Existing 640px mobile band; the owner's compact mobile browsing reference. */
-@media (max-width:639px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-shell { padding: 16px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topbar { align-items: stretch; flex-direction: column; gap: 24px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search { width: 100%; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-grid { grid-template-columns: minmax(0,1fr); }
-}
-/* 640px mobile band, second part: the compact recommendation list below the
- * lead cover (the owner's mobile browsing reference). */
-@media (max-width:639px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-grid { gap: 24px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card > a { display: grid; grid-template-columns: var(--journal-mobile-thumb) minmax(0,1fr); gap: 16px; align-items: start; border: 0; border-radius: 0; background: transparent; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-image { aspect-ratio: 1; padding: 8px; border-radius: 12px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-copy { min-width: 0; padding: 0; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card h3 { margin-top: 4px; font-size: 15px; line-height: 1.45; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-category { font-size: 11px; }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-card-date { padding-top: 8px; font-size: 11px; }
-}
-
-/* The owner's app-dashboard navigation: native category links gain the same
- * small geometric icon vocabulary in the desktop rail and mobile pills.
- * SVG masks are decorative; the existing text/current-page semantics remain. */
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics :is(.journal-all,.cat-item > a) { gap: 12px; }
-:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics :is(.journal-all,.cat-item > a)::before { content: ""; flex-shrink: 0; width: var(--journal-topic-icon); height: var(--journal-topic-icon); background: currentColor; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%223%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2215%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
-/* The journal faces' mobile affordances (spec 19 §5.2, the #118 pass).
- *
- * New-writing styles, not carried old-site CSS: the empty-state and tool
- * links shipped as bare text underlines, and on a phone that is neither a
- * 44px hit nor a recognisable button; the search field sat below 16px, which
- * makes iOS zoom the page on focus. This appendix is a static asset of the
- * pipeline (assets/*.append.css); the converter appends it to its volume
- * after every write, so a rerun keeps it — the volume itself stays the
- * fork's output, byte for byte.
- */
-/* Empty-state and tool links were text underlines. On a phone they need a
-   44px hit and a button shape, and the search field must stay at 16px so
-   iOS does not zoom the page. */
-@media (max-width: 999px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty a,
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool a,
-  #md-blog-index .journal-tool a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 12px;
-    background: var(--md-gold-dark);
-    color: var(--md-bg-darkest);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool,
-  #md-blog-index .journal-tool {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool a,
-  #md-blog-index .journal-tool a {
-    width: 100%;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search input[type="search"] {
-    font-size: 16px;
-  }
-}
+.md-ed-journal { background: var(--md-bg-page); color: #eee9df; padding-block: 88px 140px; }
+.md-ed-journal .journal-intro { max-width: 890px; margin-block-end: 48px; }
+.md-ed-journal .journal-intro h1 { font: 600 clamp(38px,4.1vw,62px)/1.26 var(--md-font-display); letter-spacing: -.023em; margin: 0 0 20px; color: #f1ebdf; }
+.journal-intro > p:not(.md-ed-eyebrow), .journal-empty-intro > p:not(.md-ed-eyebrow), .journal-pattern-bridge > p:not(.md-ed-eyebrow) { max-width: 620px; margin: 0; font-size: 16px; line-height: 1.8; color: #cec8bd; }
+.md-ed-journal .journal-topbar { display: grid; grid-template-columns: minmax(0,1fr) minmax(250px,350px); align-items: center; gap: 34px; padding-block: 20px; margin-bottom: 52px; border-block: 1px solid #3b3e40; }
+.journal-topics, .journal-topics ul { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; list-style: none; padding: 0; margin: 0; }
+.journal-topics .cat-item-none, .journal-topics ul:empty { display: none; }
+.journal-topics a { display: inline-flex; align-items:center; min-height: 44px; color: #d5ccb9; text-decoration: none; font-size: 15px; }
+.journal-topics a[aria-current],.journal-topics .current-cat a { text-decoration: underline; text-underline-offset: 6px; color: #e4cfa1; }
+.journal-search-form { display: grid; grid-template-columns: minmax(0,1fr) auto; min-width: 0; border: 1px solid #575a5d; border-radius: 4px; background: #14181c; }
+.journal-search-form input { width: 100%; min-width: 0; height: 52px; padding: 13px 15px; color: #eee9df; font: 400 16px/1.5 var(--md-font-sans); background: transparent; border: 0; }
+.journal-search-form button { background: transparent; color: #dec593; border: 0; border-inline-start: 1px solid #454748; padding-inline: 14px; font: 600 14px/1.4 var(--md-font-sans); }
+.md-ed-journal .journal-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px; }
+.md-ed-journal .journal-grid .contents { display: contents; }
+.md-ed-journal .journal-card { min-width: 0; background: var(--md-bg-card); border: 1px solid #36393c; border-radius: 4px; overflow: hidden; }
+.md-ed-journal .journal-card > a { display: block; color: inherit; text-decoration: none; height: 100%; }
+.md-ed-journal .journal-card-image { aspect-ratio: 16/10; overflow: hidden; }
+.md-ed-journal .journal-card-image img { width: 100%; height: 100%; object-fit: cover; }
+.md-ed-journal .journal-card-body { padding: 30px; }
+.md-ed-journal .journal-card time,.reader-byline { color: #c7b68f; font: 500 12px/1.6 var(--md-font-mono); }
+.md-ed-journal .journal-card h2 { margin: 12px 0; color: #efe9df; font: 600 24px/1.32 var(--md-font-display); }
+.md-ed-journal .journal-card-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.75; color: #cbc7bf; }
+.md-ed-journal .journal-card:first-of-type { grid-column: 1/-1; }
+.md-ed-journal .journal-card:first-of-type > a { display: grid; grid-template-columns: minmax(0,7fr) minmax(0,5fr); align-items: stretch; }
+.md-ed-journal .journal-card:first-of-type .journal-card-body { padding: 48px 56px; align-self: center; }
+.md-ed-journal .journal-card:first-of-type h2 { font-size: clamp(28px,3.2vw,44px); }
+.journal-empty { background: linear-gradient(110deg,#1b2126,#121519); border: 1px solid #444445; border-inline-start: 2px solid #c6ad78; padding: 48px 56px; }
+.journal-empty h2 { margin: 0 0 16px; font: 600 clamp(27px,3vw,42px)/1.3 var(--md-font-display); letter-spacing: -.02em; color: #f2e9d8; }
+.journal-empty .md-spec-library { margin-block: 28px 16px; }
+.journal-empty-intro > .md-ed-link { margin-top: 12px; }
+.journal-pagination { margin-top: 30px; }
+.journal-pagination:empty { display: none; }
+@media(max-width:1180px) { .md-ed-journal .journal-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .md-ed-journal .journal-card:first-of-type .journal-card-body { padding: 34px; } }
+@media(max-width:960px) { .md-ed-journal { padding-block: 64px 88px; } .md-ed-journal .journal-topbar { grid-template-columns: 1fr; gap: 14px; } }
+@media(max-width:680px) { .md-ed-journal { padding-block: 56px; } .md-ed-journal .journal-grid, .md-ed-journal .journal-card:first-of-type > a { grid-template-columns: 1fr; } .journal-empty { padding: 28px 20px; } .md-ed-journal .journal-card:first-of-type .journal-card-body { padding: 26px; } .md-ed-journal .journal-topbar { margin-bottom: 30px; } }

@@ -89,7 +89,11 @@ final class SubmissionTest extends TestCase {
 		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
 		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->andReturn( '' );
 
-		$db                    = $this->fake_db();
+		$db                   = $this->fake_db();
+		$db->postmeta         = 'wp_postmeta';
+		$db->returns['query'] = static fn( string $sql ): int => 1 + \substr_count( $sql, '), (' );
+		WP_Mock::passthruFunction( 'maybe_serialize' );
+		WP_Mock::userFunction( 'wp_cache_delete' )->once()->with( 42, 'post_meta' )->andReturn( true );
 		$db->returns['insert'] = 1;
 		$submission            = $this->submission( new Config( array() ), $db );
 
@@ -121,6 +125,32 @@ final class SubmissionTest extends TestCase {
 		$this->assertSame( 'internal_notification', $db->calls_of( 'insert' )[0][1]['mail_type'] );
 		$this->assertSame( 'customer_confirmation', $db->calls_of( 'insert' )[1][1]['mail_type'] );
 		$this->assertSame( 42, $db->calls_of( 'insert' )[0][1]['inquiry_id'] );
+		$this->assertCount( 1, $db->calls_of( 'query' ) );
+		$params = $db->calls_of( 'prepare' )[0];
+		$this->assertContains( 'customer_name', $params );
+		$this->assertContains( '_customer_name', $params );
+		$this->assertContains( 'field_md_inquiry_customer_name', $params );
+		$this->assertContains( $_POST['md_inquiry_message'], $params ); // phpcs:ignore WordPress.Security -- the fixture's complete message is a bound SQL value.
+	}
+
+	/**
+	 * A failed metadata batch removes the empty new inquiry and never queues mail.
+	 */
+	public function test_failed_metadata_insert_refuses_the_submission(): void {
+		$this->mock_rate_window_allows();
+		$this->mock_record_store();
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-inquiry-post' );
+		WP_Mock::passthruFunction( 'maybe_serialize' );
+		WP_Mock::userFunction( 'wp_delete_post' )->once()->with( 42, true )->andReturn( null );
+		WP_Mock::userFunction( 'wp_safe_redirect' )->never();
+		$db                   = $this->fake_db();
+		$db->postmeta         = 'wp_postmeta';
+		$db->returns['query'] = false;
+		$submission           = $this->submission( new Config(), $db );
+		$_POST                = $this->valid_post();
+		$submission->handle();
+		$this->assertSame( 'storage', $this->state_of( $submission )->notice_key() );
+		$this->assertSame( array(), $db->calls_of( 'insert' ) );
 	}
 
 	/**

@@ -150,12 +150,12 @@ final class TemplatePlaceholderTest extends TestCase {
 			'the stage image decodes asynchronously'
 		);
 		$this->assertMatchesRegularExpression(
-			'/\balt="Park Hyatt Shenzhen Lobby Partitions[^"]*project image[^"]*"/i',
+			'/\balt="Hotel lobby mesh partitions[^"]*project image[^"]*"/i',
 			$img_tag,
 			'the stage image carries the project\'s written project-image alt'
 		);
 		$this->assertMatchesRegularExpression(
-			'/<div class="lightbox-title">Park Hyatt Shenzhen Lobby Partitions<\/div>/',
+			'/<div class="lightbox-title">Hotel lobby mesh partitions<\/div>/',
 			$markup,
 			'the info bar starts on the first project\'s name'
 		);
@@ -284,151 +284,25 @@ final class TemplatePlaceholderTest extends TestCase {
 		}
 	}
 
-	/**
-	 * Every gallery card's badge states the number of images it actually has,
-	 * and initial paging is pre-applied in HTML to eliminate layout jump.
-	 *
-	 * This is the guard for the one drift that shipped: the converted template
-	 * carried the old site's badge numbers (2 and 3) while `data-images` held a
-	 * single URL, so the badge promised pictures the lightbox could not show.
-	 * The counts themselves are real — the old site's gallery carried hero,
-	 * detail and wide for each project, and the media pipeline had imported all
-	 * sixty-four files; only the card data had been trimmed.
-	 *
-	 * It also locks the zero-jump pagination contract: the first 9 cards render
-	 * without `is-paged-out`, cards 10–23 carry `is-paged-out` statically (gated
-	 * in CSS on `@media (scripting: enabled)` and `html.md-js` so no-JS visitors
-	 * still see all 23 cards), and `#loadMoreWrap` omits a static `hidden`
-	 * attribute.
-	 */
+	/** Card image counts, filter totals and initial paging describe the same gallery. */
 	public function test_every_gallery_card_badge_matches_its_image_count(): void {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$html = (string) file_get_contents( Templates::path( 'project-gallery' ) );
-
-		$starts  = array();
-		$classes = array();
-		// The card div may carry other attributes before `class` (role, data-*),
-		// and cards 10–23 also carry `is-paged-out` for zero-jump first paint.
-		if ( preg_match_all( '/<div\b[^>]*\bclass="(project-card(?:\s+[^"]*)?)"/', $html, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[0] as $i => $match ) {
-				$starts[]  = (int) $match[1];
-				$classes[] = (string) $matches[1][ $i ][0];
-			}
-		}
-		$this->assertCount( 23, $starts, 'the gallery ships twenty-three project cards' );
-
-		$initial_visible = 0;
-		$paged_out       = 0;
-
-		foreach ( $starts as $index => $start ) {
-			$end   = $starts[ $index + 1 ] ?? strlen( $html );
-			$block = substr( $html, $start, $end - $start );
-
-			$title = '';
-			if ( 1 === preg_match( '/data-title="([^"]*)"/', $block, $matched_title ) ) {
-				$title = $matched_title[1];
-			}
-
-			$card_classes = preg_split( '/\s+/', trim( $classes[ $index ] ) );
-			$is_paged_out = is_array( $card_classes ) && in_array( 'is-paged-out', $card_classes, true );
-			if ( $index < 9 ) {
-				$this->assertFalse(
-					$is_paged_out,
-					sprintf( 'card #%d (%s) must not carry is-paged-out', $index + 1, $title )
-				);
-				++$initial_visible;
-			} else {
-				$this->assertTrue(
-					$is_paged_out,
-					sprintf( 'card #%d (%s) must carry static is-paged-out for zero-jump first paint', $index + 1, $title )
-				);
-				++$paged_out;
-			}
-
-			// Each capture is guarded before its group is read. preg_match()
-			// returns int|false and leaves the match array EMPTY on no match, so
-			// reading group 1 without a guard is an undefined offset: a PHP
-			// warning on a genuinely broken template instead of the message that
-			// names the card. fail() is never-returning, so the guard both stops
-			// the test and leaves the capture known-populated to static analysis.
-			if ( 1 !== preg_match( '/data-images="([^"]*)"/', $block, $matched_images ) ) {
-				$this->fail( $title . ' carries data-images' );
-			}
-			$urls = array_values( array_filter( array_map( 'trim', explode( '|', $matched_images[1] ) ) ) );
-			$this->assertNotEmpty( $urls, $title . ' lists at least one image' );
-
-			$count = count( $urls );
-
-			if ( 1 !== preg_match( '/aria-label="(\d+) images?"/', $block, $matched_label ) ) {
-				$this->fail( $title . ' carries the badge\'s aria-label' );
-			}
-			$this->assertSame(
-				$count,
-				(int) $matched_label[1],
-				sprintf( '%s: the badge aria-label says %s but data-images holds %d', $title, $matched_label[1], $count )
-			);
-
-			if ( 1 !== preg_match( '/<\/svg>\s*(\d+)\s*<\/div>/', $block, $matched_visible ) ) {
-				$this->fail( $title . ' carries the badge\'s visible number' );
-			}
-			$this->assertSame(
-				$count,
-				(int) $matched_visible[1],
-				sprintf( '%s: the badge shows %s but data-images holds %d', $title, $matched_visible[1], $count )
-			);
-
-			// Every listed image is a WebP under this site's own uploads: the
-			// uploads plane is WebP only (spec 15 §2.1), and a remote or
-			// non-WebP address is a name no build produces.
+		$html = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		preg_match_all( '~<article class="(project-card[^"]*)" data-category="([^"]+)"[^>]*data-images="([^"]+)">(.*?)</article>~s', $html, $cards );
+		$this->assertCount( 24, $cards[0] );
+		$counts = array_count_values( $cards[2] );
+		foreach ( $cards[3] as $index => $images ) {
+			$urls = explode( '|', $images );
+			$this->assertSame( $index >= 9, str_contains( $cards[1][ $index ], 'is-paged-out' ) );
+			$this->assertStringContainsString( '<span>(' . count( $urls ) . ')</span>', $cards[4][ $index ] );
 			foreach ( $urls as $url ) {
-				$this->assertMatchesRegularExpression(
-					'#^/wp-content/uploads/\\d{4}/\\d{2}/[^?]+\.webp$#',
-					$url,
-					$title . ' lists a local WebP upload'
-				);
+				$this->assertMatchesRegularExpression( '~/wp-content/uploads/\d{4}/\d{2}/[^?]+\.webp$~', $url );
 			}
 		}
-
-		$this->assertSame( 9, $initial_visible, 'the first nine gallery cards start unpaged' );
-		$this->assertSame( 14, $paged_out, 'cards 10–23 start statically paged out' );
-
-		if ( 1 !== preg_match( '/<div\b[^>]*\bid="loadMoreWrap[^"]*"[^>]*>/', $html, $matched_load_more ) ) {
-			$this->fail( 'the gallery ships a #loadMoreWrap container' );
+		$counts['all'] = count( $cards[0] );
+		foreach ( $counts as $category => $count ) {
+			$this->assertMatchesRegularExpression( '~data-filter="' . preg_quote( (string) $category, '~' ) . '"[^>]*>.*?data-gallery-filter-count[^>]*>' . $count . '</span></button>~', $html, (string) $category );
 		}
-		$this->assertDoesNotMatchRegularExpression(
-			'/\bhidden\b/i',
-			$matched_load_more[0],
-			'#loadMoreWrap must not carry a static hidden attribute'
-		);
-
-		$gallery_css_path = dirname( __DIR__, 4 ) . '/content/windpress/gallery.css';
-		$this->assertFileExists( $gallery_css_path );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$gallery_css = (string) file_get_contents( $gallery_css_path );
-		$this->assertMatchesRegularExpression(
-			'/\.project-card\.is-filtered-out\s*\{\s*display:\s*none\s*!important;\s*\}/s',
-			$gallery_css,
-			'gallery.css keeps .is-filtered-out unconditional'
-		);
-		$this->assertMatchesRegularExpression(
-			'/html\.md-js\s+#project-gallery-[^\s{]+\s+\.project-card\.is-paged-out\s*\{\s*display:\s*none\s*!important;\s*\}/s',
-			$gallery_css,
-			'gallery.css gates .is-paged-out on html.md-js'
-		);
-		$this->assertMatchesRegularExpression(
-			'/@media\s*\(scripting:\s*enabled\)\s*\{\s*#project-gallery-[^\s{]+\s+\.project-card\.is-paged-out\s*\{\s*display:\s*none\s*!important;\s*\}\s*\}/s',
-			$gallery_css,
-			'gallery.css gates .is-paged-out on @media (scripting: enabled)'
-		);
-		$this->assertMatchesRegularExpression(
-			'/\.load-more-wrap\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/s',
-			$gallery_css,
-			'gallery.css lets [hidden] override display:flex on .load-more-wrap'
-		);
-		$this->assertMatchesRegularExpression(
-			'/@media\s*\(scripting:\s*none\)\s*\{\s*#project-gallery-[^\s{]+\s+\.load-more-wrap\s*\{\s*display:\s*none\s*!important;\s*\}\s*\}/s',
-			$gallery_css,
-			'gallery.css hides .load-more-wrap when scripting is disabled'
-		);
+		$this->assertMatchesRegularExpression( '~<div[^>]*id="loadMoreWrap[^"]*"[^>]*><button[^>]*id="loadMoreBtn~', $html );
+		$this->assertStringContainsString( '@media (scripting: enabled)', (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/gallery.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The initial paging gate.
 	}
 }

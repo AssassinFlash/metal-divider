@@ -174,7 +174,7 @@ transition: padding 0.5s ease;
 padding: 24px;
 }
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel-title {
-font-family: 'Playfair Display', serif;
+font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
@@ -442,3 +442,5 @@ display: none !important;
 html.md-js #glass-hybrid-execution-template--21873710530813__interior_room_partitions_execution [x-cloak] {
 display: none !important;
 }
+
+.md-family--glass-hybrid { --md-family-photo-focus: center 55%; }

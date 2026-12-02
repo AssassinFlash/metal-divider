@@ -131,7 +131,7 @@ transition: padding 0.5s ease;
 padding: 24px;
 }
 #laser-cut-solutions-template--21873710563581__laser_cut_solutions .lcs-panel-title {
-font-family: 'Playfair Display', serif;
+font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
@@ -437,3 +437,5 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
     width: calc(100vw - 88px) !important;
   }
 }
+
+.md-family--laser-cut-geometric { --md-family-photo-focus: center 48%; }

@@ -1,6 +1,6 @@
 <?php
 /**
- * The inquiry stylesheet's part of the form's contract.
+ * The inquiry form's WindPress layout and controls.
  *
  * @package MetalDivider\Inquiry
  */
@@ -12,158 +12,86 @@ namespace MetalDivider\Inquiry\Tests\Unit;
 use MetalDivider\Inquiry\Tests\TestCase;
 
 /**
- * Form.php renders semantic markup and zero styles (AGENTS.md §5); the
- * WindPress volume `md-site/content/windpress/inquiry.css` owns the look.
- * These are the rules that decide whether the form reads as a form: the
- * empty Turnstile slot must not draw a box, the fields must share one right
- * edge in the two-column cards, and the submit must stay visibly gold while
- * the challenge has not unlocked it.
- *
- * The test lives here because these three regressions are all in this
- * plugin's output; the stylesheet is where its classes land.
+ * Visual contracts for the semantic fields and actions rendered by Form.
  *
  * @coversNothing
  */
 final class InquiryStylesheetTest extends TestCase {
 
 	/**
-	 * The volume's text.
+	 * The inquiry page's stylesheet.
 	 *
 	 * @var string
 	 */
 	private string $css = '';
 
 	/**
-	 * Reads the volume once per test.
-	 *
-	 * @return void
+	 * Loads the stylesheet used by both the inquiry page and quote form.
 	 */
 	public function setUp(): void {
 		parent::setUp();
-		$path = \dirname( __DIR__, 4 ) . '/md-site/content/windpress/inquiry.css';
-		$this->assertFileExists( $path, 'the volume that styles this plugin\'s classes is missing' );
-		$this->css = (string) \file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$path = dirname( __DIR__, 4 ) . '/md-site/content/windpress/inquiry.css';
+		$this->assertFileExists( $path );
+		$this->css = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
 	}
 
-	/**
-	 * The Turnstile slot sizes to its content and an empty slot disappears.
-	 *
-	 * Interaction-only leaves the slot empty until the challenge needs an
-	 * interaction. The old dashed 65px box therefore drew a full-width empty
-	 * rectangle under the drawing hint, which read as a broken upload target.
-	 */
-	public function test_the_empty_turnstile_slot_draws_nothing(): void {
-		$base = $this->rule( '.md-inquiry .md-inquiry-turnstile' );
+	/** The anti-spam fields take no grid space, and an unselected pattern has no visible card. */
+	public function test_the_honeypot_and_unselected_pattern_stay_out_of_the_layout(): void {
+		$honeypot = $this->rule( '.md-inquiry-app .md-inquiry-honeypot' );
+		$this->assertMatchesRegularExpression( '/position:\s*absolute\b/', $honeypot );
+		$this->assertMatchesRegularExpression( '/(?:overflow:\s*hidden\b|clip-path:\s*inset\(50%\))/', $honeypot );
 
-		$this->assertNotSame( '', $base );
-		$this->assertStringContainsString( 'border: 0;', $base );
-		$this->assertStringContainsString( 'padding: 0;', $base );
-		$this->assertStringContainsString( 'min-height: 0;', $base );
-		$this->assertStringContainsString( 'margin: 12px 0;', $base );
-		$this->assertStringNotContainsString( 'dashed', $base, 'the dashed frame was the broken-upload look' );
-		$this->assertStringNotContainsString( 'min-height: 65px', $base, 'a bare slot must not reserve 65px' );
-		$this->assertStringNotContainsString( 'border-radius', $base );
-
-		$empty = $this->rule( '.md-inquiry .md-inquiry-turnstile:empty' );
-		$this->assertNotSame( '', $empty );
-		$this->assertStringContainsString( 'display: none;', $empty );
-		$this->assertStringContainsString( 'margin: 0;', $empty );
-
-		// turnstile.render() will not build its iframe in a display:none
-		// container, so the behavior file adds a 1px mount surface for the
-		// duration of the call. It must beat :empty while both apply.
-		$mount = $this->rule( '.md-inquiry .md-inquiry-turnstile.md-inquiry-turnstile--mounting' );
-		$this->assertNotSame( '', $mount, 'the Turnstile mount surface is missing' );
-		$this->assertStringContainsString( 'display: flex;', $mount );
-		$this->assertStringContainsString( 'min-height: 1px;', $mount );
-		$this->assertGreaterThan(
-			\strpos( $this->css, '.md-inquiry .md-inquiry-turnstile:empty' ),
-			\strpos( $this->css, '.md-inquiry .md-inquiry-turnstile.md-inquiry-turnstile--mounting' ),
-			'the mount rule must come after :empty to win the equal-specificity tie'
-		);
+		$hidden = $this->rule( '.md-inquiry-app .md-inquiry-pattern[hidden], .md-inquiry-app .md-inquiry-pattern [hidden]' );
+		$this->assertStringContainsString( 'display: none;', $hidden );
 	}
 
-	/**
-	 * The 320px breakout still gives Cloudflare's 300px frame room.
-	 *
-	 * The base rule losing its border and padding must not remove the one
-	 * place the frame would otherwise be cropped by the 230px column.
-	 */
-	public function test_the_320_turnstile_breakout_survives(): void {
+	/** Names, project-detail selects and both actions fit the same single column at phone widths. */
+	public function test_the_narrow_layout_stacks_all_three_control_groups(): void {
 		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 389px\)[\s\S]*?#md-inquiry \.md-inquiry-turnstile \{[^}]*width: 300px/',
+			'/@media\s*\(max-width:\s*680px\)\s*\{[\s\S]*?\.md-inquiry-app \.md-inquiry-fields,\s*\.md-inquiry-app \.md-inquiry-optional__body,\s*\.md-inquiry-app \.md-inquiry-actions,[^{]+\{\s*grid-template-columns:\s*1fr;/',
 			$this->css
 		);
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 389px\)[\s\S]*?margin-left: calc\(\(100% - 300px\) \/ 2\)/',
-			$this->css
-		);
+		$field = $this->rule( '.md-inquiry-app .md-inquiry-field__input' );
+		$this->assertStringContainsString( 'width: 100%;', $field );
+		$this->assertStringContainsString( 'box-sizing: border-box;', $field );
+		$this->assertStringContainsString( 'height: 54px;', $field );
+		$this->assertStringContainsString( 'min-width: 0;', $this->rule( '.md-inquiry-app .md-inquiry-field, #md-inquiry .md-inquiry-field' ) );
 	}
 
-	/**
-	 * The submit is gold and near-black even while it is disabled.
-	 */
-	public function test_the_submit_keeps_its_gold_in_the_disabled_state(): void {
-		$base = $this->rule( '.md-inquiry .md-inquiry-submit' );
-		$this->assertStringContainsString( 'background: #d4b475;', $base );
-		$this->assertStringContainsString( 'border: 1px solid #d4b475;', $base );
-		$this->assertStringContainsString( 'color: #111;', $base );
-
-		$disabled = $this->rule( '.md-inquiry .md-inquiry-submit:disabled' );
-		$this->assertStringContainsString( 'opacity: 0.72;', $disabled );
-		$this->assertStringContainsString( 'border-color: rgba(212, 180, 117, 0.55);', $disabled );
-		$this->assertStringContainsString( 'background: #d4b475;', $disabled, 'the disabled state is a softer gold, not a grey block' );
-		$this->assertStringContainsString( 'color: #111;', $disabled );
+	/** The submit has a gold fill and the alternate action remains outlined at the same 56px height. */
+	public function test_the_two_visible_actions_keep_their_hierarchy_and_height(): void {
+		$buttons = $this->rule( '.md-inquiry-app :is(.md-inquiry-submit,.md-inquiry-whatsapp)' );
+		$submit  = $this->rule( '.md-inquiry-app .md-inquiry-submit' );
+		$this->assertStringContainsString( 'min-height: 56px;', $buttons );
+		$this->assertStringContainsString( 'width: 100%;', $buttons );
+		$this->assertStringContainsString( 'border: 1px solid #b8b3a9;', $buttons );
+		$this->assertStringContainsString( 'background: #191c20;', $buttons );
+		$this->assertStringContainsString( 'background: #d4bc89;', $submit );
+		$this->assertStringContainsString( 'color: #111317;', $submit );
 	}
 
-	/**
-	 * The two-column rows share one right edge.
-	 *
-	 * The page volumes put Name and Email in a row and left Phone in one half
-	 * cell; the optional block and the note were not in their full-row lists
-	 * either, so both stopped halfway across the card. The rules must span
-	 * those rows and pin the textarea's width to the column, and they must be
-	 * scoped strongly enough to beat the 0-3-0 page rules without !important.
-	 */
+	/** Only name and email share a desktop row. The message and project-details disclosure span it. */
 	public function test_the_full_row_fields_span_both_columns(): void {
-		$selectors = array(
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-field--phone,',
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-field--message,',
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-optional,',
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-promise,',
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-note,',
-			'.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-notice',
-		);
-		foreach ( $selectors as $selector ) {
-			$this->assertStringContainsString( $selector, $this->css, 'a full-row field is missing from the span rule: ' . $selector );
-		}
+		$grid = $this->rule( '.md-inquiry-app .md-inquiry-fields, .md-inquiry-app .md-inquiry-optional__body' );
+		$this->assertStringContainsString( 'grid-template-columns: repeat(2,minmax(0,1fr));', $grid );
 
-		$this->assertMatchesRegularExpression(
-			'/\.md-inquiry \.md-inquiry-form \.md-inquiry-fields > \.md-inquiry-field--phone,[\s\S]*?\{[^}]*grid-column: 1 \/ -1;[^}]*max-width: none;[^}]*width: 100%;/',
-			$this->css
-		);
+		$full = $this->rule( '.md-inquiry-app .md-inquiry-fields > :not(.md-inquiry-field--name):not(.md-inquiry-field--email)' );
+		$this->assertMatchesRegularExpression( '/grid-column:\s*1\s*\/\s*-1;/', $full );
 
-		$textarea = $this->rule( '.md-inquiry .md-inquiry-form .md-inquiry-fields > .md-inquiry-field--message .md-inquiry-field__input' );
-		$this->assertStringContainsString( 'max-width: none;', $textarea );
-		$this->assertStringContainsString( 'width: 100%;', $textarea );
-
-		$this->assertMatchesRegularExpression(
-			'/\.md-inquiry \.md-inquiry-pattern__code\[hidden\] \{[^}]*display: none !important;/',
-			$this->css,
-			'the code row the behavior file hides must actually collapse'
-		);
+		$message = $this->rule( '.md-inquiry-app textarea.md-inquiry-field__input' );
+		$this->assertStringContainsString( 'min-height: 148px;', $message );
+		$this->assertStringContainsString( 'resize: vertical;', $message );
 	}
 
 	/**
-	 * The declarations between one selector's braces.
+	 * Declarations of one of the form's layout rules.
 	 *
-	 * @param string $selector The selector, as written in the volume.
-	 * @return string The rule body, or '' when the selector is absent.
+	 * @param string $selector Complete CSS selector.
 	 */
 	private function rule( string $selector ): string {
-		$pattern = '/' . \preg_quote( $selector, '/' ) . '\s*\{([^}]*)\}/';
-		if ( 1 !== \preg_match( $pattern, $this->css, $matches ) ) {
-			return '';
+		$pattern = '~' . preg_quote( $selector, '~' ) . '\s*\{([^}]*)\}~';
+		if ( 1 !== preg_match( $pattern, $this->css, $matches ) ) {
+			$this->fail( 'Missing inquiry form rule ' . $selector );
 		}
 		return $matches[1];
 	}

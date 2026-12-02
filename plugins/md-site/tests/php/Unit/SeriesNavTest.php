@@ -27,6 +27,12 @@ use WP_Term;
  */
 final class SeriesNavTest extends TestCase {
 
+	/** Escapes the canonical series slug on each navigation link. */
+	public function setUp(): void {
+		parent::setUp();
+		WP_Mock::passthruFunction( 'esc_attr' );
+	}
+
 	/**
 	 * The series whose products are all hidden from the catalog, set by the
 	 * case that models an empty-but-present series.
@@ -127,6 +133,24 @@ final class SeriesNavTest extends TestCase {
 		$this->assertStringContainsString( '<span class="pattern-catalog__count">3</span>', $nav );
 		$this->assertStringContainsString( '<span class="pattern-catalog__count">12</span>', $nav );
 		$this->assertStringContainsString( '<span class="pattern-catalog__count">16</span>', $nav );
+	}
+
+	/** Only visual navigation exposes the smallest real WooCommerce term image. */
+	public function test_visual_navigation_uses_the_smallest_width_of_the_current_term_image(): void {
+		$this->given_terms( null );
+		WP_Mock::userFunction( 'get_term_meta' )->with( \Mockery::type( 'int' ), 'thumbnail_id', true )->andReturn( 18761 );
+		WP_Mock::userFunction( 'wp_get_attachment_image_srcset' )->with( 18761, 'large' )->andReturn( 'https://site.test/scene-1000.webp 1000w, https://site.test/scene-480.webp 480w' );
+		$catalog = new Catalog();
+		$this->assertStringNotContainsString( 'data-md-series-photo', $catalog->series_nav( array( 'face' => 'shop' ) ) );
+		$this->assertStringContainsString(
+			'data-md-series-photo="https://site.test/scene-480.webp"',
+			$catalog->series_nav(
+				array(
+					'face'   => 'shop',
+					'images' => '1',
+				)
+			)
+		);
 	}
 
 	/**

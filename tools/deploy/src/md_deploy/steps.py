@@ -1203,20 +1203,28 @@ def _page_cache_check(target: Target) -> tuple[list[str], list[str]]:
 
 
 def invalidate_chat_widget_templates(target: Target) -> None:
-    """Drop compiled chat views that still point browsers to the previous script."""
-    template = shlex.quote(
+    """Drop compiled chat views that still reference a previous widget asset."""
+    status_template = shlex.quote(
         target.path_of(f"chat/extension/{plan.CHAT_WIDGET_TEMPLATE}")
+    )
+    start_template = shlex.quote(
+        target.path_of(f"chat/extension/{plan.CHAT_START_TEMPLATE}")
     )
     directory = shlex.quote(target.path_of("chat/cache/compiledtemplates"))
     target.shell(
         f"""set -eu
-pattern='mdvisitor-chat[.]js[?]v=[[:alnum:]_.-]+'
-version=''
-if [ -f {template} ]; then version=$(grep -Eo "$pattern" {template}); fi
-for compiled in {directory}/chat_*.php; do
-  [ -f "$compiled" ] || continue
-  cached=$(grep -Eo "$pattern" "$compiled") || continue
-  if [ "$cached" != "$version" ]; then rm -- "$compiled"; fi
+for template in {status_template} {start_template}; do
+  [ -f "$template" ] || continue
+  case "$template" in
+    */chatwidget.tpl.php) pattern='mdvisitor[.]css[?]v=[[:alnum:]_.-]+' ;;
+    *) pattern='mdvisitor-chat[.]js[?]v=[[:alnum:]_.-]+' ;;
+  esac
+  version=$(grep -Eo "$pattern" "$template")
+  for compiled in {directory}/chat_*.php; do
+    [ -f "$compiled" ] || continue
+    cached=$(grep -Eo "$pattern" "$compiled") || continue
+    if [ "$cached" != "$version" ]; then rm -- "$compiled"; fi
+  done
 done"""
     )
 

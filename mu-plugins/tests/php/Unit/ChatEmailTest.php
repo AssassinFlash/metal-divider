@@ -13,6 +13,8 @@ namespace Md\Mu\Tests\Unit {
 
 	use PHPUnit\Framework\TestCase;
 
+	require_once dirname( __DIR__, 4 ) . '/plugins/md-inquiry/includes/Fields/InquiryMeta.php';
+
 	/**
 	 * The endpoint's pure validation rules and the route it registers. The
 	 * database write itself is exercised against staging; the contract the
@@ -119,6 +121,7 @@ namespace Md\Mu\Tests\Unit {
 		 * Puts the request environment back the way the runner had it.
 		 */
 		protected function tearDown(): void {
+			$GLOBALS['wpdb']->postmeta = null;
 			unset( $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'] );
 			parent::tearDown();
 		}
@@ -548,6 +551,44 @@ namespace Md\Mu\Tests\Unit {
 		}
 
 		/**
+		 * A new chat lead stores the chat ID, transcript, contact and ACF references in one insert.
+		 */
+		public function test_new_chat_metadata_is_bound_in_one_statement(): void {
+			$GLOBALS['wpdb']->postmeta          = 'wp_postmeta';
+			$GLOBALS['md_mu_test_db_responder'] = static function ( string $sql ): int {
+				return str_starts_with( $sql, 'INSERT INTO' ) ? 1 + substr_count( $sql, '), (' ) : 0;
+			};
+			$post_id                            = md_chat_email_record_inquiry( 42, 'qa@example.test', (object) array(), '', "Visitor: Panel B's drawing", 'vi' );
+			self::assertNotNull( $post_id );
+			$inserts = array_values( array_filter( $GLOBALS['wpdb']->queries, static fn( string $sql ): bool => str_starts_with( $sql, 'INSERT INTO' ) ) );
+			self::assertCount( 1, $inserts );
+			self::assertStringContainsString( "'_md_chat_id', '42'", $inserts[0] );
+			self::assertStringContainsString( "'_customer_email', 'field_md_inquiry_customer_email'", $inserts[0] );
+			self::assertStringContainsString( addslashes( "Visitor: Panel B's drawing" ), $inserts[0] );
+			self::assertCount( 2, $GLOBALS['md_mu_test_enqueued_mails'] );
+		}
+
+		/**
+		 * A failed lead insert leaves the email endpoint retryable and queues no messages.
+		 */
+		public function test_failed_chat_metadata_returns_an_error_without_mailing(): void {
+			$this->answer_row_with(
+				array(
+					'hash'       => $this->stored_hash(),
+					'status'     => 5,
+					'anonymized' => 0,
+				)
+			);
+			$GLOBALS['wpdb']->postmeta          = 'wp_postmeta';
+			$read                               = $GLOBALS['md_mu_test_db_responder'];
+			$GLOBALS['md_mu_test_db_responder'] = static fn( string $sql ): mixed => str_starts_with( $sql, 'INSERT INTO' ) ? false : $read( $sql );
+			$response                           = $this->email_request( 42, $this->stored_hash(), 'qa@example.test' );
+			self::assertSame( 500, $response->status );
+			self::assertSame( array(), $GLOBALS['md_mu_test_inquiries'] );
+			self::assertSame( array(), $GLOBALS['md_mu_test_enqueued_mails'] );
+		}
+
+		/**
 		 * Validates locale detection, multilingual pattern slugs, and saving
 		 * inquiry_locale postmeta across all 9 supported languages.
 		 */
@@ -850,6 +891,30 @@ namespace MetalDivider\Inquiry\Mail {
 }
 
 namespace {
+	if ( ! function_exists( 'maybe_serialize' ) ) {
+		/**
+		 * Preserves scalar metadata and serializes structured test values.
+		 *
+		 * @param mixed $value Metadata to store.
+		 */
+		function maybe_serialize( mixed $value ): mixed {
+			return is_array( $value ) || is_object( $value ) ? serialize( $value ) : $value; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- the test follows the WordPress metadata format.
+		}
+	}
+
+	if ( ! function_exists( 'wp_delete_post' ) ) {
+		/**
+		 * Removes the newly created inquiry from the test store.
+		 *
+		 * @param int  $post_id Inquiry ID.
+		 * @param bool $force   Permanently delete the inquiry.
+		 */
+		function wp_delete_post( int $post_id, bool $force = false ): void {
+			if ( $force ) {
+				unset( $GLOBALS['md_mu_test_inquiries'][ $post_id ] );
+			}
+		}
+	}
 	if ( ! function_exists( 'wp_insert_post' ) ) {
 		/**
 		 * Inserts a post into the in-memory test store.

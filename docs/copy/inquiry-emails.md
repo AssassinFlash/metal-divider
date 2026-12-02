@@ -40,7 +40,7 @@ Ref line are the spec's own, kept unchanged.
   when a name is filled, then "I'd like a quote for this pattern:" and
   "{name} ({code})", then the message when filled, then "Ref: {page}/{module}/{button}".
 
-## Internal notification (to sales@sunriverinverter.com, info@metal-divider.com)
+## Internal notification (to info@metal-divider.com)
 
 Subject: "New inquiry: {pattern} — {name}" (without a pattern:
 "New inquiry: {name}").
@@ -74,26 +74,28 @@ Subject: "We've received your inquiry about {pattern}" (without a pattern:
     Thank you for your inquiry about {pattern} ({code}) — this email
     confirms we have received it.
 
-    Our team replies within one business day with pattern availability,
+    Our team replies within 1 business day with pattern availability,
     material options and pricing. If you sent dimensions, quantities or a
     timeline, we will address them in that reply. If you have drawings or
     site photos, attaching them to your reply helps us quote faster.
 
     Need to reach us sooner? Reply directly to this email, or use:
-    - WhatsApp: +852 6473 1687 — https://wa.me/85264731687
+    - WhatsApp / Tel: +86 13068660419
     - Email: info@metal-divider.com
+    - Pattern page: {official HTTPS pattern URL}
 
     Kind regards,
     The MetalDivider team
     metal-divider.com
 
+A general inquiry links to the official inquiry page in the customer's language.
+The receipt uses plain-text UTF-8. Replies go to info@metal-divider.com.
+
 ## Review record (2026-10-24, adversarial pass)
 
 Applied: the "attached" wording consistency; the WhatsApp form note's
 correction (choosing WhatsApp does not submit this form); the rate-limit
-notice reworded ("too quickly", not "from your address"); the display
-number grouped as +852 6473 1687 (the draft and the prototype footer both
-carried a mis-grouped form — the wa.me URL's digits were always correct);
+notice reworded ("too quickly", not "from your address"); the grouped display number;
 the internal mail's pattern-independent first line, the "not configured"
 verification value, "(none)" for empty fields, and the
 "metal-divider.com inquiries" footer; the confirmation's merged receipt

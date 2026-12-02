@@ -256,6 +256,7 @@ final class Catalog {
 		\add_shortcode( self::PRESERVE, array( $this, 'preserve_param' ) );
 		\add_shortcode( self::SORT_SELECTED, array( $this, 'sort_selected' ) );
 		\add_shortcode( self::SEARCH_VALUE, array( $this, 'search_value' ) );
+		\add_shortcode( 'md_open_area_url', array( $this, 'open_area_url' ) );
 		\add_shortcode( self::ARCHIVE_ACTION, array( $this, 'archive_form_action' ) );
 		\add_shortcode( self::EMPTY_STATE, array( $this, 'empty_state' ) );
 		\add_action( 'pre_get_posts', array( $this, 'filter_query' ), 20 );
@@ -313,7 +314,14 @@ final class Catalog {
 	 * @return string The nav's links, empty when there is no series to list.
 	 */
 	public function series_nav( $atts = array() ): string {
-		$atts    = \shortcode_atts( array( 'face' => '' ), (array) $atts, self::SERIES_NAV );
+		$atts    = \shortcode_atts(
+			array(
+				'face'   => '',
+				'images' => '',
+			),
+			(array) $atts,
+			self::SERIES_NAV
+		);
 		$face    = (string) $atts['face'];
 		$current = \get_queried_object();
 		if ( ! $current instanceof \WP_Term || 'product_cat' !== $current->taxonomy ) {
@@ -366,6 +374,7 @@ final class Catalog {
 			array(
 				'pattern_search' => rawurlencode( $this->requested_search() ),
 				'sort_by'        => $this->named_sort(),
+				'open_area'      => self::requested_open_area(),
 			),
 			static fn( string $value ): bool => '' !== $value
 		);
@@ -384,9 +393,12 @@ final class Catalog {
 				|| ( '' !== $canonical && self::canonical_series_slug( $current ) === $canonical )
 			);
 			$count      = (int) ( $counts[ $canonical ] ?? $counts[ $term->slug ] ?? 0 );
+			$photo      = '1' === $atts['images'] ? $this->series_nav_photo( $term ) : '';
 			$out       .= sprintf(
-				'<a href="%s" class="pattern-catalog__nav-link%s"%s><span>%s</span><span class="pattern-catalog__count">%d</span></a>',
+				'<a href="%s" data-md-series="%s"%s class="pattern-catalog__nav-link%s"%s><span>%s</span><span class="pattern-catalog__count">%d</span></a>',
 				\esc_url( $link ),
+				\esc_attr( $canonical ),
+				'' === $photo ? '' : ' data-md-series-photo="' . \esc_url( $photo ) . '"',
 				$is_current ? ' is-active' : '',
 				$is_current ? ' aria-current="page"' : '',
 				\esc_html( self::series_label( $term ) ),
@@ -394,6 +406,25 @@ final class Catalog {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Smallest available width of the WooCommerce series thumbnail.
+	 *
+	 * @param \WP_Term $term The current language's series.
+	 */
+	private function series_nav_photo( \WP_Term $term ): string {
+		$id = (int) \get_term_meta( $term->term_id, 'thumbnail_id', true );
+		if ( $id <= 0 ) {
+			return '';
+		}
+		$set = \MetalDivider\Site\Presentation\PatternFacts::attachment_srcset( $id );
+		preg_match_all( '~([^\s,]+)\s+([0-9]+)w~', $set['srcset'], $rungs, PREG_SET_ORDER );
+		if ( array() === $rungs ) {
+			return (string) \wp_get_attachment_image_url( $id, 'thumbnail' );
+		}
+		usort( $rungs, static fn( array $a, array $b ): int => (int) $a[2] <=> (int) $b[2] );
+		return $rungs[0][1];
 	}
 
 	/**
@@ -527,16 +558,17 @@ final class Catalog {
 	 * ticked a box. Two faces, two native fields, no list in either
 	 * template.
 	 *
-	 * @param array<string, mixed>|string $atts Shortcode attributes: term (required), limit, eyebrow, featured.
+	 * @param array<string, mixed>|string $atts Shortcode attributes: term (required), limit, eyebrow, featured, source_module.
 	 * @return string The cards, empty without a series.
 	 */
 	public function cards( $atts = array() ): string {
 		$atts     = \shortcode_atts(
 			array(
-				'term'     => '',
-				'limit'    => '3',
-				'eyebrow'  => '',
-				'featured' => '1',
+				'term'          => '',
+				'limit'         => '3',
+				'eyebrow'       => '',
+				'featured'      => '1',
+				'source_module' => 'home-pattern-library',
 			),
 			(array) $atts,
 			self::CARDS
@@ -548,7 +580,7 @@ final class Catalog {
 
 		$out = '';
 		foreach ( $ids as $id ) {
-			$out .= $this->card_of( $id, $eyebrow );
+			$out .= $this->card_of( $id, $eyebrow, (string) $atts['source_module'] );
 		}
 		return $out;
 	}
@@ -965,14 +997,15 @@ final class Catalog {
 	}
 
 	/**
-	 * One pattern-direction card, for the home page.
+	 * One editorial pattern card.
 	 *
-	 * @param int    $post_id The product id.
-	 * @param string $eyebrow The family wording ("Mashrabiya pattern").
+	 * @param int    $post_id       The product id.
+	 * @param string $eyebrow       The family wording ("Mashrabiya pattern").
+	 * @param string $source_module The section that presents this pattern.
 	 * @return string The card, empty when the product cannot be drawn.
 	 */
-	private function card_of( int $post_id, string $eyebrow ): string {
-		return $this->cards->editorial( $post_id, $eyebrow );
+	private function card_of( int $post_id, string $eyebrow, string $source_module ): string {
+		return $this->cards->editorial( $post_id, $eyebrow, $source_module );
 	}
 
 	/**
@@ -1064,6 +1097,20 @@ final class Catalog {
 			$query->set( 's', $search );
 		}
 
+		$tier = self::requested_open_area();
+		if ( '' !== $tier ) {
+			$existing = $query->get( 'meta_query' );
+			$area     = self::area_clause( $tier );
+			$query->set(
+				'meta_query',
+				$existing ? array(
+					'relation' => 'AND',
+					$existing,
+					$area,
+				) : array( $area )
+			);
+		}
+
 		$sort = $this->requested_sort();
 		switch ( $sort ) {
 			case 'title-descending':
@@ -1079,6 +1126,69 @@ final class Catalog {
 				$query->set( 'order', 'ASC' );
 				break;
 		}
+	}
+
+	/**
+	 * The selected catalog open-area band, or an empty string for all patterns.
+	 */
+	public static function requested_open_area(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public catalog filter.
+		$tier = isset( $_GET['open_area'] ) && is_string( $_GET['open_area'] ) ? \sanitize_key( \wp_unslash( $_GET['open_area'] ) ) : '';
+		return in_array( $tier, array( 'dense', 'balanced', 'open', 'on-request' ), true ) ? $tier : '';
+	}
+
+	/**
+	 * Returns the published-pattern archive URL for a menu band.
+	 *
+	 * @param array<string, mixed>|string $atts Shortcode attributes.
+	 */
+	public function open_area_url( $atts = array() ): string {
+		$tier = (string) ( ( (array) $atts )['tier'] ?? '' );
+		$link = \MetalDivider\Site\I18n\Languages::home_url( '/patterns/' );
+		return \esc_url( in_array( $tier, array( 'dense', 'balanced', 'open', 'on-request' ), true ) ? \add_query_arg( 'open_area', $tier, $link ) : $link );
+	}
+
+	/**
+	 * A missing measurement is its own band. Decimal comparisons keep fractional Woo measurements.
+	 *
+	 * @param string $tier Selected catalog band.
+	 * @return array<string|int, mixed>
+	 */
+	private static function area_clause( string $tier ): array {
+		$field = array( 'key' => 'open_area' );
+		if ( 'on-request' === $tier ) {
+			return array(
+				'relation' => 'OR',
+				$field + array( 'compare' => 'NOT EXISTS' ),
+				$field + array(
+					'value'   => '',
+					'compare' => '=',
+				),
+			);
+		}
+		$numeric = $field + array( 'type' => 'DECIMAL(7,3)' );
+		if ( 'open' === $tier ) {
+			return $numeric + array(
+				'value'   => 36,
+				'compare' => '>=',
+			);
+		}
+		$lower = 'dense' === $tier ? $field + array(
+			'value'   => '',
+			'compare' => '!=',
+		) : $numeric + array(
+			'value'   => 21,
+			'compare' => '>=',
+		);
+		$upper = $numeric + array(
+			'value'   => 'dense' === $tier ? 21 : 36,
+			'compare' => '<',
+		);
+		return array(
+			'relation' => 'AND',
+			$lower,
+			$upper,
+		);
 	}
 
 	/**
@@ -1832,6 +1942,8 @@ final class Catalog {
 		$value = '';
 		if ( 'pattern_search' === $name ) {
 			$value = $this->requested_search();
+		} elseif ( 'open_area' === $name ) {
+			$value = self::requested_open_area();
 		} elseif ( 'sort_by' === $name ) {
 			// Only carry an order the request actually named: printing the
 			// default would pin the default into every later submission.

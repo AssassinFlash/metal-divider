@@ -209,9 +209,10 @@ final class EditorialCardsTest extends TestCase {
 
 		$html = ( new Catalog() )->cards(
 			array(
-				'term'    => 'pattern-moroccan-arabic',
-				'eyebrow' => 'Mashrabiya pattern',
-				'limit'   => '3',
+				'term'          => 'pattern-moroccan-arabic',
+				'source_module' => 'family-patterns',
+				'eyebrow'       => 'Mashrabiya pattern',
+				'limit'         => '3',
 			)
 		);
 
@@ -220,6 +221,7 @@ final class EditorialCardsTest extends TestCase {
 		$this->assertStringContainsString( 'moroccan-arabic', $html, 'the series badge is the product term slug' );
 		$this->assertStringContainsString( 'Open: 58%', $html, 'the open area is the product meta' );
 		$this->assertStringContainsString( 'Mashrabiya pattern', $html, 'the eyebrow is the template\'s family word' );
+		$this->assertSame( 3 * substr_count( $html, 'class="hpl__card md-ed-pattern"' ), substr_count( $html, 'data-source-module="family-patterns"' ) );
 	}
 
 	/**
@@ -243,7 +245,7 @@ final class EditorialCardsTest extends TestCase {
 			$html,
 			'the sibling width the pipeline wrote is one of the alternatives'
 		);
-		$this->assertStringContainsString( 'sizes="(min-width: 768px) 33vw, 100vw"', $html );
+		$this->assertStringContainsString( 'sizes="(min-width: 1181px) 25vw, (min-width: 681px) 50vw, 100vw"', $html );
 	}
 
 	/**

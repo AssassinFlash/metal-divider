@@ -148,9 +148,9 @@ defined( 'ABSPATH' ) || exit;
 
 	get_header();
 	?>
-	<section class="md-404" aria-labelledby="md-404-title">
+	<section class="md-404 md-error-route" aria-labelledby="md-404-title">
 		<div class="md-404__lattice" aria-hidden="true"></div>
-		<div class="md-404__inner">
+		<div class="md-404__inner md-shell">
 			<div class="md-404__header">
 				<p class="md-404__eyebrow"><?php echo esc_html( $strings['eyebrow'] ); ?></p>
 				<h1 id="md-404-title" class="md-404__title"><?php echo esc_html( $strings['title'] ); ?></h1>
@@ -159,7 +159,6 @@ defined( 'ABSPATH' ) || exit;
 
 			<div class="md-404__grid">
 				<a class="md-404__card" href="<?php echo esc_url( $url( '/' ) ); ?>">
-					<span class="md-404__card-index" aria-hidden="true">01</span>
 					<span class="md-404__card-body">
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_home'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_home_sub'] ); ?></span>
@@ -168,7 +167,6 @@ defined( 'ABSPATH' ) || exit;
 				</a>
 
 				<a class="md-404__card" href="<?php echo esc_url( $url( '/patterns/' ) ); ?>">
-					<span class="md-404__card-index" aria-hidden="true">02</span>
 					<span class="md-404__card-body">
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_patterns'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_pat_sub'] ); ?></span>
@@ -177,7 +175,6 @@ defined( 'ABSPATH' ) || exit;
 				</a>
 
 				<a class="md-404__card" href="<?php echo esc_url( $url( '/project-gallery/' ) ); ?>">
-					<span class="md-404__card-index" aria-hidden="true">03</span>
 					<span class="md-404__card-body">
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_gallery'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_gal_sub'] ); ?></span>
@@ -193,7 +190,6 @@ defined( 'ABSPATH' ) || exit;
 					data-source-module="404-hero"
 					data-source-button="quote"
 				>
-					<span class="md-404__card-index" aria-hidden="true">04</span>
 					<span class="md-404__card-body">
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_quote'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_quote_sub'] ); ?></span>

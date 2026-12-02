@@ -117,7 +117,7 @@ transition: padding 0.5s ease;
 padding: 24px;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-title {
-font-family: 'Playfair Display', serif;
+font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
@@ -534,3 +534,5 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
     mask-image: none;
   }
 }
+
+.md-family--chinese-style { --md-family-photo-focus: center 51%; }

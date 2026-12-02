@@ -650,7 +650,7 @@ font-weight: 700;
 }
 #faq-download-questions .md-faq-search__label {
   color: #c9a962;
-  font-family: Inter, sans-serif;
+  font-family: var(--md-font-sans);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -753,7 +753,7 @@ font-weight: 700;
   }
   #faqs-download-template--21844278411517__faqs_download .grid.grid-cols-3 > div p:last-child,
   #faqs-download-template--21844278411517__faqs_download .grid.grid-cols-2 > div p:last-child {
-    font-family: "Playfair Display", serif;
+    font-family: var(--md-font-display);
     font-size: 22px !important;
   }
 }

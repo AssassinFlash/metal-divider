@@ -234,7 +234,7 @@ $mdvChatI18n = array(
 $mdvCT = $mdvChatI18n[$mdvLang] ?? $mdvChatI18n['en'];
 $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(department)/' . (int)$chat->dep_id . '?mdvlang=' . rawurlencode($mdvLang) . '&mdvdir=' . rawurlencode($mdvDir);
 ?>
-<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-chat.css?v=20261111b', ENT_QUOTES, 'UTF-8'); ?>" />
+<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-chat.css?v=20261203a', ENT_QUOTES, 'UTF-8'); ?>" />
 <div class="row" >
     <div class="col-12">
 
@@ -302,7 +302,7 @@ $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(departme
 
     </div>
 </div>
-<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261202a', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261203a', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <script>
 (function () {
   var I18N = <?php echo json_encode($mdvChatI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;

@@ -76,3 +76,5 @@
   padding-inline: 20px !important;
   box-sizing: border-box;
 }
+
+.md-editorial-hero :is(.md-shell, h1) { color: var(--md-ink-primary); }

@@ -23,30 +23,8 @@ use WP_Post;
  */
 final class TokensTest extends TestCase {
 
-	/**
-	 * The normalized sha256 of the exported tokens stylesheet: comments
-	 * stripped, whitespace collapsed, lowercased. The string checks below
-	 * only catch a renamed plugin path — the de-linker full-teardown audits
-	 * showed a whole-CSS byte copy can slip past them. The hash catches any
-	 * wholesale change: when a change to tokens.css is INTENDED, recompute
-	 * the hash and re-pin it in the same diff, so the review sees a
-	 * conscious token-layer change instead of a silent transplant.
-	 *
-	 * Re-pinned 2026-10-26 for the `--md-header-h` addition: the sticky
-	 * header band's measured height (73px below 991, 60px from 991 up after
-	 * the 2026-10-31 ruling), which the sticky rails and every in-page anchor
-	 * offset now read instead of hard-coding a guess.
-	 *
-	 * Re-pinned 2026-10-27 for `--md-gold-ink`: the palette had one gold and
-	 * used it for both fills and text, so every gold word on a cream or white
-	 * panel measured 2.14–3.28:1 — the whole light-surface half of the site
-	 * (`--md-gold-ink` holds 4.86:1 there). Same hue, separate role.
-	 *
-	 * Re-pinned 2026-11-11 for the 1181px desktop header cutover and the
-	 * multilingual display/body font fallbacks (`html[lang^="vi"]`,
-	 * `html[lang^="zh"]`, `html[lang^="ar"]`).
-	 */
-	private const NORMALIZED_SHA256 = 'da1305bab289cd0d8105e20306b5e7dc38bd2937459b31cf7ec5255ee200f42f';
+	/** The normalized architectural palette and typographic scale. */
+	private const NORMALIZED_SHA256 = 'd1b0cd22ad6560af03fb7d7d61d79ab64ee551413a2c29b029d6a2834969f082';
 
 	/**
 	 * The exported stylesheet carries the design tokens of the MASTER.md
@@ -58,25 +36,18 @@ final class TokensTest extends TestCase {
 
 		$this->assertSame( '/* md-site-tokens */', Tokens::MARKER );
 		$this->assertStringContainsString( 'color-scheme: dark', $css );
-		$this->assertStringContainsString( '--md-bg: #1a1a1a', $css );
-		$this->assertStringContainsString( '--md-bg-deep: #141414', $css );
-		$this->assertStringContainsString( '--md-bg-darkest: #0a0a0a', $css );
+		$this->assertStringContainsString( '--md-bg-page: #0b0d10', $css );
+		$this->assertStringContainsString( '--md-bg-footer: #07080b', $css );
 		$this->assertStringContainsString( '--md-gold: #c9a962', $css );
-		$this->assertStringContainsString( '--md-gold-light: #d4b878', $css );
-		$this->assertStringContainsString( '--md-gold-dark: #a88a4a', $css );
-		$this->assertStringContainsString( '--md-gold-accent: #d4af37', $css );
-		$this->assertStringContainsString( '--md-cream: #faf9f7', $css );
 		$this->assertStringContainsString( '--md-whatsapp: #25D366', $css );
-		$this->assertStringContainsString( '--md-font-display: "Playfair Display", Georgia,', $css );
-		$this->assertStringContainsString( '--md-font-sans: "Inter", system-ui, -apple-system, "Segoe UI",', $css );
-		$this->assertStringContainsString( 'html[lang^="vi"]', $css );
-		$this->assertStringContainsString( 'html[lang^="zh"]', $css );
-		$this->assertStringContainsString( 'html[lang^="ar"]', $css );
-		$this->assertStringContainsString( '--md-container: 1400px', $css );
-		$this->assertStringContainsString( '--md-header-h: 73px', $css, 'the sticky band height is a token the sticky rails and anchors read' );
-		$this->assertStringContainsString( '--md-header-h: 60px', $css, 'the compact band from 1181 up: 44px controls plus symmetric 8px' );
-		$this->assertStringContainsString( '@media (min-width: 1181px)', $css, 'the compact desktop band activates at the 1181px header cutover' );
-		$this->assertStringNotContainsString( '--md-header-h: 113px', $css, 'the 37px announcement strip that made the old>=1200 tier 113px is gone' );
+		$this->assertStringContainsString( '--md-font-display: var(--md-font-sans)', $css );
+		$this->assertStringContainsString( '--md-font-sans: "Inter",', $css );
+		$this->assertStringContainsString( '--md-font-mono: "JetBrains Mono",', $css );
+		$this->assertStringContainsString( 'html[dir="rtl"]', $css );
+		$this->assertStringContainsString( '--md-section-space: 140px', $css );
+		$this->assertStringContainsString( '--md-section-space: 56px', $css );
+		$this->assertStringContainsString( '--md-header-h: 96px', $css );
+		$this->assertStringContainsString( '--md-header-h: 60px', $css );
 		$this->assertStringContainsString( '/wp-content/plugins/md-site/assets/fonts/inter-var.woff2', $css, 'the fonts are self-hosted from this plugin (OFL), never a third-party CDN' );
 
 		$stripped   = preg_replace( '/\/\*.*?\*\//s', '', $css ) ?? '';

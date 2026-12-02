@@ -698,7 +698,6 @@ final class ControlFamiliesTest extends TestCase {
 			'family-glass-hybrid'        => 'data-showcase-direction="-1"',
 			'family-laser-cut-geometric' => 'data-showcase-direction="-1"',
 			'family-outdoor-privacy'     => 'data-showcase-direction="-1"',
-			'home'                       => 'data-home-outcomes-prev',
 		);
 
 		$missing = array();
@@ -747,24 +746,14 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertSame( 12, $total, 'all 12 sortable specification headers are audited' );
 	}
 
-	/**
-	 * The home outcomes carousel dots declare initial `aria-current` state.
-	 */
-	public function test_home_outcomes_dots_ship_with_initial_aria_current(): void {
-		$html  = $this->markup( 'home' );
-		$count = preg_match_all( '/<button\b[^>]*\bdata-home-outcomes-dot\b[^>]*>/', $html, $dots );
-		$this->assertSame( 4, $count, 'home outcomes strip ships four indicator dots' );
-
-		foreach ( $dots[0] as $tag ) {
-			$idx_matched = preg_match( '/\bdata-index="(\d+)"/', $tag, $idx );
-			$this->assertSame( 1, $idx_matched, 'home outcomes dot declares data-index' );
-			$this->assertArrayHasKey( 1, $idx );
-			$expected = '0' === $idx[1] ? 'true' : 'false';
-			$this->assertStringContainsString(
-				'aria-current="' . $expected . '"',
-				$tag,
-				'home outcomes dot #' . $idx[1] . ' ships aria-current="' . $expected . '"'
-			);
+	/** Exactly one initial series is selected and hides the other eight panels until interaction. */
+	public function test_home_starts_with_one_selected_series(): void {
+		$html = $this->markup( 'home' );
+		preg_match_all( '/<xo-tabs-(?:trigger|pane)\b[^>]*\bxo-active\b[^>]*>/', $html, $selected );
+		$this->assertCount( 2, $selected[0] );
+		foreach ( $selected[0] as $tag ) {
+			$this->assertStringContainsString( 'xo-name="home-abstract"', $tag );
 		}
+		$this->assertStringContainsString( 'xo-tabs-pane[hidden]', $this->volume( 'home' ) );
 	}
 }

@@ -618,6 +618,11 @@ def test_widget_edits_are_part_of_the_atomic_release_source(tmp_path: Path) -> N
     design = "lhc-extensions/mdvisitor/design/mdvisitortheme"
     files = (
         f"{design}/js/mdvisitor-chat.js",
+        f"{design}/js/mdvisitor-launcher.js",
+        f"{design}/css/mdvisitor-launcher.css",
+        f"{design}/css/mdvisitor-chat.css",
+        f"{design}/css/mdvisitor.css",
+        f"{design}/tpl/lhchat/chatwidget.tpl.php",
         f"{design}/tpl/lhchat/part/chat_status.tpl.php",
     )
     root = checkout(tmp_path, dict.fromkeys(files, "initial\n"))
@@ -632,17 +637,20 @@ def test_only_stale_compiled_chat_views_are_rebuilt(tmp_path: Path) -> None:
     template = design / "tpl/lhchat/part/chat_status.tpl.php"
     template.parent.mkdir(parents=True)
     template.write_text("mdvisitor-chat.js?v=batch2")
+    (design / "tpl/lhchat/chatwidget.tpl.php").write_text("mdvisitor.css?v=batch2")
     cache = Path(site.root) / "chat/cache/compiledtemplates"
     cache.mkdir(parents=True)
     stale = cache / "chat_de.php"
     stale.write_text("mdvisitor-chat.js?v=batch1")
     current = cache / "chat_ar.php"
     current.write_text("mdvisitor-chat.js?v=batch2")
+    stale_start = cache / "chat_start.php"
+    stale_start.write_text("mdvisitor.css?v=batch1")
     unrelated = cache / "chat_admin.php"
     unrelated.write_text("operator chat")
 
     steps.invalidate_chat_widget_templates(site)
-    assert not stale.exists()
+    assert not stale.exists() and not stale_start.exists()
     assert current.is_file() and unrelated.is_file()
 
 

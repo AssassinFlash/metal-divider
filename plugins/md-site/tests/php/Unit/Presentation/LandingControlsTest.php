@@ -134,20 +134,12 @@ final class LandingControlsTest extends TestCase {
 		}
 	}
 
-	/**
-	 * Every duplicated attribute merge kept both class lists.
-	 *
-	 * The four component classes that were the second `class` on these
-	 * elements are real rules, and the browser was dropping all four: the FAQ
-	 * icon's transition, two radial-glow layers and the carousel's hidden
-	 * scrollbar. They have to survive the merge — a clean-up that deletes them
-	 * would remove the very styling the duplicate was hiding.
-	 */
+	/** Interactive and static sections retain the component classes their volumes style. */
 	public function test_the_merged_class_lists_keep_their_component_classes(): void {
 		$expectations = array(
-			'home'                    => array( 'md-ta5ddcc35', 'md-t312247e4', 'md-ta2e71e3d' ),
+			'home'                    => array( 'md-ed-tabs', 'md-ed-pattern-grid', 'md-workshop-grid' ),
 			'faqs'                    => array( 'md-t2a320089' ),
-			'family-expanded-metal'   => array( 'md-tf4f8deb9' ),
+			'family-expanded-metal'   => array( 'md-family-mesh-card' ),
 			'family-laser-cut-panels' => array( 'md-te05c0d99' ),
 		);
 		foreach ( $expectations as $file => $classes ) {
@@ -156,11 +148,6 @@ final class LandingControlsTest extends TestCase {
 				$this->assertStringContainsString( $class, $html, $file . ' keeps ' . $class );
 			}
 		}
-
-		// And the utilities they were merged with are still there too.
-		$home = $this->markup( 'home' );
-		$this->assertMatchesRegularExpression( '/class="[^"]*opacity-\[0\.04\][^"]*md-ta5ddcc35"/', $home, 'the glow keeps its utility classes' );
-		$this->assertMatchesRegularExpression( '/class="[^"]*snap-x[^"]*md-t312247e4"/', $home, 'the carousel keeps its scroll utilities' );
 	}
 
 	/**
@@ -217,15 +204,9 @@ final class LandingControlsTest extends TestCase {
 		// red. What the guard exists to catch is a binding that lost its attribute
 		// prefix, so that is what it asserts, per file, against the file's own
 		// markup.
-		foreach ( array( 'home', 'faqs' ) as $file ) {
-			$html  = $this->markup( $file );
-			$bound = substr_count( $html, 'x-bind:class=' ) + substr_count( $html, ':class=' );
-			$this->assertGreaterThan(
-				0,
-				$bound,
-				$file . ' still carries Alpine class bindings (a page with none would mean they were folded away)'
-			);
-		}
+		$faqs  = $this->markup( 'faqs' );
+		$bound = substr_count( $faqs, 'x-bind:class=' ) + substr_count( $faqs, ':class=' );
+		$this->assertGreaterThan( 0, $bound, 'The FAQ keeps its Alpine class bindings.' );
 	}
 
 	/**

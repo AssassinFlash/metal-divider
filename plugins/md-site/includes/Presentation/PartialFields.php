@@ -195,6 +195,67 @@ final class PartialFields {
 	public const MEDIA_TEXT = 'md_media_text';
 
 	/**
+	 * Original Woo attachment suffixes for the catalog plates outside the 01-400w finish-mask series.
+	 * The seven detail references in this index are the pattern artwork itself.
+	 * Source: data/media-final/products/<pattern>/manifest.json.
+	 *
+	 * @var array<string,string>
+	 */
+	private const ARCHIVED_PLATE_SUFFIXES = array(
+		'akira'              => '01-500w',
+		'alhambra'           => '04-500w',
+		'athelstan'          => '01-500w',
+		'atherton'           => '02-500w',
+		'autumn-leaves'      => '01-500w',
+		'aztec'              => '01-500w',
+		'baleine'            => '01-1000w',
+		'bamboo'             => '01-500w',
+		'birds-nest'         => '01-500w',
+		'breeze-block'       => '01-500w',
+		'cellular-flow'      => '04-400w',
+		'chase-blossom'      => '01-500w',
+		'coconut-dreaming'   => '02-1000w',
+		'davinci'            => '01-500w',
+		'flight-path'        => '04-400w',
+		'floral-geo'         => '03-500w',
+		'forrest-perforated' => '02-1000w',
+		'funk'               => '02-499w',
+		'geo-criss-cross'    => '01-500w',
+		'herringbone'        => '01-500w',
+		'hiroko'             => '01-500w',
+		'indian-nights'      => '01-500w',
+		'kirra'              => '01-1000w',
+		'kyoto-dynasty'      => '01-500w',
+		'la-pente-gradient'  => '01-500w',
+		'lace-circles'       => '01-500w',
+		'leaf-skeleton'      => '04-500w',
+		'leaf-vines'         => '03-500w',
+		'licorice-fern'      => '01-500w',
+		'lime-leaves'        => '01-494w',
+		'lombok'             => '01-500w',
+		'long-island'        => '01-500w',
+		'lots-of-bubbles'    => '04-501w',
+		'moroccan-love'      => '01-500w',
+		'nara-gradient'      => '02-500w',
+		'naughts-x-plus'     => '01-500w',
+		'noodle'             => '01-500w',
+		'painted-daisy'      => '01-500w',
+		'papyrus'            => '02-500w',
+		'pebble-creek'       => '02-500w',
+		'poseidon'           => '03-500w',
+		'quill'              => '01-500w',
+		'ripples'            => '02-1000w',
+		'skyfall-gradient'   => '01-500w',
+		'square-rage'        => '01-500w',
+		'sunfire'            => '04-500w',
+		'the-vlahos'         => '01-499w',
+		'tiger-lily'         => '04-500w',
+		'tree-of-life'       => '01-1000w',
+		'vines'              => '01-500w',
+		'winderoo'           => '01-500w',
+	);
+
+	/**
 	 * The render scope: one frame per render in progress, innermost last.
 	 *
 	 * @var list<array<string, mixed>>
@@ -238,6 +299,7 @@ final class PartialFields {
 		\add_shortcode( self::OPEN_AREA, array( $this, 'open_area' ) );
 		\add_shortcode( self::BADGE, array( $this, 'badge' ) );
 		\add_shortcode( self::IMAGE_URL, array( $this, 'image_url' ) );
+		\add_shortcode( 'md_pattern_stencil', array( $this, 'stencil' ) );
 		\add_shortcode( self::IMAGE_WIDTH, array( $this, 'image_width' ) );
 		\add_shortcode( self::IMAGE_HEIGHT, array( $this, 'image_height' ) );
 		\add_shortcode( self::IMAGE_ALT, array( $this, 'image_alt' ) );
@@ -471,6 +533,47 @@ final class PartialFields {
 	public function image_url( $atts = array(), ?string $content = '' ): string {
 		unset( $atts, $content );
 		return \esc_url( PatternFacts::image( $this->current() )['url'] );
+	}
+
+	/**
+	 * The Woo pattern's original line drawing for its editorial hover preview.
+	 */
+	public function stencil(): string {
+		$id         = $this->current();
+		$source     = \MetalDivider\Site\Seo\SpecCards::canonical_slug( $id );
+		$attachment = 0;
+		if ( '' !== $source ) {
+			$key    = str_replace( '-architectural-metal-screen-pattern', '', $source );
+			$suffix = self::ARCHIVED_PLATE_SUFFIXES[ $key ] ?? '01-400w';
+			$plate  = \get_page_by_path( $source . '-' . $suffix, OBJECT, 'attachment' );
+			if ( $plate instanceof \WP_Post && ( isset( self::ARCHIVED_PLATE_SUFFIXES[ $key ] ) || 'finish preview' === \get_post_meta( $plate->ID, '_md_role', true ) ) ) {
+				$attachment = (int) $plate->ID;
+			}
+		}
+		if ( 0 === $attachment && $id > 0 ) {
+			$gallery = (string) \get_post_meta( $id, '_product_image_gallery', true );
+			foreach ( array_filter( array_map( 'intval', explode( ',', $gallery ) ) ) as $candidate ) {
+				if ( in_array( \get_post_meta( $candidate, '_md_role', true ), array( 'finish preview', 'cut sheet' ), true ) ) {
+					$attachment = $candidate;
+					break;
+				}
+			}
+		}
+		if ( 0 === $attachment ) {
+			return '';
+		}
+		return \wp_get_attachment_image(
+			$attachment,
+			'medium',
+			false,
+			array(
+				'class'   => 'md-ed-pattern-stencil',
+				'role'    => 'presentation',
+				'alt'     => '',
+				'loading' => 'lazy',
+				'sizes'   => '(min-width: 1181px) 20vw, (min-width: 681px) 40vw, 80vw',
+			)
+		);
 	}
 
 	/**

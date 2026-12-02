@@ -119,24 +119,17 @@ final class WindPressAnchorsTest extends TestCase {
 	}
 
 	/**
-	 * An arbitrary *variant* carries `=` (`data-[active=true]:bg-[#c9a962]`) and
-	 * is a real class the compile must satisfy: a filter that refused `=` as a
-	 * sign of a template expression dropped it, and the assertion silently
-	 * covered 492 of the templates' 493 arbitrary-value utilities (found by
-	 * diffing this checker's set against an independent scan of the templates).
+	 * Tailwind uses an equals sign in data attribute variants.
 	 */
 	public function test_an_arbitrary_variant_with_an_equals_sign_is_an_anchor(): void {
-		$utilities = array();
-		foreach ( ( new WindPressAnchors() )->anchors() as $row ) {
-			if ( 'utility' === $row['kind'] ) {
-				$utilities[] = $row['anchor'];
-			}
+		$path = dirname( __DIR__, 4 ) . '/content/livecanvas/partials/anchor-variant-test.html';
+		file_put_contents( $path, '<span class="data-[active=true]:bg-[#c9a962]"></span>' );
+		try {
+			$anchors = array_column( ( new WindPressAnchors() )->anchors(), 'anchor' );
+			$this->assertContains( 'data-[active=true]:bg-[#c9a962]', $anchors );
+		} finally {
+			unlink( $path );
 		}
-		$this->assertContains(
-			'data-[active=true]:bg-[#c9a962]',
-			$utilities,
-			'a data-* arbitrary variant is a class the compiler must build a rule for'
-		);
 	}
 
 	/**

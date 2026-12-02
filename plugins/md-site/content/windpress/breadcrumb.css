@@ -28,19 +28,8 @@ display: flex;
 align-items: center;
 min-height: 0;
 padding: 0;
-/* The band is the site's own deep charcoal, not the old site's white strip.
-   Measured at 1440 on 2026-10-31 before this rule: the section chain up to
-   `<html>` painted nothing (`rgba(0,0,0,0)` at every level), so the band was
-   the browser's default white canvas — the white rectangle on an otherwise
-   dark page. Transparent would put the gold eyebrow back on that canvas, so
-   the band carries the surface itself. #141414 is the page ground most of
-   these faces open with (measured: the FAQ hero is #141414, the PDP's and
-   About's are #0a0a0a, the gallery's is #000), so the trail reads as the top
-   of the hero block instead of a separate shelf.
-   Contrast on #141414, computed: clickable level rgba(255,255,255,.55) ≈ 6.0:1,
-   current level .9 ≈ 14.6:1, hover gold #c9a962 ≈ 7.8:1 — all past the 4.5:1
-   floor the site uses for body-sized text. */
-background-color: var(--md-bg-deep, #141414);
+/* Carry the page ground beneath the trail all the way to both viewport edges. */
+background-color: var(--md-bg-page, #0b0d10);
 box-sizing: border-box;
 }
 .xo-section[class*="__breadcrumb"] > xo-animate{
@@ -104,7 +93,7 @@ list-style: none;
 margin: 0;
 padding: 0;
 color: rgba(255, 255, 255, 0.55);
-font-family: "Inter", sans-serif;
+font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 500;
 line-height: 1;
@@ -119,7 +108,7 @@ gap: 10px;
 .xo-section[class*="__breadcrumb"] .breadcrumb__item a,
 .xo-section[class*="__breadcrumb"] .breadcrumb__link{
 color: rgba(255, 255, 255, 0.55);
-font-family: "Inter", sans-serif;
+font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 500;
 line-height: 1;
@@ -152,7 +141,7 @@ display: none;
 content: "/";
 display: block;
 color: rgba(255, 255, 255, 0.4);
-font-family: "Inter", sans-serif;
+font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 400;
 line-height: 1;
@@ -227,7 +216,7 @@ gap: 10px;
 list-style: none;
 margin: 0;
 padding: 0;
-font-family: "Inter", sans-serif;
+font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 500;
 line-height: 1;

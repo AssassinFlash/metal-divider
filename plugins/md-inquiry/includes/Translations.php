@@ -976,7 +976,7 @@ final class Translations {
 	}
 
 	/**
-	 * Composes the localized customer confirmation email for non-English locales.
+	 * Composes the plain-text customer confirmation in the submitted language.
 	 *
 	 * @param Config               $config The configuration.
 	 * @param array<string, mixed> $record The inquiry record values.
@@ -984,7 +984,10 @@ final class Translations {
 	 * @return array{to: list<string>, subject: string, body: string, headers: list<string>}
 	 */
 	public static function confirmation_email( Config $config, array $record, string $locale ): array {
-		$target  = Locale::normalize( $locale );
+		$target = Locale::normalize( $locale );
+		if ( '' === $target ) {
+			$target = Locale::DEFAULT;
+		}
 		$name    = isset( $record['name'] ) && \is_string( $record['name'] ) ? $record['name'] : '';
 		$email   = isset( $record['email'] ) && \is_string( $record['email'] ) ? $record['email'] : '';
 		$pattern = self::pattern( $record );
@@ -998,24 +1001,52 @@ final class Translations {
 			self::email_promise( $target ),
 			'',
 			self::email_channels_intro( $target ),
-			'- WhatsApp: +86 13068660419 — https://wa.me/8613068660419',
+			'- WhatsApp / Tel: +86 13068660419',
 			'- ' . ( 'zh' === $target ? '邮箱' : ( 'es' === $target ? 'Correo' : ( 'de' === $target ? 'E-Mail' : 'Email' ) ) ) . ': info@metal-divider.com',
+			self::email_site_link( $record, $target ),
 			'',
 			self::email_signoff( $target ),
 			self::email_team( $target ),
 			'metal-divider.com',
 		);
 
+		$from    = $config->from_email();
+		$headers = array( 'From: MetalDivider <' . $from . '>', 'Content-Type: text/plain; charset=UTF-8' );
+		if ( 0 !== \strcasecmp( $from, Emails::REPLY_TO ) ) {
+			$headers[] = 'Reply-To: ' . Emails::REPLY_TO;
+		}
 		return array(
 			'to'      => array( $email ),
 			'subject' => $subject,
 			'body'    => \implode( "\n", $lines ),
-			'headers' => array(
-				'From: MetalDivider <' . $config->from_email() . '>',
-				'Reply-To: ' . Emails::REPLY_TO,
-				'Content-Type: text/plain; charset=UTF-8',
-			),
+			'headers' => $headers,
 		);
+	}
+
+	/**
+	 * Links to the published Woo pattern or the official inquiry page for this language.
+	 *
+	 * @param array<string, mixed> $record The mail record.
+	 * @param string               $locale The canonical locale.
+	 */
+	private static function email_site_link( array $record, string $locale ): string {
+		[ $pattern_label, $website_label ] = match ( $locale ) {
+			'zh'    => array( '图案页面', '官方网站' ),
+			'es'    => array( 'Página del patrón', 'Sitio web' ),
+			'pt-br' => array( 'Página do padrão', 'Site' ),
+			'de'    => array( 'Musterseite', 'Website' ),
+			'fr'    => array( 'Page du motif', 'Site web' ),
+			'ar'    => array( 'صفحة النمط', 'الموقع الإلكتروني' ),
+			'id'    => array( 'Halaman pola', 'Situs web' ),
+			'vi'    => array( 'Trang hoa văn', 'Trang web' ),
+			default => array( 'Pattern page', 'Website' ),
+		};
+		$url = $record['pattern_url'] ?? '';
+		if ( \is_string( $url ) && 1 === \preg_match( '~\Ahttps://metal-divider\.com/(?:(' . \implode( '|', Locale::ALL ) . ')/)?pattern/[^/?#\s]+/?\z~', $url ) ) {
+			return '- ' . $pattern_label . ': ' . $url;
+		}
+		$prefix = Locale::DEFAULT === $locale ? '' : $locale . '/';
+		return '- ' . $website_label . ': https://metal-divider.com/' . $prefix . 'inquiry/';
 	}
 
 	/**

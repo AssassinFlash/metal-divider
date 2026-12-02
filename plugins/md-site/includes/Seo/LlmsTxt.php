@@ -436,6 +436,7 @@ final class LlmsTxt {
 		$lines[] = '# MetalDivider';
 		$lines[] = '';
 		$lines[] = '> Metal Divider · Foshan, Guangdong, China — direct architectural 304 / 316 stainless steel decorative screen and custom metalwork factory (fiber laser cutting, 40×40 full-seam TIG welded framing, PVD vacuum coating, export crating). Custom B2B fabrication; quote-only (no cart or checkout); 1 business day drawing review first response. Email: info@metal-divider.com, WhatsApp: +8613068660419.';
+		$lines[] = '- [Official Facebook profile](' . SchemaFilters::FACEBOOK . ')';
 		$lines[] = '';
 		$lines[] = '## Machine-Readable Specification Feed';
 		$lines[] = '';
@@ -653,6 +654,7 @@ final class LlmsTxt {
 		$lines[] = '- **Drawing Review & Quoting**: Engineering drawing review first response within 1 business day; sample color chips, production schedules, and shipping terms confirmed per formal written project quotation';
 		$lines[] = '- **Official Email**: info@metal-divider.com';
 		$lines[] = '- **Official Phone / WhatsApp**: +86 13068660419 (https://wa.me/8613068660419)';
+		$lines[] = '- **Official Facebook**: [Metal Divider](' . SchemaFilters::FACEBOOK . ')';
 		$lines[] = '- **Compact Index**: [' . $base . '/llms.txt](' . $base . '/llms.txt)';
 		$lines[] = '';
 		$lines[] = '## Screen Family & Core Commercial Pages';

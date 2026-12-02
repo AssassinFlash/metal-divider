@@ -7,7 +7,7 @@ background:
 radial-gradient(circle at 85% 12%, rgba(201, 169, 98, 0.12), transparent 30%),
 linear-gradient(180deg, #141414 0%, #1a1a1a 100%);
 color: #ffffff;
-font-family: Inter, sans-serif;
+font-family: var(--md-font-sans);
 padding: 56px 20px 80px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub a {
@@ -35,7 +35,7 @@ text-transform: uppercase;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__title {
 color: #ffffff;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display);
 font-size: clamp(34px, 5.2vw, 64px);
 font-weight: 700;
 line-height: 1.02;
@@ -125,7 +125,7 @@ width: 100%;
 align-items: center;
 color: rgba(255, 255, 255, 0.82);
 display: flex;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display);
 font-size: 28px;
 height: 100%;
 justify-content: center;
@@ -142,7 +142,7 @@ padding: 18px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__card-title {
 color: #ffffff;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display);
 font-size: clamp(22px, 2.4vw, 28px);
 font-weight: 700;
 line-height: 1.1;
@@ -174,7 +174,7 @@ padding-top: 24px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__need-title {
 color: #ffffff;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display);
 font-size: clamp(24px, 3vw, 34px);
 font-weight: 700;
 line-height: 1.12;
@@ -219,7 +219,7 @@ padding: 20px;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__cta-title {
 color: #ffffff;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display);
 font-size: clamp(24px, 3vw, 32px);
 font-weight: 700;
 line-height: 1.12;
@@ -264,4 +264,16 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__need-link {
 transition: none;
 }
+}
+
+#collections-pattern-hub-template--21844031701245__collections-pattern-hub { padding-block: var(--md-section-compact) var(--md-section-space); background: var(--md-bg-page); }
+#collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__cards { gap: 32px; }
+#collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__card { border-radius: 4px; background: var(--md-bg-card); }
+#collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__body { padding: 30px; }
+#collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__card-title { font-family: var(--md-font-display); font-weight: 600; }
+@media (min-width: 768px) and (max-width: 1180px) {
+  #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 767px) {
+  #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__cards { grid-template-columns: 1fr; gap: 24px; }
 }

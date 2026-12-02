@@ -403,3 +403,5 @@ body:has(#perforated-faq-template--21844034814205__perforated_faq) .md-back-to-t
 #perforated-applications-template--21844034814205__perforated-applications [data-pa-rail-fill] {
   width: 20%;
 }
+
+.md-family--perforated-panels { --md-family-photo-focus: center 46%; }

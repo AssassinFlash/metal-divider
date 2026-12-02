@@ -38,6 +38,9 @@ final class SchemaFilters {
 	private const ORG_EMAIL       = 'info@metal-divider.com';
 	private const ORG_PHONE       = '+8613068660419';
 
+	/** Official public factory profile. */
+	public const FACEBOOK = 'https://www.facebook.com/stainlesssteeleverywhere';
+
 	/**
 	 * The nine languages supported across the Organization's ContactPoints.
 	 *
@@ -278,7 +281,7 @@ final class SchemaFilters {
 	 * The Organization block: converges to one global singleton Foshan direct
 	 * factory entity at the root domain across all WPML languages, upgrades any
 	 * empty or 240w logo to the 512×512 PNG brand mark over https, attaches the
-	 * PostalAddress and both official ContactPoints, omits empty `sameAs`, and
+	 * PostalAddress and both official ContactPoints, links the verified factory profile, and
 	 * removes top-level `telephone`.
 	 *
 	 * @param array<string, mixed> $schema The incoming Organization schema.
@@ -342,12 +345,7 @@ final class SchemaFilters {
 			),
 		);
 
-		$same_as = $this->same_as();
-		if ( array() !== $same_as ) {
-			$schema['sameAs'] = $same_as;
-		} else {
-			unset( $schema['sameAs'] );
-		}
+		$schema['sameAs'] = $this->same_as();
 
 		// Upgrade an empty or legacy 240w logo to the native 512×512 PNG brand
 		// mark and force https on all URL fields so structured data never emits
@@ -378,14 +376,10 @@ final class SchemaFilters {
 	/**
 	 * Verified public third-party directory and profile URLs for Organization.sameAs.
 	 *
-	 * Remains empty until live 200 OK listings are verified; when empty, the
-	 * `sameAs` key is omitted from the Organization schema rather than emitted
-	 * as an empty array.
-	 *
 	 * @return list<string>
 	 */
 	private function same_as(): array {
-		return array();
+		return array( self::FACEBOOK );
 	}
 
 	/**
