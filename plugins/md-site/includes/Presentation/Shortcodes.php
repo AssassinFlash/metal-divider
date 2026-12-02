@@ -183,6 +183,7 @@ final class Shortcodes {
 	public const PLATE_URL          = 'md_pdp_plate_url';
 	public const SPEC_CARD_URL      = 'md_pdp_spec_card_url';
 	public const SPEC_CARD_FILENAME = 'md_pdp_spec_card_filename';
+	public const SPEC_CARD_DOWNLOAD = 'md_pdp_spec_card_download';
 
 	/**
 	 * The site-wide hero sentence, with the product's best-fit word (spec
@@ -284,6 +285,7 @@ final class Shortcodes {
 		add_shortcode( self::PLATE_URL, array( $this, 'plate_url' ) );
 		add_shortcode( self::SPEC_CARD_URL, array( $this, 'spec_card_url' ) );
 		add_shortcode( self::SPEC_CARD_FILENAME, array( $this, 'spec_card_filename' ) );
+		add_shortcode( self::SPEC_CARD_DOWNLOAD, array( $this, 'spec_card_download' ) );
 	}
 
 	/**
@@ -666,6 +668,37 @@ final class Shortcodes {
 			return 'metal-divider-spec-card.webp';
 		}
 		return esc_attr( \MetalDivider\Site\Seo\SpecCards::download_filename_for_post( (int) $post->ID ) );
+	}
+
+	/**
+	 * Renders the full `<a class="pdp-btn-ghost" download="...">` spec-card download link.
+	 *
+	 * WordPress core's `do_shortcodes_in_html_tags()` skips shortcodes placed inside HTML
+	 * `download="..."` attributes, so this enclosing shortcode emits the complete anchor
+	 * with a resolved `href` and `<short-slug>-spec-card.webp` download filename while
+	 * keeping the visible button label inside the enclosed content for 9-language TM reuse.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Localized visible link label.
+	 */
+	public function spec_card_download( $atts = array(), ?string $content = '' ): string {
+		unset( $atts );
+		$post = get_post();
+		if ( null === $post || 'product' !== $post->post_type ) {
+			return '';
+		}
+		$url = \MetalDivider\Site\Seo\SpecCards::url_for_post( (int) $post->ID );
+		if ( '' === $url ) {
+			return '';
+		}
+		$filename = \MetalDivider\Site\Seo\SpecCards::download_filename_for_post( (int) $post->ID );
+		$label    = is_string( $content ) && '' !== trim( $content ) ? trim( $content ) : 'Download Spec Card';
+		return sprintf(
+			'<a href="%s" class="pdp-btn-ghost" download="%s">%s</a>',
+			esc_url( $url ),
+			esc_attr( $filename ),
+			esc_html( $label )
+		);
 	}
 
 	/**

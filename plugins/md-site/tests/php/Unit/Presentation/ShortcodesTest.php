@@ -114,6 +114,7 @@ final class ShortcodesTest extends TestCase {
 				Shortcodes::PLATE_URL,
 				Shortcodes::SPEC_CARD_URL,
 				Shortcodes::SPEC_CARD_FILENAME,
+				Shortcodes::SPEC_CARD_DOWNLOAD,
 			),
 			array_keys( $GLOBALS['shortcode_tags'] ),
 			'every shortcode registers, and nothing else'
@@ -1862,6 +1863,64 @@ final class ShortcodesTest extends TestCase {
 		$this->assertStringContainsString( 'md-lang-switcher__inline', $footer );
 		$this->assertStringNotContainsString( '<script', $footer );
 		$this->assertStringNotContainsString( 'style=', $footer );
+	}
+
+	/**
+	 * Verifies `[md_pdp_spec_card_download]` emits a complete download anchor with
+	 * resolved `href` and `<short-slug>-spec-card.webp` `download` filename, that
+	 * `pdp.html` never places a shortcode inside an HTML `download="..."` attribute
+	 * (which WordPress core's `do_shortcodes_in_html_tags()` leaves unexpanded), and
+	 * that a real WordPress-equivalent `do_shortcode()` pass over the PDP spec-card
+	 * actions block produces zero literal `[md_` tokens across EN and AR.
+	 */
+	public function test_spec_card_download_renders_anchor_and_pdp_template_expands_cleanly(): void {
+		$agave = $this->product_post(
+			array(
+				'post_name'  => 'agave-architectural-metal-screen-pattern',
+				'post_title' => 'Agave | Architectural Metal Screen Pattern',
+			),
+			501
+		);
+		WP_Mock::userFunction( 'get_post' )->zeroOrMoreTimes()->andReturn( $agave );
+		WP_Mock::userFunction( 'get_option' )->zeroOrMoreTimes()->with( 'home' )->andReturn( 'https://metal-divider.com' );
+
+		$shortcodes = new Shortcodes();
+		$en_anchor  = $shortcodes->spec_card_download( array(), 'Download Spec Card' );
+		$this->assertSame(
+			'<a href="https://metal-divider.com/wp-content/plugins/md-site/assets/spec-cards/agave-architectural-metal-screen-pattern.webp" class="pdp-btn-ghost" download="agave-spec-card.webp">Download Spec Card</a>',
+			$en_anchor
+		);
+		$this->assertStringNotContainsString( 'style=', $en_anchor );
+
+		$ar_anchor = $shortcodes->spec_card_download( array(), 'تحميل بطاقة المواصفات' );
+		$this->assertStringContainsString( 'download="agave-spec-card.webp"', $ar_anchor );
+		$this->assertStringContainsString( '>تحميل بطاقة المواصفات</a>', $ar_anchor );
+
+		// Guard `content/livecanvas/pdp.html` against attribute shortcodes in `download="..."`.
+		$pdp_path = dirname( __DIR__, 4 ) . '/content/livecanvas/pdp.html';
+		$pdp_html = (string) file_get_contents( $pdp_path );
+		$this->assertDoesNotMatchRegularExpression( '/download="[^"]*\[/', $pdp_html, 'WordPress do_shortcodes_in_html_tags() skips download attributes.' );
+		$this->assertStringContainsString( '[md_pdp_spec_card_download]Download Spec Card[/md_pdp_spec_card_download]', $pdp_html );
+
+		// Extract the actual spec-card actions block and simulate WordPress do_shortcode()
+		// faithfully (only expanding href= attribute shortcodes + enclosed body shortcodes,
+		// mirroring wp-includes/shortcodes.php where download= is NOT expanded in tags).
+		$matched = preg_match( '/<div class="pdp-spec-card-actions">.*?<\/div>/s', $pdp_html, $block );
+		$this->assertSame( 1, $matched );
+		$rendered = (string) preg_replace_callback(
+			'/href="\[md_pdp_spec_card_url\]"/',
+			static fn(): string => 'href="' . $shortcodes->spec_card_url() . '"',
+			$block[0]
+		);
+		$rendered = (string) preg_replace_callback(
+			'/\[md_pdp_spec_card_download\](.*?)\[\/md_pdp_spec_card_download\]/s',
+			static fn( array $m ): string => $shortcodes->spec_card_download( array(), $m[1] ),
+			$rendered
+		);
+
+		$this->assertStringContainsString( 'download="agave-spec-card.webp"', $rendered );
+		$this->assertStringNotContainsString( '[md_', $rendered );
+		$this->assertStringNotContainsString( 'style=', $rendered );
 	}
 
 	/**

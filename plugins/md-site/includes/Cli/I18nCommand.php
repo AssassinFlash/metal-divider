@@ -840,6 +840,19 @@ final class I18nCommand {
 						}
 					}
 				}
+
+				// Purge obsolete unrendered legacy Shopify `bottom_content` FAQs (multi-metal Corten/copper/aluminium copy).
+				$raw_bottom = \get_term_meta( $tid, 'bottom_content', true );
+				if ( is_string( $raw_bottom ) && '' !== trim( $raw_bottom ) ) {
+					++$updated;
+					if ( ! $dry_run ) {
+						if ( \function_exists( 'delete_term_meta' ) ) {
+							\delete_term_meta( $tid, 'bottom_content' );
+						} else {
+							\update_term_meta( $tid, 'bottom_content', '' );
+						}
+					}
+				}
 			}
 		}
 

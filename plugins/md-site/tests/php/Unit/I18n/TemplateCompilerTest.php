@@ -288,5 +288,24 @@ final class TemplateCompilerTest extends TestCase {
 				);
 			}
 		}
+
+		// Regression guard for BUG-01: compiled 8-language `pdp.html` must preserve the enclosed
+		// `[md_pdp_spec_card_download]...[/md_pdp_spec_card_download]` shortcode and never place
+		// shortcodes inside HTML `download="..."` attributes.
+		$pdp_src  = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/livecanvas/pdp.html' );
+		$compiler = new TemplateCompiler();
+		foreach ( Languages::TARGETS as $lang_code ) {
+			$compiled = $compiler->compile_html( $pdp_src, $lang_code, TemplateCompiler::load_tm( $lang_code ) );
+			$this->assertDoesNotMatchRegularExpression(
+				'/download="[^"]*\[/',
+				$compiled,
+				"Compiled {$lang_code} pdp.html must not embed a shortcode in download= attribute"
+			);
+			$this->assertMatchesRegularExpression(
+				'/\[md_pdp_spec_card_download\][^\[]+\[\/md_pdp_spec_card_download\]/u',
+				$compiled,
+				"Compiled {$lang_code} pdp.html must preserve enclosed [md_pdp_spec_card_download] shortcode"
+			);
+		}
 	}
 }
