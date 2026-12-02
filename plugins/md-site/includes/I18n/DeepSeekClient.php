@@ -329,6 +329,26 @@ class DeepSeekClient {
 	}
 
 	/**
+	 * Returns mandatory per-language architectural metalwork terminology anchors
+	 * (Ticket 09 approved matrix §2 & §4) injected into system and retry prompts.
+	 *
+	 * @param string $lang Target canonical language code.
+	 */
+	public static function language_glossary_prompt( string $lang ): string {
+		return match ( Languages::from_wpml( $lang ) ) {
+			'de' => 'German (de) architectural terminology rules: NEVER use "Abschirmung", "Abschirmungen", "abschirmen" (RF/electromagnetic shielding), "Metallgewebe" (woven wire mesh), or English hybrid "-Screens". Always use idiomatic German architectural terms: "Edelstahl-Raumteiler", "Sichtschutz", "Sichtschutzpaneele", "Fassadenpaneele", "Trennwände"; for expanded metal always use "Streckmetallplatten" / "Edelstahl-Streckmetall"; for series use "Abstrakte Edelstahl-Raumteiler", "Geometrische Edelstahl-Trennwand", "Organische Sichtschutz-Paneele", "Landschafts-Sichtschutz Edelstahl", "Art-Déco Edelstahl-Raumteiler", "Edelstahl-Paneele mit Verlauf", "Gelochte Edelstahl-Fassadenpaneele".',
+			'fr' => 'French (fr) architectural terminology rules: NEVER use "Treillis métallique" for expanded metal (always use "Panneaux en métal déployé" / "Métal déployé inox"). NEVER use "Écran" / "Écrans" (computer/TV display) for architectural partitions — always use "Claustra inox découpe laser" / "Claustras inox" (interior dividers), "Brise-vue inox" (exterior privacy), "Moucharabieh" (Moroccan/Arabic series), "Claustras Art Déco inox", "Panneaux inox perforation dégradée", "Panneaux inox perforés sur mesure".',
+			'es' => 'Spanish (es) architectural terminology rules: NEVER use "Malla metálica" for expanded metal (always use "Paneles de metal expandido" / "Chapa desplegada inox"). NEVER use "Pantallas" / "Pantalla" (TV/computer monitor) for architectural screens — always use "Celosías de acero inoxidable" / "Paneles divisorios corte láser", "Celosías árabes y marroquíes", "Celosías Art Déco acero inox", "Paneles perforados acero inox".',
+			'pt-br' => 'Brazilian Portuguese (pt-br) architectural terminology rules: NEVER use "Malha metálica" for expanded metal (always use "Painéis de chapa expandida" / "Metal expandido inox"). NEVER use "Telas" / "Tela" (TV screen/canvas) for architectural screens — always use "Divisórias metálicas em aço inox", "Painéis metálicos", and "Brises decorativos".',
+			'ar' => 'Arabic (ar) architectural terminology rules: NEVER use "شبكة معدنية" for expanded metal (always use "ألواح المعدن الممدد"). NEVER use "شاشات" / "شاشة" (TV/phone display) for architectural screens — always use "فواصل ستانلس ستيل قص ليزر", "فواصل معدنية", and "مشربيات معمارية" / "أنماط مشربية وفواصل ستانلس ستيل".',
+			'id' => 'Indonesian (id) architectural terminology rules: NEVER use "Jaring logam" for expanded metal (always use "Panel Expanded Metal Stainless Steel"). NEVER use "Layar" (electronic screen/sail) for architectural partitions — always use "Partisi Stainless Steel Laser Cutting Custom", "Partisi logam", and "Kisi-kisi Fasad".',
+			'vi' => 'Vietnamese (vi) architectural terminology rules: NEVER use "Lưới kim loại" for expanded metal (always use "Tấm lưới thép kéo giãn inox" / "Kim loại kéo giãn"). NEVER use "Màn chắn" for architectural partitions — always use "Vách ngăn inox cắt laser mạ PVD", "Vách ngăn kim loại", and "Hoa văn vách ngăn inox Á Đông".',
+			'zh' => 'Simplified Chinese (zh) architectural terminology rules: NEVER use "订单" (use "项目", "委托", or "批次"), NEVER use "产品" (use "图案", "屏风", or "板材"), NEVER use "款式" or "花型" (always use "图案"), NEVER use "零废料金属网" (always use "零废料不锈钢拉伸网板（钢板网）"), NEVER use "高人流屏蔽" or "屏蔽" (use "高人流区域隔断"), NEVER write "定制 Metal Divider 屏风" (use "不锈钢屏风定制"), and NEVER translate proper English pattern names (keep Noodle, Agave, Akira, Drift, Apiary, Sunfire, etc. verbatim in English — NEVER "激光面条").',
+			default => '',
+		};
+	}
+
+	/**
 	 * Builds chat completions request payload.
 	 *
 	 * @param string             $lang     Target language code.
@@ -337,20 +357,22 @@ class DeepSeekClient {
 	 * @return array<string, mixed>
 	 */
 	private function build_request_body( string $lang, array $segments, string $feedback = '' ): array {
-		$all_langs   = Languages::all();
-		$lang_info   = $all_langs[ $lang ] ?? $all_langs['en'];
-		$target_name = $lang_info['english_name'] . ' (' . $lang_info['label'] . ')';
+		$all_langs      = Languages::all();
+		$lang_info      = $all_langs[ $lang ] ?? $all_langs['en'];
+		$target_name    = $lang_info['english_name'] . ' (' . $lang_info['label'] . ')';
+		$lang_glossary  = self::language_glossary_prompt( $lang );
+		$glossary_block = '' !== $lang_glossary ? "\n6. Target-Language Architectural Glossary (NEVER add any numeric grades like 304 or 316 unless those exact digits appear in the English source segment): " . $lang_glossary : '';
 
-		$system = "You are an expert architectural and industrial B2B localization translator for Metal Divider (metal-divider.com).
+		$system = "You are an expert architectural and industrial B2B localization translator for Metal Divider (metal-divider.com), a Foshan, China direct 304/316 stainless steel architectural screen factory.
 Your task is to translate an array of English text segments into {$target_name}.
 
 CRITICAL RULES:
 1. Placeholders: You MUST preserve all placeholders (<t1>, </t1>, <t2/>, <k3/>, etc.) exactly verbatim and properly nested! Do not add, omit, or modify any placeholder.
-2. Brand names: Preserve \"Metal Divider\", \"MetalDivider\", \"WhatsApp\", \"304\", \"316\" verbatim.
+2. Brand & Proper Pattern Names: Preserve \"Metal Divider\", \"MetalDivider\", \"WhatsApp\", \"PVD\", \"304\", \"316\" and ALL architectural pattern proper names (e.g., Agave, Akira, Alhambra, Apiary, Drift, Metropolis, Noodle, Orchid Lattice, Square Rage, Sunfire, Timothy's Vine) verbatim in English spelling — NEVER translate or transliterate pattern names.
 3. Figures & Numbers: Preserve all numeric digits and technical dimensions verbatim. Use Western ASCII digits (0-9) at all times, even in Arabic. Do not convert digits into words or Chinese units (e.g. keep 10,000 as 10,000, not 1万), and keep spelled-out English words (like \"twelve\" or \"two\") translated as words rather than digits when possible.
 4. Material: The only material produced is Stainless Steel (304 / 316). Do NOT introduce Corten, aluminum, copper, or mild steel unless present in the English source.
-5. Inquiries & Glossary: This is a B2B architectural site for custom architectural metal screens. Use terms for inquiries/quotes (\"Request a Quote\", \"Inquiry\"). NEVER use retail terms like \"cart\", \"shopping bag\", \"checkout\", or \"buy now\". In Simplified Chinese (zh), always translate \"pattern\"/\"patterns\" as \"图案\" (NEVER \"款式\" or \"花型\") and \"inquiry\" as \"询盘\" (NEVER \"订单\").
-6. Response format: Return ONLY a valid JSON object with a single key \"translations\" containing the translated array of strings matching the input segments index-for-index.
+5. Inquiries & B2B Framing: This is a B2B architectural factory site for custom stainless steel screens. Use terms for inquiries/quotes (\"Request a Quote\", \"Inquiry\"). NEVER use retail terms like \"cart\", \"shopping bag\", \"checkout\", or \"buy now\".{$glossary_block}
+7. Response format: Return ONLY a valid JSON object with a single key \"translations\" containing the translated array of strings matching the input segments index-for-index.
 Example: {\"translations\": [\"translated string 1\", \"translated string 2\"]}";
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode

@@ -486,6 +486,27 @@ final class LlmsTxtTest extends TestCase {
 			$this->assertStringNotContainsStringIgnoringCase( $banned, $full, "Forbidden term '{$banned}' leaked into /llms-full.txt." );
 		}
 		$this->assertDoesNotMatchRegularExpression( '/\bproducts?\b/i', $full, '/llms-full.txt must never use customer-facing product/products.' );
+
+		// When spec_card URLs are present, build_full() appends the 10th `Spec Card` column.
+		$with_card = LlmsTxt::build_full(
+			$home,
+			$series,
+			array(
+				array(
+					'name'            => 'Agave | Architectural Metal Screen Pattern',
+					'url'             => $home . '/pattern/agave-architectural-metal-screen-pattern/',
+					'code'            => 'Agave',
+					'series'          => 'Organic',
+					'open_area'       => '28',
+					'visual_density'  => 'balanced',
+					'repeat_behavior' => 'repeating',
+					'best_fit'        => 'architectural-screening',
+					'spec_card'       => $home . '/wp-content/plugins/md-site/assets/spec-cards/agave-architectural-metal-screen-pattern.webp',
+				),
+			)
+		);
+		$this->assertStringContainsString( '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL | Spec Card |', $with_card );
+		$this->assertStringContainsString( '/assets/spec-cards/agave-architectural-metal-screen-pattern.webp |', $with_card );
 	}
 
 	/**

@@ -38,6 +38,23 @@ final class IndexNowCommand {
 	);
 
 	/**
+	 * Additional indexable core commercial and legal page slugs submitted when `--all` is passed.
+	 * Strictly excludes `/blog/` and `/inquiry/thank-you/`.
+	 *
+	 * @var list<string>
+	 */
+	private const EXTRA_CORE_SLUGS = array(
+		'pattern-category',
+		'custom-metal-divider-screens',
+		'project-gallery',
+		'manufacturing-process',
+		'faqs',
+		'about-us',
+		'inquiry',
+		'privacy',
+	);
+
+	/**
 	 * Displays (and ensures) the site's IndexNow key and its canonical `keyLocation` URL.
 	 *
 	 * ## EXAMPLES
@@ -89,9 +106,15 @@ final class IndexNowCommand {
 	 *
 	 * [--limit-patterns=<int>]
 	 * : Maximum number of published English pattern URLs to include in this submission.
+	 *   Ignored when `--all` is passed.
 	 * ---
 	 * default: 60
 	 * ---
+	 *
+	 * [--all]
+	 * : Submit the entire canonical site across all 9 languages (all 18 indexable core pages,
+	 *   all 9 pattern series, and all published patterns across all 9 language editions,
+	 *   covering all 4 XML sub-sitemaps while excluding `/blog/` and `/inquiry/thank-you/`).
 	 *
 	 * [--dry-run]
 	 * : Collect URLs and print batch plan without making HTTP POST requests.
@@ -100,6 +123,7 @@ final class IndexNowCommand {
 	 *
 	 *     wp md-site indexnow submit --dry-run
 	 *     wp md-site indexnow submit --batch-size=50 --limit-patterns=60
+	 *     wp md-site indexnow submit --all --batch-size=100
 	 *
 	 * @when after_wp_load
 	 *
@@ -111,6 +135,7 @@ final class IndexNowCommand {
 
 		$batch_size     = isset( $assoc_args['batch-size'] ) && is_numeric( $assoc_args['batch-size'] ) ? max( 1, (int) $assoc_args['batch-size'] ) : 50;
 		$limit_patterns = isset( $assoc_args['limit-patterns'] ) && is_numeric( $assoc_args['limit-patterns'] ) ? max( 0, (int) $assoc_args['limit-patterns'] ) : 60;
+		$include_all    = isset( $assoc_args['all'] );
 		$dry_run        = isset( $assoc_args['dry-run'] );
 
 		$abspath = \defined( 'ABSPATH' ) ? (string) ABSPATH : '';
@@ -124,7 +149,7 @@ final class IndexNowCommand {
 
 		$home_url     = Languages::unfiltered_home_url( '/' );
 		$key_location = IndexNow::key_location( $home_url, $sync['key'] );
-		$urls         = $this->collect_urls( $limit_patterns );
+		$urls         = $this->collect_urls( $limit_patterns, $include_all );
 
 		if ( array() === $urls ) {
 			WP_CLI::error( 'No canonical URLs collected for IndexNow submission.' );
@@ -164,13 +189,16 @@ final class IndexNowCommand {
 	}
 
 	/**
-	 * Collects deduplicated canonical URLs across all 9 languages: home, 8 family pages,
-	 * `/patterns/`, 9 pattern series, and up to `$limit_patterns` published English patterns.
+	 * Collects deduplicated canonical URLs across all 9 languages: home, 8 family pages
+	 * (plus the 8 extra commercial/legal core pages when `$include_all` is true), `/patterns/`,
+	 * 9 pattern series, and published patterns (either up to `$limit_patterns` English patterns
+	 * or every published pattern across all 9 languages when `$include_all` is true).
 	 *
-	 * @param int $limit_patterns Maximum published English pattern URLs to append.
+	 * @param int  $limit_patterns Maximum published English pattern URLs to append (ignored when `$include_all` is true).
+	 * @param bool $include_all    When true, collect every indexable canonical URL across all 9 languages.
 	 * @return list<string> Deduplicated canonical URLs.
 	 */
-	public function collect_urls( int $limit_patterns = 60 ): array {
+	public function collect_urls( int $limit_patterns = 60, bool $include_all = false ): array {
 		$urls = array();
 
 		// 1. Home & all 9 language roots.
@@ -183,8 +211,12 @@ final class IndexNowCommand {
 			$urls[] = Languages::home_url( '/patterns/', $lang );
 		}
 
-		// 3. 8 product family pages across all 9 languages.
-		foreach ( self::FAMILY_SLUGS as $slug ) {
+		// 3. 8 product family pages (+ 8 extra core commercial/legal pages in `--all` mode) across all 9 languages.
+		$page_slugs = $include_all
+			? array_merge( self::FAMILY_SLUGS, self::EXTRA_CORE_SLUGS )
+			: self::FAMILY_SLUGS;
+
+		foreach ( $page_slugs as $slug ) {
 			$source_page = \function_exists( 'get_page_by_path' ) ? \get_page_by_path( $slug ) : null;
 			foreach ( Languages::ALL as $lang ) {
 				$resolved = '';
@@ -233,12 +265,12 @@ final class IndexNowCommand {
 			}
 		}
 
-		// 5. Initial batch of published English pattern URLs.
-		if ( $limit_patterns > 0 && \function_exists( 'get_posts' ) ) {
+		// 5. Published pattern URLs (English subset by default, or all 9 languages when `--all` is set).
+		if ( ( $include_all || $limit_patterns > 0 ) && \function_exists( 'get_posts' ) ) {
 			$query_args = array(
 				'post_type'        => 'product',
 				'post_status'      => 'publish',
-				'posts_per_page'   => $limit_patterns,
+				'posts_per_page'   => $include_all ? -1 : $limit_patterns,
 				'orderby'          => 'title',
 				'order'            => 'ASC',
 				'suppress_filters' => false,
@@ -266,7 +298,7 @@ final class IndexNowCommand {
 
 			$added = 0;
 			foreach ( $raw_posts as $post ) {
-				if ( $added >= $limit_patterns ) {
+				if ( ! $include_all && $added >= $limit_patterns ) {
 					break;
 				}
 				$pid = $post instanceof \WP_Post ? (int) $post->ID : ( is_numeric( $post ) ? (int) $post : 0 );
@@ -277,6 +309,22 @@ final class IndexNowCommand {
 				if ( '' !== $permalink ) {
 					$urls[] = $permalink;
 					++$added;
+				}
+				if ( $include_all ) {
+					foreach ( Languages::TARGETS as $lang ) {
+						$tr_id = Languages::post_translation( $pid, $lang );
+						if ( $tr_id > 0 && \function_exists( 'get_permalink' ) ) {
+							$tr_link = Languages::with_language(
+								$lang,
+								static fn(): string => (string) \get_permalink( $tr_id )
+							);
+							if ( is_string( $tr_link ) && '' !== $tr_link ) {
+								$urls[] = $tr_link;
+							}
+						} elseif ( $post instanceof \WP_Post && '' !== trim( (string) $post->post_name ) ) {
+							$urls[] = Languages::home_url( '/pattern/' . trim( (string) $post->post_name ) . '/', $lang );
+						}
+					}
 				}
 			}
 		}

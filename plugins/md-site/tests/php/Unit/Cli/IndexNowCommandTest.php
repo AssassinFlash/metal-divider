@@ -143,4 +143,34 @@ final class IndexNowCommandTest extends TestCase {
 		$this->assertStringContainsString( 'wp-cli log: batch 2: 40 URL(s) -> HTTP 200', $output );
 		$this->assertStringContainsString( 'wp-cli success: Submitted 90 URL(s) across 2 batch(es) to IndexNow.', $output );
 	}
+
+	/**
+	 * Verifies `--all` collects all 18 indexable core pages × 9, series, and all published patterns
+	 * across all 9 languages while excluding `/blog/` and `/inquiry/thank-you/`.
+	 */
+	public function test_collect_urls_all_mode_covers_18_core_pages_and_all_9_language_patterns(): void {
+		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+			static fn( string $name ) => 'home' === $name ? 'https://metal-divider.com' : false
+		);
+		WP_Mock::userFunction( 'get_page_by_path' )->andReturn( null );
+		WP_Mock::userFunction( 'get_terms' )->andReturn( array() );
+
+		$p1            = new WP_Post( new \stdClass() );
+		$p1->ID        = 601;
+		$p1->post_name = 'agave-architectural-metal-screen-pattern';
+		WP_Mock::userFunction( 'get_posts' )->andReturn( array( $p1 ) );
+		WP_Mock::userFunction( 'get_permalink' )->with( 601 )->andReturn( 'https://metal-divider.com/pattern/agave-architectural-metal-screen-pattern/' );
+
+		$urls = ( new IndexNowCommand() )->collect_urls( 1, true );
+
+		// 18 core pages × 9 = 162 + 1 pattern × 9 = 171 URLs.
+		$this->assertCount( 171, $urls );
+		$this->assertContains( 'https://metal-divider.com/manufacturing-process/', $urls );
+		$this->assertContains( 'https://metal-divider.com/de/about-us/', $urls );
+		$this->assertContains( 'https://metal-divider.com/ar/privacy/', $urls );
+		$this->assertContains( 'https://metal-divider.com/pattern/agave-architectural-metal-screen-pattern/', $urls );
+		$this->assertContains( 'https://metal-divider.com/zh/pattern/agave-architectural-metal-screen-pattern/', $urls );
+		$this->assertNotContains( 'https://metal-divider.com/blog/', $urls );
+		$this->assertNotContains( 'https://metal-divider.com/inquiry/thank-you/', $urls );
+	}
 }

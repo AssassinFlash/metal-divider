@@ -434,6 +434,7 @@ final class I18nCommand {
 			$orig_excerpt = (string) $post->post_excerpt;
 
 			$new_title   = self::sanitize_brand_title( $orig_title );
+			$new_title   = self::sanitize_locale_terminology( $new_title, $lang );
 			$new_content = self::sanitize_post_html( $orig_content, $lang );
 			$new_excerpt = self::sanitize_post_plain_text( $orig_excerpt, $lang );
 
@@ -495,12 +496,14 @@ final class I18nCommand {
 			}
 		}
 
+		$updated_terms = $this->sanitize_product_cat_terms( $dry_run );
+
 		$updated_templates = 0;
 		foreach ( Languages::TARGETS as $target_lang ) {
 			$updated_templates += TemplateStore::sanitize_stored_templates(
 				$target_lang,
 				$dry_run,
-				static fn( string $html, string $code ): string => self::sanitize_brand_html( $html, $code )
+				static fn( string $html, string $code ): string => self::sanitize_template_html( $html, $code )
 			);
 		}
 
@@ -514,10 +517,11 @@ final class I18nCommand {
 		$prefix = $dry_run ? '[DRY RUN] Would sanitize' : 'Sanitized';
 		WP_CLI::success(
 			sprintf(
-				'%s %d post(s), %d postmeta row(s), and %d stored template/partial entry(ies).',
+				'%s %d post(s), %d postmeta row(s), %d term row(s), and %d stored template/partial entry(ies).',
 				$prefix,
 				$updated_posts,
 				$updated_metas,
+				$updated_terms,
 				$updated_templates
 			)
 		);
@@ -558,7 +562,8 @@ final class I18nCommand {
 
 	/**
 	 * Sanitizes HTML post content (deduplicating identical paragraphs, removing third-party
-	 * brand names across all 9 languages, and applying Chinese glossary rules for `zh`).
+	 * brand names across all 9 languages, repairing architectural terminology, and applying
+	 * Chinese glossary rules for `zh`).
 	 *
 	 * @param string $html Input HTML.
 	 * @param string $lang Canonical language code.
@@ -569,7 +574,7 @@ final class I18nCommand {
 		}
 
 		$out = self::dedupe_identical_paragraphs( $html );
-		$out = self::sanitize_brand_html( $out, $lang );
+		$out = self::sanitize_template_html( $out, $lang );
 
 		if ( 'zh' === $lang ) {
 			$out = TemplateStore::sanitize_zh_glossary_html( $out );
@@ -590,11 +595,255 @@ final class I18nCommand {
 		}
 
 		$out = self::sanitize_brand_text( $text, $lang );
+		$out = self::sanitize_locale_terminology( $out, $lang );
 		if ( 'zh' === $lang ) {
 			$out = TemplateStore::sanitize_zh_glossary_text( $out );
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Sanitizes third-party brand references and locale architectural terminology inside HTML
+	 * text nodes and translatable attributes (`alt`, `title`, `aria-label`).
+	 *
+	 * @param string $html Input HTML.
+	 * @param string $lang Canonical language code.
+	 */
+	public static function sanitize_template_html( string $html, string $lang ): string {
+		if ( '' === $html ) {
+			return $html;
+		}
+
+		$out = self::sanitize_brand_html( $html, $lang );
+
+		$target = Languages::from_wpml( $lang );
+		if ( Languages::SOURCE === $target ) {
+			return $out;
+		}
+
+		$tokenizer = new HtmlTokenizer();
+		$tokens    = $tokenizer->tokens( $out );
+		$rebuilt   = '';
+
+		foreach ( $tokens as $token ) {
+			if ( HtmlTokenizer::TYPE_TEXT === $token['type'] ) {
+				$rebuilt .= self::sanitize_locale_terminology( $token['raw'], $target );
+				continue;
+			}
+
+			if ( HtmlTokenizer::TYPE_TAG === $token['type'] && ! $token['closing'] ) {
+				$tag_raw = $token['raw'];
+				foreach ( array( 'alt', 'title', 'aria-label' ) as $attr ) {
+					$val = HtmlTokenizer::attribute( $tag_raw, $attr );
+					if ( null !== $val && '' !== $val ) {
+						$clean = self::sanitize_locale_terminology( $val, $target );
+						if ( $clean !== $val ) {
+							$tag_raw = HtmlTokenizer::with_attribute( $tag_raw, $attr, $clean );
+						}
+					}
+				}
+				$rebuilt .= $tag_raw;
+				continue;
+			}
+
+			$rebuilt .= $token['raw'];
+		}
+
+		return $rebuilt;
+	}
+
+	/**
+	 * Repairs known fatal architectural mistranslations across the 8 target languages
+	 * (German `Abschirmung*` / `-Screens` / `Metallgewebe`, 8-language expanded-metal
+	 * wire-mesh misnomers, Chinese `激光面条` / `高人流屏蔽` / `定制 Metal Divider 屏风`).
+	 *
+	 * @param string $text Plain text or HTML text node.
+	 * @param string $lang Canonical or WPML language code.
+	 */
+	public static function sanitize_locale_terminology( string $text, string $lang ): string {
+		if ( '' === $text ) {
+			return $text;
+		}
+
+		$target = Languages::from_wpml( $lang );
+		if ( Languages::SOURCE === $target ) {
+			return $text;
+		}
+
+		$out = $text;
+
+		if ( 'de' === $target ) {
+			$de_map = array(
+				'Architektonische Abschirmung' => 'Architektur-Sichtschutz & Fassadenpaneele',
+				'architektonische Abschirmung' => 'Architektur-Sichtschutz',
+				'Dekorative Abschirmung'       => 'Dekorative Edelstahl-Raumteiler',
+				'dekorative Abschirmung'       => 'dekorative Edelstahl-Raumteiler',
+				'Edelstahl-Abschirmung'        => 'Edelstahl-Raumteiler',
+				'Architektur-Abschirmung'      => 'Architektur-Sichtschutz',
+				'Außenabschirmung'             => 'Außen-Sichtschutz',
+				'Aussenabschirmung'            => 'Außen-Sichtschutz',
+				'Fassadenabschirmung'          => 'Fassaden-Sichtschutz',
+				'Metallabschirmung'            => 'Metall-Sichtschutz',
+				'Sichtschutz-Abschirmung'      => 'Architektur-Sichtschutz',
+				'Abschirmungs-'                => 'Sichtschutz-',
+				'Abschirmungen'                => 'Sichtschutzelemente',
+				'Abschirmung'                  => 'Sichtschutz',
+				'abschirmung'                  => 'Sichtschutz',
+				'abschirmen'                   => 'abschotten',
+				'Metallgewebe'                 => 'Streckmetallplatten',
+				'Edelstahl-Screens'            => 'Edelstahl-Raumteiler',
+				'Glas-Hybrid-Screens'          => 'Glas-Edelstahl-Raumteiler',
+				'Outdoor-Sichtschutz- & Landschafts-Screens' => 'Außen-Sichtschutz & Landschaftspaneele',
+				'Chinesische Kunst-Screens'    => 'Chinesische Gitter-Raumteiler',
+				'Lasergeschnittene Geometrische Metall-Screens' => 'Lasergeschnittene Geometrische Metallpaneele',
+				'Metall-Screens'               => 'Metall-Raumteiler',
+				'Architektur-Screens'          => 'Architektur-Paneele',
+				'Dekorative Screens'           => 'Dekorative Raumteiler',
+			);
+			$out    = strtr( $out, $de_map );
+			$out    = (string) preg_replace( '/\b([A-Za-zÄÖÜäöüß]+)-Screens\b/u', '$1-Paneele', $out );
+		} elseif ( 'fr' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'Treillis métallique' => 'Métal déployé inox',
+					'treillis métallique' => 'métal déployé inox',
+				)
+			);
+		} elseif ( 'es' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'Malla metálica' => 'Metal expandido',
+					'malla metálica' => 'metal expandido',
+				)
+			);
+		} elseif ( 'pt-br' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'Malha metálica' => 'Chapa expandida',
+					'malha metálica' => 'chapa expandida',
+				)
+			);
+		} elseif ( 'ar' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'الشبكة المعدنية' => 'ألواح المعدن الممدد',
+					'شبكة معدنية'     => 'ألواح المعدن الممدد',
+				)
+			);
+		} elseif ( 'id' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'Jaring logam' => 'Expanded Metal Stainless Steel',
+					'jaring logam' => 'expanded metal stainless steel',
+				)
+			);
+		} elseif ( 'vi' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'Lưới kim loại' => 'Thép kéo giãn inox',
+					'lưới kim loại' => 'thép kéo giãn inox',
+					'Màn chắn'      => 'Vách ngăn',
+					'màn chắn'      => 'vách ngăn',
+				)
+			);
+		} elseif ( 'zh' === $target ) {
+			$out = strtr(
+				$out,
+				array(
+					'激光面条'                => 'Noodle 激光切割图案',
+					'零废料金属网'              => '零废料不锈钢拉伸网板',
+					'高人流屏蔽'               => '高人流空间隔断',
+					'视觉屏蔽'                => '视觉遮挡',
+					'隐私屏蔽'                => '隐私隔断',
+					'装饰屏蔽'                => '装饰隔断',
+					'建筑屏蔽'                => '建筑隔断',
+					'屏蔽'                  => '隔断',
+					'定制 Metal Divider 屏风' => '定制不锈钢屏风',
+					'定制Metal Divider屏风'   => '定制不锈钢屏风',
+				)
+			);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Sanitizes `product_cat` series term names, descriptions, and SEO metadata across all 9 languages.
+	 *
+	 * @param bool $dry_run Whether to preview without writing.
+	 * @return int Count of term rows/meta entries updated.
+	 */
+	private function sanitize_product_cat_terms( bool $dry_run ): int {
+		if ( ! \function_exists( 'get_terms' ) ) {
+			return 0;
+		}
+
+		$updated = 0;
+		foreach ( Languages::ALL as $lang ) {
+			$terms = Languages::with_language(
+				$lang,
+				static function (): array {
+					$raw = \get_terms(
+						array(
+							'taxonomy'   => 'product_cat',
+							'hide_empty' => false,
+						)
+					);
+					return is_array( $raw ) ? $raw : array();
+				}
+			);
+
+			foreach ( $terms as $term ) {
+				if ( ! $term instanceof \WP_Term || 'uncategorized' === strtolower( (string) $term->slug ) ) {
+					continue;
+				}
+				$tid       = (int) $term->term_id;
+				$orig_name = (string) $term->name;
+				$orig_desc = (string) $term->description;
+				$new_name  = self::sanitize_post_plain_text( $orig_name, $lang );
+				$new_desc  = self::sanitize_post_plain_text( $orig_desc, $lang );
+
+				if ( $new_name !== $orig_name || $new_desc !== $orig_desc ) {
+					++$updated;
+					if ( ! $dry_run && \function_exists( 'wp_update_term' ) ) {
+						\wp_update_term(
+							$tid,
+							'product_cat',
+							array(
+								'name'        => $new_name,
+								'description' => $new_desc,
+							)
+						);
+					}
+				}
+
+				if ( ! \function_exists( 'get_term_meta' ) || ! \function_exists( 'update_term_meta' ) ) {
+					continue;
+				}
+				foreach ( array( '_seopress_titles_title', '_seopress_titles_desc', 'style_blurb' ) as $meta_key ) {
+					$raw_meta = \get_term_meta( $tid, $meta_key, true );
+					if ( ! is_string( $raw_meta ) || '' === $raw_meta ) {
+						continue;
+					}
+					$clean_meta = self::sanitize_post_plain_text( $raw_meta, $lang );
+					if ( $clean_meta !== $raw_meta ) {
+						++$updated;
+						if ( ! $dry_run ) {
+							\update_term_meta( $tid, $meta_key, \function_exists( 'wp_slash' ) ? \wp_slash( $clean_meta ) : $clean_meta );
+						}
+					}
+				}
+			}
+		}
+
+		return $updated;
 	}
 
 	/**

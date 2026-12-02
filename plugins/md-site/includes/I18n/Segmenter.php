@@ -90,12 +90,15 @@ final class Segmenter {
 	public function __construct( private readonly HtmlTokenizer $tokenizer = new HtmlTokenizer() ) {}
 
 	/**
-	 * Segments a plain-text value.
+	 * Segments a plain-text value, optionally masking explicit proper literals
+	 * (such as architectural pattern names) as `<kN/>` placeholders so translation
+	 * models preserve them verbatim across all target languages.
 	 *
-	 * @param string $text Plain text.
+	 * @param string             $text              Plain text.
+	 * @param array<int, string> $preserve_literals Optional proper literals to preserve verbatim.
 	 * @return array{parts: list<mixed>, segments: list<array{text: string, raw: string, map: array<string, string>, html: bool}>}
 	 */
-	public function segment_text( string $text ): array {
+	public function segment_text( string $text, array $preserve_literals = array() ): array {
 		$core = trim( $text );
 		if ( ! self::has_letters( $core ) ) {
 			return array(
@@ -107,6 +110,9 @@ final class Segmenter {
 		$map     = array();
 		$counter = 0;
 		$masked  = $this->mask_kept( self::collapse_space( $core ), $map, $counter, false );
+		if ( array() !== $preserve_literals ) {
+			$masked = $this->mask_literals( $masked, $preserve_literals, $map, $counter );
+		}
 		if ( ! self::has_letters( TranslationValidator::strip_placeholders( $masked ) ) ) {
 			return array(
 				'parts'    => array( $text ),
@@ -466,6 +472,45 @@ final class Segmenter {
 				} else {
 					$map[ $key ] = $html ? htmlspecialchars( $val, ENT_NOQUOTES | ENT_HTML5, 'UTF-8', false ) : $val;
 				}
+				return '<' . $key . '>';
+			},
+			$text
+		);
+	}
+
+	/**
+	 * Masks explicit proper literals (longest-first, case-sensitive word-bounded) as `<kN/>`
+	 * placeholders while skipping any already-masked `<tN>` / `<kN/>` tokens.
+	 *
+	 * @param string                $text     Already-masked segment text.
+	 * @param array<int, string>    $literals Proper literals to protect verbatim.
+	 * @param array<string, string> $map      Placeholder map.
+	 * @param int                   $counter  Placeholder counter.
+	 */
+	private function mask_literals( string $text, array $literals, array &$map, int &$counter ): string {
+		$clean = array();
+		foreach ( $literals as $lit ) {
+			$trimmed = trim( $lit );
+			if ( '' !== $trimmed && mb_strlen( $trimmed, 'UTF-8' ) >= 2 ) {
+				$clean[ $trimmed ] = mb_strlen( $trimmed, 'UTF-8' );
+			}
+		}
+		if ( array() === $clean ) {
+			return $text;
+		}
+		arsort( $clean, SORT_NUMERIC );
+
+		$quoted = array();
+		foreach ( array_keys( $clean ) as $lit ) {
+			$quoted[] = preg_quote( $lit, '/' );
+		}
+
+		$pattern = '/<\/?[tk]\d+\/?>(*SKIP)(*F)|(?<![\p{L}\p{N}])(?:' . implode( '|', $quoted ) . ')(?![\p{L}\p{N}])/u';
+		return (string) preg_replace_callback(
+			$pattern,
+			static function ( array $matches ) use ( &$map, &$counter ): string {
+				$key         = 'k' . ( ++$counter ) . '/';
+				$map[ $key ] = $matches[0];
 				return '<' . $key . '>';
 			},
 			$text

@@ -945,9 +945,76 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   margin-top: 6px;
 }
 
+/* ── Pattern Engineering Spec Card Bar (1200x630 WebP Submittal Asset) ── */
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 28px;
+  align-items: center;
+  margin-top: 28px;
+  padding: 24px 28px;
+  border: 1px solid rgba(201, 169, 98, 0.28);
+  border-radius: 16px;
+  background: rgba(201, 169, 98, 0.05);
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-thumb {
+  border: 1px solid rgba(201, 169, 98, 0.24);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e0e0e;
+  aspect-ratio: 1200 / 630;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-copy h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--cp-text);
+  margin: 12px 0 10px;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-copy p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--cp-muted);
+  margin-bottom: 18px;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 1px solid #c9a962;
+  border-radius: 3px;
+  background: #c9a962;
+  color: #141414;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-btn:hover {
+  background: #d9be7e;
+  border-color: #d9be7e;
+  color: #141414;
+}
+
 @media (max-width: 990px) {
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-pvd-grid,
-  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-panel {
+  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-panel,
+  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-bar {
     grid-template-columns: 1fr;
   }
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-swatch-grid {
@@ -962,5 +1029,6 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-intent-meta {
     grid-template-columns: 1fr;
   }
-  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-panel { padding: 18px; }
+  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-panel,
+  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-card-bar { padding: 18px; }
 }

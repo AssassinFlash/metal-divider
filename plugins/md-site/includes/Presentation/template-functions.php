@@ -130,6 +130,17 @@ if ( ! function_exists( 'md_pdp_has_plate_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'md_pdp_has_spec_card' ) ) {
+	/**
+	 * Whether the current pattern has a readable 1200x630 engineering spec card WebP on disk.
+	 *
+	 * @return bool
+	 */
+	function md_pdp_has_spec_card(): bool {
+		return ( new \MetalDivider\Site\Presentation\Shortcodes() )->has_spec_card();
+	}
+}
+
 if ( ! function_exists( 'md_is_series' ) ) {
 	/**
 	 * Whether the current queried object is a series archive (product_cat),

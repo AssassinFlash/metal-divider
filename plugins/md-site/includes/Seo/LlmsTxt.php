@@ -626,9 +626,9 @@ final class LlmsTxt {
 	 * entries, 9 pattern series, and the complete GFM specification table of all
 	 * published English patterns.
 	 *
-	 * @param string                                                                                                                                                                 $home_url Canonical site root URL.
-	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                     $series   Published English pattern series.
-	 * @param array<int, array{name: string, url: string, code?: string, series?: string, open_area?: string, visual_density?: string, repeat_behavior?: string, best_fit?: string}> $patterns Published English patterns.
+	 * @param string                                                                                                                                                                                     $home_url Canonical site root URL.
+	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                                         $series   Published English pattern series.
+	 * @param array<int, array{name: string, url: string, code?: string, series?: string, open_area?: string, visual_density?: string, repeat_behavior?: string, best_fit?: string, spec_card?: string}> $patterns Published English patterns.
 	 * @return string Complete UTF-8 Markdown specification feed.
 	 */
 	public static function build_full( string $home_url, array $series, array $patterns ): string {
@@ -761,6 +761,7 @@ final class LlmsTxt {
 				'repeat_behavior' => isset( $item['repeat_behavior'] ) ? self::format_english_enum( 'repeat_behavior', $item['repeat_behavior'] ) : '',
 				'best_fit'        => isset( $item['best_fit'] ) ? self::format_english_enum( 'best_fit', $item['best_fit'] ) : '',
 				'url'             => $url,
+				'spec_card'       => isset( $item['spec_card'] ) ? self::normalize_canonical_url( $item['spec_card'] ) : '',
 			);
 		}
 
@@ -772,6 +773,14 @@ final class LlmsTxt {
 			}
 		);
 
+		$has_spec_cards = false;
+		foreach ( $pattern_entries as $entry ) {
+			if ( '' !== $entry['spec_card'] ) {
+				$has_spec_cards = true;
+				break;
+			}
+		}
+
 		$table_rows = array();
 		foreach ( $pattern_entries as $entry ) {
 			$key = self::canonical_url_key( $entry['url'] );
@@ -780,26 +789,33 @@ final class LlmsTxt {
 			}
 			$seen_urls[ $key ] = true;
 
-			$table_rows[] = self::gfm_row(
-				array(
-					$entry['label'],
-					'' !== $entry['code'] ? $entry['code'] : '—',
-					'' !== $entry['series'] ? $entry['series'] : '—',
-					'Stainless Steel (304 / 316)',
-					$entry['open_area'],
-					'' !== $entry['visual_density'] ? $entry['visual_density'] : '—',
-					'' !== $entry['repeat_behavior'] ? $entry['repeat_behavior'] : '—',
-					'' !== $entry['best_fit'] ? $entry['best_fit'] : '—',
-					$entry['url'],
-				)
+			$cells = array(
+				$entry['label'],
+				'' !== $entry['code'] ? $entry['code'] : '—',
+				'' !== $entry['series'] ? $entry['series'] : '—',
+				'Stainless Steel (304 / 316)',
+				$entry['open_area'],
+				'' !== $entry['visual_density'] ? $entry['visual_density'] : '—',
+				'' !== $entry['repeat_behavior'] ? $entry['repeat_behavior'] : '—',
+				'' !== $entry['best_fit'] ? $entry['best_fit'] : '—',
+				$entry['url'],
 			);
+			if ( $has_spec_cards ) {
+				$cells[] = '' !== $entry['spec_card'] ? $entry['spec_card'] : '—';
+			}
+
+			$table_rows[] = self::gfm_row( $cells );
 		}
 
 		$lines[] = '';
 		$lines[] = '## Complete Pattern Specification Table';
 		$lines[] = '';
-		$lines[] = '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL |';
-		$lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+		$lines[] = $has_spec_cards
+			? '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL | Spec Card |'
+			: '| Pattern | Code | Series | Material | Open Area | Visual Density | Repeat Behavior | Best Fit | URL |';
+		$lines[] = $has_spec_cards
+			? '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+			: '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
 		foreach ( $table_rows as $row ) {
 			$lines[] = $row;
 		}
@@ -976,7 +992,7 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
 	 * }
 	 */
 	private function fetch_live_catalog(): array {
@@ -994,7 +1010,7 @@ final class LlmsTxt {
 		 *
 		 * @var array{
 		 *     series: list<array{name: string, url: string, description: string}>,
-		 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
+		 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
 		 * } $result
 		 */
 		$result = Languages::with_language(
@@ -1026,7 +1042,7 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
 	 * }
 	 */
 	private function query_english_catalog(): array {
@@ -1111,6 +1127,8 @@ final class LlmsTxt {
 				$visual_density  = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'visual_density', true ) : '';
 				$repeat_behavior = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'repeat_behavior', true ) : '';
 				$best_fit        = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, 'best_fit', true ) : '';
+				$spec_slug       = '' !== trim( (string) $post->post_name ) ? (string) $post->post_name : SpecCards::slug_from_url( $url );
+				$spec_card       = '' !== $spec_slug ? SpecCards::url_for_slug( $spec_slug ) : '';
 
 				$patterns[] = array(
 					'name'            => (string) $post->post_title,
@@ -1121,6 +1139,7 @@ final class LlmsTxt {
 					'visual_density'  => $visual_density,
 					'repeat_behavior' => $repeat_behavior,
 					'best_fit'        => $best_fit,
+					'spec_card'       => $spec_card,
 				);
 			}
 		}

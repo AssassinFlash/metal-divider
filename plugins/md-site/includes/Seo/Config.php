@@ -32,10 +32,12 @@ final class Config {
 	/**
 	 * SEOPress's option rows this plane owns, as option names.
 	 */
-	public const TITLES  = 'seopress_titles_option_name';
-	public const SOCIAL  = 'seopress_social_option_name';
-	public const SITEMAP = 'seopress_xml_sitemap_option_name';
-	public const PRO     = 'seopress_pro_option_name';
+	public const TITLES     = 'seopress_titles_option_name';
+	public const SOCIAL     = 'seopress_social_option_name';
+	public const SITEMAP    = 'seopress_xml_sitemap_option_name';
+	public const PRO        = 'seopress_pro_option_name';
+	public const BLOGNAME   = 'blogname';
+	public const SITE_TITLE = 'MetalDivider';
 
 	/**
 	 * The post type of SEOPress PRO's structured data builder and
@@ -127,9 +129,9 @@ final class Config {
 	public static function titles(): array {
 		return array(
 			'seopress_titles_sep'                     => self::SEP,
-			// T1: the home page's meta is hand-written copy, not a template.
-			'seopress_titles_home_site_title'         => 'Laser-Cut Stainless Steel Metal Screen Patterns — MetalDivider',
-			'seopress_titles_home_site_desc'          => '146 laser-cut stainless steel (304 / 316) screen patterns for privacy screens, facades, and partitions. Compare open area and visual density, then request a quote.',
+			// T1: Foshan direct factory home page title (54 chars) & meta desc (152 chars).
+			'seopress_titles_home_site_title'         => 'Custom 304/316 Stainless Screen Factory — MetalDivider',
+			'seopress_titles_home_site_desc'          => 'Foshan direct factory for custom 304/316 stainless steel laser-cut screens, welded frames & PVD finishes. Explore 146 patterns; quote in 1 business day.',
 			'seopress_titles_single_titles'           => array(
 				// T2/T3/T8: the minimal fallback (O3) — title and excerpt.
 				'post'    => array(
@@ -146,10 +148,12 @@ final class Config {
 				),
 			),
 			'seopress_titles_tax_titles'              => array(
-				// T4: series archives — descriptions are per-term hand copy
-				// (O4, pending), so no description template here.
+				// T4: series archives — each of the 9 series carries its own
+				// declarative `_seopress_titles_title` and `_seopress_titles_desc`
+				// via `series_metas()`; `SchemaFilters::title()` formats page 2+
+				// as `— Page N — MetalDivider`.
 				'product_cat' => array(
-					'title' => '%%term_title%% %%current_pagination%% %%sep%% %%sitetitle%%',
+					'title' => '%%term_title%% %%sep%% %%sitetitle%%',
 				),
 				// T7: the blog's cluster hubs.
 				'category'    => array(
@@ -166,14 +170,12 @@ final class Config {
 				'post'    => array(
 					'title' => 'Blog %%sep%% %%sitetitle%%',
 				),
-				// T5: the shop archive is hand-written (it carries the
-				// /collections/all equity, spec 22 §2.2), with the
-				// pagination suffix the 146-pattern catalog needs (T13;
-				// the empty page number leaves only a trailing space,
-				// which the title filter trims).
+				// T5: the 146-pattern catalog archive (54 chars title, 154 chars desc).
+				// Pagination page 2+ is formatted by `SchemaFilters::title()` as
+				// `146 Laser-Cut Stainless Screen Patterns — Page N — MetalDivider`.
 				'product' => array(
-					'title'       => 'Pattern Library — Laser Cut Metal Screen Patterns %%current_pagination%%',
-					'description' => 'Browse all 146 laser-cut stainless steel screen patterns by series — Asian inspired, geometric, organic, Moroccan and Arabic, and more. Compare visual density and request a quote.',
+					'title'       => '146 Laser-Cut Stainless Screen Patterns — MetalDivider',
+					'description' => 'Browse 146 custom 304/316 stainless steel screen patterns across 9 architectural series. Compare open area & density, then request a Foshan factory quote.',
 				),
 			),
 			// T12: the thin faces stay out of the index.
@@ -327,61 +329,123 @@ final class Config {
 		unset( $home );
 		return array(
 			'pattern-category'                  => array(
-				'_seopress_titles_desc' => 'Decorative metal screen pattern series. Choose a family by privacy, airflow, light, and project use, then send a reference.',
+				'_seopress_titles_title' => '9 Stainless Steel Screen Pattern Series — MetalDivider',
+				'_seopress_titles_desc'  => 'Compare all 9 architectural stainless steel pattern series by privacy, airflow & light: Abstract, Geometric, Mashrabiya, Organic, Asian, Art Deco & more.',
 			),
 			'inquiry'                           => array(
-				'_seopress_titles_title' => 'Request a Quote %%sep%% %%sitetitle%%',
-				'_seopress_titles_desc'  => 'Request your quote. Write what the project needs. A person replies with questions, or with a quote.',
+				'_seopress_titles_title' => 'Request a Custom Stainless Screen Quote — MetalDivider',
+				'_seopress_titles_desc'  => 'Send dimensions, 304/316 grade, PVD finish & pattern code or CAD files to our Foshan factory. Receive an itemized project quote in 1 business day.',
 			),
 			'faqs'                              => array(
-				'_seopress_titles_desc' => 'Answers on 304 and 316 stainless steel, panel sizes, lead times, and installation for architectural screens.',
+				'_seopress_titles_title' => 'Stainless Steel Screen Specs, CAD & FAQs — MetalDivider',
+				'_seopress_titles_desc'  => 'Technical answers on 304 vs 316 coastal corrosion, laser sheet thickness, PVD sampling, mounting tracks, export crating & CAD shop drawings from Foshan.',
 			),
 			'about-us'                          => array(
-				'_seopress_titles_desc' => 'Laser-cut screens finished in your chosen PVD color, checked before they ship, and delivered exactly as approved.',
+				'_seopress_titles_title' => 'Foshan Direct Stainless Screen Factory — MetalDivider',
+				'_seopress_titles_desc'  => 'MetalDivider is a Foshan, China direct manufacturer of 304/316 stainless steel architectural screens with in-house laser cutting, TIG welding & PVD.',
 			),
 			'manufacturing-process'             => array(
-				'_seopress_titles_desc' => 'From drawing review to shipment: stainless screens matched to laser, perforation, or expanded metal, with route-specific tolerances and quality gates.',
+				'_seopress_titles_title' => 'Foshan Stainless Screen Fabrication & PVD — MetalDivider',
+				'_seopress_titles_desc'  => 'Inside our Foshan workshop: fiber laser cutting, 40×40 TIG frame welding, seamless polishing, vacuum PVD coating, caliper QC & export plywood crating.',
 			),
 			'project-gallery'                   => array(
-				'_seopress_titles_desc' => 'Interior partition screen gallery for hotels, commercial spaces and homes. Filter by category and open a case to view its photo set.',
+				'_seopress_titles_title' => 'Hotel & Commercial Metal Screen Gallery — MetalDivider',
+				'_seopress_titles_desc'  => 'Explore installed 304/316 stainless steel partition screens in hotel lobbies, restaurants, offices & villas. Review finishes, open areas & framing builds.',
 			),
 			'laser-cut-geometric-metal-screens' => array(
-				'_seopress_titles_desc' => 'Laser-cut stainless steel (304 / 316) screens in three interior pattern directions. Compare the directions, then request a quote.',
+				'_seopress_titles_title' => 'Laser-Cut Geometric Stainless Screens — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom laser-cut geometric 304/316 stainless steel screens with 40×40 welded frames & PVD finishes for hotel dividers, feature walls & lobbies.',
 			),
 			'blog'                              => array(
 				'_seopress_titles_title' => 'Blog %%sep%% %%sitetitle%% %%current_pagination%%',
 				'_seopress_titles_desc'  => 'Metal Divider journal: technical guidance for architects, contractors and dealers. Browse patterns, read the FAQs, or send an inquiry.',
 			),
 			'custom-metal-divider-screens'      => array(
-				'_seopress_titles_desc' => 'Custom stainless steel (304 / 316) divider screens from your drawing or an existing pattern. Send dimensions and the application to request a quote.',
+				'_seopress_titles_title' => 'Custom Stainless Room Divider Factory — MetalDivider',
+				'_seopress_titles_desc'  => 'Build custom 304/316 stainless steel room dividers from your CAD drawings or 146 patterns. Welded frames, PVD finishes & export plywood crating in Foshan.',
 			),
 			'privacy'                           => array(
-				'_seopress_titles_title' => 'Privacy Policy %%sep%% %%sitetitle%%',
-				'_seopress_titles_desc'  => 'How metal-divider.com handles inquiry data: what we collect, why, how long we keep it, and how to ask about access or deletion.',
+				'_seopress_titles_title' => 'Project Inquiry & Data Privacy Policy — MetalDivider',
+				'_seopress_titles_desc'  => 'Learn how MetalDivider collects, stores & protects your project drawings, specifications & contact details submitted via inquiry forms, email or WhatsApp.',
 			),
 			'chinese-style-artistic-screens'    => array(
-				'_seopress_titles_desc' => 'Chinese-style and artistic stainless steel screens for hotels, restaurants and luxury homes. Send the pattern, dimensions and finish for a project spec.',
+				'_seopress_titles_title' => 'Chinese Lattice & Oriental Metal Screens — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom Chinese lattice & East Asian 304/316 stainless steel screens in Champagne Gold or dark PVD finishes for luxury hotels, dining rooms & villas.',
 			),
 			'glass-hybrid-screens'              => array(
-				'_seopress_titles_desc' => 'Glass and hybrid screens pairing stainless steel frames with glass for zoning and privacy in premium interiors. Send the opening and glass direction for a spec.',
+				'_seopress_titles_title' => 'Stainless Steel & Glass Hybrid Partitions — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom 304/316 stainless steel framed glass hybrid screens for hotel lobbies, dining zones & executive offices. Acoustic zoning with PVD finishes.',
 			),
 			'outdoor-privacy-landscape-screens' => array(
-				'_seopress_titles_desc' => 'Outdoor privacy and landscape screens in 304 and 316 stainless steel, specified for coastal, alpine and courtyard conditions. Send the site and dimensions.',
+				'_seopress_titles_title' => '316 Stainless Steel Outdoor Privacy Screens — MetalDivider',
+				'_seopress_titles_desc'  => 'Marine-grade 316 & 304 stainless steel outdoor privacy and landscape screens built for coastal facades, pool decks & courtyards. Direct Foshan factory.',
 			),
 			'expanded-metal-panels'             => array(
-				'_seopress_titles_desc' => 'Expanded stainless steel mesh panels for facades, partitions and ceilings. Compare diamond, hexagonal and fine patterns, then send the panel schedule.',
+				'_seopress_titles_title' => 'Expanded Stainless Steel Mesh Panels — MetalDivider',
+				'_seopress_titles_desc'  => 'Slit-and-stretch expanded 304/316 stainless steel mesh panels in diamond, hex & fine strands for zero-waste facades, ceilings & commercial partitions.',
 			),
 			'laser-cut-panels'                  => array(
-				'_seopress_titles_desc' => 'Laser-cut stainless steel panels in 304 or 316, brushed or PVD finish. Send the panel size and pattern direction to request a quote.',
+				'_seopress_titles_title' => 'Custom Laser-Cut Stainless Steel Panels — MetalDivider',
+				'_seopress_titles_desc'  => 'Direct Foshan laser-cut 304/316 stainless steel panels cut to your CAD file or 146 patterns. Flat, edge-return or welded-frame builds with PVD coating.',
 			),
 			'perforated-panels'                 => array(
-				'_seopress_titles_desc' => 'Perforated stainless steel panels in 304 or 316, punched to your pattern and open area. Send the hole pattern, open area and panel size for a quote.',
+				'_seopress_titles_title' => 'Custom Perforated Stainless Steel Panels — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom CNC perforated 304/316 stainless steel architectural panels engineered to your hole pitch & open area for facades, sunscreens & ceilings.',
 			),
 			'stainless-steel-screens'           => array(
-				'_seopress_titles_desc' => 'Stainless steel screen systems for facades, partitions and outdoor privacy. Compare laser-cut, perforated, expanded and hybrid directions, then send the brief.',
+				'_seopress_titles_title' => '304/316 Stainless Architectural Screens — MetalDivider',
+				'_seopress_titles_desc'  => 'Foshan factory-direct 304/316 stainless steel screens for hotel lobbies, facades & courtyards. Compare laser-cut, perforated, expanded & hybrid systems.',
 			),
 			'inquiry/thank-you'                 => array(
 				'_seopress_robots_index' => 'yes',
+			),
+		);
+	}
+
+	/**
+	 * Declarative SEO metadata for all 9 English source `product_cat` pattern
+	 * series archives (Ticket 09 approved matrix §2: 54–57 char titles, 150–155
+	 * char descriptions, embedding Mashrabiya, Art Deco & Chinese Lattice roots).
+	 *
+	 * @return array<string, array<string, string>> Series slug => meta key => value.
+	 */
+	public static function series_metas(): array {
+		return array(
+			'pattern-abstract'        => array(
+				'_seopress_titles_title' => 'Abstract Stainless Steel Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Explore 90 custom abstract laser-cut 304/316 stainless steel screen patterns (6%–60% open area) for hotel feature walls, lobbies & architectural facades.',
+			),
+			'pattern-geometric'       => array(
+				'_seopress_titles_title' => 'Geometric Stainless Steel Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Browse 12 geometric laser-cut 304/316 stainless steel screen patterns (29%–55% open area) built for aligned multi-panel dividers & commercial facades.',
+			),
+			'pattern-moroccan-arabic' => array(
+				'_seopress_titles_title' => 'Mashrabiya & Arabic Metal Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom Mashrabiya, Moroccan & Arabic 304/316 stainless steel screen patterns (26%–58% open area) for sun-shading facades, hospitality lobbies & villas.',
+			),
+			'pattern-organic'         => array(
+				'_seopress_titles_title' => 'Organic & Botanical Metal Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Explore 16 organic & botanical laser-cut 304/316 stainless steel screen patterns (17%–85% open area) for resort terraces, spas, lobbies & courtyard walls.',
+			),
+			'pattern-landscape'       => array(
+				'_seopress_titles_title' => 'Landscape & Scenic Metal Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Discover 8 scenic landscape 304/316 stainless steel screen patterns engineered for continuous multi-panel horizons across villas, courtyards & hotel walls.',
+			),
+			'pattern-asian'           => array(
+				'_seopress_titles_title' => 'Asian & Chinese Lattice Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom East Asian, Japanese wave & Chinese lattice 304/316 stainless steel screen patterns (21%–54% open area) with PVD finishes for hospitality & dining.',
+			),
+			'pattern-vintage-retro'   => array(
+				'_seopress_titles_title' => 'Art Deco & Vintage Metal Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Browse 4 Art Deco & mid-century 304/316 stainless steel screen patterns (22%–55% open area) made in Foshan with brushed or PVD finishes for feature walls.',
+			),
+			'pattern-gradient'        => array(
+				'_seopress_titles_title' => 'Gradient Open-Area Metal Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Custom gradient 304/316 stainless steel screen patterns transitioning from dense privacy zones to open daylight bands, scaled to your facade elevation.',
+			),
+			'pattern-perforated'      => array(
+				'_seopress_titles_title' => 'Perforated Stainless Steel Screen Patterns — MetalDivider',
+				'_seopress_titles_desc'  => 'Architectural perforated 304/316 stainless steel screen patterns built for uniform airflow, solar shading & crisp acoustic grain. Custom Foshan CNC builds.',
 			),
 		);
 	}
@@ -442,9 +506,13 @@ final class Config {
 		if ( '' === $this->logo_url() ) {
 			$lines[] = 'social: no logo attachment yet — Organization logo and the default og:image stay unset until the chrome logo lands';
 		}
-		$lines = array_merge( $lines, $this->apply_builder_posts() );
-		$lines = array_merge( $lines, $this->apply_redirects() );
-		$lines = array_merge( $lines, $this->apply_page_metas() );
+		$blogname_changed = (string) get_option( self::BLOGNAME ) !== self::ENTITY;
+		update_option( self::BLOGNAME, self::ENTITY );
+		$lines[] = 'blogname: ' . ( $blogname_changed ? 'written' : 'unchanged' );
+		$lines   = array_merge( $lines, $this->apply_builder_posts() );
+		$lines   = array_merge( $lines, $this->apply_redirects() );
+		$lines   = array_merge( $lines, $this->apply_page_metas() );
+		$lines   = array_merge( $lines, $this->apply_series_metas() );
 
 		$abspath   = $this->resolve_abspath();
 		$hostinger = LlmsTxt::disable_hostinger_generator( $abspath );
@@ -531,6 +599,9 @@ final class Config {
 				$rows[] = sprintf( '%s option: differs from the target (run wp md-site seo to repair)', $label );
 			}
 		}
+		if ( (string) get_option( self::BLOGNAME ) !== self::ENTITY ) {
+			$rows[] = 'blogname option: differs from the target (run wp md-site seo to repair)';
+		}
 		$rows = array_merge( $rows, $this->check_builder_posts() );
 		$rows = array_merge( $rows, $this->check_redirects() );
 		foreach ( $this->page_metas( '' ) as $slug => $metas ) {
@@ -545,6 +616,7 @@ final class Config {
 				}
 			}
 		}
+		$rows = array_merge( $rows, $this->check_series_metas() );
 
 		$abspath = $this->resolve_abspath();
 		$rows    = array_merge( $rows, LlmsTxt::hostinger_drift( $abspath ) );
@@ -866,6 +938,58 @@ final class Config {
 			}
 		}
 		return $lines;
+	}
+
+	/**
+	 * Writes declarative `_seopress_titles_title` and `_seopress_titles_desc` term meta
+	 * onto each of the 9 English source `product_cat` series archives.
+	 *
+	 * @return array<int, string> One line per series.
+	 */
+	private function apply_series_metas(): array {
+		if ( ! \function_exists( 'get_term_by' ) || ! \function_exists( 'update_term_meta' ) ) {
+			return array();
+		}
+
+		$lines = array();
+		foreach ( self::series_metas() as $slug => $metas ) {
+			$term = \get_term_by( 'slug', $slug, 'product_cat' );
+			if ( ! $term instanceof \WP_Term ) {
+				$lines[] = sprintf( 'series %s: not installed — its meta is pending', $slug );
+				continue;
+			}
+			foreach ( $metas as $key => $value ) {
+				\update_term_meta( (int) $term->term_id, $key, wp_slash( $value ) );
+			}
+			$lines[] = sprintf( 'series %s: meta synced', $slug );
+		}
+		return $lines;
+	}
+
+	/**
+	 * Drift rows for the 9 English source `product_cat` series archives.
+	 *
+	 * @return array<int, string> Drift messages (empty when all 9 series match target).
+	 */
+	private function check_series_metas(): array {
+		if ( ! \function_exists( 'get_term_by' ) || ! \function_exists( 'get_term_meta' ) ) {
+			return array();
+		}
+
+		$rows = array();
+		foreach ( self::series_metas() as $slug => $metas ) {
+			$term = \get_term_by( 'slug', $slug, 'product_cat' );
+			if ( ! $term instanceof \WP_Term ) {
+				$rows[] = sprintf( 'series %s: not installed — its meta is pending', $slug );
+				continue;
+			}
+			foreach ( $metas as $key => $value ) {
+				if ( (string) \get_term_meta( (int) $term->term_id, $key, true ) !== $value ) {
+					$rows[] = sprintf( 'series %s: %s differs from the target', $slug, $key );
+				}
+			}
+		}
+		return $rows;
 	}
 
 	/**

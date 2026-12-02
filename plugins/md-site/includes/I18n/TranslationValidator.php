@@ -297,8 +297,11 @@ final class TranslationValidator {
 			}
 		}
 
-		// 6. Chinese glossary guard (GLOSSARY.md: 图案 not 款式/花型; 询盘/项目/委托/批次 not 订单; 图案/屏风/板材 not 产品).
-		if ( 'zh' === $lang ) {
+		// 6. Language-specific architectural terminology regression guards (Ticket 09 §4).
+		$source_has_display = 1 === preg_match( '/\b(?:monitor|computer|phone|display|television|tv|mobile\s+screen)\b/i', $source );
+		$canonical_lang     = Languages::from_wpml( $lang );
+
+		if ( 'zh' === $canonical_lang ) {
 			if ( ! str_contains( $source_lower, 'style' ) ) {
 				foreach ( array( '款式', '花型' ) as $banned_zh ) {
 					if ( str_contains( $normalized_trans, $banned_zh ) ) {
@@ -314,6 +317,74 @@ final class TranslationValidator {
 
 			if ( str_contains( $normalized_trans, '产品' ) ) {
 				$problems[] = 'Banned Chinese glossary term: "产品" (NEVER translate product/products as 产品; use 图案 / 屏风 / 板材)';
+			}
+
+			if ( str_contains( $normalized_trans, '激光面条' ) ) {
+				$problems[] = 'Banned Chinese mistranslation: "激光面条" (preserve pattern proper name "Noodle" verbatim in English)';
+			}
+
+			if ( str_contains( $normalized_trans, '零废料金属网' ) ) {
+				$problems[] = 'Banned Chinese expanded-metal wording: "零废料金属网" (use 零废料不锈钢拉伸网板（钢板网）)';
+			}
+
+			if ( str_contains( $normalized_trans, '高人流屏蔽' ) || str_contains( $normalized_trans, '屏蔽' ) ) {
+				$problems[] = 'Banned Chinese term: "屏蔽" (use 隔断 / 遮挡 / 屏风)';
+			}
+
+			if ( 1 === preg_match( '/定制\s*Metal\s*Divider\s*屏风/u', $normalized_trans ) ) {
+				$problems[] = 'Banned Chinese phrasing: "定制 Metal Divider 屏风" (use 304/316 不锈钢屏风定制)';
+			}
+		} elseif ( 'de' === $canonical_lang ) {
+			if ( 1 === preg_match( '/abschirm\w*/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned German RF-shielding mistranslation: "Abschirmung/abschirmen" (use Edelstahl-Raumteiler / Sichtschutz / Fassadenpaneele / Trennwände)';
+			}
+			if ( 1 === preg_match( '/metallgewebe/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned German wire-mesh mistranslation: "Metallgewebe" (use Streckmetallplatten / Edelstahl-Streckmetall)';
+			}
+			if ( 1 === preg_match( '/-[Ss]creens?\b/u', $normalized_trans ) ) {
+				$problems[] = 'Banned German hybrid loanword "-Screens" (use Edelstahl-Raumteiler / Trennwände / Sichtschutzpaneele)';
+			}
+		} elseif ( 'fr' === $canonical_lang ) {
+			if ( 1 === preg_match( '/treillis\s+m[ée]tallique/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned French wire-mesh mistranslation: "Treillis métallique" (use Panneaux en métal déployé / Métal déployé inox)';
+			}
+			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{L}\p{N}])[ée]crans?(?![\p{L}\p{N}])/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned French display mistranslation: "Écran" (use Claustra inox / Brise-vue inox / Panneau)';
+			}
+		} elseif ( 'es' === $canonical_lang ) {
+			if ( 1 === preg_match( '/malla\s+met[áa]lica/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Spanish wire-mesh mistranslation: "Malla metálica" (use Paneles de metal expandido / Chapa desplegada inox)';
+			}
+			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{L}\p{N}])pantallas?(?![\p{L}\p{N}])/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Spanish monitor mistranslation: "Pantallas" (use Celosías de acero inoxidable / Paneles divisorios)';
+			}
+		} elseif ( 'pt-br' === $canonical_lang ) {
+			if ( 1 === preg_match( '/malha\s+met[áa]lica/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Portuguese wire-mesh mistranslation: "Malha metálica" (use Painéis de chapa expandida / Metal expandido inox)';
+			}
+			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{L}\p{N}])telas?(?![\p{L}\p{N}])/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Portuguese TV-screen mistranslation: "Telas" (use Divisórias metálicas em aço inox / Painéis / Brises)';
+			}
+		} elseif ( 'ar' === $canonical_lang ) {
+			if ( 1 === preg_match( '/شبكة\s+معدنية/u', $normalized_trans ) ) {
+				$problems[] = 'Banned Arabic wire-mesh mistranslation: "شبكة معدنية" (use ألواح المعدن الممدد)';
+			}
+			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{Arabic}])(?:(?:و|ف|ب|ل|ك)?(?:ال)?)?شاش(?:ات|ة)(?:نا|كم|هم|ها)?(?![\p{Arabic}])/u', $normalized_trans ) ) {
+				$problems[] = 'Banned Arabic display mistranslation: "شاشات/شاشة" (use فواصل ستانلس ستيل / مشربيات معمارية)';
+			}
+		} elseif ( 'id' === $canonical_lang ) {
+			if ( 1 === preg_match( '/jaring\s+logam/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Indonesian wire-mesh mistranslation: "Jaring logam" (use Panel Expanded Metal Stainless Steel)';
+			}
+			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{L}\p{N}])layar(?![\p{L}\p{N}])/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Indonesian display mistranslation: "Layar" (use Partisi Stainless Steel / Kisi-kisi Fasad)';
+			}
+		} elseif ( 'vi' === $canonical_lang ) {
+			if ( 1 === preg_match( '/lưới\s+kim\s+loại/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Vietnamese wire-mesh mistranslation: "Lưới kim loại" (use Tấm lưới thép kéo giãn inox / Kim loại kéo giãn)';
+			}
+			if ( 1 === preg_match( '/màn\s+chắn/iu', $normalized_trans ) ) {
+				$problems[] = 'Banned Vietnamese curtain mistranslation: "Màn chắn" (use Vách ngăn inox cắt laser mạ PVD)';
 			}
 		}
 

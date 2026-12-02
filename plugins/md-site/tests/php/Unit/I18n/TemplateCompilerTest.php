@@ -253,15 +253,32 @@ final class TemplateCompilerTest extends TestCase {
 			$this->fail( 'Repository template TM is incomplete — run `wp md-site i18n translate --only=templates`: ' . implode( ' | ', $lines ) );
 		}
 
-		// Regression guard for the German expanded-metal subheading spelling fix (`Gestrebtes` -> `Gestrecktes`).
+		// Regression guards for Ticket 09 8-language architectural terminology cleanup (§4).
 		$de_tm = TemplateCompiler::load_tm( 'de' );
-		foreach ( $de_tm as $translation ) {
+		foreach ( $de_tm as $hash => $translation ) {
 			$this->assertStringNotContainsString( 'Gestrebtes', $translation );
+			$this->assertDoesNotMatchRegularExpression( '/abschirm/iu', $translation, "tm-de.json {$hash} must not contain Abschirm*" );
+			$this->assertDoesNotMatchRegularExpression( '/metallgewebe/iu', $translation, "tm-de.json {$hash} must not contain Metallgewebe" );
+			$this->assertDoesNotMatchRegularExpression( '/-[Ss]creens\b/u', $translation, "tm-de.json {$hash} must not contain -Screens" );
 		}
 
-		// Regression guard for GLOSSARY.md / B2B inquiry banned Chinese terms across all template TM entries.
+		$wire_mesh_guards = array(
+			'fr'    => '/treillis\s+m[eé]tallique/iu',
+			'es'    => '/malla\s+met[aá]lica/iu',
+			'pt-br' => '/malha\s+met[aá]lica/iu',
+			'ar'    => '/شبكة\s+معدنية/u',
+			'id'    => '/jaring\s+logam/iu',
+			'vi'    => '/l[ưu][ớơ]i\s+kim\s+lo[ạa]i|m[àa]n\s+ch[ắa]n/iu',
+		);
+		foreach ( $wire_mesh_guards as $lang_code => $pattern ) {
+			foreach ( TemplateCompiler::load_tm( $lang_code ) as $hash => $translation ) {
+				$this->assertDoesNotMatchRegularExpression( $pattern, $translation, "tm-{$lang_code}.json {$hash} leaked banned wire-mesh/curtain mistranslation" );
+			}
+		}
+
+		// Regression guard for GLOSSARY.md / B2B inquiry & Ticket 09 banned Chinese terms across all template TM entries.
 		$zh_tm        = TemplateCompiler::load_tm( 'zh' );
-		$banned_terms = array( '订单', '产品', '款式', '花型', '下单' );
+		$banned_terms = array( '订单', '产品', '款式', '花型', '下单', '激光面条', '零废料金属网', '屏蔽', '定制 Metal Divider 屏风' );
 		foreach ( $zh_tm as $hash => $translation ) {
 			foreach ( $banned_terms as $term ) {
 				$this->assertStringNotContainsString(

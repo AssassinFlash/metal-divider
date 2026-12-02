@@ -75,10 +75,11 @@ final class SeoCommandTest extends TestCase {
 		WP_Mock::userFunction( 'current_user_can' )->once()->with( 'manage_options' )->andReturn( true );
 		$this->given_provisioned_site(
 			array(
-				Config::TITLES  => false,
-				Config::SITEMAP => false,
-				Config::PRO     => false,
-				Config::SOCIAL  => false,
+				Config::BLOGNAME => 'metal-divider.com',
+				Config::TITLES   => false,
+				Config::SITEMAP  => false,
+				Config::PRO      => false,
+				Config::SOCIAL   => false,
 			),
 			false
 		);
@@ -96,6 +97,7 @@ final class SeoCommandTest extends TestCase {
 		$output = (string) ob_get_clean();
 
 		$this->assertStringStartsWith( "wp-cli log: titles: written\nwp-cli log: sitemap: written\n", $output );
+		$this->assertStringContainsString( 'wp-cli log: blogname: written', $output );
 		$this->assertStringContainsString( 'wp-cli log: schema md-schema-product: retired', $output );
 		$this->assertStringContainsString( 'wp-cli log: indexnow:', $output );
 		$this->assertStringContainsString( 'wp-cli log: llms.txt cache: invalidated (llms.txt + llms-full.txt)', $output );
@@ -132,11 +134,12 @@ final class SeoCommandTest extends TestCase {
 					return $this->state[ $name ];
 				}
 				return match ( $name ) {
-					Config::TITLES  => Config::titles(),
-					Config::SITEMAP => Config::sitemap(),
-					Config::SOCIAL  => Config::social( '' ),
-					Config::PRO     => Config::pro( 'http://site.test/' ),
-					default         => false,
+					Config::BLOGNAME => Config::SITE_TITLE,
+					Config::TITLES   => Config::titles(),
+					Config::SITEMAP  => Config::sitemap(),
+					Config::SOCIAL   => Config::social( '' ),
+					Config::PRO      => Config::pro( 'http://site.test/' ),
+					default          => false,
 				};
 			}
 		);
@@ -190,6 +193,37 @@ final class SeoCommandTest extends TestCase {
 			}
 		);
 		WP_Mock::userFunction( 'update_post_meta' )->zeroOrMoreTimes()->andReturn( true );
+		$series_metas = Config::series_metas();
+		$series_ids   = array();
+		$series_num   = 500;
+		foreach ( array_keys( $series_metas ) as $series_slug ) {
+			$series_ids[ $series_slug ] = ++$series_num;
+		}
+		WP_Mock::userFunction( 'get_term_by' )->zeroOrMoreTimes()->andReturnUsing(
+			static function ( string $field, string $value, string $taxonomy ) use ( $installed, $series_ids ) {
+				if ( ! $installed || 'slug' !== $field || 'product_cat' !== $taxonomy || ! isset( $series_ids[ $value ] ) ) {
+					return false;
+				}
+				$term           = new \WP_Term( new \stdClass() );
+				$term->term_id  = $series_ids[ $value ];
+				$term->slug     = $value;
+				$term->taxonomy = $taxonomy;
+				return $term;
+			}
+		);
+		$series_meta_by_id = array();
+		foreach ( $series_metas as $series_slug => $s_meta ) {
+			$series_meta_by_id[ $series_ids[ $series_slug ] ] = $s_meta;
+		}
+		WP_Mock::userFunction( 'get_term_meta' )->zeroOrMoreTimes()->andReturnUsing(
+			static function ( int $term_id, string $key ) use ( $installed, $series_meta_by_id ) {
+				if ( ! $installed ) {
+					return '';
+				}
+				return $series_meta_by_id[ $term_id ][ $key ] ?? '';
+			}
+		);
+		WP_Mock::userFunction( 'update_term_meta' )->zeroOrMoreTimes()->andReturn( true );
 		WP_Mock::userFunction( 'wp_slash' )->zeroOrMoreTimes()->andReturnUsing( static fn( $value ) => $value );
 		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( false );
 		WP_Mock::userFunction( 'untrailingslashit' )->zeroOrMoreTimes()->andReturnUsing( static fn( string $value ) => rtrim( $value, '/' ) );

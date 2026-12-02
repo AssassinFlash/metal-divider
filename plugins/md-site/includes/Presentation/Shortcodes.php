@@ -173,14 +173,16 @@ final class Shortcodes {
 	 * (Open Area Privacy & Daylight Scale, Visual Density, Repeat Behavior, and
 	 * PVD Finish Studio real pattern plate URL).
 	 */
-	public const OPEN_AREA_NUM   = 'md_pdp_open_area_num';
-	public const OPEN_AREA_ZONE  = 'md_pdp_open_area_zone';
-	public const PRIVACY_PCT     = 'md_pdp_privacy_pct';
-	public const DAYLIGHT_PCT    = 'md_pdp_daylight_pct';
-	public const RIGIDITY_PCT    = 'md_pdp_rigidity_pct';
-	public const VISUAL_DENSITY  = 'md_pdp_visual_density';
-	public const REPEAT_BEHAVIOR = 'md_pdp_repeat_behavior';
-	public const PLATE_URL       = 'md_pdp_plate_url';
+	public const OPEN_AREA_NUM      = 'md_pdp_open_area_num';
+	public const OPEN_AREA_ZONE     = 'md_pdp_open_area_zone';
+	public const PRIVACY_PCT        = 'md_pdp_privacy_pct';
+	public const DAYLIGHT_PCT       = 'md_pdp_daylight_pct';
+	public const RIGIDITY_PCT       = 'md_pdp_rigidity_pct';
+	public const VISUAL_DENSITY     = 'md_pdp_visual_density';
+	public const REPEAT_BEHAVIOR    = 'md_pdp_repeat_behavior';
+	public const PLATE_URL          = 'md_pdp_plate_url';
+	public const SPEC_CARD_URL      = 'md_pdp_spec_card_url';
+	public const SPEC_CARD_FILENAME = 'md_pdp_spec_card_filename';
 
 	/**
 	 * The site-wide hero sentence, with the product's best-fit word (spec
@@ -280,6 +282,8 @@ final class Shortcodes {
 		add_shortcode( self::VISUAL_DENSITY, array( $this, 'visual_density' ) );
 		add_shortcode( self::REPEAT_BEHAVIOR, array( $this, 'repeat_behavior' ) );
 		add_shortcode( self::PLATE_URL, array( $this, 'plate_url' ) );
+		add_shortcode( self::SPEC_CARD_URL, array( $this, 'spec_card_url' ) );
+		add_shortcode( self::SPEC_CARD_FILENAME, array( $this, 'spec_card_filename' ) );
 	}
 
 	/**
@@ -630,6 +634,45 @@ final class Shortcodes {
 			$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		}
 		return '' === $url ? '' : esc_url( $url );
+	}
+
+	/**
+	 * Escaped HTTPS URL of the current pattern's static `1200×630` engineering spec card
+	 * WebP (`plugins/md-site/assets/spec-cards/<slug>.webp`), or empty string when absent.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function spec_card_url( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$post = get_post();
+		if ( null === $post || 'product' !== $post->post_type ) {
+			return '';
+		}
+		$url = \MetalDivider\Site\Seo\SpecCards::url_for_post( (int) $post->ID );
+		return '' === $url ? '' : esc_url( $url );
+	}
+
+	/**
+	 * Clean download filename (`<short-slug>-spec-card.webp`) for the current pattern's spec card.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function spec_card_filename( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$post = get_post();
+		if ( null === $post || 'product' !== $post->post_type ) {
+			return 'metal-divider-spec-card.webp';
+		}
+		return esc_attr( \MetalDivider\Site\Seo\SpecCards::download_filename_for_post( (int) $post->ID ) );
+	}
+
+	/**
+	 * Whether the current pattern has a readable engineering spec card WebP on disk.
+	 */
+	public function has_spec_card(): bool {
+		return '' !== $this->spec_card_url();
 	}
 
 	/**

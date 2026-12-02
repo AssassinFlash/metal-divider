@@ -150,6 +150,35 @@ final class TranslatorTest extends TestCase {
 	}
 
 	/**
+	 * Verifies Segmenter preserves proper pattern names (such as Noodle) via `<kN/>` literal tokens
+	 * and I18nCommand::sanitize_locale_terminology() repairs DE/ZH/VI fatal mistranslations idempotently.
+	 */
+	public function test_segmenter_preserves_pattern_names_and_locale_sanitizer_is_idempotent(): void {
+		$seg    = new Segmenter();
+		$masked = $seg->segment_text( 'Noodle laser-cut stainless screen paired with Agave (28%).', array( 'Noodle', 'Agave' ) );
+		$this->assertCount( 1, $masked['segments'] );
+		$this->assertStringContainsString( '<k1/>', $masked['segments'][0]['text'] );
+		$this->assertStringContainsString( '<k2/>', $masked['segments'][0]['text'] );
+		$this->assertSame(
+			'Noodle 激光切割不锈钢屏风，可与 Agave (28%) 搭配。',
+			$seg->reassemble( $masked, array( '<k1/> 激光切割不锈钢屏风，可与 <k2/> (28%) 搭配。' ) )
+		);
+
+		$de_clean = I18nCommand::sanitize_locale_terminology( 'Architektonische Abschirmung und Metallgewebe für Edelstahl-Screens.', 'de' );
+		$this->assertStringNotContainsString( 'Abschirmung', $de_clean );
+		$this->assertStringNotContainsString( 'Metallgewebe', $de_clean );
+		$this->assertStringNotContainsString( '-Screens', $de_clean );
+		$this->assertSame( $de_clean, I18nCommand::sanitize_locale_terminology( $de_clean, 'de' ) );
+
+		$zh_clean = I18nCommand::sanitize_locale_terminology( '激光面条与零废料金属网用于高人流屏蔽及定制 Metal Divider 屏风。', 'zh' );
+		$this->assertStringNotContainsString( '激光面条', $zh_clean );
+		$this->assertStringNotContainsString( '零废料金属网', $zh_clean );
+		$this->assertStringNotContainsString( '屏蔽', $zh_clean );
+		$this->assertStringNotContainsString( '定制 Metal Divider 屏风', $zh_clean );
+		$this->assertSame( $zh_clean, I18nCommand::sanitize_locale_terminology( $zh_clean, 'zh' ) );
+	}
+
+	/**
 	 * Verifies translate_html_document extracts and translates text and alt attributes inside `<template>`.
 	 */
 	public function test_translate_html_document_translates_inside_template_mega_menu(): void {

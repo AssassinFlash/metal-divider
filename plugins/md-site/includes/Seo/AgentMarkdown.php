@@ -542,6 +542,12 @@ final class AgentMarkdown {
 		$lines[] = self::row( array( 'en' === $lang ? 'Repeat Behavior' : Dictionary::text( 'spec_repeat_behavior', $lang ), '' !== $repeat_behavior ? $repeat_behavior : '—' ) );
 		$lines[] = self::row( array( 'en' === $lang ? 'Best Fit' : Dictionary::text( 'spec_best_fit', $lang ), '' !== $best_fit ? $best_fit : '—' ) );
 
+		$spec_slug     = SpecCards::slug_from_url( $url );
+		$spec_card_url = '' !== $spec_slug ? SpecCards::url_for_slug( $spec_slug ) : '';
+		if ( '' !== $spec_card_url ) {
+			$lines[] = self::row( array( 'Engineering Spec Card', $spec_card_url ) );
+		}
+
 		$lines[] = '';
 		$lines[] = '## Optical & Structural Performance';
 		$lines[] = '';

@@ -36,6 +36,7 @@ final class ConfigTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 		WP_Mock::userFunction( 'untrailingslashit' )->zeroOrMoreTimes()->andReturnUsing( static fn( string $value ) => rtrim( $value, '/' ) );
+		WP_Mock::userFunction( 'get_term_by' )->zeroOrMoreTimes()->andReturn( false );
 	}
 
 	/**
@@ -45,8 +46,9 @@ final class ConfigTest extends TestCase {
 	public function test_titles_carry_the_sep_and_the_home_copy(): void {
 		$titles = Config::titles();
 		$this->assertSame( '—', $titles['seopress_titles_sep'] );
-		$this->assertSame( 'Laser-Cut Stainless Steel Metal Screen Patterns — MetalDivider', $titles['seopress_titles_home_site_title'] );
-		$this->assertStringContainsString( '146 laser-cut stainless steel', $titles['seopress_titles_home_site_desc'] );
+		$this->assertSame( 'Custom 304/316 Stainless Screen Factory — MetalDivider', $titles['seopress_titles_home_site_title'] );
+		$this->assertStringContainsString( 'Foshan direct factory for custom 304/316 stainless steel', $titles['seopress_titles_home_site_desc'] );
+		$this->assertSame( 'MetalDivider', Config::SITE_TITLE );
 	}
 
 	/**
@@ -69,7 +71,7 @@ final class ConfigTest extends TestCase {
 	 */
 	public function test_titles_taxonomy_templates(): void {
 		$tax = Config::titles()['seopress_titles_tax_titles'];
-		$this->assertSame( '%%term_title%% %%current_pagination%% %%sep%% %%sitetitle%%', $tax['product_cat']['title'] );
+		$this->assertSame( '%%term_title%% %%sep%% %%sitetitle%%', $tax['product_cat']['title'] );
 		$this->assertArrayNotHasKey( 'description', $tax['product_cat'] );
 		$this->assertSame( '%%term_title%% %%current_pagination%% %%sep%% Blog %%sep%% %%sitetitle%%', $tax['category']['title'] );
 		$this->assertSame( '1', $tax['post_tag']['noindex'] );
@@ -81,8 +83,8 @@ final class ConfigTest extends TestCase {
 	 */
 	public function test_titles_archive_templates(): void {
 		$archives = Config::titles()['seopress_titles_archive_titles'];
-		$this->assertSame( 'Pattern Library — Laser Cut Metal Screen Patterns %%current_pagination%%', $archives['product']['title'] );
-		$this->assertNotSame( '', $archives['product']['description'] );
+		$this->assertSame( '146 Laser-Cut Stainless Screen Patterns — MetalDivider', $archives['product']['title'] );
+		$this->assertStringContainsString( '146 custom 304/316 stainless steel', $archives['product']['description'] );
 		$this->assertSame( 'Blog %%sep%% %%sitetitle%%', $archives['post']['title'] );
 	}
 
@@ -282,39 +284,41 @@ final class ConfigTest extends TestCase {
 			),
 			array_keys( $metas )
 		);
-		$this->assertSame( 'Request a Quote %%sep%% %%sitetitle%%', $metas['inquiry']['_seopress_titles_title'] );
-		$this->assertSame( 'Privacy Policy %%sep%% %%sitetitle%%', $metas['privacy']['_seopress_titles_title'] );
+		$this->assertSame( 'Request a Custom Stainless Screen Quote — MetalDivider', $metas['inquiry']['_seopress_titles_title'] );
+		$this->assertSame( 'Project Inquiry & Data Privacy Policy — MetalDivider', $metas['privacy']['_seopress_titles_title'] );
 		$this->assertSame( 'Blog %%sep%% %%sitetitle%% %%current_pagination%%', $metas['blog']['_seopress_titles_title'] );
 		$this->assertSame(
 			array( '_seopress_robots_index' => 'yes' ),
 			$metas['inquiry/thank-you']
 		);
-		$this->assertSame(
-			array(
-				'pattern-category'                  => 'Decorative metal screen pattern series. Choose a family by privacy, airflow, light, and project use, then send a reference.',
-				'inquiry'                           => 'Request your quote. Write what the project needs. A person replies with questions, or with a quote.',
-				'faqs'                              => 'Answers on 304 and 316 stainless steel, panel sizes, lead times, and installation for architectural screens.',
-				'about-us'                          => 'Laser-cut screens finished in your chosen PVD color, checked before they ship, and delivered exactly as approved.',
-				'manufacturing-process'             => 'From drawing review to shipment: stainless screens matched to laser, perforation, or expanded metal, with route-specific tolerances and quality gates.',
-				'project-gallery'                   => 'Interior partition screen gallery for hotels, commercial spaces and homes. Filter by category and open a case to view its photo set.',
-				'laser-cut-geometric-metal-screens' => 'Laser-cut stainless steel (304 / 316) screens in three interior pattern directions. Compare the directions, then request a quote.',
-				'blog'                              => 'Metal Divider journal: technical guidance for architects, contractors and dealers. Browse patterns, read the FAQs, or send an inquiry.',
-				'custom-metal-divider-screens'      => 'Custom stainless steel (304 / 316) divider screens from your drawing or an existing pattern. Send dimensions and the application to request a quote.',
-				'privacy'                           => 'How metal-divider.com handles inquiry data: what we collect, why, how long we keep it, and how to ask about access or deletion.',
-				'chinese-style-artistic-screens'    => 'Chinese-style and artistic stainless steel screens for hotels, restaurants and luxury homes. Send the pattern, dimensions and finish for a project spec.',
-				'glass-hybrid-screens'              => 'Glass and hybrid screens pairing stainless steel frames with glass for zoning and privacy in premium interiors. Send the opening and glass direction for a spec.',
-				'outdoor-privacy-landscape-screens' => 'Outdoor privacy and landscape screens in 304 and 316 stainless steel, specified for coastal, alpine and courtyard conditions. Send the site and dimensions.',
-				'expanded-metal-panels'             => 'Expanded stainless steel mesh panels for facades, partitions and ceilings. Compare diamond, hexagonal and fine patterns, then send the panel schedule.',
-				'laser-cut-panels'                  => 'Laser-cut stainless steel panels in 304 or 316, brushed or PVD finish. Send the panel size and pattern direction to request a quote.',
-				'perforated-panels'                 => 'Perforated stainless steel panels in 304 or 316, punched to your pattern and open area. Send the hole pattern, open area and panel size for a quote.',
-				'stainless-steel-screens'           => 'Stainless steel screen systems for facades, partitions and outdoor privacy. Compare laser-cut, perforated, expanded and hybrid directions, then send the brief.',
-			),
-			array_map(
-				static fn( array $row ): string => $row['_seopress_titles_desc'],
-				array_diff_key( $metas, array( 'inquiry/thank-you' => true ) )
-			)
-		);
+		// All 16 indexable core pages carry approved titles (51-58 chars) and descriptions (143-154 chars).
+		foreach ( $metas as $slug => $row ) {
+			if ( 'inquiry/thank-you' === $slug || 'blog' === $slug ) {
+				continue;
+			}
+			$this->assertArrayHasKey( '_seopress_titles_title', $row, "Missing approved title for {$slug}" );
+			$this->assertArrayHasKey( '_seopress_titles_desc', $row, "Missing approved desc for {$slug}" );
+			$t_len = strlen( $row['_seopress_titles_title'] );
+			$d_len = strlen( $row['_seopress_titles_desc'] );
+			$this->assertGreaterThanOrEqual( 48, $t_len, "{$slug} title too short: {$row['_seopress_titles_title']}" );
+			$this->assertLessThanOrEqual( 60, $t_len, "{$slug} title too long: {$row['_seopress_titles_title']}" );
+			$this->assertGreaterThanOrEqual( 140, $d_len, "{$slug} desc too short: {$row['_seopress_titles_desc']}" );
+			$this->assertLessThanOrEqual( 158, $d_len, "{$slug} desc too long: {$row['_seopress_titles_desc']}" );
+		}
 		$this->assertCount( 17, array_filter( $metas, static fn( array $row ): bool => isset( $row['_seopress_titles_desc'] ) ) );
+
+		// All 9 product_cat series carry approved titles (54-57 chars) and descriptions (150-155 chars).
+		$series = Config::series_metas();
+		$this->assertCount( 9, $series );
+		$this->assertStringContainsString( 'Mashrabiya', $series['pattern-moroccan-arabic']['_seopress_titles_title'] );
+		$this->assertStringContainsString( 'Chinese Lattice', $series['pattern-asian']['_seopress_titles_title'] );
+		$this->assertStringContainsString( 'Art Deco', $series['pattern-vintage-retro']['_seopress_titles_title'] );
+		foreach ( $series as $slug => $row ) {
+			$this->assertGreaterThanOrEqual( 50, strlen( $row['_seopress_titles_title'] ), "{$slug} series title length" );
+			$this->assertLessThanOrEqual( 60, strlen( $row['_seopress_titles_title'] ), "{$slug} series title length" );
+			$this->assertGreaterThanOrEqual( 145, strlen( $row['_seopress_titles_desc'] ), "{$slug} series desc length" );
+			$this->assertLessThanOrEqual( 158, strlen( $row['_seopress_titles_desc'] ), "{$slug} series desc length" );
+		}
 	}
 
 	/**

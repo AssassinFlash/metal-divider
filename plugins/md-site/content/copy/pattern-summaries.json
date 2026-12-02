@@ -1,0 +1,610 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "generated_at": "2026-12-02T02:53:31Z",
+    "source_manifest": "00-live-146-patterns-manifest.json",
+    "total_patterns": 146,
+    "cleaned_display_name_overrides": 19,
+    "new_summaries_count": 103,
+    "approved_verbatim_exemplars": [
+      "agave-architectural-metal-screen-pattern",
+      "akira-architectural-metal-screen-pattern",
+      "orchid-lattice-architectural-metal-screen-pattern",
+      "sunfire-architectural-metal-screen-pattern",
+      "timothys-vine-architectural-metal-screen-pattern"
+    ],
+    "newly_authored_count": 98,
+    "repaired_existing_summaries_count": 26,
+    "rendering_note": "All strings are plain text (zero Markdown/HTML tags) for direct esc_html() rendering in Shortcodes::design_intent() and WPML/8-language translation memory."
+  },
+  "clean_display_names": {
+    "agave-architectural-metal-screen-pattern": "Agave",
+    "akira-architectural-metal-screen-pattern": "Akira",
+    "alhambra-architectural-metal-screen-pattern": "Alhambra",
+    "allure-architectural-metal-screen-pattern": "Allure",
+    "anderson-ranch-architectural-metal-screen-pattern": "Anderson Ranch",
+    "antwerp-architectural-metal-screen-pattern": "Antwerp",
+    "apiary-architectural-metal-screen-pattern": "Apiary",
+    "arboreal-i-architectural-metal-screen-pattern": "Arboreal I",
+    "arboreal-ii-architectural-metal-screen-pattern": "Arboreal II",
+    "aronnax-architectural-metal-screen-pattern": "Aronnax",
+    "athelstan-architectural-metal-screen-pattern": "Athelstan",
+    "atherton-architectural-metal-screen-pattern": "Atherton",
+    "autumn-leaves-architectural-metal-screen-pattern": "Autumn Leaves",
+    "aztec-architectural-metal-screen-pattern": "Aztec",
+    "baleine-architectural-metal-screen-pattern": "Baleine",
+    "bamboo-architectural-metal-screen-pattern": "Bamboo",
+    "bb-leaves-architectural-metal-screen-pattern": "bb Leaves",
+    "birdblindc-architectural-metal-screen-pattern": "BirdBlind",
+    "birds-nest-architectural-metal-screen-pattern": "Birds Nest",
+    "bluestemc-architectural-metal-screen-pattern": "Bluestem",
+    "boulder-flower-architectural-metal-screen-pattern": "Boulder Flower",
+    "breeze-block-architectural-metal-screen-pattern": "Breeze Blocks",
+    "bronx-blue-architectural-metal-screen-pattern": "Bronx Blue",
+    "canyon-road-architectural-metal-screen-pattern": "Canyon Road",
+    "casablanca-architectural-metal-screen-pattern": "Casablanca",
+    "cellular-flow-architectural-metal-screen-pattern": "Cellular Flow",
+    "chase-blossom-architectural-metal-screen-pattern": "Chase Blossom",
+    "coconut-dreaming-architectural-metal-screen-pattern": "Coconut Dreaming",
+    "constella-architectural-metal-screen-pattern": "Constella",
+    "continental-flower-architectural-metal-screen-pattern": "Continental Flower",
+    "cranbrook-architectural-metal-screen-pattern": "Cranbrook",
+    "creative-moment-architectural-metal-screen-pattern": "Creative Moment",
+    "damascusc-architectural-metal-screen-pattern": "Damascus",
+    "dan-di-lion-architectural-metal-screen-pattern": "Dan di Lion",
+    "davinci-architectural-metal-screen-pattern": "The Davinci",
+    "dawn-grillec-architectural-metal-screen-pattern": "Dawn Grille",
+    "deco-stream-architectural-metal-screen-pattern": "Deco Stream",
+    "diane-architectural-metal-screen-pattern": "Diane",
+    "dorac-architectural-metal-screen-pattern": "Dora",
+    "drift-architectural-metal-screen-pattern": "Drift",
+    "eagle-lake-agate-architectural-metal-screen-pattern": "Eagle Lake Agate",
+    "eckleburg-architectural-metal-screen-pattern": "Eckleburg",
+    "evanston-architectural-metal-screen-pattern": "Evanston",
+    "falling-petals-architectural-metal-screen-pattern": "Falling Petals",
+    "fathomsc-architectural-metal-screen-pattern": "Fathoms",
+    "flanigan-architectural-metal-screen-pattern": "Flanigan",
+    "fleurs-rose-architectural-metal-screen-pattern": "Fleurs Rose",
+    "flight-path-architectural-metal-screen-pattern": "Flight Path",
+    "floral-flow-architectural-metal-screen-pattern": "Floral Flow",
+    "floral-geo-architectural-metal-screen-pattern": "Floral Geo",
+    "forrest-perforated-architectural-metal-screen-pattern": "Forrest Perforated",
+    "fractal-architectural-metal-screen-pattern": "Fractal",
+    "freestyle-architectural-metal-screen-pattern": "Freestyle",
+    "funk-architectural-metal-screen-pattern": "Funk",
+    "geo-criss-cross-architectural-metal-screen-pattern": "Geo Criss Cross",
+    "geode-architectural-metal-screen-pattern": "Geode",
+    "gingko-spread-architectural-metal-screen-pattern": "Ginkgo Spread",
+    "gothamc-architectural-metal-screen-pattern": "Gotham",
+    "herringbone-architectural-metal-screen-pattern": "Herringbone",
+    "herrington-architectural-metal-screen-pattern": "Herrington",
+    "hiroko-architectural-metal-screen-pattern": "Hiroko",
+    "hivec-architectural-metal-screen-pattern": "Hive",
+    "horus-architectural-metal-screen-pattern": "Horus",
+    "indian-nights-architectural-metal-screen-pattern": "Indian Nights",
+    "jaali-architectural-metal-screen-pattern": "Jaali",
+    "jaipur-architectural-metal-screen-pattern": "Jaipur",
+    "kenyan-architectural-metal-screen-pattern": "Kenyan",
+    "kirra-architectural-metal-screen-pattern": "Kirra",
+    "kyoto-dynasty-architectural-metal-screen-pattern": "Kyoto Dynasty",
+    "la-pente-gradient-architectural-metal-screen-pattern": "La Pente Gradient",
+    "lace-circles-architectural-metal-screen-pattern": "Lace Circles",
+    "las-palmas-architectural-metal-screen-pattern": "Las Palmas",
+    "leaf-skeleton-architectural-metal-screen-pattern": "Leaf Skeleton",
+    "leaf-vines-architectural-metal-screen-pattern": "Leaf Vines",
+    "lemon-drop-architectural-metal-screen-pattern": "Lemon Drop",
+    "licorice-fern-architectural-metal-screen-pattern": "Licorice Fern",
+    "lime-leaves-architectural-metal-screen-pattern": "Lime Leaves",
+    "lombok-architectural-metal-screen-pattern": "Lombok",
+    "long-island-architectural-metal-screen-pattern": "Long Island",
+    "lots-of-bubbles-architectural-metal-screen-pattern": "Lots Of Bubbles",
+    "magnolia-architectural-metal-screen-pattern": "Magnolia",
+    "mako-architectural-metal-screen-pattern": "Mako",
+    "mandala-architectural-metal-screen-pattern": "Mandala",
+    "mariposa-architectural-metal-screen-pattern": "Mariposa",
+    "marlinc-architectural-metal-screen-pattern": "Marlin",
+    "meadow-flux-architectural-metal-screen-pattern": "Meadow Flux",
+    "metamorph-architectural-metal-screen-pattern": "Metamorph",
+    "metropolis-architectural-metal-screen-pattern": "Metropolis",
+    "migration-architectural-metal-screen-pattern": "Migration",
+    "minoan-architectural-metal-screen-pattern": "Minoan",
+    "mission-architectural-metal-screen-pattern": "Mission",
+    "moroccan-love-architectural-metal-screen-pattern": "Moroccan Love",
+    "morphosis-architectural-metal-screen-pattern": "Morphosis",
+    "moulin-casse-architectural-metal-screen-pattern": "Moulin Casse",
+    "nara-gradient-architectural-metal-screen-pattern": "Nara Gradient",
+    "naughts-x-plus-architectural-metal-screen-pattern": "Naughts X Plus",
+    "night-life-architectural-metal-screen-pattern": "Night Life",
+    "noodle-architectural-metal-screen-pattern": "Noodle",
+    "nukubalavu-architectural-metal-screen-pattern": "Nukubalavu",
+    "onion-architectural-metal-screen-pattern": "Onion",
+    "orchid-lattice-architectural-metal-screen-pattern": "Orchid Lattice",
+    "painted-daisy-architectural-metal-screen-pattern": "Painted Daisy",
+    "papyrus-architectural-metal-screen-pattern": "Papyrus",
+    "passion-fruit-architectural-metal-screen-pattern": "Passion Fruit",
+    "pebble-creek-architectural-metal-screen-pattern": "Pebble Creek",
+    "polypore-architectural-metal-screen-pattern": "Polypore",
+    "poseidon-architectural-metal-screen-pattern": "Poseidon",
+    "preston-iron-architectural-metal-screen-pattern": "Preston Iron",
+    "pulsar-architectural-metal-screen-pattern": "Pulsar",
+    "quiet-wood-architectural-metal-screen-pattern": "Quiet Wood",
+    "quill-architectural-metal-screen-pattern": "Quill",
+    "regents-parkc-architectural-metal-screen-pattern": "Regent's Park",
+    "rez-spine-architectural-metal-screen-pattern": "Rez Spine",
+    "ripples-architectural-metal-screen-pattern": "Ripples",
+    "rubicon-architectural-metal-screen-pattern": "Rubicon",
+    "sampoerna-architectural-metal-screen-pattern": "Sampoerna",
+    "serpentine-architectural-metal-screen-pattern": "Serpentine",
+    "sevillec-architectural-metal-screen-pattern": "Seville",
+    "shattered-architectural-metal-screen-pattern": "Shattered",
+    "shrinerc-architectural-metal-screen-pattern": "Shriner",
+    "sierpinksi-architectural-metal-screen-pattern": "Sierpinski",
+    "skyfall-gradient-architectural-metal-screen-pattern": "Skyfall Gradient",
+    "spinnaker-architectural-metal-screen-pattern": "Spinnaker",
+    "square-rage-architectural-metal-screen-pattern": "Square Rage",
+    "sun-moon-kiva-steps-architectural-metal-screen-pattern": "Sun-Moon-Kiva Steps",
+    "sundew-architectural-metal-screen-pattern": "Sundew",
+    "sunfire-architectural-metal-screen-pattern": "Sunfire",
+    "tafoni-architectural-metal-screen-pattern": "Tafoni",
+    "taiga-architectural-metal-screen-pattern": "Taiga",
+    "talavera-architectural-metal-screen-pattern": "Talavera",
+    "tapestry-architectural-metal-screen-pattern": "Tapestry",
+    "tesseractc-architectural-metal-screen-pattern": "Tesseract",
+    "the-intercontinental-architectural-metal-screen-pattern": "The Intercontinental",
+    "the-vlahos-architectural-metal-screen-pattern": "The Vlahos",
+    "tiger-lily-architectural-metal-screen-pattern": "Tiger Lily",
+    "timothys-vine-architectural-metal-screen-pattern": "Timothy's Vine",
+    "tree-of-life-architectural-metal-screen-pattern": "Tree of Life",
+    "trees-by-the-lake-architectural-metal-screen-pattern": "Trees By The Lake",
+    "v-maze-architectural-metal-screen-pattern": "V-Maze",
+    "vines-architectural-metal-screen-pattern": "Vines",
+    "white-rhino-architectural-metal-screen-pattern": "White Rhino",
+    "white-sands-architectural-metal-screen-pattern": "White Sands",
+    "wild-spinach-architectural-metal-screen-pattern": "Wild Spinach",
+    "winderoo-architectural-metal-screen-pattern": "Winderoo",
+    "winter-branches-architectural-metal-screen-pattern": "Winter Branches",
+    "zelda-architectural-metal-screen-pattern": "Zelda"
+  },
+  "new_summaries": {
+    "agave-architectural-metal-screen-pattern": {
+      "en": "Agave cuts sweeping teardrop and flame-like apertures into an 83% solid stainless steel plate, holding direct sightlines closed while letting crisp pinpoint light filter across the panel. Specify 2.0 mm 304 stainless steel in a 40×40 mm welded frame with Hairline or Champagne Gold PVD for private dining booths and hotel corridors, or 3.0 mm 316 stainless steel for coastal balconies. Within the Abstract series, step denser to Drift (12%) for near-solid screening, or step open to Metropolis (28%) and Apiary (33%) when greater daylight and airflow are needed.",
+      "zh": "Agave 在占比 83% 的实心不锈钢板面上切割出灵动的弧形水滴与焰瓣状镂空，牢牢遮挡直视视线，同时透出利落的点状光影。室内私密餐厅卡座与酒店走廊建议采用 2.0 mm 304 不锈钢配 40×40 mm 满焊外框与拉丝或香槟金 PVD；沿海阳台与户外围挡升级为 3.0 mm 316 不锈钢。在抽象系列内部，需要更高遮蔽度可选 Drift（12% 镂空），希望增强采光与通风则上探 Metropolis（28% 镂空）或 Apiary（33% 镂空）。"
+    },
+    "akira-architectural-metal-screen-pattern": {
+      "en": "Akira stacks overlapping concentric wave arcs (Seigaiha rhythm) in disciplined horizontal bands, keeping sightlines airy at 46.5% open area while anchoring wide multi-panel spans. Specify 2.0 mm 304 stainless steel in a 40×40 mm welded frame with Hairline or dark Titanium PVD for contemporary Asian dining rooms, tea lounges, and reception walls, or 3.0 mm 316 stainless steel for humid courtyard walkways. In the Asian series, step denser to Tiger Lily (35.9%, flowing) or Continental Flower (21%, flowing) for private booths, or move open to Kyoto Dynasty (53.96%) for maximum hall visibility.",
+      "zh": "Akira 采用层叠交错的同心海浪弧纹（青海波韵律）横向整齐排布，以 46.5% 开阔镂空保持视线通透，在多幅宽跨度拼接下尤为端庄连贯。现代东方餐厅、茶歇酒廊与接待背墙推荐 2.0 mm 304 不锈钢 40×40 mm 满焊外框配拉丝或深灰钛 PVD；潮湿庭院廊道采用 3.0 mm 316 不锈钢。在东方系列中，私密卡座可向下收紧至 Tiger Lily（35.9% 镂空，连贯构图）或 Continental Flower（21% 镂空，连贯构图），大空间极致通透则可选 Kyoto Dynasty（53.96% 镂空）。"
+    },
+    "allure-architectural-metal-screen-pattern": {
+      "en": "Allure frames paired arched niches filled with stacked Art Deco lotus medallions across an 81% solid plate, marrying vertical elegance with 19% open-area screening. Fabricate 2.0 mm 304 in 40×40 mm welded frames with Champagne Gold or Bronze PVD for lobbies, or 3.0 mm 316 for coastal yards. In Abstract, step denser to Talavera (17%) or brighter to Casablanca (22%).",
+      "zh": "Allure 在 81% 实心不锈钢板上勾勒成对双拱壁龛与竖向叠排的 Art Deco 莲扇花徽，以 19% 镂空率兼顾优雅仪态与稳妥遮蔽。高端大堂推荐 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或古铜 PVD，沿海庭院选用 3.0 mm 316。在抽象系列内，更密选 Talavera（17%），更通透选 Casablanca（22%）。"
+    },
+    "anderson-ranch-architectural-metal-screen-pattern": {
+      "en": "Anderson Ranch carves broad organic pad shapes and fluid apertures across a 77% solid plate, delivering balanced 23% open area for dappled natural shade. Specify 2.0 mm 304 with Hairline or Dark Bronze PVD inside 40×40 mm welded frames for lounges, or 3.0 mm 316 for coastal fences. In Abstract, step denser to Winter Branches (16%) or open to Regent's Park (25%).",
+      "zh": "Anderson Ranch 在 77% 实心不锈钢板上雕刻舒展自然的叶瓣与流动透孔，以 23% 均衡镂空率营造斑驳树影与柔和分区。酒廊空间推荐 2.0 mm 304 配拉丝或深古铜 PVD 与 40×40 mm 满焊外框，沿海围栏升级为 3.0 mm 316。在抽象系列内，偏密选 Winter Branches（16%），提亮选 Regent's Park（25%）。"
+    },
+    "antwerp-architectural-metal-screen-pattern": {
+      "en": "Antwerp clusters broad rounded petal fans and teardrop cutouts across an 80% solid sheet, softening dining partitions at 20% open area with warm filtered daylight. Pair 2.0 mm 304 with Bronze PVD or Hairline inside welded 40×40 mm frames indoors, or 3.0 mm 316 for coastal gardens. In Abstract, step denser to Lemon Drop (18%) or brighter to Tafoni (22%).",
+      "zh": "Antwerp 在 80% 实心不锈钢板上聚拢圆润宽瓣花扇与水滴透孔，以 20% 镂空率柔化餐厅隔断边界并引入温和自然光。室内采用 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海花园升级为 3.0 mm 316。在抽象系列内，偏密选 Lemon Drop（18%），增亮选 Tafoni（22%）。"
+    },
+    "arboreal-i-architectural-metal-screen-pattern": {
+      "en": "Arboreal I threads delicate tree boughs across fine cellular lace at 41% open area, bringing light woodland screening and smooth breeze to lobbies and courtyards. Build 2.0 mm 304 in 40×40 mm welded frames with Black Titanium or Bronze PVD indoors, or 3.0 mm 316 along coastal gardens. In Abstract, step denser to Birds Nest (39.8%) or open to Cellular Flow (46%).",
+      "zh": "Arboreal I 在 41% 通透镂空的轻盈细胞蕾丝底网上延展纤巧树枝剪影，为庭院与酒店大堂带来舒朗自然的林荫通透感。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与黑钛或古铜 PVD，沿海花园选用 3.0 mm 316。在抽象系列内，偏密选 Birds Nest（39.8%），更开敞选 Cellular Flow（46%）。"
+    },
+    "arboreal-ii-architectural-metal-screen-pattern": {
+      "en": "Arboreal II silhouettes a bolder diagonal trunk and sweeping canopy boughs over fine cellular lace at 41% open area, giving stronger contrast than lighter Arboreal I (41%) while staying airy. Use 2.0 mm 304 with Bronze PVD or Hairline in 40×40 mm welded frames indoors, or 3.0 mm 316 outdoors. In Abstract, step denser to Taiga (37%) or brighter to Cellular Flow (46%).",
+      "zh": "Arboreal II 在 41% 通透镂空的细密网底上勾勒更具力量感的斜向树干与冠层枝桠，较轻巧的 Arboreal I（41%）剪影对比更鲜明。室内采用 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，户外升级为 3.0 mm 316。在抽象系列内，偏密选 Taiga（37%），更通透选 Cellular Flow（46%）。"
+    },
+    "aronnax-architectural-metal-screen-pattern": {
+      "en": "Aronnax staggers crisp primary and subtle secondary circular cutouts across a 38% open-area panel, providing bright uniform daylight and clean industrial polish for pergolas and partitions. Build 2.0 mm 304 in 40×40 mm welded frames with Hairline or Brushed finishes indoors, or 3.0 mm 316 for coastal shades. In Abstract, step denser to Lots Of Bubbles (35.58%) or open to Rubicon (50%).",
+      "zh": "Aronnax 以 38% 均衡镂空率错落排布规整主圆孔与微调副圆孔矩阵，为廊架与室内隔断带来均匀明亮的现代工业光影。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与拉丝工艺，沿海遮阳棚架升级为 3.0 mm 316。在抽象系列内，偏密选 Lots Of Bubbles（35.58%），更通透选 Rubicon（50%）。"
+    },
+    "atherton-architectural-metal-screen-pattern": {
+      "en": "Atherton cuts angled parallel slats fanning from a diagonal spine like architectural palm fronds, with custom open area scaled to each panel elevation and structural span. Fabricate in 2.0 mm 304 with Bronze PVD inside welded 40×40 mm frames indoors, or 3.0 mm 316 for coastal gates. In Organic, compare fixed-ratio Bamboo (19.8%) or Boulder Flower (44%) for preset privacy targets.",
+      "zh": "Atherton 沿斜向中脊向两侧切出棕榈叶般的人字平行斜条，镂空率按单块板幅与立面尺寸定制缩放。室内采用 2.0 mm 304 配古铜 PVD 与 40×40 mm 满焊外框，沿海门扇升级为 3.0 mm 316。在自然系列内如需固定镂空率，可对照密排款 Bamboo（19.8%）或通透款 Boulder Flower（44%）。"
+    },
+    "bb-leaves-architectural-metal-screen-pattern": {
+      "en": "bb Leaves scatters tapered willow-leaf silhouettes diagonally across an 83% solid stainless sheet, delivering 17% open area for serene privacy and gentle dappled light. Specify 2.0 mm 304 with Hairline or Champagne Gold PVD inside 40×40 mm welded frames for corridors, or 3.0 mm 316 on coastal decks. In Abstract, step denser to Winter Branches (16%) or open to Antwerp (20%).",
+      "zh": "bb Leaves 在 83% 实心不锈钢板上轻盈洒布斜向柳叶剪影，以 17% 镂空率营造柔和私密与斑驳自然光影。酒店走廊推荐 2.0 mm 304 配拉丝或香槟金 PVD 与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Winter Branches（16%），增亮选 Antwerp（20%）。"
+    },
+    "birdblindc-architectural-metal-screen-pattern": {
+      "en": "BirdBlind packs fine curved crescents, commas, and leaf slivers into rippling diagonal bands at 34% open area, diffusing glare into soft textured shade across wide spans. Fabricate 2.0 mm 304 with Satin Brushed or Gold PVD in 40×40 mm welded frames for lounges, or 3.0 mm 316 on coastal decks. In Abstract, step denser to Sun-Moon-Kiva Steps (33%) or open to Taiga (37%).",
+      "zh": "BirdBlind 以 34% 均衡镂空率斜向密排细巧月牙、逗号与叶缝切孔，在大跨度隔断间将强光漫射为柔和波纹阴影。酒店酒廊选用 2.0 mm 304 配拉丝或金色 PVD 与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Sun-Moon-Kiva Steps（33%），增亮选 Taiga（37%）。"
+    },
+    "bluestemc-architectural-metal-screen-pattern": {
+      "en": "Bluestem stacks upright columns of arched grass-blade chevrons into an airy 46% open-area screen, channeling unobstructed breezes and crisp arched shadows along walkways. Specify 2.0 mm 304 in rigid 40×40 mm welded frames with Hairline or Black Titanium PVD indoors, or 3.0 mm 316 on coastal fences. In Abstract, step denser to Cranbrook (42%) or brighter to Marlin (55%).",
+      "zh": "Bluestem 以 46% 开阔镂空率竖向叠排舒展的拱形草叶人字弧纹，为步道与开放空间带来畅通微风与利落拱影。室内建议 2.0 mm 304 配高刚度 40×40 mm 满焊外框与拉丝或黑钛 PVD，沿海围栏选用 3.0 mm 316。在抽象系列内，偏密选 Cranbrook（42%），更通透选 Marlin（55%）。"
+    },
+    "boulder-flower-architectural-metal-screen-pattern": {
+      "en": "Boulder Flower interlocks rounded geometric petals and six-fold floral stars across joined flowing panels at 44% open area, keeping dining zones and garden walks bright and breezy. Specify 2.0 mm 304 in a 40×40 mm welded frame with Hairline or Gold PVD indoors, or 3.0 mm 316 along coastal decks. In Organic, step denser to Leaf Skeleton (38.05%) or wider to Pebble Creek (49.86%).",
+      "zh": "Boulder Flower 在连贯拼接板面上交错咬合圆润几何花瓣与六瓣星花，以 44% 通透镂空保持餐饮分区与花园步道明亮通风。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或金色 PVD，沿海露台升级为 3.0 mm 316。在自然系列内，更密选 Leaf Skeleton（38.05%），更开敞选 Pebble Creek（49.86%）。"
+    },
+    "bronx-blue-architectural-metal-screen-pattern": {
+      "en": "Bronx Blue tiles crisp faceted diamonds and regular octagons into a tight trellis at 50% open area, balancing equal solid-to-void rhythm with bright cross-ventilation. Specify 2.0 mm 304 in rigid 40×40 mm welded frames with Black Titanium or Hairline indoors, or 3.0 mm 316 for coastal gates. In Abstract, step denser to Tesseract (47%) or brighter to Hive (52%).",
+      "zh": "Bronx Blue 将利落切面菱形与正八边形紧密拼接为 50% 均半镂空建筑格栅，在虚实平衡的几何韵律下保持出色通风透光。室内推荐 2.0 mm 304 配高刚度 40×40 mm 满焊外框与黑钛或拉丝工艺，沿海门扇升级为 3.0 mm 316。在抽象系列内，偏密选 Tesseract（47%），更通透选 Hive（52%）。"
+    },
+    "canyon-road-architectural-metal-screen-pattern": {
+      "en": "Canyon Road aligns crisp diagonal lattices of terraced triangles, chevrons, and open diamonds at 28% open area, balancing rhythmic shade with dependable mid-level privacy. Specify 2.0 mm 304 with Bronze PVD or Hairline in 40×40 mm welded frames for hospitality walls, or 3.0 mm 316 on coastal patios. In Abstract, tighten to Rez Spine (22%) or brighten to Sun-Moon-Kiva Steps (33%).",
+      "zh": "Canyon Road 以 28% 均衡镂空率排布利落的阶梯三角、人字折带与斜向菱格，在明快光影与中度隐私间取得稳妥平衡。酒店特色墙推荐 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Rez Spine（22%），增亮选 Sun-Moon-Kiva Steps（33%）。"
+    },
+    "casablanca-architectural-metal-screen-pattern": {
+      "en": "Casablanca tiles symmetrical octagonal floral stars and beaded diamond medallions across a 78% solid plate, filtering ceiling and corridor lighting evenly at 22% open area. Pair 2.0 mm 304 with Champagne Gold or Hairline PVD inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal loggias. In Abstract, step denser to Talavera (17%) or brighter to Tapestry (25%).",
+      "zh": "Casablanca 在 78% 实心不锈钢板上对称铺排八角星花与珠点菱形纹徽，以 22% 均衡镂空率在走廊与吊顶间均匀过滤光影。室内推荐 2.0 mm 304 配香槟金或拉丝 PVD 与 40×40 mm 满焊外框，沿海拱廊升级为 3.0 mm 316。在抽象系列内，偏密选 Talavera（17%），提亮选 Tapestry（25%）。"
+    },
+    "cellular-flow-architectural-metal-screen-pattern": {
+      "en": "Cellular Flow transitions organically between wide polygonal Voronoi cells and finer clustered webs at 46% open area, pairing fluid biophilic geometry with bright daylight flow. Frame 2.0 mm 304 in 40×40 mm welded steel with Brushed or Bronze PVD for lobbies, or 3.0 mm 316 on coastal boundaries. In Abstract, step denser to Dora (42%) or brighter to Hive (52%).",
+      "zh": "Cellular Flow 以 46% 开阔镂空率在宽幅多边形细胞格与细密微网间自然过渡，将流动有机美感与明亮采光融为一体。大堂隔断推荐 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或古铜 PVD，沿海围界选用 3.0 mm 316。在抽象系列内，偏密选 Dora（42%），更通透选 Hive（52%）。"
+    },
+    "constella-architectural-metal-screen-pattern": {
+      "en": "Constella scatters tilted oval and droplet cutouts across an 88% solid plate, preserving close-range privacy at 12% open area with soft organic light scatter. Fabricate 2.0 mm 304 with Black Titanium PVD inside 40×40 mm welded frames for dining alcoves, or 3.0 mm 316 for coastal patios. In Abstract, drop denser to White Sands (11%) or move open to Onion (15%).",
+      "zh": "Constella 在 88% 实心不锈钢板上星散排布斜向椭圆与水滴镂空，以 12% 镂空率稳守近距私密并柔和漫射光线。餐厅包间推荐 2.0 mm 304 配黑钛 PVD 与 40×40 mm 满焊外框，沿海露台选用 3.0 mm 316。在抽象系列内，收紧私密选 White Sands（11%），提升透光选 Onion（15%）。"
+    },
+    "continental-flower-architectural-metal-screen-pattern": {
+      "en": "Continental Flower sets four-petal star blossoms and tiny square pinholes on a diagonal lattice, holding 21% open area across a flowing stainless panel for discreet privacy. Build in 2.0 mm 304 with Champagne Gold PVD and 40×40 mm welded framing indoors, or 3.0 mm 316 for humid courtyards. Within Asian, move brighter to Tiger Lily (35.9%) or Kyoto Dynasty (53.96%).",
+      "zh": "Continental Flower 以斜向网格排布四瓣星花与中心精巧方孔，在连贯不锈钢板面上以 21% 镂空率实现端庄私密与柔和采光。室内隔断推荐 2.0 mm 304 配香槟金 PVD 与 40×40 mm 满焊外框，潮湿庭院升级为 3.0 mm 316。在东方系列内，提升通透度可选 Tiger Lily（35.9%）或 Kyoto Dynasty（53.96%）。"
+    },
+    "cranbrook-architectural-metal-screen-pattern": {
+      "en": "Cranbrook builds a Prairie-style vertical grille alternating tall narrow slots with crisp square anchor blocks at 42% open area, keeping modern spaces bright and disciplined. Specify 2.0 mm 304 in 40×40 mm welded frames with Black Titanium or Brushed finishes for offices, or 3.0 mm 316 on coastal facades. In Abstract, step denser to Flight Path (40%) or open to Dawn Grille (49%).",
+      "zh": "Cranbrook 以 42% 通透镂空率构筑草原学派竖向格栅，修长窄槽与紧凑方块交替排布，令现代空间明亮且秩序井然。办公隔断推荐 2.0 mm 304 配 40×40 mm 满焊外框与黑钛或拉丝工艺，沿海立面升级为 3.0 mm 316。在抽象系列内，偏密选 Flight Path（40%），更亮选 Dawn Grille（49%）。"
+    },
+    "creative-moment-architectural-metal-screen-pattern": {
+      "en": "Creative Moment sweeps a diagonal ribbon of folded-origami triangular wedges across an 85% solid sheet, blocking direct views at 15% open area with sculptural tension. Build 2.0 mm 304 with Hairline or Black Titanium PVD in 40×40 mm welded frames for galleries, or 3.0 mm 316 for coastal gates. In Abstract, step denser to Moulin Casse (12%) or open to V-Maze (18%).",
+      "zh": "Creative Moment 在 85% 实心不锈钢板上斜向延展折纸般锐利的三角楔孔带，以 15% 镂空率阻隔视线并营造雕塑张力。展厅隔断选用 2.0 mm 304 配拉丝或黑钛 PVD 与 40×40 mm 满焊外框，沿海门扇升级为 3.0 mm 316。在抽象系列内，更密选 Moulin Casse（12%），提亮选 V-Maze（18%）。"
+    },
+    "damascusc-architectural-metal-screen-pattern": {
+      "en": "Damascus links rows of crisp circular ring medallions through compact four-pointed star bridges at 38% open area, balancing disciplined symmetry with generous breeze and light. Use 2.0 mm 304 with Champagne Gold or Bronze PVD in welded 40×40 mm frames indoors, or 3.0 mm 316 for coastal patios. In Abstract, step denser to Herrington (35%) or brighter to Geode (42%).",
+      "zh": "Damascus 以 38% 均衡镂空率通过精巧四角星桥串联规整圆环纹徽，在严谨对称秩序与充沛采光通风间实现平衡。室内选用 2.0 mm 304 配香槟金或古铜 PVD 与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Herrington（35%），增亮选 Geode（42%）。"
+    },
+    "dan-di-lion-architectural-metal-screen-pattern": {
+      "en": "Dan di Lion floats radiating dandelion sunburst blooms across an 86% solid stainless panel, pairing 14% open-area privacy with graceful botanical focal accents. Specify 2.0 mm 304 with Champagne Gold or Brushed finishes in 40×40 mm welded frames for spas, or 3.0 mm 316 for coastal walls. In Abstract, drop denser to Drift (12%) or step open to Floral Flow (17%).",
+      "zh": "Dan di Lion 在 86% 实心不锈钢板上疏朗点缀放射状蒲公英花簇，以 14% 镂空率兼顾高度私密与清雅植物焦点。水疗馆推荐 2.0 mm 304 配香槟金或拉丝与 40×40 mm 满焊外框，沿海庭院墙选用 3.0 mm 316。在抽象系列内，更密选 Drift（12%），更通透选 Floral Flow（17%）。"
+    },
+    "dawn-grillec-architectural-metal-screen-pattern": {
+      "en": "Dawn Grille subdivides a crisp architectural square grid with diagonal cross-braces into eight-triangle pinwheel stars at 49% open area, uniting high transparency with geometric poise. Build 2.0 mm 304 in 40×40 mm welded frames with Gold or Dark Bronze PVD indoors, or 3.0 mm 316 on coastal verandas. In Abstract, step denser to Cranbrook (42%) or brighter to Metamorph (60%).",
+      "zh": "Dawn Grille 以斜向交叉筋骨将规整方格细分为利落的八三角风车星阵，以 49% 高通透镂空率融合明朗采光与经典建筑秩序。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与金色或深古铜 PVD，沿海廊道选用 3.0 mm 316。在抽象系列内，偏密选 Cranbrook（42%），极致通透选 Metamorph（60%）。"
+    },
+    "deco-stream-architectural-metal-screen-pattern": {
+      "en": "Deco Stream staggers crisp three-ray Art Deco lotus fans across a 78% solid plate, holding sightlines closed at 22% open area with sharp graphic shadows. Pair 2.0 mm 304 with Gold or Black Titanium PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal patios. In Vintage & Retro, step open to Long Island (44.44%) or Breeze Blocks (55.23%).",
+      "zh": "Deco Stream 在 78% 实心不锈钢板上错落排布利落的三瓣 Art Deco 莲扇纹样，以 22% 镂空率守住私密并投射干练几何光影。室内推荐 2.0 mm 304 配金色或黑钛 PVD 与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在复古系列内，增强通透可选 Long Island（44.44%）或 Breeze Blocks（55.23%）。"
+    },
+    "diane-architectural-metal-screen-pattern": {
+      "en": "Diane overlaps crisp circular rings into a symmetrical quatrefoil star lattice at 46% open area, keeping hospitality dividers and garden walkways bright and visually open. Specify 2.0 mm 304 in rigid 40×40 mm welded frames with Gold or Black Titanium PVD indoors, or 3.0 mm 316 on coastal perimeters. In Abstract, step denser to Geode (42%) or brighter to Pulsar (50%).",
+      "zh": "Diane 以 46% 开阔镂空率将规整圆环交叠为对称四叶星花格栅，让酒店隔断与庭院步道保持明亮通透。室内采用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与金色或黑钛 PVD，沿海周界升级为 3.0 mm 316。在抽象系列内，偏密选 Geode（42%），更通透选 Pulsar（50%）。"
+    },
+    "dorac-architectural-metal-screen-pattern": {
+      "en": "Dora forms an organic Voronoi cobblestone network of varied rounded apertures at 42% open area, welcoming generous breeze and dappled daylight across patios and modern lobbies. Fabricate 2.0 mm 304 with Black Titanium or Hairline inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal gardens. In Abstract, step denser to Jaali (38%) or brighter to Cellular Flow (46%).",
+      "zh": "Dora 以 42% 通透镂空率编织错落圆润的泰森多边形鹅卵石网孔，为露台与现代大堂引入充沛微风与斑驳自然光。室内采用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海花园升级为 3.0 mm 316。在抽象系列内，偏密选 Jaali（38%），更通透选 Cellular Flow（46%）。"
+    },
+    "drift-architectural-metal-screen-pattern": {
+      "en": "Drift spirals concentric dashed arcs into layered eddies across an 88% solid plate, shielding direct views at 12% open area while softening broad walls. Specify 2.0 mm 304 with Bronze PVD or Hairline in 40×40 mm welded frames for receptions, or 3.0 mm 316 along coastal walks. In Abstract, step denser to Migration (10%) or brighter to Polypore (16%).",
+      "zh": "Drift 在 88% 实心不锈钢板上以虚线短弧旋绕层叠涡流圆环，以 12% 镂空率遮挡视线并柔化宽阔墙面。接待前厅采用 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海步道选用 3.0 mm 316。在抽象系列内，更密选 Migration（10%），增亮选 Polypore（16%）。"
+    },
+    "eagle-lake-agate-architectural-metal-screen-pattern": {
+      "en": "Eagle Lake Agate carves stratified horizontal bands of rounded agate slots across a 77% solid plate, filtering daylight at 23% open area while shielding direct sightlines. Pair 2.0 mm 304 with Bronze PVD in a welded 40×40 mm frame for hotel lounges, or 3.0 mm 316 along coastal perimeters. In Landscape, step open to Quiet Wood (24%) or Kirra (24.34%).",
+      "zh": "Eagle Lake Agate 在 77% 实心不锈钢板上横向切割出层叠圆润的玛瑙条孔，以 23% 镂空率过滤自然光并遮蔽直视视线。酒店酒廊选用 2.0 mm 304 配古铜 PVD 与 40×40 mm 满焊外框，沿海围界升级为 3.0 mm 316。在山水系列内，微调通透度可选 Quiet Wood（24%）或 Kirra（24.34%）。"
+    },
+    "eckleburg-architectural-metal-screen-pattern": {
+      "en": "Eckleburg aligns vertical columns of faceted diamonds and crisp eye-shaped lozenges across a 75% solid plate, pairing clean mid-century order with balanced 25% open-area daylighting. Use 2.0 mm 304 with Champagne Gold or Hairline finishes in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal perimeters. In Abstract, step denser to Las Palmas (20%) or brighter to Canyon Road (28%).",
+      "zh": "Eckleburg 在 75% 实心不锈钢板上规整排布竖向菱形切面与杏仁透孔，以 25% 均衡镂空率呈现干练秩序感与通透采光。室内选用 2.0 mm 304 配香槟金或拉丝工艺与 40×40 mm 满焊外框，沿海周界升级为 3.0 mm 316。在抽象系列内，偏密选 Las Palmas（20%），增亮选 Canyon Road（28%）。"
+    },
+    "evanston-architectural-metal-screen-pattern": {
+      "en": "Evanston composes a vertical Mondrian-inspired mosaic of varied rectangular and square panes at 30% open area, filtering stairwell and atrium daylight with crisp architectural order. Use 2.0 mm 304 with Hairline or Black Titanium PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal facades. In Abstract, step denser to Metropolis (28%) or open to Herrington (35%).",
+      "zh": "Evanston 以 30% 均衡镂空率构筑竖向蒙德里安式错落矩形与方格窗景，为楼梯间与中庭引入利落有序的自然采光。室内选用 2.0 mm 304 配拉丝或黑钛 PVD 与 40×40 mm 满焊外框，沿海立面升级为 3.0 mm 316。在抽象系列内，偏密选 Metropolis（28%），提亮选 Herrington（35%）。"
+    },
+    "falling-petals-architectural-metal-screen-pattern": {
+      "en": "Falling Petals scatters tiny triangular petal cuts in a soft density drift across a 94% solid plate, delivering 6% open area for near-opaque privacy and pinpoint shimmer. Use 1.5–2.0 mm 304 with Hairline or Gold PVD in welded 40×40 mm frames indoors, or 2.5–3.0 mm 316 on coastal terraces. As the densest Abstract screen, step brighter to Migration (10%) or White Sands (11%).",
+      "zh": "Falling Petals 在占比 94% 的实心不锈钢板上呈渐变韵律洒布微细三角花瓣切孔，以 6% 超低镂空率提供近似实墙的高私密遮蔽与星点微光。室内采用 1.5–2.0 mm 304 配拉丝或金色 PVD 与 40×40 mm 满焊外框，沿海露台升级为 2.5–3.0 mm 316。作为抽象系列最密图案，增加透光可选 Migration（10%）或 White Sands（11%）。"
+    },
+    "fathomsc-architectural-metal-screen-pattern": {
+      "en": "Fathoms repeats a fine diagonal lattice of scalloped quatrefoil diamonds across a 49% open-area panel, softening bright courtyard glare while keeping breeze circulation open. Fabricate 2.0 mm 304 in rigid 40×40 mm welded frames with Bronze PVD or Brushed finishes indoors, or 3.0 mm 316 for coastal decks. In Abstract, step denser to Seville (46%) or brighter to Marlin (55%).",
+      "zh": "Fathoms 以 49% 开阔镂空率斜向规整排布细密扇贝四叶菱格，在保持充沛穿堂通风的同时柔化庭院强光。室内采用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与古铜 PVD 或拉丝，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Seville（46%），更开敞选 Marlin（55%）。"
+    },
+    "flanigan-architectural-metal-screen-pattern": {
+      "en": "Flanigan links symmetrical four-petal lotus rosettes with fine geometric diamond spacers at 29% open area, pairing refined ornamental detail with balanced daylight and exterior shade. Build 2.0 mm 304 with Champagne Gold or Hairline finishes inside 40×40 mm welded frames for lobbies, or 3.0 mm 316 for coastal awnings. In Abstract, step denser to Tapestry (25%) or open to Sampoerna (34%).",
+      "zh": "Flanigan 将对称四瓣莲花徽与细密菱形方格衔接成 29% 均衡镂空网纹，兼顾典雅装饰感与均衡的采光遮阳效能。酒店大堂选用 2.0 mm 304 配香槟金或拉丝工艺与 40×40 mm 满焊外框，沿海遮阳挑檐升级为 3.0 mm 316。在抽象系列内，偏密选 Tapestry（25%），更通透选 Sampoerna（34%）。"
+    },
+    "fleurs-rose-architectural-metal-screen-pattern": {
+      "en": "Fleurs Rose fills the panel with densely tiled spiral rose medallions at 28% open area, softening dining zones and garden boundaries with rich floral shadow lace. Use 2.0 mm 304 in welded 40×40 mm frames with Rose Gold or Bronze PVD indoors, or 3.0 mm 316 for coastal terraces. In Abstract, step denser to Magnolia (25%) or brighter to Preston Iron (35%).",
+      "zh": "Fleurs Rose 以 28% 均衡镂空率满铺层叠旋绕的玫瑰花团雕花，以丰盈柔和的花影美化餐饮分区与花园边界。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与玫瑰金或古铜 PVD，沿海露台选用 3.0 mm 316。在抽象系列内，更密选 Magnolia（25%），更通透选 Preston Iron（35%）。"
+    },
+    "flight-path-architectural-metal-screen-pattern": {
+      "en": "Flight Path stacks bold directional chevron slats into clean upright columns at 40% open area, pairing graphic zoning and strong stiffness with brisk airflow. Specify 2.0 mm 304 with Black Titanium or Hairline in 40×40 mm welded frames for gates and offices, or 3.0 mm 316 for coastal entries. In Abstract, step denser to Shattered (35%) or brighter to Bluestem (46%).",
+      "zh": "Flight Path 以 40% 均衡镂空率竖向叠排醒目的方向性人字斜条，兼具高结构刚度、顺畅通风与利落的现代空间引导感。办公隔断与门扇选用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海入口升级为 3.0 mm 316。在抽象系列内，偏密选 Shattered（35%），提亮选 Bluestem（46%）。"
+    },
+    "floral-flow-architectural-metal-screen-pattern": {
+      "en": "Floral Flow sends rising vertical sprays of pointed five-leaf clusters across an 83% solid plate, combining 17% open-area screening with graceful upward botanical movement. Frame 2.0 mm 304 in 40×40 mm welded sections with Hairline or Rose Gold PVD for dining booths, or 3.0 mm 316 for coastal courtyards. In Abstract, step denser to Dan di Lion (14%) or open to Ginkgo Spread (18%).",
+      "zh": "Floral Flow 在 83% 实心不锈钢板上纵向舒展尖瓣五叶植物枝簇，以 17% 镂空率兼顾私密遮蔽与挺拔向上的自然韵律。私密餐厅卡座推荐 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或玫瑰金 PVD，沿海庭院选用 3.0 mm 316。在抽象系列内，偏密选 Dan di Lion（14%），提亮选 Ginkgo Spread（18%）。"
+    },
+    "forrest-perforated-architectural-metal-screen-pattern": {
+      "en": "Forrest Perforated punches variable-density micro-perforations forming silhouetted woodland trunks, branches, and perched birds, with custom open area scaled to facade viewing distance and airflow targets. Build in 2.0 mm 304 with Hairline and welded 40×40 mm framing indoors, or 3.0 mm 316 on coastal elevations. As the standalone Perforated series pattern, compare laser-cut Quiet Wood (24%) in Landscape.",
+      "zh": "Forrest Perforated 通过疏密渐变的微孔阵列勾勒林木枝干与栖鸟剪影，镂空率按幕墙视距与通风需求定制缩放。室内采用 2.0 mm 304 拉丝配 40×40 mm 满焊外框，沿海外立面升级为 3.0 mm 316。作为冲孔系列唯一图案，如需激光切割林木肌理可对照山水系列 Quiet Wood（24%）。"
+    },
+    "fractal-architectural-metal-screen-pattern": {
+      "en": "Fractal tessellates angular triangular and polygonal shards across a 35% open-area panel, casting sharp geometric shadows while keeping corridors airy and lively. Use 2.0 mm 304 with Black Titanium or Hairline inside 40×40 mm welded frames for corporate lobbies, or 3.0 mm 316 along coastal walks. In Abstract, step denser to Sierpinski (29%) or brighter to Spinnaker (38%).",
+      "zh": "Fractal 以 35% 均衡镂空率密铺凌厉的多边形与折面三角碎片切孔，保持空间通透活力并投射锐利几何光影。现代企业大堂推荐 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海步道选用 3.0 mm 316。在抽象系列内，偏密选 Sierpinski（29%），提亮选 Spinnaker（38%）。"
+    },
+    "freestyle-architectural-metal-screen-pattern": {
+      "en": "Freestyle staggers tight horizontal rows of lenticular diamond-oval slots across an 83% solid plate, blending uniform 17% open-area privacy with clean architectural linearity. Fabricate 2.0 mm 304 with Black Titanium or Brushed finishes in 40×40 mm welded frames for offices, or 3.0 mm 316 along coastal walks. In Abstract, step denser to Onion (15%) or brighter to Las Palmas (20%).",
+      "zh": "Freestyle 在 83% 实心不锈钢板上紧密交错排布横向菱形椭圆微槽，以 17% 镂空率兼顾规整线性秩序与可靠隐私保护。办公走廊采用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，海滨步道升级为 3.0 mm 316。在抽象系列内，更密选 Onion（15%），增亮选 Las Palmas（20%）。"
+    },
+    "geode-architectural-metal-screen-pattern": {
+      "en": "Geode sets faceted diamond ribs around alternating solid quatrefoil stars and octagonal cutouts at 42% open area, delivering bright structured shade for overhead canopies and partitions. Build 2.0 mm 304 with Bronze or Gold PVD in welded 40×40 mm frames indoors, or 3.0 mm 316 on coastal pergolas. In Abstract, step denser to Damascus (38%) or brighter to Fathoms (49%).",
+      "zh": "Geode 以 42% 通透镂空率交错排布菱形切面骨架，间隔镶嵌实心四叶星与八角透孔，为廊架与商业隔断提供明亮规整的遮阳肌理。室内选用 2.0 mm 304 配古铜或金色 PVD 与 40×40 mm 满焊外框，沿海廊架选用 3.0 mm 316。在抽象系列内，偏密选 Damascus（38%），更亮选 Fathoms（49%）。"
+    },
+    "gingko-spread-architectural-metal-screen-pattern": {
+      "en": "Ginkgo Spread raises slender vertical stems crowned with pleated fan-shaped ginkgo leaves across an 82% solid plate, balancing 18% open-area privacy with poised botanical clarity. Use 2.0 mm 304 in 40×40 mm welded frames with Champagne Gold or Hairline PVD for tea lounges, or 3.0 mm 316 in coastal gardens. In Abstract, step denser to Floral Flow (17%) or brighter to Magnolia (25%).",
+      "zh": "Ginkgo Spread 在 82% 实心不锈钢板上竖向勾勒挺拔枝干与折扇状银杏叶片，以 18% 镂空率平衡私密遮蔽与清雅自然意境。茶歇酒廊推荐 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或拉丝 PVD，沿海花园选用 3.0 mm 316。在抽象系列内，偏密选 Floral Flow（17%），提亮选 Magnolia（25%）。"
+    },
+    "gothamc-architectural-metal-screen-pattern": {
+      "en": "Gotham punches staggered square pixel windows across an 88% solid sheet, creating crisp backlit skyline texture at 12% open area with dependable privacy. Frame 2.0 mm 304 in 40×40 mm welded steel with Black Titanium or Brushed finishes for hotel lobbies, or choose 3.0 mm 316 on coastal facades. In Abstract, step denser to Falling Petals (6%) or open to Night Life (15%).",
+      "zh": "Gotham 在 88% 实心不锈钢板上错落冲切微方孔像素窗口，以 12% 镂空率兼具可靠隐私与鲜明的城市夜景背光肌理。酒店大堂选用 2.0 mm 304 配 40×40 mm 满焊外框与黑钛或拉丝工艺，沿海幕墙升级为 3.0 mm 316。在抽象系列内，更密选 Falling Petals（6%），更亮选 Night Life（15%）。"
+    },
+    "herrington-architectural-metal-screen-pattern": {
+      "en": "Herrington overlays a disciplined square grid onto nested circular rings and diamond pinpoints at 35% open area, bringing refined architectural order to elevator lobbies and executive suites. Build 2.0 mm 304 with Champagne Gold or Bronze PVD in welded 40×40 mm frames indoors, or 3.0 mm 316 at coastal entries. In Abstract, step denser to Evanston (30%) or open to Damascus (38%).",
+      "zh": "Herrington 将规整方格与嵌套圆环及微菱点交叠融合，以 35% 均衡镂空率为电梯厅与行政套房营造精致建筑秩序。室内选用 2.0 mm 304 配香槟金或古铜 PVD 与 40×40 mm 满焊外框，沿海入口升级为 3.0 mm 316。在抽象系列内，更密选 Evanston（30%），更通透选 Damascus（38%）。"
+    },
+    "hivec-architectural-metal-screen-pattern": {
+      "en": "Hive cuts a uniform honeycomb of crisp hexagonal apertures linked by slim stainless webs at 52% open area, maximizing ventilation and clean geometric transparency across wide bays. Specify 2.0 mm 304 in rigid 40×40 mm welded frames with Hairline or Black Titanium PVD indoors, or 3.0 mm 316 for coastal courtyards. In Abstract, step denser to Rubicon (50%) or brighter to Marlin (55%).",
+      "zh": "Hive 以 52% 开阔镂空率精切规整六边形蜂巢网孔与纤细不锈钢筋条，在大跨度隔断间实现高效通风与干练几何通透感。室内建议 2.0 mm 304 配高刚度 40×40 mm 满焊外框与拉丝或黑钛 PVD，沿海庭院升级为 3.0 mm 316。在抽象系列内，偏密选 Rubicon（50%），更通透选 Marlin（55%）。"
+    },
+    "horus-architectural-metal-screen-pattern": {
+      "en": "Horus radiates symmetrical starburst rosettes combining sharp diamond rays and pointed petals at 39% open area, anchoring dining rooms with luminous geometry and open sightlines. Build 2.0 mm 304 in welded 40×40 mm frames with Champagne Gold or Dark Bronze PVD indoors, or 3.0 mm 316 on coastal terraces. In Abstract, tighten to Sampoerna (34%) or brighten to Geode (42%).",
+      "zh": "Horus 以 39% 均衡镂空率绽放锐利菱芒与尖瓣交替的对称星花徽章，为高端餐厅打造层次璀璨的通透光影焦点。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或深古铜 PVD，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Sampoerna（34%），更通透选 Geode（42%）。"
+    },
+    "jaali-architectural-metal-screen-pattern": {
+      "en": "Jaali pairs bold hexagonal and circular hubs with dotted filigree webs at 38% open area, delivering carved architectural character with brisk airflow and layered daylight. Specify 2.0 mm 304 with Black Titanium or Gold PVD inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal courtyards. In Abstract, step denser to Sampoerna (34%) or brighter to Dora (42%).",
+      "zh": "Jaali 将开阔六角圆孔枢纽与细密点阵星网交织成 38% 均衡镂空，演绎现代建筑花格的立体光影与顺畅通风。室内采用 2.0 mm 304 配黑钛或金色 PVD 与 40×40 mm 满焊外框，沿海庭院选用 3.0 mm 316。在抽象系列内，更密选 Sampoerna（34%），更亮选 Dora（42%）。"
+    },
+    "jaipur-architectural-metal-screen-pattern": {
+      "en": "Jaipur lines repeating pointed ogee ovals with slender horizontal diamonds across a 74% solid plate, keeping views discreet at 26% open area with crisp rhythmic shadow. Fabricate in 2.0 mm 304 with 40×40 mm welded frames and Champagne Gold PVD for suites, or 3.0 mm 316 for coastal terraces. In Moroccan & Arabic, step brighter to Floral Geo (41.19%) or Sunfire (43.29%).",
+      "zh": "Jaipur 在 74% 实心不锈钢板上规整排布尖拱椭圆与纤细横向菱孔，以 26% 镂空率守住私密并投射精致节奏光影。酒店套房隔断选用 2.0 mm 304 配 40×40 mm 满焊外框与香槟金 PVD，海滨露台升级为 3.0 mm 316。在摩洛哥与阿拉伯系列内，增强通透可选 Floral Geo（41.19%）或 Sunfire（43.29%）。"
+    },
+    "kenyan-architectural-metal-screen-pattern": {
+      "en": "Kenyan repeats upright columns of rounded oval-framed shield modules at 30% open area, delivering architectural solidity and bold overhead canopy shadow lines. Specify 2.0 mm 304 in welded 40×40 mm frames with Champagne Gold or Dark Bronze PVD for dining ceilings, or 3.0 mm 316 for coastal pergolas. In Abstract, tighten to Zelda (29%) or brighten to Preston Iron (35%).",
+      "zh": "Kenyan 以 30% 均衡镂空率规整排布圆角椭圆盾形竖列单元，兼具稳重建筑结构感与醒目的顶棚投影线条。餐厅吊顶与隔断推荐 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或深古铜 PVD，沿海廊架选用 3.0 mm 316。在抽象系列内，偏密选 Zelda（29%），提亮选 Preston Iron（35%）。"
+    },
+    "las-palmas-architectural-metal-screen-pattern": {
+      "en": "Las Palmas cuts an ordered matrix of slim vertical slots and repeating dart bars across an 80% solid plate, delivering crisp 20% open-area filtration for ceilings and room dividers. Use 2.0 mm 304 with Gold or Brushed PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 under coastal eaves. In Abstract, step denser to Freestyle (17%) or open to Eckleburg (25%).",
+      "zh": "Las Palmas 在 80% 实心不锈钢板上规整排布竖向微缝与横向短条矩阵，以 20% 镂空率精准适配吊顶与隔断的均匀过滤采光。室内采用 2.0 mm 304 配金色或拉丝 PVD 与 40×40 mm 满焊外框，沿海挑檐选用 3.0 mm 316。在抽象系列内，更密选 Freestyle（17%），更通透选 Eckleburg（25%）。"
+    },
+    "lemon-drop-architectural-metal-screen-pattern": {
+      "en": "Lemon Drop radiates sunburst rosettes of tapered teardrop petals across an 82% solid sheet, holding 18% open area for composed sightline privacy and luminous focal highlights. Build 2.0 mm 304 with Hairline or Rose Gold PVD inside 40×40 mm welded frames for lounges, or 3.0 mm 316 for coastal fences. In Abstract, step denser to Dan di Lion (14%) or open to Antwerp (20%).",
+      "zh": "Lemon Drop 在 82% 实心不锈钢板上绽放放射状水滴瓣星花团簇，以 18% 镂空率稳控视线私密并形成鲜明视觉焦点。酒店酒廊选用 2.0 mm 304 配拉丝或玫瑰金 PVD 与 40×40 mm 满焊外框，沿海围栏升级为 3.0 mm 316。在抽象系列内，更密选 Dan di Lion（14%），提亮选 Antwerp（20%）。"
+    },
+    "lime-leaves-architectural-metal-screen-pattern": {
+      "en": "Lime Leaves traces full-height botanical leaf skeletons with branching cellular veins radiating from a central stem at 37.54% open area, filtering harsh sunlight into luminous biophilic lace. Build in 2.0 mm 304 with Satin Brushed or Bronze PVD inside 40×40 mm welded frames, or 3.0 mm 316 for coastal courtyards. In Organic, step denser to Licorice Fern (30.52%) or open to Boulder Flower (44%).",
+      "zh": "Lime Leaves 沿中轴叶脉向两侧舒展通高叶骨细胞网纹，以 37.54% 均衡镂空率将强光过滤为轻盈自然的植物光影。室内选用 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，沿海庭院采用 3.0 mm 316。在自然系列内，增强私密可选 Licorice Fern（30.52%），提升通透则选 Boulder Flower（44%）。"
+    },
+    "long-island-architectural-metal-screen-pattern": {
+      "en": "Long Island overlaps scalloped Art Deco sunburst fans laced with slim radiating ribs at 44.44% open area, bringing luminous vintage glamour and generous airflow to hospitality interiors. Specify 2.0 mm 304 in a welded 40×40 mm frame with Hairline or Gold PVD, or 3.0 mm 316 for coastal balconies. In Vintage & Retro, step denser to Deco Stream (22%) or brighter to Funk (55.23%).",
+      "zh": "Long Island 将叠层 Art Deco 太阳扇与纤细骨线交错咬合，以 44.44% 开阔镂空率为商业空间赋予明亮优雅的复古光影与通风体验。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或金色 PVD，沿海阳台选用 3.0 mm 316。在复古系列内，偏密选 Deco Stream（22%），更通透选 Funk（55.23%）。"
+    },
+    "magnolia-architectural-metal-screen-pattern": {
+      "en": "Magnolia repeats lush five-petal floral blossoms detailed with radiating centers across a 75% solid plate, delivering balanced 25% open area for sculptural stair balustrades and dividers. Build 2.0 mm 304 with Satin Brushed or Gold PVD in welded 40×40 mm frames indoors, or 3.0 mm 316 on coastal balconies. In Abstract, step denser to Ginkgo Spread (18%) or brighter to Fleurs Rose (28%).",
+      "zh": "Magnolia 在 75% 实心不锈钢板上铺排饱满五瓣木兰花与精致花蕊切纹，以 25% 均衡镂空率适配楼梯护栏与酒店隔断。室内推荐 2.0 mm 304 配拉丝或金色 PVD 与 40×40 mm 满焊外框，沿海阳台升级为 3.0 mm 316。在抽象系列内，偏密选 Ginkgo Spread（18%），增亮选 Fleurs Rose（28%）。"
+    },
+    "mako-architectural-metal-screen-pattern": {
+      "en": "Mako alternates horizontal bands of fine diamond mesh with suspended teardrop cutouts across an 83% solid sheet, keeping direct views discreet at 17% open area with rhythmic shadow lines. Build 2.0 mm 304 in welded 40×40 mm frames with Hairline or Bronze PVD indoors, or 3.0 mm 316 for coastal gardens. In Abstract, step denser to Onion (15%) or brighter to Casablanca (22%).",
+      "zh": "Mako 在 83% 实心不锈钢板上交替排布细密菱格带与垂坠水滴镂空，以 17% 镂空率守住近距私密并投射节奏感精致光影。室内隔断采用 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或古铜 PVD，沿海庭院选用 3.0 mm 316。在抽象系列内，更密选 Onion（15%），增亮选 Casablanca（22%）。"
+    },
+    "mandala-architectural-metal-screen-pattern": {
+      "en": "Mandala stacks horizontal scenic bands of soaring birds, arched hills, and upright tree silhouettes across a 58% open-area screen, bringing bright visibility and lively perimeter shadows. Specify 2.0 mm 304 in a welded 40×40 mm frame with Black Titanium PVD indoors, or 3.0 mm 316 for coastal gardens. As the brightest Moroccan & Arabic screen, step denser to Moroccan Love (56.54%) or Alhambra (48.75%).",
+      "zh": "Mandala 以横向叙事条带叠排飞鸟群影、拱形山丘与纤细树列，以 58% 镂空率呈现开阔视野与生动光影剪影。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与黑钛 PVD，沿海花园选用 3.0 mm 316。作为摩洛哥与阿拉伯系列已测最通透款，增强遮蔽可回退至 Moroccan Love（56.54%）或 Alhambra（48.75%）。"
+    },
+    "mariposa-architectural-metal-screen-pattern": {
+      "en": "Mariposa channels undulating vertical streams of graduated micro-wedge perforations across an 83% solid sheet, creating serene wavy facade texture at 17% open area with crisp glare control. Specify 2.0 mm 304 with Hairline in 40×40 mm welded frames for commercial atriums, or 3.0 mm 316 on coastal elevations. In Abstract, step denser to Polypore (16%) or open to Sundew (20%).",
+      "zh": "Mariposa 在 83% 实心不锈钢板上纵向排布起伏流动的渐变微楔孔列，以 17% 镂空率控眩并营造柔和波浪立面肌理。商业中庭选用 2.0 mm 304 拉丝配 40×40 mm 满焊外框，沿海立面升级为 3.0 mm 316。在抽象系列内，更密选 Polypore（16%），更通透选 Sundew（20%）。"
+    },
+    "marlinc-architectural-metal-screen-pattern": {
+      "en": "Marlin forms a clean diagonal diamond trellis of softly rounded lozenge openings at 55% open area, keeping corridors, courtyards, and open lobbies effortlessly bright and breezy. Use 2.0 mm 304 in rigid 40×40 mm welded frames with Brushed or Bronze PVD indoors, or 3.0 mm 316 on coastal perimeters. In Abstract, tighten to Hive (52%) or open wider to Metamorph (60%).",
+      "zh": "Marlin 以 55% 高通透镂空率构成斜向圆角菱形网格，令走廊、庭院与开放式大堂保持轻盈明亮与极佳空气流通。室内采用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与拉丝或古铜 PVD，沿海周界升级为 3.0 mm 316。在抽象系列内，偏密选 Hive（52%），极致开敞选 Metamorph（60%）。"
+    },
+    "meadow-flux-architectural-metal-screen-pattern": {
+      "en": "Meadow Flux sweeps dense currents of curved grass-blade slivers across a 79% solid plate, giving commercial partitions balanced 21% open-area daylight and wind-swept flow. Specify 2.0 mm 304 with Black Titanium or Hairline in welded 40×40 mm frames indoors, or 3.0 mm 316 on coastal terraces. In Abstract, step denser to bb Leaves (17%) or brighter to Regent's Park (25%).",
+      "zh": "Meadow Flux 在 79% 实心不锈钢板上延展随风律动的细长弧形草叶切缝，以 21% 均衡镂空率为商业隔断注入自然通透感。室内采用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 bb Leaves（17%），提亮选 Regent's Park（25%）。"
+    },
+    "metamorph-architectural-metal-screen-pattern": {
+      "en": "Metamorph weaves crisp six-pointed hexagram star rosettes linked by slim triangular struts at 60% open area, delivering maximum breeze and daylight clarity across wide elevations. Specify 2.0 mm 304 in rigid 40×40 mm welded frames with Gold or Bronze PVD indoors, or 3.0 mm 316 for coastal fences. Tied brightest in Abstract with Morphosis (60%), step denser to Marlin (55%).",
+      "zh": "Metamorph 以 60% 超高镂空率交织利落六芒星花徽与纤细三角筋条，为宽阔建筑立面提供充沛自然光与微风。室内需用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与金色或古铜 PVD，沿海围栏选用 3.0 mm 316。与 Morphosis（60%）并列抽象系列最通透款，收紧遮蔽可选 Marlin（55%）。"
+    },
+    "metropolis-architectural-metal-screen-pattern": {
+      "en": "Metropolis arranges modernist framed cells packed with window bars, diagonal splits, and crisp squares at 28% open area, giving commercial rooms urban rhythm and balanced visibility. Fabricate 2.0 mm 304 with Black Titanium or Hairline in 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal yards. In Abstract, drop denser to Night Life (15%) or brighten to Evanston (30%).",
+      "zh": "Metropolis 在规整方格框架内排布现代主义窗栅条纹、斜切面与几何方块，以 28% 均衡镂空率为商业空间注入利落的都市秩序。室内采用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海庭院升级为 3.0 mm 316。在抽象系列内，更密选 Night Life（15%），更通透选 Evanston（30%）。"
+    },
+    "migration-architectural-metal-screen-pattern": {
+      "en": "Migration clusters delicate butterfly silhouettes drifting diagonally across a 90% solid stainless sheet, blocking direct sightlines at 10% open area while casting lively sunlit accents. Build 1.5–2.0 mm 304 in 40×40 mm welded frames with Bronze PVD for boutique corridors, or 3.0 mm 316 for coastal courtyards. In Abstract, tighten privacy with Falling Petals (6%) or brighten with Dan di Lion (14%).",
+      "zh": "Migration 在 90% 实心不锈钢板上斜向聚拢轻盈蝶群剪影镂空，以 10% 镂空率隔绝直视视线并投射灵动光斑。精品酒店走廊推荐 1.5–2.0 mm 304 配古铜 PVD 与 40×40 mm 满焊外框，沿海庭院选用 3.0 mm 316。在抽象系列内，更密可选 Falling Petals（6%），更通透则选 Dan di Lion（14%）。"
+    },
+    "minoan-architectural-metal-screen-pattern": {
+      "en": "Minoan links upright octagonal medallions through crisp square corner nodes at 52% open area, giving double-height lobbies and ceilings composed cadence with wide sightlines. Fabricate 2.0 mm 304 in rigid 40×40 mm welded frames with Gold or Hairline finishes indoors, or 3.0 mm 316 for coastal canopies. In Abstract, step denser to Pulsar (50%) or brighter to Morphosis (60%).",
+      "zh": "Minoan 以 52% 开阔镂空率借由利落方角节点串联竖向八角纹徽，为挑高大堂与吊顶赋予端庄秩序与宽阔视野。室内推荐 2.0 mm 304 配高刚度 40×40 mm 满焊外框与金色或拉丝工艺，沿海雨棚选用 3.0 mm 316。在抽象系列内，偏密选 Pulsar（50%），更通透选 Morphosis（60%）。"
+    },
+    "mission-architectural-metal-screen-pattern": {
+      "en": "Mission aligns eight-petal starburst medallions inside repeating curved bracket bands across an 88% solid plate, cutting overhead glare at 12% open area while keeping lounges secluded. Build 2.0 mm 304 with Dark Bronze PVD and welded 40×40 mm framing indoors, or 3.0 mm 316 for coastal pergolas. In Abstract, step denser to White Sands (11%) or brighter to Talavera (17%).",
+      "zh": "Mission 在 88% 实心不锈钢板上规整排布八瓣星花与弧形括弧条带，以 12% 镂空率柔化顶光眩光并保持空间静谧。室内采用 2.0 mm 304 配深古铜 PVD 与 40×40 mm 满焊外框，沿海廊架选用 3.0 mm 316。在抽象系列内，偏密选 White Sands（11%），增亮选 Talavera（17%）。"
+    },
+    "moroccan-love-architectural-metal-screen-pattern": {
+      "en": "Moroccan Love weaves slim eight-pointed stars, scalloped rings, and open diamond hubs into an airy 56.54% open-area Mashrabiya lattice that welcomes coastal breeze and bright daylight. Use 2.0 mm 304 in a 40×40 mm welded frame with Gold or Hairline finishes indoors, or 3.0 mm 316 along resort pools. In Moroccan & Arabic, step denser to Lace Circles (50.92%) or brighter to Mandala (58%).",
+      "zh": "Moroccan Love 以纤细八芒星、扇贝圆环与菱形节点编织 56.54% 高通透 Mashrabiya 花格，充分引入自然采光与穿堂微风。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与金色或拉丝工艺，度假泳池边选用 3.0 mm 316。在摩洛哥与阿拉伯系列内，偏密选 Lace Circles（50.92%），更通透选 Mandala（58%）。"
+    },
+    "morphosis-architectural-metal-screen-pattern": {
+      "en": "Morphosis pairs interlocking eight-pointed stars with crisp circular rings at 60% open area, bringing radiant filigree visibility and brisk cross-ventilation to lobbies and garden boundaries. Build 2.0 mm 304 in rigid 40×40 mm welded frames with Black Titanium or Gold PVD indoors, or 3.0 mm 316 on coastal terraces. Tied brightest in Abstract with Metamorph (60%), step denser to Marlin (55%).",
+      "zh": "Morphosis 以 60% 极致镂空率将互锁八芒星与规整圆环织就轻盈花格，为大堂与庭院边界带来通透光影与畅快穿风。室内选用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与黑钛或金色 PVD，沿海露台升级为 3.0 mm 316。与 Metamorph（60%）并列抽象系列最亮款，增强隐私可退回 Marlin（55%）。"
+    },
+    "moulin-casse-architectural-metal-screen-pattern": {
+      "en": "Moulin Casse carves angular faceted shards and diagonal wedge cutouts across an 88% solid plate, protecting corridor privacy at 12% open area with crisp architectural movement. Pair 2.0 mm 304 in welded 40×40 mm frames with Hairline or Bronze PVD for corporate lobbies, or 3.0 mm 316 outdoors. In Abstract, step denser to Migration (10%) or brighter to Creative Moment (15%).",
+      "zh": "Moulin Casse 在 88% 实心不锈钢板上切割凌厉斜向棱片与几何楔孔，以 12% 镂空率守护走廊私密并赋予立面现代动势。企业大堂选用 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，户外升级为 3.0 mm 316。在抽象系列内，更密选 Migration（10%），增亮选 Creative Moment（15%）。"
+    },
+    "night-life-architectural-metal-screen-pattern": {
+      "en": "Night Life composes mid-century geometric blocks, horizontal dashes, and quarter-circle notches across an 85% solid sheet, pairing 15% open-area screening with graphic shadow play. Use 2.0 mm 304 with Black Titanium or Gold PVD inside 40×40 mm welded frames for cocktail lounges, or 3.0 mm 316 in coastal courtyards. In Abstract, step denser to Gotham (12%) or brighter to Las Palmas (20%).",
+      "zh": "Night Life 在 85% 实心不锈钢板上排布现代主义方块、细横杠与四分之一圆弧切口，以 15% 镂空率融合私密分区与摩登光影。酒廊推荐 2.0 mm 304 配黑钛或金色 PVD 与 40×40 mm 满焊外框，沿海庭院选用 3.0 mm 316。在抽象系列内，偏密选 Gotham（12%），提亮选 Las Palmas（20%）。"
+    },
+    "nukubalavu-architectural-metal-screen-pattern": {
+      "en": "Nukubalavu weaves an organic coral-like field of undulating rounded apertures at 28% open area, casting dappled shadows across resort walkways and sunlit dividers. Pair 2.0 mm 304 with Satin Brushed or Champagne Gold PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal canopies. In Abstract, step denser to Tafoni (22%) or brighter to Taiga (37%).",
+      "zh": "Nukubalavu 以 28% 均衡镂空率编织珊瑚礁般的圆润起伏自然透孔，为度假步道与阳光室内隔断投射灵动斑驳光影。室内采用 2.0 mm 304 配拉丝或香槟金 PVD 与 40×40 mm 满焊外框，沿海遮阳廊架选用 3.0 mm 316。在抽象系列内，偏密选 Tafoni（22%），增亮选 Taiga（37%）。"
+    },
+    "onion-architectural-metal-screen-pattern": {
+      "en": "Onion repeats columns of symmetrical split-crescent brackets and crisp circular pinholes across an 85% solid plate, holding direct views closed at 15% open area with ordered texture. Fabricate 2.0 mm 304 with Hairline or Bronze PVD in welded 40×40 mm frames for lobbies, or 3.0 mm 316 on coastal elevations. In Abstract, step denser to Mission (12%) or brighter to Mako (17%).",
+      "zh": "Onion 在 85% 实心不锈钢板上规整排布对称月牙括弧与精巧圆孔，以 15% 镂空率守住私密并塑造立面秩序肌理。商业大堂采用 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，沿海立面升级为 3.0 mm 316。在抽象系列内，更密选 Mission（12%），增亮选 Mako（17%）。"
+    },
+    "orchid-lattice-architectural-metal-screen-pattern": {
+      "en": "Orchid Lattice pairs a crisp diagonal cross-lattice with clustered multi-petal solid islands, delivering balanced 29% openness that softens views without darkening adjacent rooms. Fabricated in 2.0 mm 304 stainless steel with brushed or Black Titanium PVD for hotel lift lobbies and dining partitions, it scales cleanly to 3.0 mm 316 stainless steel for shaded coastal verandas. As the densest rated pattern in the Geometric series, step slightly brighter to Indian Nights (32.32%) for tighter linear cadence, or move up to Athelstan (45.58%) and Naughts X Plus (54.67%) for wide open-plan lobbies.",
+      "zh": "Orchid Lattice 将利落的斜向菱形格栅与成簇的多瓣实心花影交织融合，以 29% 的均衡镂空柔化视线穿行且不压暗邻近空间。酒店电梯厅与餐厅分区推荐 2.0 mm 304 不锈钢配拉丝或黑钛 PVD，沿海半户外廊道则选用 3.0 mm 316 不锈钢。作为几何系列中已测镂空率最密的一款，追求更紧凑直线韵律可微调至 Indian Nights（32.32% 镂空），大开间通透大堂则可选 Athelstan（45.58% 镂空）与 Naughts X Plus（54.67% 镂空）。"
+    },
+    "papyrus-architectural-metal-screen-pattern": {
+      "en": "Papyrus arranges slender upright stalks topped with feathery starburst plumes across a solid horizontal frieze, scaling custom open area cleanly to parapet or transom proportions. Specify 2.0 mm 304 with Hairline or Bronze PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal garden walls. In Organic, compare full-field Timothy's Vine (17%) or Leaf Vines (35.52%).",
+      "zh": "Papyrus 在实心横向带板上排布纤细直立芦苇与放射状纸莎草伞冠，镂空率随女儿墙或横楣高宽比灵活定制缩放。室内采用 2.0 mm 304 拉丝或古铜 PVD 配 40×40 mm 满焊外框，沿海围墙选用 3.0 mm 316。在自然系列中如需满幅定值镂空，可对照 Timothy's Vine（17%）或 Leaf Vines（35.52%）。"
+    },
+    "passion-fruit-architectural-metal-screen-pattern": {
+      "en": "Passion Fruit carves tall sweeping vertical wave channels across a 74% solid plate, bringing balanced 26% open-area daylight and strong vertical rhythm to high-ceiling lobbies. Pair 2.0 mm 304 with Hairline or Black Titanium PVD inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal courtyards. In Abstract, step denser to Anderson Ranch (23%) or open to Taiga (37%).",
+      "zh": "Passion Fruit 在 74% 实心不锈钢板上纵向切割舒展流畅的波浪条槽，以 26% 均衡镂空率为挑高大堂赋予挺拔动感与自然采光。室内采用 2.0 mm 304 配拉丝或黑钛 PVD 与 40×40 mm 满焊外框，沿海庭院选用 3.0 mm 316。在抽象系列内，更密选 Anderson Ranch（23%），增亮选 Taiga（37%）。"
+    },
+    "polypore-architectural-metal-screen-pattern": {
+      "en": "Polypore fans concentric layers of tapered grain-like dashes across an 84% solid stainless sheet, echoing natural growth rings while holding 16% open-area privacy. Pair 2.0 mm 304 with Satin Brushed or Warm Bronze PVD in 40×40 mm welded frames for spas, or 3.0 mm 316 for coastal fences. In Abstract, tighten to Drift (12%) or step open to Sundew (20%).",
+      "zh": "Polypore 在 84% 实心不锈钢板上扇形叠排细长米粒状切孔，宛若自然年轮肌理，以 16% 镂空率提供稳妥私密遮蔽。水疗空间选用 2.0 mm 304 配拉丝或暖古铜 PVD 与 40×40 mm 满焊外框，沿海围栏升级为 3.0 mm 316。在抽象系列内，更密选 Drift（12%），增亮选 Sundew（20%）。"
+    },
+    "preston-iron-architectural-metal-screen-pattern": {
+      "en": "Preston Iron echoes heritage wrought-iron scrollwork with symmetrical sweeping brackets and open curves at 35% open area, pairing classic hospitality warmth with bright daylight flow. Specify 2.0 mm 304 in 40×40 mm welded frames with Dark Bronze or Gold PVD indoors, or 3.0 mm 316 for coastal railings. In Abstract, step denser to Flanigan (29%) or brighter to Horus (39%).",
+      "zh": "Preston Iron 以 35% 均衡镂空率再现典雅对称的卷草弧拱锻铁格韵，将古典餐厅格调与明朗采光融为一体。室内推荐 2.0 mm 304 配 40×40 mm 满焊外框与深古铜或金色 PVD，沿海护栏升级为 3.0 mm 316。在抽象系列内，偏密选 Flanigan（29%），增亮选 Horus（39%）。"
+    },
+    "pulsar-architectural-metal-screen-pattern": {
+      "en": "Pulsar weaves interlaced circular rings into crisp quatrefoil blossoms and rounded hubs at 50% open area, bringing airy sightlines and refined geometric shadows to open-plan venues. Pair 2.0 mm 304 inside 40×40 mm welded frames with Champagne Gold or Hairline PVD indoors, or 3.0 mm 316 on coastal patios. In Abstract, tighten to Diane (46%) or open to Minoan (52%).",
+      "zh": "Pulsar 以 50% 镂空率将互锁圆环交织为明朗的四叶花格与圆润节点，为开放式商业空间带来轻盈视野与精致光影网格。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或拉丝 PVD，沿海露台选用 3.0 mm 316。在抽象系列内，偏密选 Diane（46%），更开敞选 Minoan（52%）。"
+    },
+    "quiet-wood-architectural-metal-screen-pattern": {
+      "en": "Quiet Wood cuts tall sinuous bark fissures through a 76% solid stainless sheet, delivering 24% open area for dappled pergola shade and calm room zoning. Specify 2.0 mm 304 with Hairline or Bronze PVD inside 40×40 mm welded frames, or 3.0 mm 316 beside coastal pools. In Landscape, step denser to Eagle Lake Agate (23%) or brighter to Kirra (24.34%).",
+      "zh": "Quiet Wood 在 76% 实心不锈钢板上纵向切割蜿蜒舒展的木纹沟壑，以 24% 镂空率营造斑驳廊架树影与静谧分区。室内采用 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，沿海泳池周边选用 3.0 mm 316。在山水系列中，偏密可选 Eagle Lake Agate（23%），略通透则选 Kirra（24.34%）。"
+    },
+    "regents-parkc-architectural-metal-screen-pattern": {
+      "en": "Regent's Park weaves lively curved twigs and organic apertures across a 75% solid stainless sheet, offering balanced 25% open area for breezy poolside and lobby screening. Fabricate 2.0 mm 304 with Dark Bronze PVD or Hairline in 40×40 mm welded frames indoors, or 3.0 mm 316 around coastal pools. In Abstract, step denser to Meadow Flux (21%) or brighter to Nukubalavu (28%).",
+      "zh": "Regent's Park 在 75% 实心不锈钢板上交织充满生机的弯曲枝条与自然透孔，以 25% 均衡镂空率兼顾泳池与大堂的通风遮蔽。室内采用 2.0 mm 304 配深古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海泳池周边升级为 3.0 mm 316。在抽象系列内，偏密选 Meadow Flux（21%），增亮选 Nukubalavu（28%）。"
+    },
+    "rez-spine-architectural-metal-screen-pattern": {
+      "en": "Rez Spine layers faceted chevron ribs and stepped triangular bands across a 78% solid sheet, bringing balanced 22% open area and strong horizontal cadence to feature dividers. Build 2.0 mm 304 with Black Titanium or Brushed finishes in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal patios. In Abstract, step denser to V-Maze (18%) or brighter to Canyon Road (28%).",
+      "zh": "Rez Spine 在 78% 实心不锈钢板上层叠切出利落人字棱骨与阶梯三角带，以 22% 均衡镂空率塑造鲜明的横向建筑韵律。室内选用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，更密选 V-Maze（18%），增亮选 Canyon Road（28%）。"
+    },
+    "rubicon-architectural-metal-screen-pattern": {
+      "en": "Rubicon arrays bold staggered rounded hexagonal-circle apertures evenly across a 50% open-area panel, delivering luminous modern clarity for bars, dining halls, and sunlit facades. Build 2.0 mm 304 in 40×40 mm welded frames with Brushed or Dark Bronze PVD indoors, or 3.0 mm 316 for coastal balconies. In Abstract, step denser to Aronnax (38%) or brighter to Hive (52%).",
+      "zh": "Rubicon 以 50% 均半镂空率错落排布利落大气的圆角六边圆孔阵列，为餐厅、酒廊与采光立面营造现代通透的明亮格调。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或深古铜 PVD，沿海阳台升级为 3.0 mm 316。在抽象系列内，偏密选 Aronnax（38%），更亮选 Hive（52%）。"
+    },
+    "sampoerna-architectural-metal-screen-pattern": {
+      "en": "Sampoerna frames symmetrical four-petal stars inside crisp cross-hatched diamond webs at 34% open area, delivering balanced daylight and formal alignment across joined partitions. Pair 2.0 mm 304 in 40×40 mm welded frames with Champagne Gold or Hairline finishes indoors, or 3.0 mm 316 for coastal verandas. In Abstract, step denser to Flanigan (29%) or brighter to Horus (39%).",
+      "zh": "Sampoerna 以 34% 均衡镂空率在交叉菱网中嵌入对称四瓣星花，为多幅齐缝隔断带来规整典雅的采光平衡。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或拉丝工艺，沿海廊道升级为 3.0 mm 316。在抽象系列内，偏密选 Flanigan（29%），更通透选 Horus（39%）。"
+    },
+    "serpentine-architectural-metal-screen-pattern": {
+      "en": "Serpentine undulates in a flowing mesh of tapered elliptical scales at 39% open area, filtering daylight evenly while giving wide partitions smooth organic continuity. Pair 2.0 mm 304 with Brushed or Bronze PVD inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal fences. In Abstract, step denser to Taiga (37%) or brighter to White Rhino (41%).",
+      "zh": "Serpentine 以 39% 均衡镂空率舒展流动起伏的椭圆鱼鳞网纹，均匀过滤日光并让大跨度隔断保持温润连贯的有机节奏。室内采用 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，沿海围栏升级为 3.0 mm 316。在抽象系列内，偏密选 Taiga（37%），更通透选 White Rhino（41%）。"
+    },
+    "sevillec-architectural-metal-screen-pattern": {
+      "en": "Seville arranges a fine horizontal trellis of scalloped diamonds and pointed ogee ovals at 46% open area, delivering airy ventilation and delicate shadow weave across long spans. Build 2.0 mm 304 in 40×40 mm welded frames with Bronze PVD or Hairline indoors, or 3.0 mm 316 along coastal fences. In Abstract, step denser to Poseidon (45.58%) or brighter to Fathoms (49%).",
+      "zh": "Seville 以 46% 开阔镂空率横向密排细腻扇贝菱格与尖拱椭圆透孔，在大跨度立面间实现轻盈通风与精致光影交织。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与古铜 PVD 或拉丝，沿海围栏升级为 3.0 mm 316。在抽象系列内，偏密选 Poseidon（45.58%），更亮选 Fathoms（49%）。"
+    },
+    "shattered-architectural-metal-screen-pattern": {
+      "en": "Shattered crisscrosses bold diagonal struts around tall faceted polygons at 35% open area, lending crisp architectural geometry to open pavilions and modern lobby dividers. Fabricate 2.0 mm 304 with Hairline or Black Titanium PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal canopies. In Abstract, step denser to Sierpinski (29%) or open to Birds Nest (39.8%).",
+      "zh": "Shattered 以 35% 均衡镂空率交错切割粗朗斜向筋条与修长多边形裂面，为现代大堂隔断与户外凉亭赋予干练几何结构感。室内采用 2.0 mm 304 配拉丝或黑钛 PVD 与 40×40 mm 满焊外框，沿海廊亭升级为 3.0 mm 316。在抽象系列内，偏密选 Sierpinski（29%），增亮选 Birds Nest（39.8%）。"
+    },
+    "shrinerc-architectural-metal-screen-pattern": {
+      "en": "Shriner cuts a running-bond brickwork matrix of wide horizontal rectangular slots separated by slim stainless ribs at 60% open area, maximizing daylight and airflow with clean restraint. Fabricate 2.0 mm 304 in rigid 40×40 mm welded frames with Black Titanium or Hairline indoors, or 3.0 mm 316 outdoors. Tied brightest in Abstract with Metamorph (60%), step denser to Dawn Grille (49%).",
+      "zh": "Shriner 以 60% 超高镂空率切出工字砌砖式宽幅横向矩形条孔与纤细不锈钢肋条，以克制利落的现代线条实现充沛采光通风。室内选用 2.0 mm 304 配高刚度 40×40 mm 满焊外框与黑钛或拉丝工艺，户外升级为 3.0 mm 316。与 Metamorph（60%）并列抽象系列最通透款，增加遮蔽可选 Dawn Grille（49%）。"
+    },
+    "sierpinksi-architectural-metal-screen-pattern": {
+      "en": "Sierpinski subdivides equilateral triangles into recursive six-fold geometric stars at 29% open area, casting crisp mathematical shadows across modern dividers and garden screens. Specify 2.0 mm 304 in 40×40 mm welded frames with Hairline or Black Titanium PVD for offices, or 3.0 mm 316 along coastal decks. In Abstract, step denser to Canyon Road (28%) or brighter to Fractal (35%).",
+      "zh": "Sierpinski 通过递归细分的等边三角形构筑严谨六芒分形星阵，以 29% 均衡镂空率在现代隔断与庭院屏风间投射锐利几何光影。办公空间推荐 2.0 mm 304 配 40×40 mm 满焊外框与拉丝或黑钛 PVD，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Canyon Road（28%），提亮选 Fractal（35%）。"
+    },
+    "spinnaker-architectural-metal-screen-pattern": {
+      "en": "Spinnaker swirls rotating triangular sail wedges across a kinetic 38% open-area panel, keeping courtyard walls and modern room dividers bright and visually active. Fabricate 2.0 mm 304 with Hairline or Black Titanium PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal perimeters. In Abstract, step denser to Fractal (35%) or open to Flight Path (40%).",
+      "zh": "Spinnaker 以 38% 均衡镂空率旋绕铺排灵动三角帆影切块，为庭院围墙与现代室内隔断注入轻盈明快的流动韵律。室内选用 2.0 mm 304 配拉丝或黑钛 PVD 与 40×40 mm 满焊外框，沿海围界升级为 3.0 mm 316。在抽象系列内，偏密选 Fractal（35%），增亮选 Flight Path（40%）。"
+    },
+    "sun-moon-kiva-steps-architectural-metal-screen-pattern": {
+      "en": "Sun-Moon-Kiva Steps stacks vertical totem columns alternating circular moons, serrated triangular teeth, and stepped dashes at 33% open area, combining brisk airflow with graphic architectural rhythm. Build 2.0 mm 304 with Bronze PVD or Hairline inside 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal boundaries. In Abstract, step denser to Canyon Road (28%) or open to BirdBlind (34%).",
+      "zh": "Sun-Moon-Kiva Steps 以 33% 均衡镂空率竖向排布圆月、锯齿三角与阶梯短划图腾列，兼顾顺畅通风与鲜明几何节奏。室内采用 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海围界选用 3.0 mm 316。在抽象系列内，更密选 Canyon Road（28%），更亮选 BirdBlind（34%）。"
+    },
+    "sundew-architectural-metal-screen-pattern": {
+      "en": "Sundew traces sweeping botanical spirals in graduated circular micro-perforations across an 80% solid sheet, delivering delicate pointillist light play at 20% open area while shielding close views. Build 2.0 mm 304 with Hairline or Bronze PVD inside 40×40 mm welded frames for spas, or 3.0 mm 316 on coastal walls. In Abstract, tighten to Polypore (16%) or open to Tafoni (22%).",
+      "zh": "Sundew 在 80% 实心不锈钢板上以渐变圆点微孔勾勒蜿蜒植物卷须，以 20% 镂空率守住近距私密并投射细腻点彩光影。水疗空间推荐 2.0 mm 304 配拉丝或古铜 PVD 与 40×40 mm 满焊外框，沿海围墙升级为 3.0 mm 316。在抽象系列内，更密选 Polypore（16%），提亮选 Tafoni（22%）。"
+    },
+    "sunfire-architectural-metal-screen-pattern": {
+      "en": "Sunfire arranges symmetrical eight-pointed Mashrabiya rosette medallions linked by curved scroll bridges, filtering harsh sunlight into crisp patterned shade at 43.29% open area. Choose 2.0–2.5 mm 304 stainless steel with welded framing and Champagne Gold PVD for hospitality lobbies and majlis dividers, or 3.0 mm 316 stainless steel for coastal sun-shading facades and resort terraces. Within the Moroccan & Arabic series, step denser to Jaipur (26%) or Floral Geo (41.19%) for stronger privacy, or move open to Alhambra (48.75%) and Moroccan Love (56.54%) for lighter breeze-through screening.",
+      "zh": "Sunfire 以对称八芒星 Mashrabiya 玫瑰花饰为核心并由弧形卷草金属桥相连，在 43.29% 通透镂空下将刺眼直射光过滤为精致的几何光影。酒店大堂与阿拉伯会客厅隔断推荐 2.0–2.5 mm 304 不锈钢满焊外框配香槟金 PVD；沿海遮阳幕墙与度假露台升级为 3.0 mm 316 不锈钢。在摩洛哥与阿拉伯系列内，注重近距私密可选 Jaipur（26% 镂空）或 Floral Geo（41.19% 镂空），追求更强通风与轻盈感可转向 Alhambra（48.75% 镂空）与 Moroccan Love（56.54% 镂空）。"
+    },
+    "tafoni-architectural-metal-screen-pattern": {
+      "en": "Tafoni clusters organic rounded stone-pore cells and fine dots across a 78% solid stainless plate, echoing weathered coastal rock at 22% open area with steady privacy. Fabricate 2.0 mm 304 with Bronze PVD or Bead-Blasted finishes in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal walls. In Abstract, step denser to Sundew (20%) or brighter to Nukubalavu (28%).",
+      "zh": "Tafoni 在 78% 实心不锈钢板上聚拢错落圆润的蜂窝岩孔与细密圆点，以 22% 均衡镂空率再现海蚀岩石肌理并兼顾舒适私密。室内采用 2.0 mm 304 配古铜 PVD 或喷砂工艺与 40×40 mm 满焊外框，沿海围墙选用 3.0 mm 316。在抽象系列内，更密选 Sundew（20%），更通透选 Nukubalavu（28%）。"
+    },
+    "taiga-architectural-metal-screen-pattern": {
+      "en": "Taiga sweeps horizontal layers of tapered lenticular slots across a 37% open-area plate, combining windswept woodland grain with brisk airflow for dividers and garden walls. Pair 2.0 mm 304 with Dark Bronze or Hairline in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal walls. In Abstract, tighten to BirdBlind (34%) or brighten to Serpentine (39%).",
+      "zh": "Taiga 以 37% 均衡镂空率横向展开如风掠林海般的梭形条缝，兼顾自然肌理与明快通风，适配商业隔断与庭院墙。室内采用 2.0 mm 304 配深古铜或拉丝与 40×40 mm 满焊外框，沿海围墙升级为 3.0 mm 316。在抽象系列内，偏密选 BirdBlind（34%），增亮选 Serpentine（39%）。"
+    },
+    "talavera-architectural-metal-screen-pattern": {
+      "en": "Talavera sets ornate ceramic-tile medallions of four-petal stars and filigree scrolls across an 83% solid plate, shielding sightlines at 17% open area while casting artisanal shadow lace. Pair 2.0 mm 304 with Champagne Gold or Bronze PVD in welded 40×40 mm frames for suites, or 3.0 mm 316 for coastal gates. In Abstract, drop denser to Mission (12%) or open to Casablanca (22%).",
+      "zh": "Talavera 在 83% 实心不锈钢板上雕琢四瓣星花与卷草花砖纹徽，以 17% 镂空率遮蔽视线并投射细腻华丽的光影花边。酒店套房选用 2.0 mm 304 配香槟金或古铜 PVD 与 40×40 mm 满焊外框，沿海门扇升级为 3.0 mm 316。在抽象系列内，更密选 Mission（12%），提亮选 Casablanca（22%）。"
+    },
+    "tapestry-architectural-metal-screen-pattern": {
+      "en": "Tapestry interlocks eight-point star medallions framed by woven leaf bands across a 75% solid plate, delivering balanced 25% open area for cafe partitions and hotel lounges. Build 2.0 mm 304 in 40×40 mm welded frames with Champagne Gold or Bronze PVD indoors, or 3.0 mm 316 on coastal verandas. In Abstract, step denser to Casablanca (22%) or brighter to Flanigan (29%).",
+      "zh": "Tapestry 在 75% 实心不锈钢板上交错编织八芒星菱形花徽与叶纹带，以 25% 均衡镂空率适配咖啡馆隔断与酒店酒廊。室内推荐 2.0 mm 304 配 40×40 mm 满焊外框与香槟金或古铜 PVD，沿海廊台选用 3.0 mm 316。在抽象系列内，偏密选 Casablanca（22%），增亮选 Flanigan（29%）。"
+    },
+    "tesseractc-architectural-metal-screen-pattern": {
+      "en": "Tesseract constructs an isometric wireframe lattice of hexagonal stars and tumbling-cube geometry at 47% open area, bringing crisp dimensional depth and bright daylight to modern partitions. Frame 2.0 mm 304 in rigid 40×40 mm welded steel with Hairline or Black Titanium PVD indoors, or 3.0 mm 316 for coastal entries. In Abstract, step denser to Spinnaker (38%) or brighter to Bronx Blue (50%).",
+      "zh": "Tesseract 以 47% 开阔镂空率构筑等轴立体六芒星与魔方透视线框格栅，为现代隔断带来利落立体纵深与明亮采光。室内推荐 2.0 mm 304 配高刚度 40×40 mm 满焊外框与拉丝或黑钛 PVD，沿海入口选用 3.0 mm 316。在抽象系列内，偏密选 Spinnaker（38%），更亮选 Bronx Blue（50%）。"
+    },
+    "the-intercontinental-architectural-metal-screen-pattern": {
+      "en": "The Intercontinental composes a mid-century patchwork of framed blocks packed with quarter-circles, slats, and graphic grids at 46% open area, giving open-plan lounges structured transparency. Fabricate 2.0 mm 304 in 40×40 mm welded frames with Dark Bronze or Hairline finishes indoors, or 3.0 mm 316 for coastal courtyards. In Abstract, tighten to Cranbrook (42%) or brighten to Dawn Grille (49%).",
+      "zh": "The Intercontinental 在 46% 开阔镂空下将四分之一圆弧、条栅与几何格网拼组为中世纪现代拼块构图，赋予开放酒廊鲜明建筑层次。室内选用 2.0 mm 304 配 40×40 mm 满焊外框与深古铜或拉丝工艺，沿海庭院选用 3.0 mm 316。在抽象系列内，偏密选 Cranbrook（42%），更通透选 Dawn Grille（49%）。"
+    },
+    "timothys-vine-architectural-metal-screen-pattern": {
+      "en": "Timothy's Vine threads fine trailing stems, tapered leaves, and berry-dot apertures across an 83% solid stainless steel field, carrying continuous botanical movement across joined panels. Use 2.0 mm 304 stainless steel with satin Hairline or Bead-Blasted PVD for boutique hotel corridors, spa screens, and backlit feature walls, or 3.0 mm 316 stainless steel for wind-buffered coastal garden boundaries. As the densest rated screen in the Organic series, step gradually more open to Bamboo (19.8%) and Licorice Fern (30.52%) for mid-level light, or choose Boulder Flower (44%) when broad airflow leads the brief.",
+      "zh": "Timothy's Vine 在 83% 实心不锈钢板面上勾勒出纤巧缠绕的藤蔓枝干、尖叶与浆果点状透孔，多块并排拼接即可呈现连贯延展的自然植物画卷。精品酒店走廊、水疗更衣屏风与背光特色墙推荐 2.0 mm 304 不锈钢配细腻拉丝或喷砂 PVD；沿海抗风庭院围栏选用 3.0 mm 316 不锈钢。作为自然系列中已测最密的一款，需逐步提升透光可选 Bamboo（19.8% 镂空）与 Licorice Fern（30.52% 镂空），以宽幅通风为主导则切换至 Boulder Flower（44% 镂空）。"
+    },
+    "v-maze-architectural-metal-screen-pattern": {
+      "en": "V-Maze projects bold columns of sharp chevron ribs and wedged V-slots across an 82% solid plate, controlling glare at 18% open area with crisp architectural geometry. Specify 2.0 mm 304 with Black Titanium or Brushed finishes in 40×40 mm welded frames for offices, or 3.0 mm 316 on coastal patios. In Abstract, step denser to Creative Moment (15%) or open to Rez Spine (22%).",
+      "zh": "V-Maze 在 82% 实心不锈钢板上排布凌厉的放射状人字棱骨与楔形 V 槽，以 18% 镂空率控眩并强化现代建筑力量感。行政办公选用 2.0 mm 304 配黑钛或拉丝工艺与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，更密选 Creative Moment（15%），提亮选 Rez Spine（22%）。"
+    },
+    "white-rhino-architectural-metal-screen-pattern": {
+      "en": "White Rhino interlaces slim overlapping elliptical rings into crisp almond arches at 41% open area, framing courtyard walkways and resort dining halls with bright architectural elegance. Pair 2.0 mm 304 with Champagne Gold or Hairline inside 40×40 mm welded frames indoors, or 3.0 mm 316 for coastal patios. In Abstract, step denser to Serpentine (39%) or brighter to Diane (46%).",
+      "zh": "White Rhino 以 41% 通透镂空率交错嵌套纤细椭圆环链，构成优雅杏仁拱格，为庭院步道与度假餐厅框定明亮空间层次。室内采用 2.0 mm 304 配香槟金或拉丝工艺与 40×40 mm 满焊外框，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Serpentine（39%），更通透选 Diane（46%）。"
+    },
+    "white-sands-architectural-metal-screen-pattern": {
+      "en": "White Sands trails a diagonal band of tiny four-petal stars dissolving into micro-flecks across an 89% solid plate, keeping spa and lounge sightlines discreet at 11% open area. Pair 2.0 mm 304 with Champagne Gold PVD in 40×40 mm welded frames indoors, or 3.0 mm 316 on coastal balconies. Within Abstract, step denser to Falling Petals (6%) or brighter to Constella (12%).",
+      "zh": "White Sands 在 89% 实心不锈钢板上斜向延展纤巧四瓣星花并渐散为细碎星点，以 11% 镂空率兼顾水疗与酒廊的私密与柔光。室内选用 2.0 mm 304 配香槟金 PVD 与 40×40 mm 满焊外框，沿海阳台升级为 3.0 mm 316。在抽象系列内，偏密选 Falling Petals（6%），微增透光选 Constella（12%）。"
+    },
+    "wild-spinach-architectural-metal-screen-pattern": {
+      "en": "Wild Spinach frames slender four-leaf clover cutouts inside pointed ogee-diamond medallions at 46% open area, pairing refined ornamental rhythm with generous airflow and daylight. Use 2.0 mm 304 in welded 40×40 mm frames with Black Titanium or Champagne Gold PVD indoors, or 3.0 mm 316 for coastal patios. In Abstract, step denser to Geode (42%) or open to Minoan (52%).",
+      "zh": "Wild Spinach 在 46% 开阔镂空下以尖拱菱形纹徽包裹纤巧四叶草透孔，兼顾优雅装饰韵律与充沛采光通风。室内采用 2.0 mm 304 配 40×40 mm 满焊外框与黑钛或香槟金 PVD，沿海露台升级为 3.0 mm 316。在抽象系列内，偏密选 Geode（42%），更通透选 Minoan（52%）。"
+    },
+    "winter-branches-architectural-metal-screen-pattern": {
+      "en": "Winter Branches carves jagged bark and twig silhouettes across an 84% solid plate, softening double-height walls at 16% open area while shielding direct sightlines. Build 2.0 mm 304 with Bronze or Black Titanium PVD inside welded 40×40 mm frames for stairwells, or 3.0 mm 316 for coastal perimeters. In Abstract, step denser to Constella (12%) or brighter to Anderson Ranch (23%).",
+      "zh": "Winter Branches 在 84% 实心不锈钢板上错落切割粗粝枝干与树皮缝隙，以 16% 镂空率遮蔽视线并为挑高空间注入自然纹理。楼梯间选用 2.0 mm 304 配古铜或黑钛 PVD 与 40×40 mm 满焊外框，沿海周界升级为 3.0 mm 316。在抽象系列内，更密选 Constella（12%），更通透选 Anderson Ranch（23%）。"
+    },
+    "zelda-architectural-metal-screen-pattern": {
+      "en": "Zelda interlocks offset rounded cross-and-dumbbell geometric tiles across a 29% open-area panel, bringing lively mid-century character with steady sightline moderation. Fabricate 2.0 mm 304 with Bronze PVD or Brushed finishes in 40×40 mm welded frames for boutique hotels, or 3.0 mm 316 for coastal fences. In Abstract, step denser to Eckleburg (25%) or brighter to Kenyan (30%).",
+      "zh": "Zelda 以 29% 均衡镂空率错位咬合圆角十字与哑铃几何块格，在稳妥柔化视线的同时赋予建筑明快的中世纪现代格调。精品酒店推荐 2.0 mm 304 配古铜 PVD 或拉丝与 40×40 mm 满焊外框，沿海围栏选用 3.0 mm 316。在抽象系列内，偏密选 Eckleburg（25%），微增通透选 Kenyan（30%）。"
+    }
+  },
+  "repaired_existing_summaries": {
+    "alhambra-architectural-metal-screen-pattern": "The Alhambra laser-cut decorative screen is a Moroccan-inspired design that brings heritage character to modern architecture. Its symmetrical star-like pattern stays true to classic Mashrabiya geometry while admitting generous natural sunlight through intricate cut-out details across residential and commercial spaces.",
+    "athelstan-architectural-metal-screen-pattern": "Athelstan's striking laser-cut pattern unites distinct geometric shapes in crisp symmetry, bringing a modern architectural feel to commercial and residential interiors or facades. Custom fabricated in 304 or 316 stainless steel at our Foshan workshop to your exact panel dimensions and framing build.",
+    "baleine-architectural-metal-screen-pattern": "Baleine captures the calm silhouette of a humpback whale in clean laser-cut stainless steel, turning feature walls, courtyards, and coastal lounges into focal points. Custom fabricated in 304 or 316 stainless steel for lasting durability indoors and outdoors.",
+    "birds-nest-architectural-metal-screen-pattern": "Birds Nest shares an energetic linear character with geometric web patterns while belonging to our Abstract series. Its criss-crossing multi-directional strands distribute visual focus evenly across the full 39.8% open-area panel, making it a strong architectural divider for commercial and residential spaces.",
+    "chase-blossom-architectural-metal-screen-pattern": "The Chase Blossom pattern has an 85.48% open area.",
+    "coconut-dreaming-architectural-metal-screen-pattern": "Coconut Dreaming frames swaying tropical palm silhouettes in laser-cut stainless steel for relaxed resort and courtyard environments. Its clean organic composition suits both residential and commercial spaces, custom built in 304 or 316 stainless steel for long-term performance.",
+    "funk-architectural-metal-screen-pattern": "Funk brings bold 1960s and 1970s pop-art geometry to our Vintage & Retro series at 55.23% open area. Custom laser cut in 304 or 316 stainless steel, this lively repeating pattern gives commercial lobbies, feature walls, and residential facades distinctive retro character.",
+    "hiroko-architectural-metal-screen-pattern": "Hiroko weaves layered circular rosettes and faceted petal cells into an intricate Moroccan & Arabic architectural screen pattern, developed with precision CAD shop drawings prior to fabrication. Custom laser cut in 304 or 316 stainless steel at our Foshan factory with welded framing and PVD finishes to withstand demanding indoor and coastal environments.",
+    "indian-nights-architectural-metal-screen-pattern": "As part of our Geometric series, Indian Nights delivers an expressive circular-lattice rhythm at 32.32% open area that stands out from rigid rectilinear grids. Custom fabricated in 304 or 316 stainless steel, it adds crisp ornamental energy to both commercial interiors and architectural facades.",
+    "kirra-architectural-metal-screen-pattern": "Kirra is a nature-inspired landscape screen pattern featuring flourishing palm silhouettes at 24.34% open area. Set against clean architectural lines, it brings relaxed botanical character and filtered shade to hospitality terraces, courtyards, and outdoor entertainment areas.",
+    "kyoto-dynasty-architectural-metal-screen-pattern": "Kyoto Dynasty is a signature pattern in our Asian series, uniting disciplined geometric symmetry and three-dimensional star-grid depth at 53.96% open area. Custom laser cut in 304 or 316 stainless steel, its crisp detail suits both contemporary residential interiors and grand hospitality spaces.",
+    "la-pente-gradient-architectural-metal-screen-pattern": "Part of our Gradient series, La Pente Gradient pairs crisp geometric cutouts that progressively open across the panel height. Its custom open area can be tuned to shield lower sightlines while admitting generous daylight above, offering versatile architectural screening for residential and commercial spaces.",
+    "lace-circles-architectural-metal-screen-pattern": "Lace Circles delivers a crisp repeating circular-ring lattice at 50.92% open area, well suited to contemporary architectural facades and bright interior dividers. Custom laser cut in 304 or 316 stainless steel, it brings structured openness against clean commercial or residential elevations.",
+    "leaf-skeleton-architectural-metal-screen-pattern": "The Leaf Skeleton pattern has a 38.05% open area. (Open areas are based on a 1000 x 1000 mm panel with no border.)",
+    "leaf-vines-architectural-metal-screen-pattern": "Leaf Vines evokes a lush canopy of layered foliage at 35.52% open area, lending an airy organic rhythm to interior partitions and outdoor screens. Intricate gaps between the leaves cast soft dappled shadows across commercial lobbies and residential courtyards.",
+    "licorice-fern-architectural-metal-screen-pattern": "Licorice Fern captures the delicate branching fronds of natural fern leaves at 30.52% open area, bringing a calm botanical presence to interior and exterior architecture. Fine apertures between overlapping fronds cast crisp layered shadows across hospitality venues and private residences.",
+    "lombok-architectural-metal-screen-pattern": "Lombok frames serene tropical palm foliage in custom laser-cut 304 or 316 stainless steel for resort gardens, courtyards, and hospitality feature walls. Its clean organic composition endures outdoor exposure while scaling flexibly to custom panel elevations.",
+    "lots-of-bubbles-architectural-metal-screen-pattern": "Lots Of Bubbles scatters varied circular cutouts across a clean solid stainless field at 35.58% open area to evoke rising air bubbles. This lively feature pattern adds dynamic light play and visual rhythm to contemporary commercial and residential spaces.",
+    "nara-gradient-architectural-metal-screen-pattern": "Part of our Gradient series, Nara Gradient builds on the star-grid geometry of Kyoto Dynasty with progressive density scaling across the panel. Combining circles, triangles, and linear webs in a controlled transition, it delivers custom-tuned privacy and daylight for modern architectural facades and dividers.",
+    "painted-daisy-architectural-metal-screen-pattern": "Part of our Geometric series, Painted Daisy arranges crisp ellipses into intersecting circular rosettes inspired by classic daisy petals. Its subtle optical geometry reveals shifting star formations as light moves across the panel, suiting both heritage renovations and modern commercial builds.",
+    "poseidon-architectural-metal-screen-pattern": "Poseidon carries a flowing scalloped wave motif across the full panel length at 45.58% open area, bringing calm architectural rhythm to facades and partitions. Custom fabricated in 304 or 316 stainless steel at our Foshan workshop to your required panel dimensions and finish.",
+    "the-vlahos-architectural-metal-screen-pattern": "The Vlahos combines crisp rectangular blocks and bold linear ribs into a structured geometric screen at 47.18% open area. Composed for refined residential and commercial architecture, it installs cleanly in vertical or horizontal orientation with balanced visual lines.",
+    "tiger-lily-architectural-metal-screen-pattern": "Tiger Lily blends flowing tropical foliage with distinctive lily blossoms at 35.9% open area, evoking lush resort gardens across East and Southeast Asia. Related in rhythm to Vines yet softened by open floral cutouts, its leafy lattice filters natural daylight into intricate decorative shadows.",
+    "tree-of-life-architectural-metal-screen-pattern": "Tree of Life renders an expansive spreading canopy and rooted trunk in clean laser-cut stainless steel, with custom open area scaled to your feature wall or courtyard span. Custom fabricated in 304 or 316 stainless steel at our Foshan factory with welded frames and PVD finishes for enduring indoor and outdoor performance.",
+    "trees-by-the-lake-architectural-metal-screen-pattern": "Trees By The Lake depicts a serene waterside woodland silhouette developed from precision CAD shop drawings and scaled to your panel elevation. Custom laser cut in 304 or 316 stainless steel at our Foshan workshop to withstand demanding indoor, courtyard, and coastal conditions.",
+    "winderoo-architectural-metal-screen-pattern": "Winderoo showcases curved botanical leaves and open blossoms in flowing laser-cut stainless steel, reading like a direct architectural imprint of natural foliage. Custom fabricated in 304 or 316 stainless steel with open area scaled to each panel elevation."
+  }
+}

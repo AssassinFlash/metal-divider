@@ -112,6 +112,8 @@ final class ShortcodesTest extends TestCase {
 				Shortcodes::VISUAL_DENSITY,
 				Shortcodes::REPEAT_BEHAVIOR,
 				Shortcodes::PLATE_URL,
+				Shortcodes::SPEC_CARD_URL,
+				Shortcodes::SPEC_CARD_FILENAME,
 			),
 			array_keys( $GLOBALS['shortcode_tags'] ),
 			'every shortcode registers, and nothing else'

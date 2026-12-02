@@ -497,7 +497,8 @@ final class Translator {
 					static fn( string $s ): bool => '' !== trim( $s )
 				);
 
-				$translated = $this->batch_translate_map( $lang, $texts_to_translate );
+				$preserve_names = self::extract_preserved_pattern_names( $prefix, $summary . "\n" . $inspire );
+				$translated     = $this->batch_translate_map( $lang, $texts_to_translate, $preserve_names );
 
 				$tr_suffix  = $translated['suffix'] ?? $suffix;
 				$tr_title   = '' !== $prefix ? $prefix . ' | ' . $tr_suffix : $tr_suffix;
@@ -825,13 +826,15 @@ final class Translator {
 	}
 
 	/**
-	 * Translates an associative map of texts (e.g. ['title' => '...', 'desc' => '...']).
+	 * Translates an associative map of texts (e.g. ['title' => '...', 'desc' => '...']),
+	 * optionally preserving proper pattern names verbatim across all target languages.
 	 *
-	 * @param string                $lang  Canonical language code.
-	 * @param array<string, string> $texts Map of key => source text.
+	 * @param string                $lang              Canonical language code.
+	 * @param array<string, string> $texts             Map of key => source text.
+	 * @param array<int, string>    $preserve_literals Optional proper literals to mask verbatim.
 	 * @return array<string, string> Map of key => translated text.
 	 */
-	public function batch_translate_map( string $lang, array $texts ): array {
+	public function batch_translate_map( string $lang, array $texts, array $preserve_literals = array() ): array {
 		if ( empty( $texts ) ) {
 			return array();
 		}
@@ -840,7 +843,7 @@ final class Translator {
 		$masked_segments = array();
 
 		foreach ( $texts as $key => $src_val ) {
-			$doc          = $this->segmenter->segment_text( $src_val );
+			$doc          = $this->segmenter->segment_text( $src_val, $preserve_literals );
 			$docs[ $key ] = $doc;
 			foreach ( $doc['segments'] as $seg ) {
 				$masked_segments[] = $seg['text'];
@@ -1088,11 +1091,11 @@ final class Translator {
 	private function collect_source_segments( string $only ): array {
 		$seen = array();
 
-		$add_plain = function ( string $text ) use ( &$seen ): void {
+		$add_plain = function ( string $text, array $preserve_literals = array() ) use ( &$seen ): void {
 			if ( '' === trim( $text ) ) {
 				return;
 			}
-			$doc = $this->segmenter->segment_text( $text );
+			$doc = $this->segmenter->segment_text( $text, $preserve_literals );
 			foreach ( $doc['segments'] as $seg ) {
 				$s = $seg['text'];
 				if ( '' !== trim( $s ) && 1 === preg_match( '/\p{L}/u', TranslationValidator::strip_placeholders( $s ) ) ) {
@@ -1142,21 +1145,67 @@ final class Translator {
 			foreach ( Languages::source_posts( 'product' ) as $product ) {
 				$pid       = (int) $product->ID;
 				$raw_title = (string) $product->post_title;
-				$suffix    = str_contains( $raw_title, ' | ' ) ? explode( ' | ', $raw_title, 2 )[1] : $raw_title;
-				$add_plain( $suffix );
-				$add_plain( (string) $product->post_excerpt );
+				$prefix    = '';
+				$suffix    = $raw_title;
+				if ( str_contains( $raw_title, ' | ' ) ) {
+					list( $prefix, $suffix ) = explode( ' | ', $raw_title, 2 );
+				}
+				$summary        = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $pid, 'summary', true ) : '';
+				$inspire        = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $pid, 'inspiration', true ) : '';
+				$preserve_names = self::extract_preserved_pattern_names( $prefix, $summary . "\n" . $inspire );
+
+				$add_plain( $suffix, $preserve_names );
+				$add_plain( (string) $product->post_excerpt, $preserve_names );
 				$add_html( (string) $product->post_content );
 				if ( \function_exists( 'get_post_meta' ) ) {
-					$add_plain( (string) \get_post_meta( $pid, 'summary', true ) );
-					$add_plain( (string) \get_post_meta( $pid, 'inspiration', true ) );
-					$add_plain( (string) \get_post_meta( $pid, 'notable_effect', true ) );
-					$add_plain( (string) \get_post_meta( $pid, '_seopress_titles_title', true ) );
-					$add_plain( (string) \get_post_meta( $pid, '_seopress_titles_desc', true ) );
+					$add_plain( $summary, $preserve_names );
+					$add_plain( $inspire, $preserve_names );
+					$add_plain( (string) \get_post_meta( $pid, 'notable_effect', true ), $preserve_names );
+					$add_plain( (string) \get_post_meta( $pid, '_seopress_titles_title', true ), $preserve_names );
+					$add_plain( (string) \get_post_meta( $pid, '_seopress_titles_desc', true ), $preserve_names );
 				}
 			}
 		}
 
 		return array_keys( $seen );
+	}
+
+	/**
+	 * Collects the pattern's own clean English name plus any sibling proper pattern
+	 * names cited before an open-area parenthesis (e.g. `Drift (12%)`, `Apiary (33%)`,
+	 * `Indian Nights (32.32%)`) so `Segmenter::segment_text()` masks them verbatim.
+	 *
+	 * @param string $own_name Pattern's own clean English display name.
+	 * @param string $prose    Pattern summary / inspiration prose to scan for sibling refs.
+	 * @return list<string> Deduplicated proper pattern names.
+	 */
+	public static function extract_preserved_pattern_names( string $own_name, string $prose = '' ): array {
+		$names = array();
+		$clean = trim( $own_name );
+		if ( '' !== $clean ) {
+			$names[ $clean ] = true;
+		}
+
+		if ( '' !== trim( $prose ) && false !== preg_match_all( '/\b([A-Z][A-Za-z0-9\'\x{2019}-]*(?:\s+[A-Z][A-Za-z0-9\'\x{2019}-]*){0,3})\s*\(\s*\d+(?:\.\d+)?%/u', $prose, $matches ) ) {
+			$lead_stops = array( 'To', 'Or', 'And', 'In', 'For', 'With', 'From', 'As', 'At', 'By', 'Of', 'On', 'Into', 'Than', 'Try', 'Step', 'Choose', 'Pick', 'Move', 'Switch', 'Compare' );
+			foreach ( $matches[1] as $candidate ) {
+				$words = preg_split( '/\s+/u', trim( $candidate ) );
+				if ( ! is_array( $words ) ) {
+					continue;
+				}
+				$word_count = count( $words );
+				while ( $word_count > 1 && in_array( $words[0], $lead_stops, true ) ) {
+					array_shift( $words );
+					--$word_count;
+				}
+				$resolved = implode( ' ', $words );
+				if ( '' !== $resolved && ! in_array( $resolved, $lead_stops, true ) ) {
+					$names[ $resolved ] = true;
+				}
+			}
+		}
+
+		return array_keys( $names );
 	}
 
 	/**
@@ -1174,8 +1223,9 @@ final class Translator {
 		for ( $attempt = 0; $attempt < 2 && ! empty( $problems ); $attempt++ ) {
 			try {
 				$feedback = implode( '; ', $problems );
-				if ( 'zh' === $lang ) {
-					$feedback .= ' | ' . self::ZH_GLOSSARY_SYSTEM_PROMPT;
+				$glossary = DeepSeekClient::language_glossary_prompt( $lang );
+				if ( '' !== $glossary ) {
+					$feedback .= ' | ' . $glossary;
 				}
 				$retry_chunk = $this->client->translate_batch( $lang, array( $src_item ), $feedback );
 				$tr_item     = TranslationValidator::normalize_digits( $retry_chunk[0] ?? '' );

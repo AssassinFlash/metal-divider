@@ -66,14 +66,27 @@ final class SchemaFiltersTest extends TestCase {
 	}
 
 	/**
+	 * Simulated `paged` query var for pagination tests.
+	 *
+	 * @var int
+	 */
+	private int $paged = 0;
+
+	/**
 	 * A clean service registry and the home URL.
 	 */
 	public function setUp(): void { // phpcs:ignore Generic.Commenting.DocComment.ShortNotCapital -- setUp is the PHPUnit API name.
 		parent::setUp();
 		self::$services = array();
+		$this->paged    = 0;
 		WP_Mock::userFunction( 'home_url' )->andReturnUsing( static fn( string $path = '/' ) => 'https://metal-divider.com' . $path );
 		WP_Mock::userFunction( 'is_wp_error' )->zeroOrMoreTimes()->andReturn( false );
 		WP_Mock::userFunction( 'untrailingslashit' )->zeroOrMoreTimes()->andReturnUsing( static fn( string $value ) => rtrim( $value, '/' ) );
+		WP_Mock::userFunction( 'get_query_var' )->zeroOrMoreTimes()->andReturnUsing(
+			function ( string $query_var ): int {
+				return 'paged' === $query_var ? $this->paged : 0;
+			}
+		);
 	}
 
 	/**
@@ -104,6 +117,8 @@ final class SchemaFiltersTest extends TestCase {
 		WP_Mock::expectFilterAdded( 'seopress_titles_desc', array( $filters, 'description' ) );
 		WP_Mock::expectFilterAdded( 'seopress_social_og_title', array( $filters, 'og_title' ) );
 		WP_Mock::expectFilterAdded( 'seopress_social_og_desc', array( $filters, 'og_desc' ) );
+		WP_Mock::expectFilterAdded( 'seopress_social_og_thumb', array( $filters, 'og_thumb' ) );
+		WP_Mock::expectFilterAdded( 'seopress_social_twitter_card_thumb', array( $filters, 'twitter_thumb' ) );
 		WP_Mock::expectFilterAdded( 'pre_get_document_title', array( $filters, 'title' ), 20 );
 		WP_Mock::expectFilterAdded( 'seopress_pro_breadcrumbs_json_remove_home', '__return_false' );
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'suppress_split_breadcrumbs_json' ), 1 );
@@ -539,8 +554,9 @@ final class SchemaFiltersTest extends TestCase {
 		$this->assertSame( 'Akira', $thing['name'] );
 		$this->assertSame( $url, $thing['mainEntityOfPage'], 'mainEntityOfPage must be a plain URL string to keep the graph acyclic' );
 		$this->assertSame( "Review the Akira's laser-cut stainless steel screen pattern.", $thing['description'] );
-		$this->assertCount( 7, $thing['image'] );
+		$this->assertCount( 8, $thing['image'] );
 		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/akira-01-2048w.webp', $thing['image'][0] );
+		$this->assertStringContainsString( '/assets/spec-cards/akira-architectural-metal-screen-pattern.webp', $thing['image'][7] );
 
 		foreach ( array( 'offers', 'price', 'priceCurrency', 'sku', 'brand', 'material', 'category', 'additionalProperty', 'inLanguage' ) as $forbidden ) {
 			$this->assertArrayNotHasKey( $forbidden, $thing, "Thing node must not contain Product-only key '{$forbidden}'." );
@@ -813,9 +829,9 @@ final class SchemaFiltersTest extends TestCase {
 		WP_Mock::userFunction( 'wp_doing_ajax' )->zeroOrMoreTimes()->andReturn( false );
 		WP_Mock::userFunction( 'wp_doing_cron' )->zeroOrMoreTimes()->andReturn( false );
 
-		$is_front = true;
-		$is_shop  = false;
-		$paged    = 1;
+		$is_front    = true;
+		$is_shop     = false;
+		$this->paged = 1;
 
 		WP_Mock::userFunction( 'is_front_page' )->andReturnUsing(
 			static function () use ( &$is_front ): bool {
@@ -829,11 +845,6 @@ final class SchemaFiltersTest extends TestCase {
 			}
 		);
 		WP_Mock::userFunction( 'is_post_type_archive' )->andReturn( false );
-		WP_Mock::userFunction( 'get_query_var' )->andReturnUsing(
-			static function ( string $query_var ) use ( &$paged ): int {
-				return 'paged' === $query_var ? $paged : 0;
-			}
-		);
 
 		$filters = new SchemaFilters();
 		Languages::force_for_tests( 'zh' );
@@ -868,10 +879,10 @@ final class SchemaFiltersTest extends TestCase {
 			$filters->description( 'Browse all 146 laser-cut stainless steel screen patterns...' )
 		);
 
-		$paged = 2;
+		$this->paged = 2;
 		$this->assertSame(
-			Dictionary::text( 'seo_shop_title', 'zh' ) . ' — 第 2 页',
-			$filters->title( 'Pattern Library — Laser Cut Metal Screen Patterns 2' )
+			'146 款激光切割不锈钢屏风图案库 — 第 2 页 — MetalDivider',
+			$filters->title( '146 Laser-Cut Stainless Screen Patterns — MetalDivider' )
 		);
 	}
 
@@ -919,5 +930,37 @@ final class SchemaFiltersTest extends TestCase {
 			),
 			$ar_crumbs
 		);
+	}
+
+	/**
+	 * Verifies paginated title formatting produces `— Page N — MetalDivider` without double brand suffixes
+	 * and breadcrumb URLs always end with a canonical trailing slash (preventing `/patterns/page/2` 301s).
+	 */
+	public function test_paginated_title_separator_and_breadcrumb_trailing_slash(): void {
+		$this->assertSame(
+			'146 Laser-Cut Metal Screen Patterns — Page 2 — MetalDivider',
+			SchemaFilters::format_paginated_title( '146 Laser-Cut Metal Screen Patterns — MetalDivider', 2, 'en' )
+		);
+		$this->assertSame(
+			'Geometric Stainless Steel Metal Screen Patterns — Page 3 — MetalDivider',
+			SchemaFilters::format_paginated_title( 'Geometric Stainless Steel Metal Screen Patterns — MetalDivider', 3, 'en' )
+		);
+		// Idempotent when already formatted.
+		$this->assertSame(
+			'146 Laser-Cut Metal Screen Patterns — Page 2 — MetalDivider',
+			SchemaFilters::format_paginated_title( '146 Laser-Cut Metal Screen Patterns — Page 2 — MetalDivider', 2, 'en' )
+		);
+
+		WP_Mock::userFunction( 'is_singular' )->andReturn( false );
+		WP_Mock::userFunction( 'is_page' )->andReturn( false );
+		$filters = new SchemaFilters();
+		$crumbs  = $filters->crumbs(
+			array(
+				array( 'Home', 'https://metal-divider.com' ),
+				array( 'Patterns', 'https://metal-divider.com/patterns/page/2' ),
+			)
+		);
+		$this->assertSame( 'https://metal-divider.com/', $crumbs[0][1] );
+		$this->assertSame( 'https://metal-divider.com/patterns/page/2/', $crumbs[1][1] );
 	}
 }

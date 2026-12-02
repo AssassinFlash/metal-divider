@@ -168,4 +168,50 @@ final class TranslationValidatorTest extends TestCase {
 		$this->assertNotEmpty( $product_problems );
 		$this->assertStringContainsString( '产品', implode( '; ', $product_problems ) );
 	}
+
+	/**
+	 * Verifies 8-language architectural terminology guards reject German Abschirmung /
+	 * Metallgewebe / -Screens, woven wire-mesh misnomers, display-screen mistranslations,
+	 * and literal Chinese pattern mistranslations (`激光面条` / `高人流屏蔽`).
+	 */
+	public function test_eight_language_architectural_terminology_guards(): void {
+		$validator = new TranslationValidator();
+
+		$cases = array(
+			array( 'de', 'Architectural stainless steel screening panels.', 'Architektonische Abschirmung aus Edelstahl.' ),
+			array( 'de', 'Expanded metal panels for facades.', 'Metallgewebe für Fassaden.' ),
+			array( 'de', 'Stainless Steel Screens for lobbies.', 'Edelstahl-Screens für Lobbys.' ),
+			array( 'fr', 'Expanded metal stainless steel panels.', 'Panneaux en treillis métallique inox.' ),
+			array( 'fr', 'Decorative architectural metal screen.', 'Écran métallique architectural décoratif.' ),
+			array( 'es', 'Expanded metal stainless steel panels.', 'Paneles de malla metálica inoxidable.' ),
+			array( 'es', 'Laser-cut stainless steel screen.', 'Pantalla de acero inoxidable cortada con láser.' ),
+			array( 'pt-br', 'Expanded metal stainless steel panels.', 'Painéis de malha metálica em aço inox.' ),
+			array( 'pt-br', 'Decorative stainless steel screen.', 'Tela decorativa de aço inoxidável.' ),
+			array( 'ar', 'Expanded metal stainless steel panels.', 'ألواح شبكة معدنية من الفولاذ المقاوم للصدأ.' ),
+			array( 'ar', 'Architectural metal screen divider.', 'شاشات معدنية معمارية.' ),
+			array( 'id', 'Expanded metal stainless steel panels.', 'Panel jaring logam stainless steel.' ),
+			array( 'id', 'Architectural stainless steel screen.', 'Layar stainless steel arsitektural.' ),
+			array( 'vi', 'Expanded metal stainless steel panels.', 'Tấm lưới kim loại thép không gỉ.' ),
+			array( 'vi', 'Decorative metal privacy screen.', 'Màn chắn kim loại trang trí.' ),
+			array( 'zh', 'Noodle laser-cut stainless pattern.', '激光面条不锈钢图案。' ),
+			array( 'zh', 'High-traffic architectural screening.', '高人流屏蔽方案。' ),
+			array( 'zh', 'Zero-waste expanded metal panels.', '零废料金属网板。' ),
+		);
+
+		foreach ( $cases as list( $lang, $source, $bad_target ) ) {
+			$problems = $validator->validate( $source, $bad_target, $lang );
+			$this->assertNotEmpty( $problems, "Validator failed to reject [{$lang}] bad translation: {$bad_target}" );
+		}
+
+		// Clean architectural positive terms must pass across all 8 languages.
+		$this->assertSame( array(), $validator->validate( 'Expanded metal panels.', 'Streckmetallplatten.', 'de' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Claustra métallique architectural.', 'fr' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Celosía metálica arquitectónica.', 'es' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Painel metálico arquitetônico.', 'pt-br' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'فاصل معدني معماري.', 'ar' ) );
+		$this->assertSame( array(), $validator->validate( 'Minimum open area for sprinkler compliance.', 'الحد الأدنى للمساحة المفتوحة لامتثال رشاشات الإطفاء.', 'ar' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Partisi logam arsitektural.', 'id' ) );
+		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Vách ngăn kim loại kiến trúc.', 'vi' ) );
+		$this->assertSame( array(), $validator->validate( 'Noodle laser-cut stainless pattern.', 'Noodle 激光切割不锈钢图案。', 'zh' ) );
+	}
 }

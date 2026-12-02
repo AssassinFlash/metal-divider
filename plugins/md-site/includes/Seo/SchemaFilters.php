@@ -87,6 +87,8 @@ final class SchemaFilters {
 		add_filter( 'seopress_titles_desc', array( $this, 'description' ) );
 		add_filter( 'seopress_social_og_title', array( $this, 'og_title' ) );
 		add_filter( 'seopress_social_og_desc', array( $this, 'og_desc' ) );
+		add_filter( 'seopress_social_og_thumb', array( $this, 'og_thumb' ) );
+		add_filter( 'seopress_social_twitter_card_thumb', array( $this, 'twitter_thumb' ) );
 		add_filter( 'pre_get_document_title', array( $this, 'title' ), 20 );
 		add_filter( 'seopress_pro_breadcrumbs_json_remove_home', '__return_false' );
 
@@ -538,7 +540,7 @@ final class SchemaFilters {
 			'description'      => $description,
 		);
 
-		$images = $this->images( $post_id, array() );
+		$images = $this->images( $post_id, array(), $url );
 		if ( array() !== $images ) {
 			$thing['image'] = $images;
 		}
@@ -597,6 +599,11 @@ final class SchemaFilters {
 		$link = \function_exists( 'get_term_link' ) ? \get_term_link( $term ) : '';
 		if ( ! is_string( $link ) || '' === $link ) {
 			return array();
+		}
+		$link  = self::normalize_crumb_url( $link );
+		$paged = $this->current_page_number();
+		if ( $paged > 1 && 1 !== preg_match( '#/page/\d+/?$#i', $link ) ) {
+			$link = rtrim( $link, '/' ) . '/page/' . $paged . '/';
 		}
 
 		$lang        = \MetalDivider\Site\I18n\Languages::current();
@@ -788,6 +795,9 @@ final class SchemaFilters {
 
 		foreach ( $crumbs as $index => $crumb ) {
 			if ( 0 === $index ) {
+				if ( isset( $crumbs[0][1] ) && is_string( $crumbs[0][1] ) && '' !== $crumbs[0][1] ) {
+					$crumbs[0][1] = self::normalize_crumb_url( $crumbs[0][1] );
+				}
 				continue;
 			}
 			if ( $this->is_patterns_archive_crumb( $crumb ) ) {
@@ -797,6 +807,9 @@ final class SchemaFilters {
 				}
 			} elseif ( isset( $crumbs[ $index ][0] ) && is_string( $crumbs[ $index ][0] ) ) {
 				$crumbs[ $index ][0] = self::decode_title_entities( $crumbs[ $index ][0] );
+			}
+			if ( isset( $crumbs[ $index ][1] ) && is_string( $crumbs[ $index ][1] ) && '' !== $crumbs[ $index ][1] ) {
+				$crumbs[ $index ][1] = self::normalize_crumb_url( $crumbs[ $index ][1] );
 			}
 		}
 
@@ -827,7 +840,15 @@ final class SchemaFilters {
 			$title = $localized;
 		}
 		$title = self::decode_title_entities( $title );
-		return trim( (string) preg_replace( '/ {2,}/u', ' ', $title ) );
+		$title = trim( (string) preg_replace( '/ {2,}/u', ' ', $title ) );
+		if ( $this->is_paginated_archive() ) {
+			$title = self::format_paginated_title(
+				$title,
+				$this->current_page_number(),
+				\MetalDivider\Site\I18n\Languages::current()
+			);
+		}
+		return $title;
 	}
 
 	/**
@@ -862,17 +883,24 @@ final class SchemaFilters {
 		if ( '' === $value ) {
 			return $value;
 		}
+		$is_paged = $this->is_paginated_archive();
+		$paged    = $is_paged ? $this->current_page_number() : 1;
+		$lang     = \MetalDivider\Site\I18n\Languages::current();
 		if ( str_starts_with( ltrim( $value ), '<meta ' ) ) {
 			return (string) preg_replace_callback(
 				'/(content\s*=\s*")([^"]*)(")/i',
-				static function ( array $m ): string {
+				static function ( array $m ) use ( $is_paged, $paged, $lang ): string {
 					$clean = self::decode_title_entities( $m[2] );
+					if ( $is_paged ) {
+						$clean = self::format_paginated_title( $clean, $paged, $lang );
+					}
 					return $m[1] . self::escape_meta_attr( $clean ) . $m[3];
 				},
 				$value
 			);
 		}
-		return self::decode_title_entities( $value );
+		$clean = self::decode_title_entities( $value );
+		return $is_paged ? self::format_paginated_title( $clean, $paged, $lang ) : $clean;
 	}
 
 	/**
@@ -892,6 +920,72 @@ final class SchemaFilters {
 	}
 
 	/**
+	 * Open Graph image filter (`seopress_social_og_thumb`): automatically upgrades
+	 * the 6 legacy sub-300px original patterns (or any pattern with featured image
+	 * short edge < 600px) to their crisp 1200×630 WebP engineering spec card when present.
+	 *
+	 * @param string $value Current SEOPress `og:image` meta tag markup.
+	 */
+	public function og_thumb( string $value ): string {
+		$spec_url = $this->upgraded_social_spec_card_url();
+		if ( '' === $spec_url ) {
+			return $value;
+		}
+		$escaped = self::escape_meta_attr( $spec_url );
+		return '<meta property="og:image" content="' . $escaped . '">' . "\n"
+			. '<meta property="og:image:secure_url" content="' . $escaped . '">' . "\n"
+			. '<meta property="og:image:width" content="' . SpecCards::WIDTH . '">' . "\n"
+			. '<meta property="og:image:height" content="' . SpecCards::HEIGHT . '">' . "\n";
+	}
+
+	/**
+	 * Twitter Card image filter (`seopress_social_twitter_card_thumb`): mirrors
+	 * the `og_thumb()` upgrade onto `twitter:image` for low-res source patterns.
+	 *
+	 * @param string $value Current SEOPress `twitter:image` meta tag markup.
+	 */
+	public function twitter_thumb( string $value ): string {
+		$spec_url = $this->upgraded_social_spec_card_url();
+		if ( '' === $spec_url ) {
+			return $value;
+		}
+		return '<meta name="twitter:image" content="' . self::escape_meta_attr( $spec_url ) . '">';
+	}
+
+	/**
+	 * Formats an archive title on page 2+ as `{Base} — {Page N} — MetalDivider`
+	 * (localized via `Dictionary::text('seo_page_num', $lang)`), stripping any
+	 * legacy bare trailing page number left by SEOPress `%%current_pagination%%`.
+	 *
+	 * Strictly idempotent so calling on both `seopress_titles_title` and
+	 * `pre_get_document_title` never duplicates the pagination suffix.
+	 *
+	 * @param string $title Assembled page title.
+	 * @param int    $paged Current 1-based page number.
+	 * @param string $lang  Canonical language code.
+	 */
+	public static function format_paginated_title( string $title, int $paged, string $lang = 'en' ): string {
+		$clean = trim( (string) preg_replace( '/ {2,}/u', ' ', self::decode_title_entities( $title ) ) );
+		if ( $paged <= 1 || '' === $clean ) {
+			return $clean;
+		}
+
+		$page_label = sprintf( \MetalDivider\Site\I18n\Dictionary::text( 'seo_page_num', $lang ), $paged );
+		if ( str_contains( $clean, $page_label ) ) {
+			return $clean;
+		}
+
+		$quoted_num = preg_quote( (string) $paged, '/' );
+		$clean      = trim( (string) preg_replace( '/\s+' . $quoted_num . '(?=\s*(?:—\s*Metal\s*Divider)?$)/iu', '', $clean ) );
+
+		if ( 1 === preg_match( '/^(.*?)\s+—\s+(Metal\s*Divider)$/iu', $clean, $m ) ) {
+			return trim( $m[1] ) . ' — ' . $page_label . ' — ' . $m[2];
+		}
+
+		return $clean . ' — ' . $page_label . ' — MetalDivider';
+	}
+
+	/**
 	 * Resolves localized SEO title for front page or pattern catalog archive on
 	 * non-default frontend languages, or null when current route uses per-post/term meta.
 	 */
@@ -905,15 +999,84 @@ final class SchemaFilters {
 
 		if ( \function_exists( 'is_front_page' ) && \is_front_page() ) {
 			$base = \MetalDivider\Site\I18n\Dictionary::text( 'seo_home_title', $lang );
-			return $paged > 1 ? $base . ' — ' . sprintf( \MetalDivider\Site\I18n\Dictionary::text( 'seo_page_num', $lang ), $paged ) : $base;
+			return $paged > 1 ? self::format_paginated_title( $base, $paged, $lang ) : $base;
 		}
 
 		if ( $this->is_pattern_catalog_archive() ) {
 			$base = \MetalDivider\Site\I18n\Dictionary::text( 'seo_shop_title', $lang );
-			return $paged > 1 ? $base . ' — ' . sprintf( \MetalDivider\Site\I18n\Dictionary::text( 'seo_page_num', $lang ), $paged ) : $base;
+			return $paged > 1 ? self::format_paginated_title( $base, $paged, $lang ) : $base;
 		}
 
 		return null;
+	}
+
+	/**
+	 * Resolves whether the current view is a paginated catalog, series, or journal archive (page >= 2).
+	 */
+	private function is_paginated_archive(): bool {
+		if ( $this->current_page_number() <= 1 ) {
+			return false;
+		}
+		if ( $this->is_pattern_catalog_archive() ) {
+			return true;
+		}
+		if ( \function_exists( 'is_tax' ) && \is_tax( 'product_cat' ) ) {
+			return true;
+		}
+		if ( \function_exists( 'is_category' ) && \is_category() ) {
+			return true;
+		}
+		return \function_exists( 'is_home' ) && \is_home();
+	}
+
+	/**
+	 * Returns the upgraded spec card URL for the current singular pattern when its
+	 * original social image is low-res, or empty string otherwise.
+	 */
+	private function upgraded_social_spec_card_url(): string {
+		if ( ! \function_exists( 'is_singular' ) || ! \is_singular( 'product' ) ) {
+			return '';
+		}
+		$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
+		if ( $post_id <= 0 && \function_exists( 'get_the_ID' ) ) {
+			$post_id = (int) \get_the_ID();
+		}
+		if ( $post_id <= 0 || ! SpecCards::should_upgrade_og_image( $post_id ) ) {
+			return '';
+		}
+		return SpecCards::url_for_post( $post_id );
+	}
+
+	/**
+	 * Ensures breadcrumb URLs (especially paginated `/page/N` URLs) carry a canonical
+	 * trailing slash so structured data never points to a 301-redirecting URL.
+	 *
+	 * @param string $url Raw crumb URL.
+	 */
+	public static function normalize_crumb_url( string $url ): string {
+		$trimmed = trim( $url );
+		if ( '' === $trimmed || 1 !== preg_match( '#^https?://#i', $trimmed ) ) {
+			return $trimmed;
+		}
+
+		$qpos  = strpos( $trimmed, '?' );
+		$base  = false === $qpos ? $trimmed : substr( $trimmed, 0, $qpos );
+		$query = false === $qpos ? '' : substr( $trimmed, $qpos );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$path = \function_exists( 'wp_parse_url' ) ? \wp_parse_url( $base, PHP_URL_PATH ) : parse_url( $base, PHP_URL_PATH );
+		if ( ! is_string( $path ) || '' === $path ) {
+			return rtrim( $base, '/' ) . '/' . $query;
+		}
+		if ( str_ends_with( $path, '/' ) ) {
+			return $trimmed;
+		}
+		// Leave direct file paths (.xml, .txt, .webp, .html, etc.) untouched.
+		if ( 1 === preg_match( '/\.[a-z0-9]{2,6}$/i', $path ) ) {
+			return $trimmed;
+		}
+
+		return $base . '/' . $query;
 	}
 
 	/**
@@ -1005,7 +1168,12 @@ final class SchemaFilters {
 	private static function replace_meta_tag_or_plain( string $current, string $replacement ): string {
 		if ( str_starts_with( ltrim( $current ), '<meta ' ) ) {
 			$escaped = self::escape_meta_attr( $replacement );
-			return (string) preg_replace( '/(content\s*=\s*")[^"]*(")/i', '$1' . addcslashes( $escaped, '\\$' ) . '$2', $current, 1 );
+			return (string) preg_replace_callback(
+				'/(content\s*=\s*")[^"]*(")/i',
+				static fn( array $m ): string => $m[1] . $escaped . $m[2],
+				$current,
+				1
+			);
 		}
 		return $replacement;
 	}
@@ -1021,13 +1189,15 @@ final class SchemaFilters {
 
 	/**
 	 * The featured image followed by the gallery, in order, capped at
-	 * six (spec 22 §3.3's image array).
+	 * six (spec 22 §3.3's image array), plus the static 1200x630 engineering
+	 * spec card when present on disk.
 	 *
-	 * @param int                $post_id The product's ID.
-	 * @param array<int, string> $current The builder's resolved image(s).
+	 * @param int                $post_id     The product's ID.
+	 * @param array<int, string> $current     The builder's resolved image(s).
+	 * @param string             $pattern_url Optional canonical pattern permalink for slug resolution.
 	 * @return array<int, string> The image URLs.
 	 */
-	private function images( int $post_id, array $current ): array {
+	private function images( int $post_id, array $current, string $pattern_url = '' ): array {
 		$images   = array();
 		$featured = (string) get_the_post_thumbnail_url( $post_id, 'full' );
 		if ( '' !== $featured ) {
@@ -1045,6 +1215,13 @@ final class SchemaFilters {
 					}
 				}
 			}
+		}
+		$spec_slug = '' !== $pattern_url ? SpecCards::slug_from_url( $pattern_url ) : '';
+		$spec_card = '' !== $spec_slug
+			? SpecCards::url_for_slug( $spec_slug )
+			: SpecCards::url_for_post( $post_id );
+		if ( '' !== $spec_card ) {
+			$images[] = $spec_card;
 		}
 		$https_images = array();
 		foreach ( array_unique( $images ) as $img ) {

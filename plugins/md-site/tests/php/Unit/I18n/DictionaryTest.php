@@ -199,7 +199,7 @@ final class DictionaryTest extends TestCase {
 		$expected = array(
 			'en'    => 'Metal Screen Pattern Library',
 			'zh'    => '金属屏风图案库',
-			'es'    => 'Biblioteca de patrones de pantallas metálicas',
+			'es'    => 'Biblioteca de patrones de celosías metálicas',
 			'pt-br' => 'Biblioteca de padrões de painéis metálicos',
 			'de'    => 'Metalltrennwand-Musterbibliothek',
 			'fr'    => 'Bibliothèque de motifs de claustras métalliques',
@@ -253,5 +253,13 @@ final class DictionaryTest extends TestCase {
 
 		$this->assertSame( 'نمط هندسي', sprintf( Dictionary::text( 'pdp_eyebrow_pattern', 'ar' ), Dictionary::text( 'series.geometric', 'ar' ) ) );
 		$this->assertStringContainsString( '1 个工作日内', Dictionary::text( 'seo_home_desc', 'zh' ) );
+
+		// German dictionary must never carry Abschirmung; Arabic must never carry شاشات; French must never carry Écran.
+		$this->assertStringNotContainsStringIgnoringCase( 'abschirm', Dictionary::text( 'best_fit.architectural-screening', 'de' ) );
+		$this->assertStringNotContainsStringIgnoringCase( 'abschirm', Dictionary::text( 'best_fit.decorative-screening', 'de' ) );
+		$this->assertStringNotContainsStringIgnoringCase( 'abschirm', Dictionary::text( 'seo_home_title', 'de' ) );
+		$this->assertStringNotContainsString( 'شاشات', Dictionary::text( 'seo_home_title', 'ar' ) );
+		$this->assertStringNotContainsString( 'شاشات', Dictionary::text( 'seo_shop_title', 'ar' ) );
+		$this->assertStringNotContainsStringIgnoringCase( 'écran', Dictionary::text( 'best_fit.architectural-screening', 'fr' ) );
 	}
 }
