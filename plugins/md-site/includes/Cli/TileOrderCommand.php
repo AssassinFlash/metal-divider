@@ -89,33 +89,30 @@ final class TileOrderCommand {
 	 * @var array<string, list<string>>
 	 */
 	private const SEED = array(
-		'pattern-geometric'       => array( 'Aztec', 'Athelstan', 'The Davinci', 'Geo Criss Cross', 'Painted Daisy', 'Indian Nights Laser Cut Screens' ),
-		'pattern-moroccan-arabic' => array( 'Alhambra', 'Lace Circles Laser Cut', 'Moroccan Love' ),
-		'pattern-organic'         => array( 'Autumn Leaves', 'Bamboo', 'Leaf Vines Laser Cut', 'Leaf Skeleton Laser Cut', 'Atherton', 'Chase Blossom Decorative Screens' ),
-		'pattern-vintage-retro'   => array( 'Breeze Blocks', 'Funk Divider', 'Long Island' ),
+		'pattern-geometric'       => array( 'Aztec', 'Athelstan', 'The Davinci', 'Geo Criss Cross', 'Painted Daisy', 'Indian Nights' ),
+		'pattern-moroccan-arabic' => array( 'Alhambra', 'Lace Circles', 'Moroccan Love' ),
+		'pattern-organic'         => array( 'Autumn Leaves', 'Bamboo', 'Leaf Vines', 'Leaf Skeleton', 'Atherton', 'Chase Blossom' ),
+		'pattern-vintage-retro'   => array( 'Breeze Blocks', 'Funk', 'Long Island' ),
 	);
 
 	/**
-	 * The normalized code → the source code the migration renames it from.
+	 * The normalized code → legacy source code(s) the migration or §3.1 cleanup renamed it from.
 	 *
-	 * Exactly the patterns whose old pattern code carried a superseded material
-	 * word, i.e. the three where `sku !== source_code` in the migration's plan;
-	 * the invariant `sku === drop_material_words(source_code)` is what makes
-	 * this table complete, and a test pins it against the real export so it
-	 * cannot drift from the migration.
+	 * Covers both the three superseded-material SKUs from the initial Shopify migration and
+	 * the noisy historical suffix SKUs cleaned by `wp md-site sync-patterns`, so both
+	 * pre-sync and post-sync targets resolve deterministically without inventing products.
 	 *
-	 * This is not a second copy of the material vocabulary: it names three
-	 * concrete codes, so the command never has to know which words the
-	 * migration drops. The vocabulary's one home stays 18-migrate.py, and a new
-	 * superseded word would show up as a failing test rather than as a silent
-	 * seed miss on an un-migrated target.
-	 *
-	 * @var array<string, string>
+	 * @var array<string, list<string>>
 	 */
 	private const SOURCE_ALIASES = array(
-		'Aztec'                           => 'Aztec Corten',
-		'Geo Criss Cross'                 => 'Geo Criss Cross Corten',
-		'Indian Nights Laser Cut Screens' => 'Indian Nights Laser Cut Corten Screens',
+		'Aztec'           => array( 'Aztec Corten' ),
+		'Geo Criss Cross' => array( 'Geo Criss Cross Corten' ),
+		'Indian Nights'   => array( 'Indian Nights Laser Cut Screens', 'Indian Nights Laser Cut Corten Screens' ),
+		'Lace Circles'    => array( 'Lace Circles Laser Cut' ),
+		'Leaf Vines'      => array( 'Leaf Vines Laser Cut' ),
+		'Leaf Skeleton'   => array( 'Leaf Skeleton Laser Cut' ),
+		'Chase Blossom'   => array( 'Chase Blossom Decorative Screens' ),
+		'Funk'            => array( 'Funk Divider' ),
 	);
 
 	/**
@@ -323,18 +320,20 @@ final class TileOrderCommand {
 				'via' => 'sku',
 			);
 		}
-		$alias = self::SOURCE_ALIASES[ $code ] ?? '';
-		if ( '' === $alias ) {
+		$aliases = self::SOURCE_ALIASES[ $code ] ?? array();
+		if ( array() === $aliases ) {
 			return null;
 		}
-		$by_alias = $this->product_id_by_sku( $alias );
-		if ( null !== $by_alias ) {
-			return array(
-				'id'  => $by_alias,
-				'via' => 'alias-sku',
-			);
+		foreach ( $aliases as $alias ) {
+			$by_alias = $this->product_id_by_sku( $alias );
+			if ( null !== $by_alias ) {
+				return array(
+					'id'  => $by_alias,
+					'via' => 'alias-sku',
+				);
+			}
 		}
-		foreach ( array( $code, $alias ) as $source ) {
+		foreach ( array_merge( array( $code ), $aliases ) as $source ) {
 			$by_meta = $this->product_id_by_source_code( $source );
 			if ( null !== $by_meta ) {
 				return array(

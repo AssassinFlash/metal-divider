@@ -60,24 +60,24 @@ final class TileOrderCommandTest extends TestCase {
 	 * assigns them.
 	 */
 	private const IDS = array(
-		'Aztec'                            => 51,
-		'Athelstan'                        => 48,
-		'The Davinci'                      => 58,
-		'Geo Criss Cross'                  => 62,
-		'Painted Daisy'                    => 116,
-		'Indian Nights Laser Cut Screens'  => 65,
-		'Alhambra'                         => 47,
-		'Lace Circles Laser Cut'           => 69,
-		'Moroccan Love'                    => 77,
-		'Autumn Leaves'                    => 50,
-		'Bamboo'                           => 53,
-		'Leaf Vines Laser Cut'             => 71,
-		'Leaf Skeleton Laser Cut'          => 70,
-		'Atherton'                         => 49,
-		'Chase Blossom Decorative Screens' => 56,
-		'Breeze Blocks'                    => 55,
-		'Funk Divider'                     => 61,
-		'Long Island'                      => 75,
+		'Aztec'           => 51,
+		'Athelstan'       => 48,
+		'The Davinci'     => 58,
+		'Geo Criss Cross' => 62,
+		'Painted Daisy'   => 116,
+		'Indian Nights'   => 65,
+		'Alhambra'        => 47,
+		'Lace Circles'    => 69,
+		'Moroccan Love'   => 77,
+		'Autumn Leaves'   => 50,
+		'Bamboo'          => 53,
+		'Leaf Vines'      => 71,
+		'Leaf Skeleton'   => 70,
+		'Atherton'        => 49,
+		'Chase Blossom'   => 56,
+		'Breeze Blocks'   => 55,
+		'Funk'            => 61,
+		'Long Island'     => 75,
 	);
 
 	/**
@@ -91,9 +91,9 @@ final class TileOrderCommandTest extends TestCase {
 	 * command against the migration rather than against itself.
 	 */
 	private const OLD_CODES = array(
-		'Aztec'                           => 'Aztec Corten',
-		'Geo Criss Cross'                 => 'Geo Criss Cross Corten',
-		'Indian Nights Laser Cut Screens' => 'Indian Nights Laser Cut Corten Screens',
+		'Aztec'           => 'Aztec Corten',
+		'Geo Criss Cross' => 'Geo Criss Cross Corten',
+		'Indian Nights'   => 'Indian Nights Laser Cut Corten Screens',
 	);
 
 	/**
@@ -140,24 +140,24 @@ final class TileOrderCommandTest extends TestCase {
 		// 1..6 organic, 1..3 vintage. menu_order restarts per panel because
 		// each panel renders its own series and only reads its own members.
 		$expected = array(
-			'Aztec'                            => 1,
-			'Athelstan'                        => 2,
-			'The Davinci'                      => 3,
-			'Geo Criss Cross'                  => 4,
-			'Painted Daisy'                    => 5,
-			'Indian Nights Laser Cut Screens'  => 6,
-			'Alhambra'                         => 1,
-			'Lace Circles Laser Cut'           => 2,
-			'Moroccan Love'                    => 3,
-			'Autumn Leaves'                    => 1,
-			'Bamboo'                           => 2,
-			'Leaf Vines Laser Cut'             => 3,
-			'Leaf Skeleton Laser Cut'          => 4,
-			'Atherton'                         => 5,
-			'Chase Blossom Decorative Screens' => 6,
-			'Breeze Blocks'                    => 1,
-			'Funk Divider'                     => 2,
-			'Long Island'                      => 3,
+			'Aztec'           => 1,
+			'Athelstan'       => 2,
+			'The Davinci'     => 3,
+			'Geo Criss Cross' => 4,
+			'Painted Daisy'   => 5,
+			'Indian Nights'   => 6,
+			'Alhambra'        => 1,
+			'Lace Circles'    => 2,
+			'Moroccan Love'   => 3,
+			'Autumn Leaves'   => 1,
+			'Bamboo'          => 2,
+			'Leaf Vines'      => 3,
+			'Leaf Skeleton'   => 4,
+			'Atherton'        => 5,
+			'Chase Blossom'   => 6,
+			'Breeze Blocks'   => 1,
+			'Funk'            => 2,
+			'Long Island'     => 3,
 		);
 		foreach ( $expected as $sku => $position ) {
 			$id = self::IDS[ $sku ];
@@ -293,7 +293,7 @@ final class TileOrderCommandTest extends TestCase {
 		// The positions the page's own order gives them, per panel.
 		$this->assertSame( 1, $state[ self::IDS['Aztec'] ]['menu_order'] ?? null, 'Aztec is first in geometric' );
 		$this->assertSame( 4, $state[ self::IDS['Geo Criss Cross'] ]['menu_order'] ?? null, 'Geo Criss Cross is fourth' );
-		$this->assertSame( 6, $state[ self::IDS['Indian Nights Laser Cut Screens'] ]['menu_order'] ?? null, 'Indian Nights is sixth' );
+		$this->assertSame( 6, $state[ self::IDS['Indian Nights'] ]['menu_order'] ?? null, 'Indian Nights is sixth' );
 		$this->assertStringContainsString( '18 written', $output, 'all eighteen seeded, none missing' );
 		$this->assertStringContainsString( '0 missing', $output );
 
