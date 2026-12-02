@@ -353,7 +353,11 @@ class _PushTarget:
         if args[:3] == ("config", "get", "table_prefix"):
             return "wp_\n"
         if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
-            return "1"
+            return (
+                "Success: Query succeeded. Rows affected: 0"
+                if "UPDATE " in args[2]
+                else "1"
+            )
         if args[0] == "eval":
             marker_set = any(
                 a[:3] == ("option", "update", chat.BRINGUP_OPTION)

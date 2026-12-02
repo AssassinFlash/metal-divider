@@ -707,10 +707,17 @@ def configure_chat_handoff(target: Target, actions: list[str]) -> None:
         SET @md_ignore_status = REPLACE(@md_command, '.command', '.payload_ignore_status');
         UPDATE lh_generic_bot_trigger SET actions = JSON_SET(actions, @md_ignore_status, {enabled})
           WHERE {command} AND NOT ({value} <=> {enabled});
-        SELECT COUNT(*) FROM lh_generic_bot_trigger WHERE {command} AND {value} = {enabled};
         COMMIT;
     """
-    ready = target.wp("db", "query", sql, "--batch", "--skip-column-names")
+    target.wp("db", "query", sql, "--batch", "--skip-column-names")
+    # WP-CLI returns an affected-row summary for writes. Read the native JSON boolean separately.
+    flag = '{"type":"command","content":{"command":"stopchat","payload_ignore_status":true}}'
+    readback = (
+        f"SELECT COUNT(*) FROM lh_generic_bot_trigger WHERE {trigger}"
+        " AND JSON_TYPE(JSON_SEARCH(actions, 'all', 'stopchat', NULL, '$[*].content.command')) = 'STRING'"
+        f" AND JSON_CONTAINS(actions, '{flag}')"
+    )
+    ready = target.wp("db", "query", readback, "--batch", "--skip-column-names")
     if ready.strip() != "1":
         raise DeployError(
             "the AI handoff trigger must contain one enabled stopchat command"

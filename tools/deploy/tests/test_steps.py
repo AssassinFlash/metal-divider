@@ -59,7 +59,11 @@ class _Site(Target):
         if args[:2] == ("core", "version"):
             return self.core
         if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
-            return "1"
+            if re.search(
+                r"\b(UPDATE|DELETE|INSERT|REPLACE|LOAD DATA)\b", args[2], re.I
+            ):
+                return "Success: Query succeeded. Rows affected: 0"
+            return self.eval_answers.get("handoff", "1")
         if args[:2] == ("rewrite", "structure"):
             if not self.stuck:
                 self.scheme = [args[2], args[3].removeprefix("--category-base=")]
@@ -215,6 +219,14 @@ def test_hosted_deploy_configures_the_native_chat_handoff(tmp_path: Path) -> Non
         call[:2] == ("db", "query") and "payload_ignore_status" in call[2]
         for call in site.wp_calls
     )
+
+
+def test_handoff_refuses_a_successful_sql_write_without_the_enabled_flag(
+    tmp_path: Path,
+) -> None:
+    site = _site(tmp_path, eval_answers={"handoff": "0"})
+    with pytest.raises(DeployError, match="enabled stopchat"):
+        steps.configure_chat_handoff(site, [])
 
 
 def test_a_failing_seed_fails_the_deploy_instead_of_being_skipped(
