@@ -58,6 +58,8 @@ class _Site(Target):
             return json.dumps(rows)
         if args[:2] == ("core", "version"):
             return self.core
+        if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
+            return "1"
         if args[:2] == ("rewrite", "structure"):
             if not self.stuck:
                 self.scheme = [args[2], args[3].removeprefix("--category-base=")]
@@ -203,6 +205,16 @@ def test_the_data_plane_names_the_seeded_steps_it_ran(tmp_path: Path) -> None:
         "wp md-site seed-tiles --user=1",
         "wp md-site seo --user=1",
     ]
+
+
+def test_hosted_deploy_configures_the_native_chat_handoff(tmp_path: Path) -> None:
+    site = _site(tmp_path)
+    (tmp_path / "chat/extension/mdvisitor").mkdir(parents=True)
+    steps.apply_data_plane(site, [])
+    assert any(
+        call[:2] == ("db", "query") and "payload_ignore_status" in call[2]
+        for call in site.wp_calls
+    )
 
 
 def test_a_failing_seed_fails_the_deploy_instead_of_being_skipped(

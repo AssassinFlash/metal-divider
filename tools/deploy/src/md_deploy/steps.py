@@ -689,6 +689,35 @@ def check_template_tm_coverage(repository: Path) -> None:
     )
 
 
+def configure_chat_handoff(target: Target, actions: list[str]) -> None:
+    """Let the AI handoff command queue a visitor for the desk outside online hours."""
+    trigger = "id = 9 AND bot_id = 3 AND name = 'AI handoff'"
+    command = (
+        f"{trigger} AND JSON_UNQUOTE(JSON_EXTRACT(actions, @md_command)) = 'stopchat'"
+        " AND JSON_UNQUOTE(JSON_EXTRACT(actions, "
+        "REPLACE(@md_command, '.content.command', '.type'))) = 'command'"
+    )
+    enabled = "JSON_EXTRACT('true', '$')"
+    value = "JSON_EXTRACT(actions, @md_ignore_status)"
+    sql = f"""
+        START TRANSACTION;
+        SET @md_match = (SELECT JSON_SEARCH(actions, 'all', 'stopchat', NULL, '$[*].content.command')
+                         FROM lh_generic_bot_trigger WHERE {trigger} FOR UPDATE);
+        SET @md_command = IF(JSON_TYPE(@md_match) = 'STRING', JSON_UNQUOTE(@md_match), NULL);
+        SET @md_ignore_status = REPLACE(@md_command, '.command', '.payload_ignore_status');
+        UPDATE lh_generic_bot_trigger SET actions = JSON_SET(actions, @md_ignore_status, {enabled})
+          WHERE {command} AND NOT ({value} <=> {enabled});
+        SELECT COUNT(*) FROM lh_generic_bot_trigger WHERE {command} AND {value} = {enabled};
+        COMMIT;
+    """
+    ready = target.wp("db", "query", sql, "--batch", "--skip-column-names")
+    if ready.strip() != "1":
+        raise DeployError(
+            "the AI handoff trigger must contain one enabled stopchat command"
+        )
+    actions.append("enable the AI handoff command for an offline desk")
+
+
 def apply_data_plane(target: Target, actions: list[str]) -> None:
     """Install md-site's data plane: templates, i18n compilation, seeds, SEO configuration.
 
@@ -726,6 +755,11 @@ def apply_data_plane(target: Target, actions: list[str]) -> None:
         target.wp(*step, "--user=1")
         print(f"deploy: {label} done in {time.monotonic() - started:.1f}s", flush=True)
         actions.append("wp " + " ".join(step) + " --user=1")
+    if (
+        target.rsync_remote is not None
+        or (Path(target.root) / "chat/extension/mdvisitor").is_dir()
+    ):
+        configure_chat_handoff(target, actions)
 
 
 def deploy(

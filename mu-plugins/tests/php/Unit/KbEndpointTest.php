@@ -359,7 +359,7 @@ final class KbEndpointTest extends TestCase {
 		$out = md_kb_endpoint_answer(
 			array(
 				'header' => $this->bearer(),
-				'body'   => array( 'q' => 'let me talk to a human' ),
+				'body'   => array( 'q' => 'I need assistance with my project.' ),
 			)
 		);
 
@@ -421,18 +421,54 @@ final class KbEndpointTest extends TestCase {
 	 * the operator's list must not fill with requests to be transferred.
 	 */
 	public function test_an_explicit_request_for_a_human_is_not_written(): void {
-		$this->configure_kb( array(), $this->model_reply( 'I am connecting you with our team.', true, 'human_request' ) );
+		$this->configure_kb( array(), $this->model_reply( 'They’ll be with you shortly.', false, 'none' ) );
+		$this->plant_pattern();
 
 		$out = md_kb_endpoint_answer(
 			array(
 				'header' => $this->bearer(),
-				'body'   => array( 'q' => 'I want to talk to a human agent.' ),
+				'body'   => array( 'q' => 'What is the open area of MD-101? I want to talk to a human agent.' ),
 			)
 		);
 
 		self::assertSame( 200, $out['status'] );
 		self::assertSame( 'transfer_operator', $out['body']['action'] );
+		self::assertSame( "Agave's open area is 32%. I am connecting you with our team. We will reply within 1 business day.", $out['body']['msg'] );
 		self::assertArrayNotHasKey( 'raplsaich_unanswered_log', $GLOBALS['md_mu_test_options'] );
+	}
+
+	/**
+	 * Both the model and its offline handoff use the same published response time in each language.
+	 */
+	public function test_human_fallback_and_model_prompt_share_the_localized_response_time(): void {
+		$limits = array(
+			'en'    => 'within 1 business day',
+			'zh'    => '1 个工作日内',
+			'es'    => '1 día hábil',
+			'pt-br' => '1 dia útil',
+			'de'    => 'innerhalb eines Werktags',
+			'fr'    => '1 jour ouvré',
+			'ar'    => 'خلال يوم عمل واحد',
+			'id'    => '1 hari kerja',
+			'vi'    => '1 ngày làm việc',
+		);
+		foreach ( $limits as $lang => $limit ) {
+			$response = md_kb_endpoint_pattern_upstream_fallback(
+				'Please connect me with a human.',
+				'',
+				array(
+					'context' => '',
+					'sources' => array(),
+					'hits'    => 0,
+				),
+				array(),
+				$lang
+			);
+			self::assertNotNull( $response );
+			self::assertTrue( $response['handoff'] );
+			self::assertStringContainsString( $limit, $response['answer'] );
+			self::assertStringContainsString( $response['answer'], md_kb_endpoint_system_prompt( $lang ) );
+		}
 	}
 
 	/**
@@ -1233,6 +1269,38 @@ final class KbEndpointTest extends TestCase {
 		);
 		$GLOBALS['md_mu_test_permalinks'][ $product['ID'] ] = 'https://metal-divider.com/pattern/agave';
 		$GLOBALS['md_mu_test_thumbs'][ $product['ID'] ]     = 'https://metal-divider.com/agave.jpg';
+	}
+
+	/**
+	 * A Vietnamese percentage question is answered from the published pattern even when the model is unavailable.
+	 */
+	public function test_vietnamese_open_area_question_uses_the_published_percentage(): void {
+		$this->configure_kb( array(), '' );
+		$this->plant_pattern(
+			array(
+				'sku'       => 'Agave',
+				'post_name' => 'agave-architectural-metal-screen-pattern',
+				'fields'    => array( 'open_area' => '17' ),
+			)
+		);
+		$question = 'Tỷ lệ diện tích thoáng của hoa văn Agave là bao nhiêu phần trăm?';
+		$out      = md_kb_endpoint_answer(
+			array(
+				'header' => $this->bearer(),
+				'body'   => array( 'q' => $question ),
+			)
+		);
+		self::assertSame( 200, $out['status'] );
+		self::assertStringContainsString( 'Agave là 17%', (string) $out['body']['msg'] );
+		self::assertStringNotContainsString( 'báo giá', (string) $out['body']['msg'] );
+		self::assertSame( '', $out['body']['action'] );
+		self::assertSame( array( 'pattern#101 Agave' ), $out['body']['sources'] );
+		$http    = $this->recorded( 'md_mu_test_http' );
+		$payload = json_decode( (string) $http[0][1]['body'], true );
+		self::assertStringContainsString( 'open_area: 17%', (string) end( $payload['messages'] )['content'] );
+		self::assertTrue( md_kb_endpoint_asks_commercial( 'Hoa văn Agave giá bao nhiêu?' ) );
+		self::assertTrue( md_kb_endpoint_asks_commercial( 'Tấm này bao nhiêu tiền?' ) );
+		self::assertTrue( md_kb_endpoint_asks_commercial( 'Tấm này bao nhiêu?' ) );
 	}
 
 	/**

@@ -264,6 +264,7 @@ def chat_push_plan() -> list[str]:
         " golden host and completed bring-ups skip the sanitized credential"
         " files)",
         "rewrite seed URLs and the Rapls table prefix for the target",
+        "enable the AI handoff command for an offline desk",
         "merge the chat option rows on the target host (secrets never leave it)",
         "hash-verify the shipped lhc-extensions and mu-plugins on both sides",
         "reset the LHC compiled-template cache dirs inside the window",
@@ -531,6 +532,7 @@ def chat_push(
             )
             _import_sql(target, sql)
             actions.append(f"import {filename} (rewritten for {target.label})")
+        steps.configure_chat_handoff(target, actions)
         for name in _write_options(
             target,
             out_dir,

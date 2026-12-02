@@ -352,6 +352,8 @@ class _PushTarget:
         self.wp_calls.append(args)
         if args[:3] == ("config", "get", "table_prefix"):
             return "wp_\n"
+        if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
+            return "1"
         if args[0] == "eval":
             marker_set = any(
                 a[:3] == ("option", "update", chat.BRINGUP_OPTION)
@@ -467,6 +469,10 @@ def test_chat_push_runs_inside_the_snapshot_and_maintenance_envelope(
         " only the LiteSpeed notify runs after it closes"
     )
     assert "import" in order
+    assert any(
+        call[:2] == ("db", "query") and "payload_ignore_status" in call[2]
+        for call in target.wp_calls
+    )
     joined = "\n".join(result.actions)
     assert "open the maintenance window" in joined
     assert "reset the LHC compiled-template cache dirs inside the window" in joined

@@ -428,6 +428,14 @@ function md_kb_endpoint_answer( array $input ): array {
 		$answer['answer']  = trim( (string) preg_replace( '/\s+[^.?!]*\bbe(?:ing)?\s+checked\s+with\s+the\s+team\b[^.?!]*[.?!]?$/iu', '', $answer['answer'] ) );
 	}
 
+	if ( 'human_request' === $answer['reason'] || md_kb_endpoint_wants_human( $q ) ) {
+		$handoff_message = md_kb_endpoint_human_handoff_message( $visitor_lang );
+		if ( ! str_ends_with( trim( $answer['answer'] ), $handoff_message ) ) {
+			$answer['answer'] = $handoff_message;
+		}
+		$answer['handoff'] = true;
+		$answer['reason']  = 'human_request';
+	}
 	$answer = md_kb_endpoint_preserve_known_facts( $q, $resolved, $answer, $visitor_lang );
 
 	// A question that kept a published fact is not an unanswered gap, even when the rest transfers.
@@ -500,6 +508,26 @@ function md_kb_endpoint_commercial_handoff_message( string $lang = 'en' ): strin
 }
 
 /**
+ * Acknowledges a transfer and gives the team's response time.
+ *
+ * @param string $lang The visitor language.
+ */
+function md_kb_endpoint_human_handoff_message( string $lang ): string {
+	$messages = array(
+		'en'    => 'I am connecting you with our team. We will reply within 1 business day.',
+		'zh'    => '我正在为你转接人工客服。团队会在 1 个工作日内回复。',
+		'es'    => 'Le pongo en contacto con nuestro equipo. Le responderemos en un plazo de 1 día hábil.',
+		'pt-br' => 'Vou encaminhar sua conversa à nossa equipe. Responderemos em até 1 dia útil.',
+		'de'    => 'Ich leite Ihre Anfrage an unser Team weiter. Wir antworten innerhalb eines Werktags.',
+		'fr'    => 'Je transmets votre demande à notre équipe. Nous vous répondrons sous 1 jour ouvré.',
+		'ar'    => 'سأحيل محادثتك إلى فريقنا. سنرد خلال يوم عمل واحد.',
+		'id'    => 'Saya meneruskan percakapan ini kepada tim kami. Kami akan membalas dalam 1 hari kerja.',
+		'vi'    => 'Tôi sẽ chuyển cuộc trò chuyện này cho đội ngũ hỗ trợ. Chúng tôi sẽ phản hồi trong vòng 1 ngày làm việc.',
+	);
+	return $messages[ $lang ] ?? $messages['en'];
+}
+
+/**
  * Whether the visitor explicitly asked to speak with a human agent in the
  * same message. Commercial and shipping questions keep the AI assistant
  * active unless the visitor also requests a human transfer.
@@ -528,9 +556,9 @@ function md_kb_endpoint_asks_commercial( string $q ): bool {
 		return true;
 	}
 	return 1 === preg_match(
-		'/\b(?:price|pricing|quote|quotation|cost\b(?!\s*-?\s*effective)|how\s+much|lead[\s-]*time|delivery\s+(?:time|date)|moq|minimum\s+order|samples?|swatches?|precio|precios|cotizaci[oó]n|cotizaciones|presupuesto|cu[aá]nto\s+(?:cuesta|vale|tarda)|plazo\s+de\s+(?:entrega|fabricaci[oó]n|producci[oó]n)|tiempo\s+de\s+(?:entrega|fabricaci[oó]n|producci[oó]n)|pedido\s+m[ií]nimo|cantidad\s+m[ií]nima|muestras?|muestrarios?|pre[çc]o|pre[çc]os|or[çc]amento|or[çc]amentos|quanto\s+custa|prazo\s+(?:m[eé]dio\s+)?de\s+(?:entrega|produ[çc][aã]o|fabrica[çc][aã]o)|tempo\s+de\s+(?:entrega|produ[çc][aã]o)|quantidade\s+m[ií]nima|amostras?|mostru[aá]rios?|preis|preise|kostet?|angebot|kostenvoranschlag|lieferzeit|lieferfrist|produktionszeit|fertigungszeit|mindestbestellmenge|mindestmenge|farbmuster|oberfl[aä]chenmuster|materialmuster|handmuster|musterst[uü]ck|probest[uü]ck|prix|co[uû]t|devis|combien\s+(?:co[uû]te\w*|ça\s+co[uû]te|de\s+temps|faut-il)|d[eé]lai\s+(?:de\s+(?:livraison|fabrication|production)|habituel)|commande\s+minimale|quantit[eé]\s+minimale|[eé]chantillons?|nuanciers?|harga|biaya|penawaran|berapa\s+(?:harga\w*|biaya\w*|lama|minimum|moq|ongkir\w*)|waktu\s+(?:pengerjaan|produksi|pengiriman)|pesanan\s+minimum|sampel|giá|báo\s+giá|chi\s+phí|bao\s+nhiêu|bao\s+lâu|thời\s+gian\s+(?:gia\s+công|sản\s+xuất|giao\s+hàng|làm\s+hàng)|số\s+lượng\s+(?:đặt\s+)?tối\s+thiểu|mẫu\s+(?:thử|vật\s+liệu|bề\s+mặt|màu|inox)|gửi\s+mẫu|xin\s+mẫu|bảng\s+màu)\b|价格|报价|交期|工期|交货期|交货|起订|起订量|最小起订|样品|小样|色板|多少钱|单价|费用|运费(?:多少|价格|报价|怎么算|贵|标准)|多少运费|سعر|أسعار|عرض\s+سعر|كم\s+(?:السعر|التكلفة|يكلف)|تكلفة|مدة\s+(?:التسليم|التصنيع|التنفيذ|التجهيز)|وقت\s+التسليم|الحد\s+الأدنى\s+للطلب|أقل\s+كمية|عينة|عينات/iu',
+		'/\b(?:price|pricing|quote|quotation|cost\b(?!\s*-?\s*effective)|how\s+much|lead[\s-]*time|delivery\s+(?:time|date)|moq|minimum\s+order|samples?|swatches?|precio|precios|cotizaci[oó]n|cotizaciones|presupuesto|cu[aá]nto\s+(?:cuesta|vale|tarda)|plazo\s+de\s+(?:entrega|fabricaci[oó]n|producci[oó]n)|tiempo\s+de\s+(?:entrega|fabricaci[oó]n|producci[oó]n)|pedido\s+m[ií]nimo|cantidad\s+m[ií]nima|muestras?|muestrarios?|pre[çc]o|pre[çc]os|or[çc]amento|or[çc]amentos|quanto\s+custa|prazo\s+(?:m[eé]dio\s+)?de\s+(?:entrega|produ[çc][aã]o|fabrica[çc][aã]o)|tempo\s+de\s+(?:entrega|produ[çc][aã]o)|quantidade\s+m[ií]nima|amostras?|mostru[aá]rios?|preis|preise|kostet?|angebot|kostenvoranschlag|lieferzeit|lieferfrist|produktionszeit|fertigungszeit|mindestbestellmenge|mindestmenge|farbmuster|oberfl[aä]chenmuster|materialmuster|handmuster|musterst[uü]ck|probest[uü]ck|prix|co[uû]t|devis|combien\s+(?:co[uû]te\w*|ça\s+co[uû]te|de\s+temps|faut-il)|d[eé]lai\s+(?:de\s+(?:livraison|fabrication|production)|habituel)|commande\s+minimale|quantit[eé]\s+minimale|[eé]chantillons?|nuanciers?|harga|biaya|penawaran|berapa\s+(?:harga\w*|biaya\w*|lama|minimum|moq|ongkir\w*)|waktu\s+(?:pengerjaan|produksi|pengiriman)|pesanan\s+minimum|sampel|giá|báo\s+giá|chi\s+phí|bao\s+nhiêu\s+tiền|bao\s+lâu|thời\s+gian\s+(?:gia\s+công|sản\s+xuất|giao\s+hàng|làm\s+hàng)|số\s+lượng\s+(?:đặt\s+)?tối\s+thiểu|mẫu\s+(?:thử|vật\s+liệu|bề\s+mặt|màu|inox)|gửi\s+mẫu|xin\s+mẫu|bảng\s+màu)\b|价格|报价|交期|工期|交货期|交货|起订|起订量|最小起订|样品|小样|色板|多少钱|单价|费用|运费(?:多少|价格|报价|怎么算|贵|标准)|多少运费|سعر|أسعار|عرض\s+سعر|كم\s+(?:السعر|التكلفة|يكلف)|تكلفة|مدة\s+(?:التسليم|التصنيع|التنفيذ|التجهيز)|وقت\s+التسليم|الحد\s+الأدنى\s+للطلب|أقل\s+كمية|عينة|عينات/iu',
 		$q
-	);
+	) || ( 1 === preg_match( '/\bbao\s+nhiêu\b/iu', $q ) && array() === md_kb_endpoint_asked_pattern_fields( $q ) );
 }
 
 /**
@@ -1216,19 +1244,8 @@ function md_kb_endpoint_answer_uses_resolved_pattern( string $q, string $resolve
  */
 function md_kb_endpoint_pattern_upstream_fallback( string $q, string $resolved, array $pattern, array $results = array(), string $lang = 'en' ): ?array {
 	if ( md_kb_endpoint_wants_human( $q ) ) {
-		$human_replies = array(
-			'en'    => 'I am connecting you with our team — someone will follow up with you shortly.',
-			'zh'    => '正在为您转接我们的团队——顾问将很快与您联系。',
-			'es'    => 'Le estoy comunicando con nuestro equipo; alguien le atenderá en breve.',
-			'pt-br' => 'Estou conectando você com nossa equipe — alguém entrará em contato em breve.',
-			'de'    => 'Ich verbinde Sie mit unserem Team — ein Mitarbeiter meldet sich in Kürze bei Ihnen.',
-			'fr'    => 'Je vous mets en relation avec notre équipe — un conseiller vous répondra sous peu.',
-			'ar'    => 'أقوم الآن بتوصيلك بفريقنا — سيتابع معك أحد المختصين قريباً.',
-			'id'    => 'Saya sedang menghubungkan Anda dengan tim kami — petugas kami akan segera menindaklanjuti.',
-			'vi'    => 'Tôi đang kết nối bạn với đội ngũ của chúng tôi — chuyên viên sẽ phản hồi bạn ngay.',
-		);
 		return array(
-			'answer'  => $human_replies[ $lang ] ?? $human_replies['en'],
+			'answer'  => md_kb_endpoint_human_handoff_message( $lang ),
 			'handoff' => true,
 			'reason'  => 'human_request',
 		);
@@ -1393,7 +1410,7 @@ function md_kb_endpoint_reply_has_value( string $reply, string $value ): bool {
  */
 function md_kb_endpoint_asked_pattern_fields( string $q ): array {
 	$wanted = array(
-		'open_area'      => '/\bopen[\s-]*area\b|\b[aá]rea\s+(?:abierta|aberta|vazada)\b|\b[oö]ffnungsanteil\b|\bfreie\s+fl[aä]che\b|\btaux\s+d[\'’]ouverture\b|\barea\s+terbuka\b|\btỷ\s+lệ\s+lỗ\s+thoáng\b|\bđộ\s+thoáng\b|镂空率|开孔率|穿孔率|نسبة\s+الفتحات|نسبة\s+فتحات/iu',
+		'open_area'      => '/\bopen[\s-]*area\b|\b[aá]rea\s+(?:abierta|aberta|vazada)\b|\b[oö]ffnungsanteil\b|\bfreie\s+fl[aä]che\b|\btaux\s+d[\'’]ouverture\b|\barea\s+terbuka\b|\btỷ\s+lệ\s+(?:lỗ\s+thoáng|thông\s+gió)\b|\bdiện\s+tích\s+(?:thoáng|hở|mở)\b|\bđộ\s+thoáng\b|镂空率|开孔率|穿孔率|نسبة\s+الفتحات|نسبة\s+فتحات/iu',
 		'best_fit'       => '/\b(?:good|best)\s+fit\b|\bsuitable\b|\bsuitability\b|\bfit\s+for\b|\bused\s+for\b|\bapplications?\b|\badecuad[oa]\b|\baplicaci[oó]n\b|\baplicac[aã]o\b|\beinsatzbereich\b|\bgeeignet\b|\badapt[eé]\b|\bcocok\s+untuk\b|\bphù\s+hợp\b|适用场景|适合用|مناسب\s+لـ|مجال\s+الاستخدام/iu',
 		'material'       => '/\b(?:what|which)\s+(?:material|grade)\b|\bmade\s+of\b|\bmaterial\s+is\b|\bgrade\s+is\b|\bqu[eé]\s+material\b|\bde\s+qu[eé]\s+material\b|\bwelches\s+material\b|\bquel\s+mat[eé]riau\b|\bbahan\s+apa\b|\bvật\s+liệu\s+gì\b|什么材质|哪种材质|材质是什么|ما\s+هي\s+المادة|نوع\s+المعدن/iu',
 		'visual_density' => '/\bvisual\s+density\b|\bdensity\s+of\b|\bhow\s+dense\b|\bdensidad\s+visual\b|\bdensidade\s+visual\b|\boptische\s+dichte\b|\bdensit[eé]\s+visuelle\b|\bkepadatan\s+visual\b|\bmật\s+độ\s+thị\s+giác\b|视觉密度|الكثافة\s+البصرية/iu',
@@ -3306,7 +3323,7 @@ function md_kb_endpoint_system_prompt( string $visitor_lang = 'en' ): string {
 		. 'A ship date and whether an unverified CAD drawing can be sent are never facts you may invent. '
 		. 'Do not say a CAD drawing is available or ready unless the pattern facts say the CAD status is available, ready, published, or yes. '
 		. 'When none of the question is covered, set handoff true, set reason to "no_knowledge", and reply exactly: "' . $no_answer . '". '
-		. 'When the visitor asks for a human or an agent, set handoff true, set reason to "human_request", and reply that you are connecting them with the team — do not use the no-knowledge sentence. '
+		. 'When the visitor asks for a human or an agent, set handoff true and reason to "human_request". Give any published pattern facts they also asked for, then end with this exact message: "' . md_kb_endpoint_human_handoff_message( $visitor_lang ) . '". '
 		. 'Reply with json only: {"answer": "<text for the visitor>", "handoff": true|false, "reason": "no_knowledge"|"human_request"|"none"}.';
 
 	if ( 'en' === $visitor_lang ) {
