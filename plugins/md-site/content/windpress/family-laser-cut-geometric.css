@@ -402,7 +402,7 @@ align-items: center;
 flex: 0 0 auto;
 scroll-snap-align: start;
 }
-[id*="21873710563581"] a[href="#open-quote"]:not([class*="min-h-"]) {
+[id*="21873710563581"] a[href="#open-quote"]:not([class*="min-h-"]):not(.md-family-button) {
 min-height: 48px !important;
 display: inline-flex !important;
 align-items: center;

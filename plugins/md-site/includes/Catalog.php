@@ -393,12 +393,11 @@ final class Catalog {
 				|| ( '' !== $canonical && self::canonical_series_slug( $current ) === $canonical )
 			);
 			$count      = (int) ( $counts[ $canonical ] ?? $counts[ $term->slug ] ?? 0 );
-			$photo      = '1' === $atts['images'] ? $this->series_nav_photo( $term ) : '';
 			$out       .= sprintf(
 				'<a href="%s" data-md-series="%s"%s class="pattern-catalog__nav-link%s"%s><span>%s</span><span class="pattern-catalog__count">%d</span></a>',
 				\esc_url( $link ),
 				\esc_attr( $canonical ),
-				'' === $photo ? '' : ' data-md-series-photo="' . \esc_url( $photo ) . '"',
+				'1' === $atts['images'] ? $this->series_image_attributes( $term ) : '',
 				$is_current ? ' is-active' : '',
 				$is_current ? ' aria-current="page"' : '',
 				\esc_html( self::series_label( $term ) ),
@@ -409,11 +408,11 @@ final class Catalog {
 	}
 
 	/**
-	 * Smallest available width of the WooCommerce series thumbnail.
+	 * The menu thumbnail and responsive search candidates from the same series attachment.
 	 *
 	 * @param \WP_Term $term The current language's series.
 	 */
-	private function series_nav_photo( \WP_Term $term ): string {
+	private function series_image_attributes( \WP_Term $term ): string {
 		$id = (int) \get_term_meta( $term->term_id, 'thumbnail_id', true );
 		if ( $id <= 0 ) {
 			return '';
@@ -421,10 +420,11 @@ final class Catalog {
 		$set = \MetalDivider\Site\Presentation\PatternFacts::attachment_srcset( $id );
 		preg_match_all( '~([^\s,]+)\s+([0-9]+)w~', $set['srcset'], $rungs, PREG_SET_ORDER );
 		if ( array() === $rungs ) {
-			return (string) \wp_get_attachment_image_url( $id, 'thumbnail' );
+			$thumbnail = (string) \wp_get_attachment_image_url( $id, 'thumbnail' );
+			return '' === $thumbnail ? '' : ' data-md-series-photo="' . \esc_url( $thumbnail ) . '"';
 		}
 		usort( $rungs, static fn( array $a, array $b ): int => (int) $a[2] <=> (int) $b[2] );
-		return $rungs[0][1];
+		return ' data-md-series-photo="' . \esc_url( $rungs[0][1] ) . '" data-md-series-srcset="' . \esc_attr( $set['srcset'] ) . '"';
 	}
 
 	/**

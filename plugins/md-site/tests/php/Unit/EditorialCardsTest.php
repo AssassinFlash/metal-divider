@@ -248,6 +248,28 @@ final class EditorialCardsTest extends TestCase {
 		$this->assertStringContainsString( 'sizes="(min-width: 1181px) 25vw, (min-width: 681px) 50vw, 100vw"', $html );
 	}
 
+	/** A WordPress-scaled attachment keeps the real width variants of its original photograph. */
+	public function test_a_scaled_attachment_exposes_only_its_existing_widths(): void {
+		$dir    = $this->fixture_dir();
+		$scaled = $dir . '/300-768w-scaled.webp';
+		touch( $scaled );
+		try {
+			WP_Mock::userFunction( 'wp_get_attachment_image_srcset' )->with( 300, 'large' )->andReturn( false );
+			WP_Mock::userFunction( 'get_attached_file' )->with( 300 )->andReturn( $scaled );
+			WP_Mock::userFunction( 'wp_get_upload_dir' )->andReturn(
+				array(
+					'baseurl' => 'https://site.test/uploads',
+					'basedir' => $dir,
+				)
+			);
+			WP_Mock::userFunction( 'wp_get_attachment_url' )->with( 300 )->andReturn( 'https://site.test/uploads/300-768w-scaled.webp' );
+			$set = \MetalDivider\Site\Presentation\PatternFacts::attachment_srcset( 300 );
+			$this->assertSame( 'https://site.test/uploads/300-400w.webp 400w, https://site.test/uploads/300-480w.webp 480w, https://site.test/uploads/300-768w.webp 768w', $set['srcset'] );
+		} finally {
+			unlink( $scaled );
+		}
+	}
+
 	/**
 	 * A pattern with no sourced open area says so instead of inventing a
 	 * number, and the badge names the effect.

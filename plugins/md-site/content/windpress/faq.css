@@ -758,6 +758,15 @@ font-weight: 700;
   }
 }
 
+@media (max-width: 600px) {
+  #faqs-download-template--21844278411517__faqs_download .md-faq-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #faqs-download-template--21844278411517__faqs_download .md-faq-metrics > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* --- RTL Overrides for FAQ --- */
 [dir="rtl"] #faqs-download-template--21844278411517__faqs_download {
   text-align: right;

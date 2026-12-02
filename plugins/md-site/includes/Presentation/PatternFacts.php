@@ -478,13 +478,12 @@ final class PatternFacts {
 		if ( '' === $file || ! is_readable( $file ) ) {
 			return '';
 		}
-		// `<stem>-<width>w.<ext>`: the stem is everything before the width
-		// token, so its siblings sort together under one glob.
-		if ( 1 !== preg_match( '/^(.*)-(\d+)w(\.[A-Za-z0-9]+)$/', $file, $parts ) ) {
+		// WordPress may append -scaled to the attachment; the pipeline's siblings retain the original stem.
+		if ( 1 !== preg_match( '/^(.*)-\d+w(?:-scaled)?(\.[A-Za-z0-9]+)$/', $file, $parts ) ) {
 			return '';
 		}
 		$stem = $parts[1];
-		$ext  = $parts[3];
+		$ext  = $parts[2];
 
 		$candidates = \glob( $stem . '-*w' . $ext );
 		if ( ! is_array( $candidates ) ) {

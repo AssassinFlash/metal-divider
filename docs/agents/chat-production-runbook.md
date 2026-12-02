@@ -221,9 +221,11 @@ uv run --locked --project tools/deploy md-deploy chat-verify --target prod
 
 If that subcommand is missing, run the five probes yourself with `curl -fsS` and the same stamp. Staging directory protection is `MD_DEPLOY_STAGING_AUTH` (environment only; the WP verify step reads it). `chat_verify_probes()` does not attach that header. A staging 401 is the protection, not a chat failure — supply the env pair without writing it down. Production probes are anonymous.
 
+The normal site deployment and chat-push both keep the bot assigned to department 1 available outside human office hours. Chat-push applies this setting after the seed import and before reopening the widget. LHC may cache its online status for up to 60 seconds.
+
 | Probe | URL | Body must contain |
 | --- | --- | --- |
-| widget-document | `https://<target>/chat/index.php/chat/chatwidget/(department)/1?cb=<stamp>` | `md-card` |
+| widget-document | `https://<target>/chat/index.php/chat/chatwidget/(department)/1?cb=<stamp>` | `id="form-start-chat"` |
 | launcher-script | `https://<target>/chat/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-launcher.js?cb=<stamp>` | `mdvl-launcher` |
 | widget-css | `https://<target>/chat/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-chat.css?cb=<stamp>` | `mdv-closed-actions` |
 | rest-route-exists | `https://<target>/wp-json/md/v1/chat/delete?cb=<stamp>` | `rest` |
@@ -236,7 +238,7 @@ Done for this gate when all five return the marker. A hit without the unique que
 AGENTS.md §7: this machine's real Chrome, Playwright `channel: 'chrome'`, persistent profile `~/metal-divider-local/hpanel-profile`. Not bundled Chromium, not Chrome for Testing, not headless. No chat-chain script path is in the tree (unverified). The chain the operator runs:
 
 1. Open `https://<target>/?cb=<stamp>` in that Chrome. The launcher script is on the page.
-2. Open the widget. The document shows the visitor card (`md-card`).
+2. Open the widget. Its question form (`id="form-start-chat"`) and Shipping shortcut are available outside the human desk’s office hours.
 3. Send one probe message. Do not use a customer name, a customer address, or a pasted conversation.
 4. Continue to the delete gate before calling the chain done.
 

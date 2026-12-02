@@ -161,7 +161,7 @@ height: 44px !important;
 [id*="21844035043581"] .sps-story-button {
 min-height: 48px !important;
 }
-[id*="21844035043581"] a[href="#open-quote"]:not([class*="min-h-"]) {
+[id*="21844035043581"] a[href="#open-quote"]:not([class*="min-h-"]):not(.md-family-button) {
 min-height: 48px !important;
 display: inline-flex !important;
 align-items: center;
@@ -527,6 +527,9 @@ transform: none;
 .md-family-study > summary::after, .md-family-questions summary::after, .md-family-mesh-card summary::after { content: "+"; color: var(--md-gold-bright); font-family: var(--md-font-mono); font-size: 22px; }
 .md-family-study[open] > summary::after, .md-family-questions details[open] > summary::after, .md-family-mesh-card details[open] > summary::after { content: "−"; }
 .md-family-questions details > p, .md-family-mesh-card details > p { padding-block: 4px 20px; }
+/* Each expandable study is already inside its family section's page margins. */
+.md-family-study .md-shell, .md-family-study .md-shell-inner { width: 100% !important; }
+.md-family-study .md-shell-band { padding-inline: 0 !important; }
 .md-family-study section { scroll-margin-block-start: calc(var(--md-header-h, 96px) + 12px); }
 .md-family-study .text-center { margin-inline: auto; }
 .md-family-study .text-center > :is(p, h2, h3, .inline-block) { margin-inline: auto; }

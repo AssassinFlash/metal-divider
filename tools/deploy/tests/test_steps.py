@@ -58,6 +58,12 @@ class _Site(Target):
             return json.dumps(rows)
         if args[:2] == ("core", "version"):
             return self.core
+        if args[:2] == ("db", "query") and "bot_foh" in args[2]:
+            return (
+                "Success: Query succeeded."
+                if "UPDATE " in args[2]
+                else self.eval_answers.get("ai-available", "1")
+            )
         if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
             if re.search(
                 r"\b(UPDATE|DELETE|INSERT|REPLACE|LOAD DATA)\b", args[2], re.I
@@ -219,6 +225,27 @@ def test_hosted_deploy_configures_the_native_chat_handoff(tmp_path: Path) -> Non
         call[:2] == ("db", "query") and "payload_ignore_status" in call[2]
         for call in site.wp_calls
     )
+
+
+def test_hosted_deploy_keeps_the_bound_ai_available_outside_office_hours(
+    tmp_path: Path,
+) -> None:
+    site = _site(tmp_path)
+    steps.configure_chat_availability(site, [])
+    sql = [args[2] for args in site.wp_calls if args[:2] == ("db", "query")]
+    assert len(sql) == 2
+    assert "UPDATE lh_departament SET bot_configuration = JSON_SET(" in sql[0]
+    assert "'$.bot_foh', JSON_EXTRACT('false', '$')" in sql[0]
+    assert "id = 1" in sql[0] and "'$.bot_id'" in sql[0]
+    assert "COALESCE(" in sql[0]
+    assert "SELECT COUNT(*)" in sql[1] and "'BOOLEAN'" in sql[1]
+    assert all("online_hours_active" not in stmt for stmt in sql)
+
+
+def test_department_readback_rejects_a_missing_or_reassigned_ai(tmp_path: Path) -> None:
+    site = _site(tmp_path, eval_answers={"ai-available": "0"})
+    with pytest.raises(DeployError, match="department 1"):
+        steps.configure_chat_availability(site, [])
 
 
 def test_handoff_refuses_a_successful_sql_write_without_the_enabled_flag(

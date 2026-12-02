@@ -873,7 +873,7 @@ cursor: pointer;
 .md-quote-modal__title{
 margin: 0 0 6px;
 padding-right: 44px;
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display, Inter, sans-serif);
 font-size: 24px;
 font-weight: 600;
 color: #fff;
@@ -936,7 +936,7 @@ color: rgba(255, 255, 255, 0.72);
 }
 #md-quote-modal .md-inquiry-pattern__title,
 #md-quote-modal .md-inquiry-pattern__name{
-font-family: "Playfair Display", serif;
+font-family: var(--md-font-display, Inter, sans-serif);
 font-size: 17px;
 font-weight: 600;
 color: #fff;
@@ -1825,7 +1825,7 @@ details.md-lang-switcher--mobile[open] .md-lang-switcher__chevron {
 .md-404__title {
   margin: 0 0 18px;
   color: #ffffff;
-  font-family: var(--md-font-display, "Playfair Display", Georgia, serif);
+  font-family: var(--md-font-display, Inter, sans-serif);
   font-size: clamp(30px, 4.2vw, 48px);
   font-weight: 700;
   line-height: 1.15;

@@ -135,22 +135,22 @@ final class SeriesNavTest extends TestCase {
 		$this->assertStringContainsString( '<span class="pattern-catalog__count">16</span>', $nav );
 	}
 
-	/** Only visual navigation exposes the smallest real WooCommerce term image. */
-	public function test_visual_navigation_uses_the_smallest_width_of_the_current_term_image(): void {
+	/** The menu uses its small image while the search tiles can select a larger size of the same attachment. */
+	public function test_visual_navigation_exposes_the_smallest_image_and_the_real_series_srcset(): void {
 		$this->given_terms( null );
 		WP_Mock::userFunction( 'get_term_meta' )->with( \Mockery::type( 'int' ), 'thumbnail_id', true )->andReturn( 18761 );
-		WP_Mock::userFunction( 'wp_get_attachment_image_srcset' )->with( 18761, 'large' )->andReturn( 'https://site.test/scene-1000.webp 1000w, https://site.test/scene-480.webp 480w' );
+		$srcset = 'https://site.test/scene-1024.webp 1024w, https://site.test/scene-100.webp 100w, https://site.test/scene-600.webp 600w';
+		WP_Mock::userFunction( 'wp_get_attachment_image_srcset' )->with( 18761, 'large' )->andReturn( $srcset );
 		$catalog = new Catalog();
 		$this->assertStringNotContainsString( 'data-md-series-photo', $catalog->series_nav( array( 'face' => 'shop' ) ) );
-		$this->assertStringContainsString(
-			'data-md-series-photo="https://site.test/scene-480.webp"',
-			$catalog->series_nav(
-				array(
-					'face'   => 'shop',
-					'images' => '1',
-				)
+		$visual = $catalog->series_nav(
+			array(
+				'face'   => 'shop',
+				'images' => '1',
 			)
 		);
+		$this->assertStringContainsString( 'data-md-series-photo="https://site.test/scene-100.webp"', $visual );
+		$this->assertStringContainsString( 'data-md-series-srcset="' . $srcset . '"', $visual );
 	}
 
 	/**

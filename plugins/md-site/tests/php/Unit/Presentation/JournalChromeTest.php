@@ -95,6 +95,14 @@ final class JournalChromeTest extends TestCase {
 	}
 
 
+	/** The category title must resolve from the current term even when its article loop is empty. */
+	public function test_empty_category_uses_the_queried_archive_heading(): void {
+		$html = (string) file_get_contents( Templates::path( 'blog-category' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		$this->assertSame( 1, substr_count( $html, '<h1>' ) );
+		$this->assertMatchesRegularExpression( '~<h1>\s*\[lc_the_archive_title strip_label="1"\]\s*</h1>~', $html );
+		$this->assertStringContainsString( '<tangible', $html );
+	}
+
 	/** The empty journal uses real technical downloads and preserves a reader's search in the pattern archive. */
 	public function test_empty_archives_and_cross_catalog_search_are_actionable(): void {
 		foreach ( array( 'blog-index', 'blog-category' ) as $face ) {

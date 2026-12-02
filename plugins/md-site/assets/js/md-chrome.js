@@ -3272,8 +3272,13 @@
               var node = seed.cloneNode(true);
               var image = row.image || {};
               var menuLink = document.querySelector('.md-mega__series [data-md-series="' + canonicalSeriesSlug(row.slug) + '"]');
-              var photo = menuLink && menuLink.getAttribute('data-md-series-photo');
-              fillTile(node, row.permalink, photo || image.thumbnail || image.src, '', row.name);
+              var srcset = (menuLink && menuLink.getAttribute('data-md-series-srcset')) || image.srcset;
+              var cover = node.querySelector('img');
+              if (cover && srcset) {
+                cover.sizes = '(max-width: 719px) calc(50vw - 37px), (max-width: 767px) calc(33.333vw - 29px), (max-width: 1139px) calc(33.333vw - 51px), 330px';
+                cover.srcset = srcset;
+              }
+              fillTile(node, row.permalink, image.src || image.thumbnail || (menuLink && menuLink.getAttribute('data-md-series-photo')), '', row.name);
               series.appendChild(node);
             });
             if (tiles.length) {

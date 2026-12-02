@@ -384,14 +384,7 @@ final class Form {
 			default   => Validator::NAME_MAX,
 		};
 
-		// The phone row carries a modifier like the message row does: in the
-		// two-column closing cards its half-width cell left an empty cell beside
-		// it, so the form's right edge was ragged. The stylesheet gives
-		// --phone the full row; the class keeps that a semantic hook rather
-		// than a selector on the input's name.
-		$modifier = 'phone' === $key ? ' md-inquiry-field--phone' : '';
-
-		$out  = '<p class="md-inquiry-field' . $modifier . $invalid . '">';
+		$out  = '<p class="md-inquiry-field md-inquiry-field--' . \esc_attr( $key ) . $invalid . '">';
 		$out .= '<label class="md-inquiry-field__label" for="' . \esc_attr( $this->id_of( 'md-inquiry-' . $key ) ) . '">' . \esc_html( $label ) . '</label>';
 		$out .= '<input class="md-inquiry-field__input" type="' . \esc_attr( $type ) . '" id="' . \esc_attr( $this->id_of( 'md-inquiry-' . $key ) ) . '" name="md_inquiry_' . \esc_attr( $key ) . '" value="' . \esc_attr( $value ) . '" maxlength="' . \esc_attr( $max ) . '" autocomplete="' . \esc_attr( $autocomplete ) . '" placeholder="' . \esc_attr( $placeholder ) . '"' . ( $required ? ' required' : '' ) . $this->invalid_attrs( $key, $error ) . '>';
 		$out .= $this->error_span( $key, $error );

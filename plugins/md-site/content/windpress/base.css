@@ -107,7 +107,7 @@ body {
 .md-shell {
   box-sizing: border-box;
   width: min(1360px, calc(100% - 80px)) !important;
-  max-width: 1360px;
+  max-width: none !important;
   margin-inline: auto !important;
   padding-inline: 0 !important;
 }
@@ -214,7 +214,8 @@ main p:not([class*="max-w-"]) {
   max-width: 980px;
 }
 
-:where(.text-center, [class*="text-center"]) p:not([class*="max-w-"]) {
+:where(.text-center, [class*="text-center"]) p:not([class*="max-w-"]),
+main p.text-center:not([class*="max-w-"]) {
   margin-inline: auto;
 }
 
@@ -229,11 +230,15 @@ main p[class*="watermark"] {
   max-width: none;
 }
 
-:where(main, .site-header, .site-footer) :is(h1, h2, h3, h4) {
-  font-family: var(--md-font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.27;
+#theme-main :is(h1, h2, h3),
+:where(.site-header, .site-footer) :is(h1, h2, h3, h4) {
+  font-family: var(--md-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.022em !important;
+  line-height: 1.27 !important;
+}
+[dir="rtl"] #theme-main :is(h1, h2, h3) {
+  letter-spacing: 0 !important;
 }
 
 .md-icon-directional { display: inline-block; }

@@ -441,18 +441,7 @@ final class LandingControlsTest extends TestCase {
 		$this->assertStringContainsString( 'ArrowLeft', $body, 'and the keyboard moves it' );
 	}
 
-	/**
-	 * The three case studies are printed on the page, not only in a dialog.
-	 *
-	 * The old landing page showed each project's name, city, constraint and
-	 * five specification lines as visible text. The rebuild moved all of it
-	 * into a `VIEW CASE` dialog, so the page carried no named project and no
-	 * proof at all until a visitor clicked — the section read as three empty
-	 * cards. The band below keeps the dialog (which holds the photographs at
-	 * full size) and states the same facts in the open.
-	 *
-	 * Both must carry the same strings: one fact, one source, no drift.
-	 */
+	/** The application band and the corresponding image dialogs carry the same design references. */
 	public function test_the_case_studies_are_visible_on_the_page(): void {
 		$stripped = preg_replace( '/<!--.*?-->/s', '', $this->markup( 'custom-screens' ) );
 		$this->assertIsString( $stripped, 'the template reads as a string' );
@@ -463,26 +452,26 @@ final class LandingControlsTest extends TestCase {
 		$band = substr( $html, (int) $start );
 
 		foreach ( array(
-			'Centuria Flagship Store',
-			'Orchard Road, Singapore',
-			'SS316 Exterior Grade',
-			'1,200m² Cladding',
-			'The Opus VIP Lounge',
-			'Mayfair, London',
+			'Curved retail facade',
+			'External cladding',
+			'AISI 316 stainless steel',
+			'Panel area and repeats',
+			'Art Deco lounge divider',
+			'Hospitality interior',
 			'Rose Gold Brushed',
-			'12 Divider Units',
-			'Silverlake Estate Garden',
-			'California, USA',
-			'SS316 Marine Grade',
-			'45 Linear Meters',
+			'Count per opening',
+			'Poolside garden screen',
+			'Outdoor privacy',
+			'AISI 316 stainless steel',
+			'Length per run',
 		) as $fact ) {
 			$this->assertStringContainsString( $fact, $band, $fact . ' is printed in the open' );
 		}
 
-		// Each case study's own constraint sentence, not a paraphrase.
-		$this->assertStringContainsString( 'custom hook-on system to ensure 10mm uniform shadow gaps', $band );
-		$this->assertStringContainsString( 'without visible intermediate supports', $band );
-		$this->assertStringContainsString( 'Required a specific Antique Bronze PVD finish', $band );
+		// Each application shows which dimensions and conditions to confirm.
+		$this->assertStringContainsString( 'Confirm the support detail and the gap between panels', $band );
+		$this->assertStringContainsString( 'Show the clear height and available fixing points', $band );
+		$this->assertStringContainsString( 'Identify splash exposure and irrigation near the screen', $band );
 
 		// The dialog still holds the photographs.
 		$this->assertSame( 3, substr_count( $html, 'class="app-lightbox"' ), 'the three case dialogs remain' );

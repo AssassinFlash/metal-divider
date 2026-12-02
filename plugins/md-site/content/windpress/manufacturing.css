@@ -864,3 +864,15 @@ padding-bottom: calc(64px + env(safe-area-inset-bottom));
     padding-bottom: 112px;
   }
 }
+
+main p.md-mfg-watermark {
+  inset-inline: auto;
+  left: 50%;
+  right: auto;
+  width: max-content;
+  max-width: none;
+  margin-inline: auto;
+  transform: translate(-50%, -50%);
+  translate: none;
+  font-size: clamp(38px, 8.2vw, 112px);
+}

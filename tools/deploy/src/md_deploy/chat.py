@@ -264,6 +264,7 @@ def chat_push_plan() -> list[str]:
         " golden host and completed bring-ups skip the sanitized credential"
         " files)",
         "rewrite seed URLs and the Rapls table prefix for the target",
+        "keep the visitor AI available outside human office hours",
         "enable the AI handoff command for an offline desk",
         "merge the chat option rows on the target host (secrets never leave it)",
         "hash-verify the shipped lhc-extensions and mu-plugins on both sides",
@@ -287,7 +288,7 @@ def chat_verify_probes(base_url: str) -> list[tuple[str, str, str]]:
         (
             "widget-document",
             f"{base}/chat/index.php/chat/chatwidget/(department)/1",
-            "md-card",
+            'id="form-start-chat"',
         ),
         (
             "launcher-script",
@@ -532,6 +533,7 @@ def chat_push(
             )
             _import_sql(target, sql)
             actions.append(f"import {filename} (rewritten for {target.label})")
+        steps.configure_chat_availability(target, actions)
         steps.configure_chat_handoff(target, actions)
         for name in _write_options(
             target,

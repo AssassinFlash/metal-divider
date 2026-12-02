@@ -146,6 +146,23 @@ def test_verify_probes_are_five_https_urls_under_the_base() -> None:
         assert marker, "every probe asserts on a body marker"
 
 
+def test_widget_probe_rejects_the_closed_desk_form() -> None:
+    widget = next(
+        p
+        for p in chat.chat_verify_probes("https://example.org")
+        if p[0] == "widget-document"
+    )
+    template = (
+        Path(__file__).resolve().parents[3]
+        / "lhc-extensions/mdvisitor/design/mdvisitortheme/tpl/lhchat/chatwidget.tpl.php"
+    ).read_text()
+    online, closed = template.split('<div class="md-card md-start md-offline"', 1)
+    marker = widget[2]
+    assert marker in online
+    assert marker not in '<div class="md-card md-start md-offline"' + closed
+    assert marker == 'id="form-start-chat"'
+
+
 def test_verify_probe_markers_are_base_url_independent() -> None:
     """A marker naming the host would pass staging and fail production at once."""
     for _, _, marker in chat.chat_verify_probes("https://staging.metal-divider.com"):
@@ -364,7 +381,9 @@ class _PushTarget:
         self.wp_calls.append(args)
         if args[:3] == ("config", "get", "table_prefix"):
             return "wp_\n"
-        if args[:2] == ("db", "query") and "payload_ignore_status" in args[2]:
+        if args[:2] == ("db", "query") and any(
+            key in args[2] for key in ("bot_foh", "payload_ignore_status")
+        ):
             return (
                 "Success: Query succeeded. Rows affected: 0"
                 if "UPDATE " in args[2]
@@ -485,6 +504,9 @@ def test_chat_push_runs_inside_the_snapshot_and_maintenance_envelope(
         " only the LiteSpeed notify runs after it closes"
     )
     assert "import" in order
+    assert any(
+        call[:2] == ("db", "query") and "bot_foh" in call[2] for call in target.wp_calls
+    )
     assert any(
         call[:2] == ("db", "query") and "payload_ignore_status" in call[2]
         for call in target.wp_calls

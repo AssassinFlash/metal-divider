@@ -128,6 +128,13 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( 'name="md_inquiry_name"', $html );
 		$this->assertStringContainsString( 'maxlength="120"', $html );
 		$this->assertStringContainsString( 'name="md_inquiry_phone"', $html );
+		foreach ( array( 'name', 'email' ) as $identity ) {
+			$this->assertMatchesRegularExpression(
+				'~<p class="md-inquiry-field md-inquiry-field--' . $identity . '">(?:(?!</p>).)*<input[^>]+name="md_inquiry_' . $identity . '"~s',
+				$html,
+				'The identity field is a half-row in the desktop form.'
+			);
+		}
 		$this->assertStringContainsString( 'class="md-inquiry-field md-inquiry-field--phone"', $html, 'the phone row carries its full-row hook' );
 		$this->assertStringContainsString( 'Phone / WhatsApp (optional)', $html );
 		$this->assertStringContainsString( 'placeholder="+86 130 0000 0000"', $html, 'phone placeholder uses the unified international +86 format' );

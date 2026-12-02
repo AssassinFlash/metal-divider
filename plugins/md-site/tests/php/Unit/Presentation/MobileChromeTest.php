@@ -22,6 +22,18 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class MobileChromeTest extends TestCase {
 
+	/** A pattern carried into the quote dialog uses the site's localized display face. */
+	public function test_the_quote_pattern_name_uses_the_site_display_face(): void {
+		$css = $this->volume( 'chrome.css' );
+		$this->assertMatchesRegularExpression( '/#md-quote-modal \.md-inquiry-pattern__name\s*\{[^}]*font-family:\s*var\(--md-font-display\b/', $css );
+		$this->assertDoesNotMatchRegularExpression( '/\bfont-family\s*:[^;}]*\b(?:Playfair|Georgia|(?<!-)serif)\b/i', $css );
+	}
+
+	/** The gold quote action stays legible next to the secondary link on a featured card. */
+	public function test_featured_pattern_quotes_use_dark_ink_on_gold(): void {
+		$this->assertMatchesRegularExpression( '/\.md-ed-pattern-actions \.hpl__card-quote-btn\s*\{[^}]*color:\s*#0b0c0e\b/i', $this->volume( 'home.css' ) );
+	}
+
 	/** Phone navigation opens one sheet and keeps both enquiry actions within it. */
 	public function test_the_mobile_drawer_exposes_one_sheet_with_native_family_and_series_disclosures(): void {
 		$header = $this->template( 'partials/header.html' );
@@ -142,6 +154,15 @@ final class MobileChromeTest extends TestCase {
 		$this->assertStringContainsString( 'font: 400 16px/1.4 Inter, sans-serif', $faq );
 	}
 
+	/** The response commitment uses a full mobile grid row below the two numeric FAQ indicators. */
+	public function test_the_faq_reply_metric_owns_a_full_row_on_narrow_screens(): void {
+		$html = $this->template( 'faqs.html' );
+		$this->assertMatchesRegularExpression( '~<div class="[^"]*md-faq-metrics[^"]*">[\s\S]*?<p[^>]*>Reply</p>\s*<p[^>]*>1 business day</p>~', $html );
+		$css = $this->volume( 'faq.css' );
+		$this->assertMatchesRegularExpression( '~@media \(max-width: 600px\)\s*\{\s*#[\w-]+ \.md-faq-metrics\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)~', $css );
+		$this->assertMatchesRegularExpression( '~\.md-faq-metrics > :last-child\s*\{[^}]*grid-column:\s*1\s*/\s*-1~', $css );
+	}
+
 	/**
 	 * A repository file, comments stripped is not required — these are source
 	 * contracts, not rendered HTML.
@@ -150,6 +171,13 @@ final class MobileChromeTest extends TestCase {
 	 */
 	private function template( string $name ): string {
 		return (string) file_get_contents( Templates::path( $name, true ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+	}
+
+	/** Family studies already sit on the outer page ruler when a visitor expands them. */
+	public function test_expanded_family_studies_share_the_outer_ruler(): void {
+		$css = $this->volume( 'family-stainless-steel.css' );
+		$this->assertMatchesRegularExpression( '/\.md-family-study \.md-shell,\s*\.md-family-study \.md-shell-inner\s*\{[^}]*width: 100% !important/', $css );
+		$this->assertSame( 'padding-inline: 0 !important;', trim( $this->rule_body( $css, '.md-family-study .md-shell-band' ) ) );
 	}
 
 	/** The dark header measures 96px on desktop and 60px on phones, including its 1px rule. */
@@ -754,6 +782,9 @@ CSS;
 			$script,
 			'no unconditional fetch in the initialiser — that is the regression this guards'
 		);
+		$this->assertStringContainsString( "menuLink.getAttribute('data-md-series-srcset')", $script );
+		$this->assertMatchesRegularExpression( '/cover\.sizes\s*=\s*[^;]*330px[^;]*;\s*cover\.srcset\s*=\s*srcset;/', $script );
+		$this->assertStringContainsString( 'fillTile(node, row.permalink, image.src ||', $script );
 	}
 
 	/**

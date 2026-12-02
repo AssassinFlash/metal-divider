@@ -311,7 +311,7 @@ scrollbar-width: thin;
 -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent);
 mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent);
 }
-[id*="21844033995005"] a[href="#open-quote"]:not([class*="min-h-"]) {
+[id*="21844033995005"] a[href="#open-quote"]:not([class*="min-h-"]):not(.md-family-button) {
 min-height: 48px !important;
 display: inline-flex !important;
 align-items: center;

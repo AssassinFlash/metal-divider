@@ -689,6 +689,31 @@ def check_template_tm_coverage(repository: Path) -> None:
     )
 
 
+def configure_chat_availability(target: Target, actions: list[str]) -> None:
+    """Keep the visitor AI available when its human department is outside office hours."""
+    scope = "id = 1 AND JSON_UNQUOTE(JSON_EXTRACT(bot_configuration, '$.bot_id')) = '3'"
+    flag = "JSON_EXTRACT(bot_configuration, '$.bot_foh')"
+    available = f"JSON_TYPE({flag}) = 'BOOLEAN' AND JSON_UNQUOTE({flag}) = 'false'"
+    update = (
+        "UPDATE lh_departament SET bot_configuration = JSON_SET("
+        "bot_configuration, '$.bot_foh', JSON_EXTRACT('false', '$')) "
+        f"WHERE {scope} AND NOT COALESCE(({available}), 0)"
+    )
+    target.wp("db", "query", update, "--batch", "--skip-column-names")
+    ready = target.wp(
+        "db",
+        "query",
+        f"SELECT COUNT(*) FROM lh_departament WHERE {scope} AND {available}",
+        "--batch",
+        "--skip-column-names",
+    )
+    if ready.strip() != "1":
+        raise DeployError(
+            "department 1 must have its visitor AI available outside office hours"
+        )
+    actions.append("keep the visitor AI available outside human office hours")
+
+
 def configure_chat_handoff(target: Target, actions: list[str]) -> None:
     """Let the AI handoff command queue a visitor for the desk outside online hours."""
     trigger = "id = 9 AND bot_id = 3 AND name = 'AI handoff'"
@@ -766,6 +791,7 @@ def apply_data_plane(target: Target, actions: list[str]) -> None:
         target.rsync_remote is not None
         or (Path(target.root) / "chat/extension/mdvisitor").is_dir()
     ):
+        configure_chat_availability(target, actions)
         configure_chat_handoff(target, actions)
 
 
