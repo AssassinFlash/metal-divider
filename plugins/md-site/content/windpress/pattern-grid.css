@@ -420,6 +420,9 @@ background: #c9a962;
 border: 1px solid #c9a962;
 color: #141414;
 }
+#pattern-catalog-template--21844031570173__pattern-catalog-main a.pattern-card__quote-btn {
+color: #0b0c0e;
+}
 .pattern-card__quote-btn:hover,
 .pattern-card__quote-btn:focus-visible {
 background: #d4b878;

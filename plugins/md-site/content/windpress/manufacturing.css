@@ -865,14 +865,17 @@ padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
 
-main p.md-mfg-watermark {
-  inset-inline: auto;
-  left: 50%;
-  right: auto;
-  width: max-content;
-  max-width: none;
+/* The decorative word spans the same track as the centered heading. */
+.md-mfg-watermark {
+  position: absolute;
+  inset: 50% 0 auto;
   margin-inline: auto;
-  transform: translate(-50%, -50%);
-  translate: none;
-  font-size: clamp(38px, 8.2vw, 112px);
+  max-width: none;
+  transform: translateY(-50%);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  color: rgb(255 255 255 / 4%);
+  font: 900 clamp(30px, 8.2vw, 104px)/1 var(--md-font-display);
+  letter-spacing: 0;
 }
