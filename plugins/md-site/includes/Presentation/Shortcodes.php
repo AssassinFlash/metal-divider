@@ -794,7 +794,7 @@ final class Shortcodes {
 		// wide are further down the page. `$decorative` still decides the alt
 		// text, which is what it actually means.
 		$above_the_fold = in_array( $slot, array( 'hero-bg', 'plate' ), true );
-		return $this->cards->slot_image( $id, $alt, $above_the_fold, $slot );
+		return $this->cards->slot_image( $id, $alt, $above_the_fold, $slot, 'square' === $slot && 'accent' === $this->media_class( $id ) );
 	}
 
 	/**
@@ -820,14 +820,15 @@ final class Shortcodes {
 	 * memoized, so the template's guard and its element read one answer
 	 * from one pass (see self::$slots).
 	 *
-	 * @param string $slot hero-bg|plate|square|wide.
+	 * @param string   $slot hero-bg|plate|square|wide.
+	 * @param int|null $product_id A specific pattern, or the current pattern on its detail page.
 	 * @return int|null
 	 */
-	private function slot_attachment( string $slot ): ?int {
+	public function slot_attachment( string $slot, ?int $product_id = null ): ?int {
 		if ( ! in_array( $slot, self::SLOTS, true ) ) {
 			return null;
 		}
-		$post = get_post();
+		$post = null === $product_id ? get_post() : get_post( $product_id );
 		if ( null === $post || 'product' !== $post->post_type ) {
 			return null;
 		}

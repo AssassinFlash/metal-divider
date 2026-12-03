@@ -29,6 +29,28 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class LandingControlsTest extends TestCase {
 
+	/** The custom landing keeps its quote label intact and sizes its six- and three-pattern groups evenly. */
+	public function test_custom_pattern_cards_and_hero_quote_have_room_for_their_content(): void {
+		$html = $this->markup( 'custom-screens' );
+		$css  = $this->volume( 'marquee.css' );
+		$tile = $this->markup( 'partials/pattern-tile' );
+		$this->assertMatchesRegularExpression( '/class="[^"]*flex-wrap[^"]*"\s*><a href="#open-quote"[^>]+data-quote-source="hero-landing"[^>]+class="[^"]*whitespace-nowrap[^"]*"\s*>\s*Request Project Quote/s', $html );
+		$this->assertMatchesRegularExpression( '/\.panel-grid\s*\{[^}]*repeat\(3, minmax\(0, 1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/@media \(max-width: 767px\)\s*\{\s*#[^{]+\.panel-grid\s*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/\.pattern-main-card\s*\{[^}]*flex:\s*none/', $css );
+		$this->assertMatchesRegularExpression( '/\.pattern-tile-quote\s*\{[^}]*margin-block-start:\s*auto/', $css );
+		$this->assertMatchesRegularExpression( '/class="pattern-main-card".*?class="pattern-name".*?\[md_pattern_fragment name="tile-thumbs"\].*?class="pattern-tile-quote"/s', $tile );
+	}
+
+	/** Finish and size commitments on the custom page describe made-to-order production. */
+	public function test_custom_screen_finish_response_and_dimensions_match_the_approved_terms(): void {
+		$html = $this->markup( 'custom-screens' );
+		$this->assertStringContainsString( 'In-House Vacuum PVD', $html );
+		$this->assertStringContainsString( '≤ 1 Business Day Reply', $html );
+		$this->assertStringContainsString( 'Per approved shop drawing (single PVD frame up to 4000 mm)', $html );
+		$this->assertDoesNotMatchRegularExpression( '/Mirror PVD Inventory|READY STOCK|500 tons|24\/7 Service|1500mm x 6000mm|Warehouse stock/i', $html );
+	}
+
 	/**
 	 * The chrome runtime's source.
 	 */

@@ -17,13 +17,19 @@ function element(attributes = {}) {
 
 function message(kind, text) {
   const row = element();
-  const body = { textContent: text };
-  row.classList = { contains: name => name === kind };
-  row.querySelector = () => body;
+  const body = Object.assign(element(), { textContent: text, childElementCount: 0 });
+  row.classList = { contains: name => kind.split(' ').includes(name) };
+  row.querySelector = selector => selector === '.msg-body' ? body : null;
+  row.querySelectorAll = selector => selector === '.msg-body' ? [body] : [];
   return row;
 }
 
-for (const lang of ['en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi']) {
+const typingCopy = {
+  en: 'Typing', zh: '正在输入…', es: 'Escribiendo…', 'pt-br': 'Digitando…',
+  de: 'Schreibt…', fr: 'En train d’écrire…', ar: 'جارٍ الكتابة…', id: 'Sedang mengetik…', vi: 'Đang nhập…'
+};
+
+for (const [lang, typingLabel] of Object.entries(typingCopy)) {
   const welcome = message('message-admin', english);
   const rows = [message('response', 'Agave?'), welcome];
   let card, refresh;
@@ -58,6 +64,13 @@ for (const lang of ['en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi']) {
   else assert.notEqual(text, english, lang);
   if (lang === 'vi') assert.match(text, /^Xin chào — Tôi là trợ lý AI của Metal Divider/);
   assert.equal(card.hidden, true, lang);
+  const visitor = message('response', 'Typing');
+  const status = message('message-admin ignore-auto-scroll', 'Typing');
+  rows.push(visitor, status);
+  refresh();
+  assert.equal(status.querySelector('.msg-body').textContent, typingLabel, lang);
+  assert.equal(visitor.querySelector('.msg-body').textContent, 'Typing', lang);
+  assert.equal(card.hidden, true, 'A typing status is not an answer in ' + lang);
   const answer = message('message-admin', 'Agave: 17%');
   rows.push(answer);
   refresh();

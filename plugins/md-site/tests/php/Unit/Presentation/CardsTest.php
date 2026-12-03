@@ -304,18 +304,18 @@ final class CardsTest extends TestCase {
 		// The grid image: the featured attachment's ladder.
 		$this->assertMatchesRegularExpression(
 			'/<img src="[^"]*888-large\.webp" srcset="[^"]*888-400w\.webp 400w'
-			. '[^"]*888-800w\.webp 800w" sizes="\(min-width: 1025px\) 181px[^"]*"/',
+			. '[^"]*888-800w\.webp 800w" sizes="\(min-width: 1240px\) 246px[^"]*"/',
 			$html,
 			'the grid image offers the featured attachment\'s ladder at the grid width'
 		);
 		// A thumb: a *gallery* attachment, so the ladder names that file.
 		$this->assertMatchesRegularExpression(
-			'/<img src="[^"]*901-large\.webp" srcset="[^"]*901-400w\.webp 400w[^"]*" sizes="\(min-width: 1025px\) 87px/',
+			'/<img src="[^"]*901-large\.webp" srcset="[^"]*901-400w\.webp 400w[^"]*" sizes="\(min-width: 1240px\) 119px/',
 			$html,
 			'the thumb offers its own attachment\'s ladder at the thumb width'
 		);
 		$this->assertStringNotContainsString(
-			'888-400w.webp 400w, https://site.test/uploads/888-800w.webp 800w" sizes="(min-width: 1025px) 87px',
+			'888-400w.webp 400w, https://site.test/uploads/888-800w.webp 800w" sizes="(min-width: 1240px) 119px',
 			$html,
 			'the featured image\'s ladder never describes a gallery thumb'
 		);

@@ -219,10 +219,11 @@ final class PatternFacts {
 	 * The product's card image: the featured image at the card size.
 	 *
 	 * @param int $post_id The product id.
+	 * @param int $attachment_id A specific gallery image, or zero for the featured image.
 	 * @return array{id: int, url: string, width: int, height: int} The image; id and url are 0/'' when the product carries none.
 	 */
-	public static function image( int $post_id ): array {
-		$thumbnail = (int) \get_post_thumbnail_id( $post_id );
+	public static function image( int $post_id, int $attachment_id = 0 ): array {
+		$thumbnail = $attachment_id > 0 ? $attachment_id : (int) \get_post_thumbnail_id( $post_id );
 		if ( $thumbnail <= 0 ) {
 			return self::no_image();
 		}

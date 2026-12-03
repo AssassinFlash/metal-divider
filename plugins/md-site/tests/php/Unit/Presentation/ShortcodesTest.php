@@ -1195,6 +1195,29 @@ final class ShortcodesTest extends TestCase {
 		$this->assertFalse( $shortcodes->has_image( 'plate' ), 'no frame is drawn around a cut sheet' );
 	}
 
+	/** The design-intent square finishes transparent accent artwork while leaving installation images untouched. */
+	public function test_only_square_accent_renders_receive_the_engineering_finish(): void {
+		$this->mock_media_product(
+			array(
+				101 => array(
+					'role' => 'installed screen scene',
+					'alt'  => 'Akira installed screen',
+				),
+				102 => array(
+					'role' => 'finish preview',
+					'alt'  => 'Akira finish',
+				),
+				103 => array(
+					'role' => 'accent render',
+					'alt'  => 'Akira accent',
+				),
+			)
+		);
+		$shortcodes = new Shortcodes();
+		$this->assertStringContainsString( 'data-pdp-cutout', $shortcodes->image( array( 'slot' => 'square' ) ) );
+		$this->assertStringNotContainsString( 'data-pdp-cutout', $shortcodes->image( array( 'slot' => 'hero-bg' ) ) );
+	}
+
 	/**
 	 * The square is the second scene, not the first (which is the hero).
 	 */
@@ -1220,6 +1243,7 @@ final class ShortcodesTest extends TestCase {
 
 		$this->assertStringContainsString( 'src="https://site.test/uploads/102.webp"', $image );
 		$this->assertStringContainsString( 'alt="Akira official installation scene 2"', $image );
+		$this->assertStringNotContainsString( 'data-pdp-cutout', $image );
 	}
 
 	/**

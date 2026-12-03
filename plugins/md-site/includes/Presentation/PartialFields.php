@@ -532,7 +532,7 @@ final class PartialFields {
 	 */
 	public function image_url( $atts = array(), ?string $content = '' ): string {
 		unset( $atts, $content );
-		return \esc_url( PatternFacts::image( $this->current() )['url'] );
+		return \esc_url( PatternFacts::image( $this->current(), (int) $this->value( 'image_id' ) )['url'] );
 	}
 
 	/**
@@ -584,7 +584,7 @@ final class PartialFields {
 	 */
 	public function image_width( $atts = array(), ?string $content = '' ): string {
 		unset( $atts, $content );
-		return (string) PatternFacts::image( $this->current() )['width'];
+		return (string) PatternFacts::image( $this->current(), (int) $this->value( 'image_id' ) )['width'];
 	}
 
 	/**
@@ -595,7 +595,7 @@ final class PartialFields {
 	 */
 	public function image_height( $atts = array(), ?string $content = '' ): string {
 		unset( $atts, $content );
-		return (string) PatternFacts::image( $this->current() )['height'];
+		return (string) PatternFacts::image( $this->current(), (int) $this->value( 'image_id' ) )['height'];
 	}
 
 	/**
@@ -622,8 +622,11 @@ final class PartialFields {
 	 */
 	public function image_srcset( $atts = array(), ?string $content = '' ): string {
 		unset( $content );
-		$atts = \shortcode_atts( array( 'sizes' => '' ), (array) $atts, self::IMAGE_SRCSET );
-		$pair = PatternFacts::srcset( $this->current(), (string) $atts['sizes'] );
+		$atts       = \shortcode_atts( array( 'sizes' => '' ), (array) $atts, self::IMAGE_SRCSET );
+		$attachment = (int) $this->value( 'image_id' );
+		$pair       = $attachment > 0
+			? PatternFacts::attachment_srcset( $attachment, (string) $atts['sizes'] )
+			: PatternFacts::srcset( $this->current(), (string) $atts['sizes'] );
 		if ( '' === $pair['srcset'] ) {
 			return '';
 		}
@@ -766,7 +769,8 @@ final class PartialFields {
 		$loading = 'eager' === $this->value( 'priority' )
 			? ' loading="eager" fetchpriority="high"'
 			: ' loading="lazy"';
-		return $loading . $this->dimension_suffix();
+		$cutout  = '1' === $this->value( 'cutout' ) ? ' data-pdp-cutout' : '';
+		return $loading . $this->dimension_suffix() . $cutout;
 	}
 
 	/**

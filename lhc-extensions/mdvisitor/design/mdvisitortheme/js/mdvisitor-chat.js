@@ -18,6 +18,7 @@
 
   var COPY = {
     en: {
+      typing: 'Typing',
       greeting: 'Hi — I’m Metal Divider’s AI assistant. Ask about patterns, 304/316 stainless steel, PVD finishes or lead times, or ask to speak with our team.',
       wa: 'Hi Metal Divider team, I have an inquiry from: ',
       waBase: 'Hi Metal Divider team, I have an inquiry about your stainless steel screens.',
@@ -37,6 +38,7 @@
       deleteError: 'Could not delete this conversation right now. Please try again.'
     },
     zh: {
+      typing: '正在输入…',
       greeting: '你好，我是 Metal Divider 的 AI 助手。可以向我咨询屏风图案、304/316 不锈钢、PVD 表面处理或交期，也可以转接人工顾问。',
       wa: '您好 Metal Divider 团队，我想咨询关于此页面的屏风图案：',
       waBase: '您好 Metal Divider 团队，我想咨询定制不锈钢屏风图案。',
@@ -56,6 +58,7 @@
       deleteError: '暂时无法删除此对话，请稍后重试。'
     },
     es: {
+      typing: 'Escribiendo…',
       greeting: 'Hola, soy el asistente de IA de Metal Divider. Puedes preguntarme por patrones, acero inoxidable 304/316, acabados PVD o plazos de entrega, o pedirme que te ponga en contacto con nuestro equipo.',
       wa: 'Hola equipo de Metal Divider, tengo una consulta desde: ',
       waBase: 'Hola equipo de Metal Divider, tengo una consulta sobre sus paneles metálicos.',
@@ -75,6 +78,7 @@
       deleteError: 'No se pudo eliminar esta conversación ahora. Inténtelo de nuevo.'
     },
     'pt-br': {
+      typing: 'Digitando…',
       greeting: 'Olá, sou o assistente de IA da Metal Divider. Posso ajudar com padrões, aço inoxidável 304/316, acabamentos PVD e prazos de entrega. Se preferir, peça para falar com nossa equipe.',
       wa: 'Olá equipe Metal Divider, tenho uma consulta a partir de: ',
       waBase: 'Olá equipe Metal Divider, gostaria de informações sobre seus painéis metálicos.',
@@ -94,6 +98,7 @@
       deleteError: 'Não foi possível excluir esta conversa agora. Tente novamente.'
     },
     de: {
+      typing: 'Schreibt…',
       greeting: 'Hallo, ich bin der KI-Assistent von Metal Divider. Fragen Sie mich zu Mustern, Edelstahl 304/316, PVD-Oberflächen oder Lieferzeiten. Gern verbinde ich Sie auch mit unserem Team.',
       wa: 'Hallo Metal Divider Team, ich habe eine Anfrage zu dieser Seite: ',
       waBase: 'Hallo Metal Divider Team, ich habe eine Anfrage zu Ihren Edelstahlpaneelen.',
@@ -113,6 +118,7 @@
       deleteError: 'Gespräch konnte gerade nicht gelöscht werden. Bitte erneut versuchen.'
     },
     fr: {
+      typing: 'En train d’écrire…',
       greeting: 'Bonjour, je suis l’assistant IA de Metal Divider. Posez-moi vos questions sur les motifs, l’acier inoxydable 304/316, les finitions PVD ou les délais de livraison. Vous pouvez aussi demander à parler à notre équipe.',
       wa: 'Bonjour l’équipe Metal Divider, j’ai une question depuis : ',
       waBase: 'Bonjour l’équipe Metal Divider, j’ai une question concernant vos panneaux métalliques.',
@@ -132,6 +138,7 @@
       deleteError: 'Impossible de supprimer cette conversation pour le moment. Veuillez réessayer.'
     },
     'ar': {
+      typing: 'جارٍ الكتابة…',
       greeting: 'مرحباً، أنا مساعد Metal Divider بالذكاء الاصطناعي. يمكنك سؤالي عن الأنماط والفولاذ المقاوم للصدأ 304 و316 وتشطيبات PVD ومواعيد التسليم، أو طلب التحدث مع أحد أعضاء فريقنا.',
       wa: 'مرحباً فريق Metal Divider، لدي استفسار بخصوص هذه الصفحة: ',
       waBase: 'مرحباً فريق Metal Divider، لدي استفسار حول القواطع المعدنية المعمارية.',
@@ -151,6 +158,7 @@
       deleteError: 'تعذر حذف هذه المحادثة حالياً. يرجى المحاولة مرة أخرى.'
     },
     id: {
+      typing: 'Sedang mengetik…',
       greeting: 'Halo, saya asisten AI Metal Divider. Silakan tanyakan tentang pola, baja tahan karat 304/316, lapisan PVD, atau waktu pengiriman. Anda juga dapat meminta untuk berbicara dengan tim kami.',
       wa: 'Halo tim Metal Divider, saya memiliki pertanyaan dari halaman: ',
       waBase: 'Halo tim Metal Divider, saya ingin bertanya mengenai panel baja tahan karat Anda.',
@@ -170,6 +178,7 @@
       deleteError: 'Tidak dapat menghapus percakapan ini sekarang. Silakan coba lagi.'
     },
     vi: {
+      typing: 'Đang nhập…',
       greeting: 'Xin chào — Tôi là trợ lý AI của Metal Divider. Hãy hỏi về hoa văn, inox 304/316, bề mặt PVD, tiến độ giao hàng, hoặc yêu cầu gặp chuyên viên tư vấn.',
       wa: 'Xin chào đội ngũ Metal Divider, tôi có câu hỏi từ trang: ',
       waBase: 'Xin chào đội ngũ Metal Divider, tôi muốn tư vấn về tấm vách ngăn inox của bên mình.',
@@ -278,7 +287,7 @@
     refreshEmailCardCopy();
     updateWhatsAppLinks();
     if (changed) {
-      localizeGreetings();
+      localizeChatMessages();
       syncInFlightUrl = '';
       try {
         if (chatId) {
@@ -597,20 +606,38 @@
     return !!body && englishGreeting.test((body.textContent || '').replace(/\s+/g, ' ').trim());
   }
 
-  function localizeGreetings() {
+  function isTypingStatus(row) {
+    // LHC renders ignore-auto-scroll for a bot typing action before its timer adds message-row-typing.
+    return row.classList.contains('ignore-auto-scroll') || row.classList.contains('message-row-typing');
+  }
+
+  function localizeChatMessages() {
     if (!block) {
       return;
     }
     var locale = getEffectiveLocale();
-    var text = getCopy().greeting;
+    var copy = getCopy();
     block.querySelectorAll('.message-row.message-admin').forEach(function (row) {
+      if (isTypingStatus(row)) {
+        row.querySelectorAll('.msg-body').forEach(function (body) {
+          var text = body.textContent.trim();
+          if (body.childElementCount || !(/^Typing(?:\.\.\.|…)?$/.test(text) || body.getAttribute('data-mdv-typing') === text)) {
+            return;
+          }
+          if (text !== copy.typing) {
+            body.textContent = copy.typing;
+          }
+          body.setAttribute('data-mdv-typing', copy.typing);
+        });
+        return;
+      }
       if (!isGreeting(row)) {
         return;
       }
       var body = row.querySelector('.msg-body');
       row.setAttribute('data-mdv-greeting', '1');
-      if (body && body.textContent !== text && (locale !== 'en' || !englishGreeting.test(body.textContent.trim()))) {
-        body.textContent = text;
+      if (body && body.textContent !== copy.greeting && (locale !== 'en' || !englishGreeting.test(body.textContent.trim()))) {
+        body.textContent = copy.greeting;
       }
     });
   }
@@ -620,7 +647,7 @@
     var seenVisitor = false;
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
-      if (row.classList.contains('message-row-typing')) {
+      if (isTypingStatus(row)) {
         continue;
       }
       if (row.classList.contains('response')) {
@@ -772,7 +799,7 @@
   }
 
   function maybeShow() {
-    localizeGreetings();
+    localizeChatMessages();
     var closed = chatStatus === 2 || document.querySelector('.mdv-closed-actions:not([hidden])');
     if (!block || !card || closed || (!emailSaved && (readStore(skipKey) === '1' || !visitorHasAnswer()))) {
       if (card) {

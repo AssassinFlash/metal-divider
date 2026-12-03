@@ -302,7 +302,7 @@ $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(departme
 
     </div>
 </div>
-<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261203a', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261203b', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <script>
 (function () {
   var I18N = <?php echo json_encode($mdvChatI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;

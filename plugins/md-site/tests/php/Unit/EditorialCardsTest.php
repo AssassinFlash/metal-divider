@@ -180,6 +180,21 @@ final class EditorialCardsTest extends TestCase {
 		$this->assertStringContainsString( 'width="500" height="1000"', $html, 'the real attachment size, not a literal' );
 	}
 
+	/** Curation is constrained to visible members of this series. */
+	public function test_named_editorial_patterns_preserve_the_order_and_series(): void {
+		$this->mock_site();
+		\WP_Mock::userFunction( 'wp_get_attachment_image_url' )->andReturn( '' );
+		$html = ( new Catalog() )->cards(
+			array(
+				'term'  => 'pattern-geometric',
+				'limit' => '2',
+				'codes' => 'Mandala, Zebra, Alpha',
+			)
+		);
+		$this->assertMatchesRegularExpression( '/<h3>Zebra<\/h3>.*<h3>Alpha<\/h3>/s', $html );
+		$this->assertStringNotContainsString( '<h3>Mandala</h3>', $html );
+	}
+
 	/**
 	 * A card group leads with the featured products — the home page's own
 	 * WooCommerce field — and fills any remaining slot from the series.

@@ -1073,7 +1073,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   color: var(--md-ink-primary);
   border: 1px solid var(--md-line-strong);
 }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-plate {
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic :is(.pdp-hero-plate, .pdp-square:has([data-pdp-cutout])) {
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1086,10 +1086,11 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   height: 100%;
   object-fit: contain;
 }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-square img[data-pdp-cutout] { filter: brightness(0); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-eng-head { margin-block-end: var(--md-section-head-gap); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic :is(.pdp-spec-table, .pdp-tech-table) :is(th,td) { padding: 20px 24px; }
 @media (max-width: 767px) {
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic :is(.pdp-container, .pdp-hero-inner) { width: calc(100% - 40px); }
-  #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-plate { padding: 12px; width: 100%; }
+  #cinematic-pdp-template--22148302078205__pattern_product_cinematic :is(.pdp-hero-plate, .pdp-square:has([data-pdp-cutout])) { padding: 12px; width: 100%; }
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic :is(.pdp-btn-primary, .pdp-btn-ghost, .md-inquiry-whatsapp-link) { padding-inline: 16px; }
 }

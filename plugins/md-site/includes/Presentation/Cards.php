@@ -100,13 +100,14 @@ final class Cards {
 	 * @param int    $post_id       The product id.
 	 * @param string $eyebrow       The section's family wording ("Mashrabiya pattern").
 	 * @param string $source_module The section that presents this pattern.
+	 * @param int    $photo The selected installation attachment, or zero for the featured image.
 	 * @return string The card, '' when the product has no image.
 	 */
-	public function editorial( int $post_id, string $eyebrow, string $source_module = 'home-pattern-library' ): string {
+	public function editorial( int $post_id, string $eyebrow, string $source_module = 'home-pattern-library', int $photo = 0 ): string {
 		if ( ! $this->is_product( $post_id ) ) {
 			return '';
 		}
-		$image = PatternFacts::image( $post_id );
+		$image = PatternFacts::image( $post_id, $photo );
 		if ( '' === $image['url'] ) {
 			return '';
 		}
@@ -115,6 +116,7 @@ final class Cards {
 			$post_id,
 			array(
 				'eyebrow'       => $eyebrow,
+				'image_id'      => $photo,
 				'source_module' => $source_module,
 			)
 		);
@@ -282,9 +284,10 @@ final class Cards {
 	 * @param string $alt           The alt text ('' for the decorative hero).
 	 * @param bool   $eager         Whether the image is the page's first paint.
 	 * @param string $slot          The slot name (hero-bg|plate|square|wide).
+	 * @param bool   $cutout Whether the artwork is a transparent accent render.
 	 * @return string The img element, '' when the attachment has no URL.
 	 */
-	public function slot_image( int $attachment_id, string $alt, bool $eager, string $slot = '' ): string {
+	public function slot_image( int $attachment_id, string $alt, bool $eager, string $slot = '', bool $cutout = false ): string {
 		$url = (string) \wp_get_attachment_image_url( $attachment_id, 'full' );
 		if ( '' === $url ) {
 			return '';
@@ -310,6 +313,7 @@ final class Cards {
 				'url'      => $url,
 				'alt'      => $alt,
 				'priority' => $eager ? 'eager' : 'lazy',
+				'cutout'   => $cutout ? '1' : '',
 				'width'    => is_array( $metadata ) ? (int) ( $metadata['width'] ?? 0 ) : 0,
 				'height'   => is_array( $metadata ) ? (int) ( $metadata['height'] ?? 0 ) : 0,
 				'sizes'    => $sizes,

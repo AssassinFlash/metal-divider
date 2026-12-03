@@ -553,12 +553,10 @@ final class Catalog {
 	 * The home page curates differently from the custom-screens panels, and
 	 * it uses a different WooCommerce field for it: the featured flag
 	 * (`product_visibility` → `featured`, the checkbox beside a product's
-	 * Publish box). A series with nothing featured still fills its slots
-	 * from its visible members, so the section never empties because nobody
-	 * ticked a box. Two faces, two native fields, no list in either
-	 * template.
+	 * Publish box). A configured editorial selection leads with its named
+	 * visible members. Unfilled slots follow the featured and catalog order.
 	 *
-	 * @param array<string, mixed>|string $atts Shortcode attributes: term (required), limit, eyebrow, featured, source_module.
+	 * @param array<string, mixed>|string $atts Shortcode attributes: term (required), limit, eyebrow, featured, source_module, or a comma-separated list of pattern codes.
 	 * @return string The cards, empty without a series.
 	 */
 	public function cards( $atts = array() ): string {
@@ -568,6 +566,7 @@ final class Catalog {
 				'limit'         => '3',
 				'eyebrow'       => '',
 				'featured'      => '1',
+				'codes'         => '',
 				'source_module' => 'home-pattern-library',
 			),
 			(array) $atts,
@@ -575,12 +574,15 @@ final class Catalog {
 		);
 		$slug     = \sanitize_title( (string) $atts['term'] );
 		$featured = '0' !== (string) $atts['featured'];
-		$ids      = $this->card_ids( $slug, (int) $atts['limit'], $featured );
+		$codes    = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['codes'] ) ) ) );
+		$ids      = $this->card_ids( $slug, (int) $atts['limit'], $featured, $codes );
 		$eyebrow  = (string) $atts['eyebrow'];
 
-		$out = '';
+		$media = array() !== $codes ? new \MetalDivider\Site\Presentation\Shortcodes( $this->cards ) : null;
+		$out   = '';
 		foreach ( $ids as $id ) {
-			$out .= $this->card_of( $id, $eyebrow, (string) $atts['source_module'] );
+			$photo = null !== $media ? (int) $media->slot_attachment( 'hero-bg', $id ) : 0;
+			$out  .= $this->cards->editorial( $id, $eyebrow, (string) $atts['source_module'], $photo );
 		}
 		return $out;
 	}
@@ -626,20 +628,33 @@ final class Catalog {
 	 * The home page's cards for one series: the featured patterns first, then
 	 * the rest of the series' visible members for any slots left over.
 	 *
-	 * @param string $slug     The `product_cat` term slug.
-	 * @param int    $limit    Maximum cards, 0 for every member.
-	 * @param bool   $featured Whether the featured flag leads the order.
+	 * @param string   $slug     The `product_cat` term slug.
+	 * @param int      $limit    Maximum cards, 0 for every member.
+	 * @param bool     $featured Whether the featured flag leads the order.
+	 * @param string[] $codes Codes selected for this series, in editorial order.
 	 * @return int[] The product ids.
 	 */
-	private function card_ids( string $slug, int $limit, bool $featured ): array {
+	private function card_ids( string $slug, int $limit, bool $featured, array $codes ): array {
 		$members = $this->series_member_ids( $slug );
 		if ( array() === $members ) {
 			return array();
 		}
 		$ordered = array();
+		if ( array() !== $codes ) {
+			$by_code = array();
+			foreach ( $members as $id ) {
+				$by_code[ \MetalDivider\Site\Presentation\PatternFacts::code( $id ) ] = $id;
+			}
+			foreach ( $codes as $code ) {
+				if ( isset( $by_code[ $code ] ) ) {
+					$ordered[] = $by_code[ $code ];
+					unset( $by_code[ $code ] );
+				}
+			}
+		}
 		if ( $featured ) {
 			foreach ( $members as $id ) {
-				if ( self::is_featured( $id ) ) {
+				if ( ! in_array( $id, $ordered, true ) && self::is_featured( $id ) ) {
 					$ordered[] = $id;
 				}
 			}
@@ -994,18 +1009,6 @@ final class Catalog {
 	 */
 	private function tile( int $post_id, string $panel ): string {
 		return $this->cards->tile( $post_id, $panel );
-	}
-
-	/**
-	 * One editorial pattern card.
-	 *
-	 * @param int    $post_id       The product id.
-	 * @param string $eyebrow       The family wording ("Mashrabiya pattern").
-	 * @param string $source_module The section that presents this pattern.
-	 * @return string The card, empty when the product cannot be drawn.
-	 */
-	private function card_of( int $post_id, string $eyebrow, string $source_module ): string {
-		return $this->cards->editorial( $post_id, $eyebrow, $source_module );
 	}
 
 	/**
