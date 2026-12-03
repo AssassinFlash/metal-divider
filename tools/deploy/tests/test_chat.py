@@ -189,6 +189,20 @@ def test_native_typing_first_frame(
     assert result.stdout == timer + f'<div class="msg-body">{expected}</div>'
 
 
+def test_native_typing_template_compiles_in_the_widget_branch() -> None:
+    template = (
+        REPO_ROOT
+        / "lhc-extensions/mdvisitor/design/mdvisitortheme/tpl/lhgenericbot/message/content/typing.tpl.php"
+    )
+    # LHC splices this fragment directly into the parent before its next elseif.
+    compiled = (
+        "<?php if ($type === 'typing'): ?>"
+        + template.read_text()
+        + "<?php elseif ($type === 'text'): ?>text<?php endif; ?>"
+    )
+    subprocess.run(["php", "-l"], input=compiled, text=True, check=True)
+
+
 def test_verify_probes_are_five_https_urls_under_the_base() -> None:
     """Each probe's URL is well-formed and answers under the target's own host."""
     base = "https://staging.metal-divider.com"

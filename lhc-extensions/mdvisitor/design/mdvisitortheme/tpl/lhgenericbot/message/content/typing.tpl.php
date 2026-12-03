@@ -7,3 +7,4 @@ if (!empty($visitorRender) && in_array(trim($metaMessage['text'] ?? ''), array('
     }
 }
 include erLhcoreClassSystem::instance()->SiteDir . 'design/defaulttheme/tpl/lhgenericbot/message/content/typing.tpl.php';
+?>
