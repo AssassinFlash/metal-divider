@@ -20,6 +20,8 @@ def test_the_hosted_chat_widget_script_and_its_versioned_template_ship_together(
     repository = Path(__file__).resolve().parents[3]
     design = "mdvisitor/design/mdvisitortheme"
     files = (
+        "mdvisitor/bootstrap/bootstrap.php",
+        f"{design}/tpl/lhgenericbot/message/content/typing.tpl.php",
         f"{design}/js/mdvisitor-chat.js",
         f"{design}/js/mdvisitor-launcher.js",
         f"{design}/css/mdvisitor-launcher.css",

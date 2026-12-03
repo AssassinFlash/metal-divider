@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import tarfile
 import time
@@ -130,6 +131,62 @@ def test_chat_greetings_are_localized_and_do_not_enable_email_capture() -> None:
         ["node", str(Path(__file__).with_name("chat-greeting.cjs")), str(script)],
         check=True,
     )
+
+
+@pytest.mark.parametrize(
+    ("visitor", "locale", "progress", "expected"),
+    [
+        (True, "vi", None, "Đang nhập…"),
+        (True, "vi", "Typing", "Đang nhập…"),
+        (True, "zh-Hans", "Typing...", "正在输入…"),
+        (True, "vi", "Checking <A>…", "Checking &lt;A&gt;…"),
+        (True, "en", None, "Typing..."),
+        (False, "vi", None, "Typing..."),
+    ],
+)
+def test_native_typing_first_frame(
+    tmp_path: Path, visitor: bool, locale: str, progress: str | None, expected: str
+) -> None:
+    """The first server-rendered label follows the visitor's language and keeps LHC's timer."""
+    relative = "tpl/lhgenericbot/message/content/typing.tpl.php"
+    native = tmp_path / "design/defaulttheme" / relative
+    native.parent.mkdir(parents=True)
+    native.write_text(
+        """<script data-bot-action="lhinst.setDelay" data-bot-args='{"delay":<?= $metaMessage['delay'] ?>,"id":<?= $msg['id'] ?>}'></script>"""
+        """<div class="msg-body"><?= htmlspecialchars($metaMessage['text'] ?? 'Typing...') ?></div>""",
+        encoding="utf-8",
+    )
+    extension = REPO_ROOT / "lhc-extensions/mdvisitor"
+    setup = """
+        class erLhcoreClassSystem {
+            public static function instance(): object {
+                return (object) ['SiteDir' => $GLOBALS['argv'][1] . '/'];
+            }
+        }
+        require $argv[2];
+        [$visitorRender, $locale, $progress] = json_decode($argv[4], true);
+        $chat = (object) ['chat_locale' => $locale];
+        $msg = ['id' => 71];
+        $metaMessage = ['delay' => 4];
+        if ($progress !== null) $metaMessage['text'] = $progress;
+        require $argv[3];
+    """
+    result = subprocess.run(
+        [
+            os.environ.get("PHP", "php"),
+            "-r",
+            setup,
+            str(tmp_path),
+            str(extension / "bootstrap/bootstrap.php"),
+            str(extension / "design/mdvisitortheme" / relative),
+            json.dumps([visitor, locale, progress]),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    timer = """<script data-bot-action="lhinst.setDelay" data-bot-args='{"delay":4,"id":71}'></script>"""
+    assert result.stdout == timer + f'<div class="msg-body">{expected}</div>'
 
 
 def test_verify_probes_are_five_https_urls_under_the_base() -> None:

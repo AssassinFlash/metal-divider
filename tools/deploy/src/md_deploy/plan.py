@@ -65,6 +65,8 @@ CHAT_WIDGET_DESIGN = "mdvisitor/design/mdvisitortheme"
 CHAT_WIDGET_TEMPLATE = f"{CHAT_WIDGET_DESIGN}/tpl/lhchat/part/chat_status.tpl.php"
 CHAT_START_TEMPLATE = f"{CHAT_WIDGET_DESIGN}/tpl/lhchat/chatwidget.tpl.php"
 CHAT_WIDGET_FILES = (
+    "mdvisitor/bootstrap/bootstrap.php",
+    f"{CHAT_WIDGET_DESIGN}/tpl/lhgenericbot/message/content/typing.tpl.php",
     f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-chat.js",
     f"{CHAT_WIDGET_DESIGN}/js/mdvisitor-launcher.js",
     f"{CHAT_WIDGET_DESIGN}/css/mdvisitor-launcher.css",

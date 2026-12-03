@@ -1,62 +1,5 @@
 <?php
-$mdvChatResolveLang = static function () use ($chat): string {
-    $supported = array('en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi');
-    $normalize = static function (string $raw) use ($supported): string {
-        $clean = strtolower(trim($raw));
-        if ($clean === '') {
-            return '';
-        }
-        if (strpos($clean, 'zh') === 0) {
-            return 'zh';
-        }
-        if (strpos($clean, 'pt') === 0) {
-            return 'pt-br';
-        }
-        return in_array($clean, $supported, true) ? $clean : '';
-    };
-    if (isset($_GET['mdvlang']) && is_string($_GET['mdvlang'])) {
-        $fromGet = $normalize($_GET['mdvlang']);
-        if ($fromGet !== '') {
-            return $fromGet;
-        }
-    }
-    if (isset($chat->chat_locale) && is_string($chat->chat_locale)) {
-        $fromChat = $normalize($chat->chat_locale);
-        if ($fromChat !== '') {
-            return $fromChat;
-        }
-    }
-    $urlCandidates = array();
-    if (isset($chat->referrer) && is_string($chat->referrer) && $chat->referrer !== '') {
-        $urlCandidates[] = $chat->referrer;
-    }
-    if (isset($_SERVER['HTTP_REFERER']) && is_string($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] !== '') {
-        $httpRef = $_SERVER['HTTP_REFERER'];
-        $refQuery = (string) parse_url($httpRef, PHP_URL_QUERY);
-        if ($refQuery !== '') {
-            parse_str($refQuery, $refParams);
-            if (!empty($refParams['mdvlang']) && is_string($refParams['mdvlang'])) {
-                $fromRefLang = $normalize($refParams['mdvlang']);
-                if ($fromRefLang !== '') {
-                    return $fromRefLang;
-                }
-            }
-            if (!empty($refParams['URLReferer']) && is_string($refParams['URLReferer'])) {
-                $urlCandidates[] = $refParams['URLReferer'];
-            }
-        }
-        $urlCandidates[] = $httpRef;
-    }
-    foreach ($urlCandidates as $candidate) {
-        $candNorm = strpos($candidate, '//') === 0 ? 'https:' . $candidate : $candidate;
-        $path = (string) parse_url($candNorm, PHP_URL_PATH);
-        if ($path !== '' && preg_match('#/(zh|es|pt-br|de|fr|ar|id|vi)(?:/|$)#i', $path, $m)) {
-            return strtolower($m[1]);
-        }
-    }
-    return 'en';
-};
-$mdvLang = $mdvChatResolveLang();
+$mdvLang = erLhcoreClassExtensionMdvisitor::chatLanguage($chat);
 $mdvDir = $mdvLang === 'ar' ? 'rtl' : 'ltr';
 $mdvChatI18n = array(
     'en' => array(
@@ -234,7 +177,7 @@ $mdvChatI18n = array(
 $mdvCT = $mdvChatI18n[$mdvLang] ?? $mdvChatI18n['en'];
 $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(department)/' . (int)$chat->dep_id . '?mdvlang=' . rawurlencode($mdvLang) . '&mdvdir=' . rawurlencode($mdvDir);
 ?>
-<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-chat.css?v=20261203a', ENT_QUOTES, 'UTF-8'); ?>" />
+<link rel="stylesheet" href="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-chat.css?v=20261203c', ENT_QUOTES, 'UTF-8'); ?>" />
 <div class="row" >
     <div class="col-12">
 
@@ -257,7 +200,7 @@ $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(departme
             }
         }
         ?>
-        <div class="mdv-chat-head" dir="<?php echo htmlspecialchars($mdvDir, ENT_QUOTES, 'UTF-8'); ?>" data-mdv-lang="<?php echo htmlspecialchars($mdvLang, ENT_QUOTES, 'UTF-8'); ?>" data-chat-id="<?php echo (int)$chat->id;?>" data-chat-hash="<?php echo htmlspecialchars((string)$chat->hash, ENT_QUOTES, 'UTF-8');?>" data-chat-status="<?php echo (int)$chat->status;?>" data-email-saved="<?php echo trim((string)$chat->email) !== '' ? '1' : '0';?>">
+        <div class="mdv-chat-head" dir="<?php echo htmlspecialchars($mdvDir, ENT_QUOTES, 'UTF-8'); ?>" data-mdv-lang="<?php echo htmlspecialchars($mdvLang, ENT_QUOTES, 'UTF-8'); ?>" data-mdv-typing-labels="<?php echo htmlspecialchars(json_encode(erLhcoreClassExtensionMdvisitor::TYPING_LABELS, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>" data-chat-id="<?php echo (int)$chat->id;?>" data-chat-hash="<?php echo htmlspecialchars((string)$chat->hash, ENT_QUOTES, 'UTF-8');?>" data-chat-status="<?php echo (int)$chat->status;?>" data-email-saved="<?php echo trim((string)$chat->email) !== '' ? '1' : '0';?>">
             <div class="mdv-chat-id">
                 <span class="mdv-chat-avatar" data-tone="<?php echo $mdvTone;?>">MD<i></i></span>
                 <div class="mdv-chat-name"><strong id="mdv-chat-title"><?php echo htmlspecialchars($mdvTitle, ENT_QUOTES, 'UTF-8');?></strong><small><span class="mdv-chat-state mdv-chat-state-<?php echo $mdvTone;?>"><i></i><?php echo htmlspecialchars($mdvLabel, ENT_QUOTES, 'UTF-8');?></span></small></div>
@@ -302,7 +245,7 @@ $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(departme
 
     </div>
 </div>
-<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261203b', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(rtrim(erLhcoreClassSystem::instance()->wwwDir(), '/') . '/extension/mdvisitor/design/mdvisitortheme/js/mdvisitor-chat.js?v=20261203c', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <script>
 (function () {
   var I18N = <?php echo json_encode($mdvChatI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;

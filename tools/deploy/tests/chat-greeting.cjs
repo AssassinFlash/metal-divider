@@ -38,7 +38,7 @@ for (const [lang, typingLabel] of Object.entries(typingCopy)) {
       ? rows.filter(row => row.classList.contains('message-admin')) : rows,
     parentNode: { insertBefore(node) { card = node; } }
   };
-  const head = element({ 'data-chat-id': '1', 'data-chat-hash': 'receipt-test', 'data-mdv-lang': lang });
+  const head = element({ 'data-chat-id': '1', 'data-chat-hash': 'receipt-test', 'data-mdv-lang': lang, 'data-mdv-typing-labels': JSON.stringify(typingCopy) });
   const document = {
     documentElement: element(),
     readyState: 'complete',
