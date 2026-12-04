@@ -190,6 +190,7 @@ final class LlmsTxt {
 		\add_action( 'init', array( $this, 'unhook_seopress_llms_txt' ), 100, 0 );
 		\add_filter( 'seopress_llms_txt_file', array( $this, 'filter_seopress_llms_txt' ), 99, 1 );
 		\add_action( 'wp_head', array( $this, 'output_head_link' ), 5, 0 );
+		\add_action( 'template_redirect', array( $this, 'output_http_link_header' ), 11, 0 );
 
 		\add_action( 'save_post_product', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'deleted_post', array( $this, 'invalidate_cache' ), 10, 0 );
@@ -349,6 +350,43 @@ final class LlmsTxt {
 
 		$href = Languages::unfiltered_home_url( '/llms.txt' );
 		echo '<link rel="describedby" href="' . \esc_url( $href ) . "\" />\n";
+	}
+
+	/**
+	 * Emits an RFC 8288 HTTP `Link` response header advertising `/llms.txt`,
+	 * `/llms-full.txt`, and `/.well-known/mcp/server-card.json` on the home
+	 * and pattern library HTML views so AI crawlers discover agent resources
+	 * directly from HTTP response headers.
+	 */
+	public function output_http_link_header(): void {
+		if ( ( \defined( 'WP_CLI' ) && WP_CLI ) || ( \defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		if (
+			( \function_exists( 'is_admin' ) && \is_admin() )
+			|| ( \function_exists( 'is_404' ) && \is_404() )
+			|| ( \function_exists( 'wp_doing_ajax' ) && \wp_doing_ajax() )
+			|| ( \function_exists( 'wp_doing_cron' ) && \wp_doing_cron() )
+		) {
+			return;
+		}
+		if ( ! $this->should_emit_head_link() ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only MIME check for Markdown content negotiation.
+		$accept = isset( $_SERVER['HTTP_ACCEPT'] ) && is_string( $_SERVER['HTTP_ACCEPT'] ) ? $_SERVER['HTTP_ACCEPT'] : '';
+		if ( AgentMarkdown::wants_markdown( $accept ) ) {
+			return;
+		}
+
+		$base      = rtrim( Languages::unfiltered_home_url( '/' ), '/' );
+		$base      = '' !== $base ? $base : 'https://metal-divider.com';
+		$link_line = sprintf(
+			'Link: <%1$s/llms.txt>; rel="describedby"; type="text/plain", <%1$s/llms-full.txt>; rel="alternate"; type="text/markdown", <%1$s/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
+			$base
+		);
+		$this->send_header( $link_line );
 	}
 
 	/**

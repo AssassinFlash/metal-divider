@@ -384,7 +384,8 @@ final class SchemaFiltersTest extends TestCase {
 			$schema['contactPoint']
 		);
 		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $schema['sameAs'] );
-		$this->assertArrayNotHasKey( 'telephone', $schema );
+		$this->assertSame( 'info@metal-divider.com', $schema['email'] );
+		$this->assertSame( '+8613068660419', $schema['telephone'] );
 	}
 
 	/**
@@ -468,7 +469,8 @@ final class SchemaFiltersTest extends TestCase {
 		$this->assertCount( 2, $schema['contactPoint'] );
 		$this->assertSame( 'info@metal-divider.com', $schema['contactPoint'][0]['email'] );
 		$this->assertSame( '+8613068660419', $schema['contactPoint'][1]['telephone'] );
-		$this->assertArrayNotHasKey( 'telephone', $schema );
+		$this->assertSame( 'info@metal-divider.com', $schema['email'] );
+		$this->assertSame( '+8613068660419', $schema['telephone'] );
 		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $schema['sameAs'] );
 	}
 
@@ -532,7 +534,8 @@ final class SchemaFiltersTest extends TestCase {
 		$this->assertSame( 'Organization', $org['@type'] );
 		$this->assertSame( 'https://metal-divider.com/#organization', $org['@id'] );
 		$this->assertSame( 'Foshan', $org['address']['addressLocality'] );
-		$this->assertArrayNotHasKey( 'telephone', $org );
+		$this->assertSame( 'info@metal-divider.com', $org['email'] );
+		$this->assertSame( '+8613068660419', $org['telephone'] );
 		$this->assertSame( array( 'https://www.facebook.com/stainlesssteeleverywhere' ), $org['sameAs'] );
 
 		// 2. WebSite node.
@@ -1003,5 +1006,14 @@ final class SchemaFiltersTest extends TestCase {
 			$titles[] = Dictionary::text( 'seo_blog_title', $lang );
 		}
 		$this->assertCount( 9, array_unique( $titles ), 'all 9 languages carry distinct localized journal titles' );
+
+		$home_graph = $filters->build_home_graph();
+		$this->assertSame( 'https://schema.org', $home_graph['@context'] );
+		$this->assertCount( 3, $home_graph['@graph'] );
+		$this->assertSame( 'WebPage', $home_graph['@graph'][0]['@type'] );
+		$this->assertSame( 'Service', $home_graph['@graph'][1]['@type'] );
+		$this->assertSame( 'ItemList', $home_graph['@graph'][2]['@type'] );
+		$this->assertSame( 8, $home_graph['@graph'][2]['numberOfItems'] );
+		$this->assertArrayNotHasKey( 'offers', $home_graph['@graph'][1] );
 	}
 }

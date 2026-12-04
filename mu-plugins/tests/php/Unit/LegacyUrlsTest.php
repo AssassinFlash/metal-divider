@@ -652,5 +652,8 @@ final class LegacyUrlsTest extends TestCase {
 		self::assertTrue( md_legacy_urls_is_prior_owner_gone( '/zh/product_426760_metal_bead_fabric.html' ) );
 		self::assertFalse( md_legacy_urls_is_prior_owner_gone( '/pattern/agave-architectural-metal-screen-pattern/' ) );
 		self::assertFalse( md_legacy_urls_is_prior_owner_gone( '/products/agave' ) );
+		self::assertSame( '/inquiry/', md_legacy_urls_target( '/contact/' ) );
+		self::assertSame( '/inquiry/', md_legacy_urls_target( '/contact-us' ) );
+		self::assertSame( '/de/inquiry/', md_legacy_urls_target( '/de/contact/' ) );
 	}
 }

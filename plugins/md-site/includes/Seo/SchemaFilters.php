@@ -159,6 +159,8 @@ final class SchemaFilters {
 			if ( $term instanceof \WP_Term ) {
 				$graph = $this->build_series_graph( $term );
 			}
+		} elseif ( \function_exists( 'is_front_page' ) && \is_front_page() ) {
+			$graph = $this->build_home_graph();
 		} elseif ( \function_exists( 'is_page' ) && \is_page() ) {
 			$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
 			if ( $post_id > 0 ) {
@@ -340,6 +342,9 @@ final class SchemaFilters {
 			$phone = self::ORG_PHONE;
 		}
 
+		$schema['email']     = $email;
+		$schema['telephone'] = $phone;
+
 		$schema['contactPoint'] = array(
 			array(
 				'@type'             => 'ContactPoint',
@@ -362,8 +367,6 @@ final class SchemaFilters {
 		// http or an undersized 240w image.
 		$schema['logo'] = $this->normalize_logo( $schema['logo'] ?? null );
 
-		// Contact telephone lives on ContactPoint only; never emit top-level telephone.
-		unset( $schema['telephone'] );
 		return $schema;
 	}
 
@@ -1077,6 +1080,94 @@ final class SchemaFilters {
 		}
 
 		return $page_label . ' — ' . $clean;
+	}
+
+	/**
+	 * Builds the front-page JSON-LD `@graph` (`WebPage` + quote-only B2B `Service`
+	 * + `ItemList` of the 8 architectural screen systems rendered on `home.html`),
+	 * linked to the root `#organization` and `#website` singletons without retail
+	 * `Product` or `Offer` nodes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function build_home_graph(): array {
+		$lang        = \MetalDivider\Site\I18n\Languages::current();
+		$all_langs   = \MetalDivider\Site\I18n\Languages::all();
+		$in_language = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$url         = \MetalDivider\Site\I18n\Languages::home_url( '/', $lang );
+		$inquiry_url = \MetalDivider\Site\I18n\Languages::home_url( '/inquiry/', $lang );
+		$material    = 'en' === $lang ? self::MATERIAL : \MetalDivider\Site\I18n\Dictionary::text( 'material_wording', $lang );
+		$page_title  = \MetalDivider\Site\I18n\Dictionary::text( 'seo_home_title', $lang );
+		$page_desc   = \MetalDivider\Site\I18n\Dictionary::text( 'seo_home_desc', $lang );
+
+		$systems = array(
+			array( 'Laser-Cut Geometric Stainless Steel Screens', '/laser-cut-geometric-metal-screens/' ),
+			array( 'Stainless Steel & Glass Hybrid Screens', '/glass-hybrid-screens/' ),
+			array( 'Chinese-Style Artistic Stainless Steel Screens', '/chinese-style-artistic-screens/' ),
+			array( 'Outdoor Privacy & Landscape Stainless Steel Screens', '/outdoor-privacy-landscape-screens/' ),
+			array( '304 / 316 Stainless Steel Architectural Screens', '/stainless-steel-screens/' ),
+			array( 'Custom Laser-Cut Stainless Steel Panels', '/laser-cut-panels/' ),
+			array( 'Custom Perforated Stainless Steel Panels', '/perforated-panels/' ),
+			array( 'Expanded Stainless Steel Mesh Panels', '/expanded-metal-panels/' ),
+		);
+
+		$list_items = array();
+		foreach ( $systems as $idx => list( $sys_name, $sys_path ) ) {
+			$list_items[] = array(
+				'@type'    => 'ListItem',
+				'position' => $idx + 1,
+				'name'     => $sys_name,
+				'url'      => \MetalDivider\Site\I18n\Languages::home_url( $sys_path, $lang ),
+			);
+		}
+
+		$webpage = array(
+			'@type'       => 'WebPage',
+			'@id'         => $url . '#webpage',
+			'url'         => $url,
+			'name'        => $page_title,
+			'description' => $page_desc,
+			'inLanguage'  => $in_language,
+			'isPartOf'    => array( '@id' => $this->entity_id( 'website' ) ),
+			'about'       => array( '@id' => $this->entity_id( 'organization' ) ),
+			'mainEntity'  => array( '@id' => $url . '#service' ),
+		);
+
+		$service = array(
+			'@type'           => 'Service',
+			'@id'             => $url . '#service',
+			'name'            => 'Custom Architectural Screen Fabrication — ' . $material,
+			'serviceType'     => 'Custom Architectural Stainless Steel Screen & Panel Manufacturing',
+			'description'     => $page_desc,
+			'provider'        => array( '@id' => $this->entity_id( 'organization' ) ),
+			'areaServed'      => 'Worldwide',
+			'potentialAction' => array(
+				'@type'  => 'QuoteAction',
+				'name'   => \MetalDivider\Site\I18n\Dictionary::text( 'request_a_quote', $lang ),
+				'target' => array(
+					'@type'       => 'EntryPoint',
+					'urlTemplate' => $inquiry_url,
+				),
+			),
+		);
+
+		$item_list = array(
+			'@type'           => 'ItemList',
+			'@id'             => $url . '#screen-systems',
+			'name'            => \MetalDivider\Site\I18n\Dictionary::text( 'item_list_name', $lang ),
+			'numberOfItems'   => count( $list_items ),
+			'itemListOrder'   => 'https://schema.org/ItemListOrderAscending',
+			'itemListElement' => $list_items,
+		);
+
+		return array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array(
+				$webpage,
+				$service,
+				$item_list,
+			),
+		);
 	}
 
 	/**

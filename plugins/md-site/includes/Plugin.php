@@ -25,6 +25,7 @@ use MetalDivider\Site\Seo\CatalogRobots;
 use MetalDivider\Site\Seo\Hreflang;
 use MetalDivider\Site\Seo\IndexNow;
 use MetalDivider\Site\Seo\LlmsTxt;
+use MetalDivider\Site\Seo\McpServer;
 use MetalDivider\Site\Seo\PageNoindex;
 use MetalDivider\Site\Seo\QueryParamRobots;
 use MetalDivider\Site\Seo\SitemapDedupe;
@@ -102,6 +103,7 @@ final class Plugin {
 		$this->sitemap_dedupe->register();
 		( new SitemapLastmod() )->register();
 		( new LlmsTxt() )->register();
+		( new McpServer() )->register();
 		( new AgentMarkdown() )->register();
 		( new IndexNow() )->register();
 		( new WebmasterVerify() )->register();

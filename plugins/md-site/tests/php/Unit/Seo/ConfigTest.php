@@ -121,6 +121,7 @@ final class ConfigTest extends TestCase {
 		$robots = Config::robots( 'https://metal-divider.com/' );
 		$this->assertStringStartsWith(
 			"User-agent: *\n"
+			. "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
 			. "Allow: /\n"
 			. "Disallow: /wp-admin/\n"
 			. "Allow: /wp-admin/admin-ajax.php\n"
@@ -129,7 +130,10 @@ final class ConfigTest extends TestCase {
 			$robots
 		);
 		foreach ( array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended' ) as $bot ) {
-			$this->assertStringContainsString( "User-agent: {$bot}\nAllow: /", $robots );
+			$this->assertStringContainsString(
+				"User-agent: {$bot}\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /",
+				$robots
+			);
 		}
 		$this->assertStringEndsWith( 'Sitemap: https://metal-divider.com/sitemaps.xml', $robots );
 	}

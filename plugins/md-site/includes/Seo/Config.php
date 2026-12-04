@@ -273,7 +273,8 @@ final class Config {
 	 * @return string The virtual robots.txt file.
 	 */
 	public static function robots( string $home ): string {
-		$rules = "Allow: /\n"
+		$rules = "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
+			. "Allow: /\n"
 			. "Disallow: /wp-admin/\n"
 			. "Allow: /wp-admin/admin-ajax.php\n"
 			. "Disallow: /?s=\n"

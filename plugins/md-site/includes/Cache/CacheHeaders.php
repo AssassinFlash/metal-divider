@@ -683,7 +683,7 @@ final class CacheHeaders {
 	 * @param string $path Normalized request path.
 	 */
 	private static function is_system_path( string $path ): bool {
-		return 1 === preg_match( '#^/(?:wp-admin|wp-login\.php|wp-json|chat)(?:/|$)#i', self::without_locale_prefix( $path ) );
+		return 1 === preg_match( '#^/(?:wp-admin|wp-login\.php|wp-json|chat|mcp|\.well-known)(?:/|$)#i', self::without_locale_prefix( $path ) );
 	}
 
 	/**
