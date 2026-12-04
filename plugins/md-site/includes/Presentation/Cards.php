@@ -364,12 +364,16 @@ final class Cards {
 			if ( '' === $url ) {
 				continue;
 			}
-			$out .= $this->partials->render(
+			$thumb_id = \function_exists( 'get_post_meta' ) ? (int) \get_post_meta( $id, '_thumbnail_id', true ) : 0;
+			$size     = $thumb_id > 0 ? self::attachment_size( $thumb_id, $url ) : self::attachment_size( 0, $url );
+			$out     .= $this->partials->render(
 				self::RELATED,
 				array(
 					'link'      => (string) \get_permalink( $id ),
 					'url'       => $url,
 					'alt'       => (string) \get_the_title( $id ),
+					'width'     => $size['width'],
+					'height'    => $size['height'],
 					'name'      => PatternFacts::code( $id ),
 					'open_area' => PatternFacts::open_area( $id ),
 				)
@@ -475,7 +479,7 @@ final class Cards {
 	 * @param string $url           The URL `src` carries.
 	 * @return array{width: int, height: int} The file's own dimensions.
 	 */
-	private static function attachment_size( int $attachment_id, string $url ): array {
+	public static function attachment_size( int $attachment_id, string $url ): array {
 		// A file named `…-<N>w.webp` is N pixels wide; the pipeline names its
 		// widths that way and the height follows the master's ratio, because
 		// every variant is a uniform resize. This is read from the URL rather
@@ -483,7 +487,9 @@ final class Cards {
 		// in that map (measured 2026-10-27 — the attachment's `sizes` was
 		// empty while fourteen width variants existed on disk), so a lookup
 		// there would have returned the 2048px master for a 480px file.
-		$metadata = \wp_get_attachment_metadata( $attachment_id );
+		$metadata = ( $attachment_id > 0 && \function_exists( 'wp_get_attachment_metadata' ) )
+			? \wp_get_attachment_metadata( $attachment_id )
+			: false;
 		$master_w = is_array( $metadata ) ? (int) ( $metadata['width'] ?? 0 ) : 0;
 		$master_h = is_array( $metadata ) ? (int) ( $metadata['height'] ?? 0 ) : 0;
 

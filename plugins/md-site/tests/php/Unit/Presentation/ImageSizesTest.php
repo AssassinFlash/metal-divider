@@ -554,7 +554,12 @@ final class ImageSizesTest extends TestCase {
 			preg_match_all( '/<img\b[^>]*>/i', $html, $tags );
 			foreach ( $tags[0] as $tag ) {
 				$has_alt = (bool) preg_match( '/\salt\s*=\s*"([^"]*)"/i', $tag, $alt );
-				if ( $has_alt && '' !== trim( $alt[1] ) ) {
+				if ( ! $has_alt ) {
+					$src           = preg_match( '/\ssrc\s*=\s*"([^"]*)"/i', $tag, $src_match ) ? basename( $src_match[1] ) : '(no src)';
+					$unexplained[] = basename( $file ) . ' (missing alt attribute): ' . $src;
+					continue;
+				}
+				if ( '' !== trim( $alt[1] ) ) {
 					continue;
 				}
 				$declared = preg_match( '/\srole\s*=\s*"(presentation|none)"/i', $tag )

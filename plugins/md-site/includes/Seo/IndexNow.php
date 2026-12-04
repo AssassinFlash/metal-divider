@@ -169,7 +169,10 @@ final class IndexNow {
 			if ( '' === $url || isset( $seen[ $url ] ) ) {
 				continue;
 			}
-			if ( 1 === preg_match( '#/(?:inquiry/)?thank-you(?:/|$)|/blog/?$#i', $url ) ) {
+			if ( 1 === preg_match( '#/(?:inquiry/)?thank-you(?:/|$)#i', $url ) ) {
+				continue;
+			}
+			if ( ! BlogState::has_published_posts() && 1 === preg_match( '#/blog/?$#i', $url ) ) {
 				continue;
 			}
 			$seen[ $url ] = true;

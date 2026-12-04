@@ -168,6 +168,7 @@ final class WhatsAppTest extends TestCase {
 		$html = ( new WhatsApp() )->render_shortcode( array( 'module' => 'faq' ), 'Chat on WhatsApp' );
 
 		$this->assertStringStartsWith( '<a class="md-inquiry-whatsapp-link" data-md-inquiry-module="faq" href="https://wa.me/8613068660419?text=', $html );
+		$this->assertStringContainsString( 'rel="noopener nofollow"', $html );
 		$this->assertStringEndsWith( '">Chat on WhatsApp</a>', $html );
 		$this->assertStringNotContainsString( ' style=', $html );
 		$this->assertStringContainsString( \rawurlencode( 'Pattern: Apiary (APIARY)' ), $html );

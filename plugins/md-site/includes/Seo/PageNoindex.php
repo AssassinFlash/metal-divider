@@ -89,10 +89,21 @@ final class PageNoindex {
 		if ( self::META_VALUE === $current ) {
 			return $this->page_ticked_noindex() ? 'noindex' : $current;
 		}
+		if ( $this->seopress_has_not_decided( $current ) && $this->is_empty_blog_home() ) {
+			return 'noindex';
+		}
 		if ( $this->seopress_has_not_decided( $current ) && $this->is_sample_page() ) {
 			return 'noindex';
 		}
 		return $current;
+	}
+
+	/**
+	 * Whether the request is the blog posts index (`is_home()`) while zero
+	 * articles have been published.
+	 */
+	private function is_empty_blog_home(): bool {
+		return \function_exists( 'is_home' ) && \is_home() && ! BlogState::has_published_posts();
 	}
 
 	/**

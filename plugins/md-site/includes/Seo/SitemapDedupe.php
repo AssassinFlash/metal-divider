@@ -194,8 +194,18 @@ final class SitemapDedupe {
 	 * @return array<string, mixed> The query arguments with suppress_filters set to true.
 	 */
 	public function include_all_languages_in_posts_query( array $args, string $path = '' ): array {
-		unset( $path );
 		$args['suppress_filters'] = true;
+
+		if ( 'page' === $path && ! BlogState::has_published_posts() ) {
+			$blog_ids = BlogState::blog_page_ids();
+			if ( array() !== $blog_ids ) {
+				$existing             = isset( $args['post__not_in'] ) && \is_array( $args['post__not_in'] )
+					? array_map( 'intval', $args['post__not_in'] )
+					: array();
+				$args['post__not_in'] = array_values( array_unique( array_merge( $existing, $blog_ids ) ) );
+			}
+		}
+
 		return $args;
 	}
 }

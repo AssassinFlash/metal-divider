@@ -1128,4 +1128,38 @@ final class TemplatesTest extends TestCase {
 		}
 		$this->assertSame( array(), $offenders, 'below-the-fold videos must use IntersectionObserver instead of autoplay' );
 	}
+
+	/**
+	 * Every `/pattern-category/pattern-<slug>` link carries a trailing slash,
+	 * every `https://wa.me/` anchor carries `nofollow`, and `header.html` uses
+	 * zero `<h1>`–`<h6>` tags before `<main><h1>`.
+	 */
+	public function test_category_links_have_trailing_slashes_wa_links_have_nofollow_and_header_has_no_headings(): void {
+		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
+		$unslashed = array();
+		$followed  = array();
+		foreach ( $files as $file ) {
+			if ( 'html' !== pathinfo( (string) $file, PATHINFO_EXTENSION ) ) {
+				continue;
+			}
+			$rel    = str_replace( array( $dir . '/', $dir . '\\', '\\' ), array( '', '', '/' ), (string) $file );
+			$source = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			if ( 1 === preg_match( '#/pattern-category/pattern-[a-z0-9-]+(?![a-z0-9/-])#i', $source ) ) {
+				$unslashed[] = $rel;
+			}
+			if ( preg_match_all( '/<a\b[^>]*\bhref="https:\/\/wa\.me\/[^"]*"[^>]*>/i', $source, $wa_tags ) ) {
+				foreach ( $wa_tags[0] as $tag ) {
+					if ( 1 !== preg_match( '/\brel="[^"]*\bnofollow\b[^"]*"/i', $tag ) ) {
+						$followed[] = $rel . ': ' . $tag;
+					}
+				}
+			}
+		}
+		$this->assertSame( array(), $unslashed, 'internal /pattern-category/pattern-* links must end with / to avoid 301s' );
+		$this->assertSame( array(), $followed, 'external wa.me CTAs must carry rel="... nofollow"' );
+
+		$header = (string) file_get_contents( $dir . '/partials/header.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		$this->assertDoesNotMatchRegularExpression( '/<h[1-6]\b/i', $header, 'header.html must not emit headings before <main><h1>' );
+	}
 }

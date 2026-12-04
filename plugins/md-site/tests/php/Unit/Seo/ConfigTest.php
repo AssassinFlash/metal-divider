@@ -85,7 +85,7 @@ final class ConfigTest extends TestCase {
 		$archives = Config::titles()['seopress_titles_archive_titles'];
 		$this->assertSame( '146 Laser-Cut Stainless Screen Patterns — MetalDivider', $archives['product']['title'] );
 		$this->assertStringContainsString( '146 custom 304/316 stainless steel', $archives['product']['description'] );
-		$this->assertSame( 'Blog %%sep%% %%sitetitle%%', $archives['post']['title'] );
+		$this->assertSame( 'Architectural Metal Screen Journal %%sep%% %%sitetitle%%', $archives['post']['title'] );
 	}
 
 	/**
@@ -118,17 +118,20 @@ final class ConfigTest extends TestCase {
 	 * and the Sitemap directive at the native endpoint.
 	 */
 	public function test_robots_is_the_seven_lines_plus_the_native_sitemap(): void {
-		$this->assertSame(
+		$robots = Config::robots( 'https://metal-divider.com/' );
+		$this->assertStringStartsWith(
 			"User-agent: *\n"
 			. "Allow: /\n"
 			. "Disallow: /wp-admin/\n"
 			. "Allow: /wp-admin/admin-ajax.php\n"
 			. "Disallow: /?s=\n"
-			. "Disallow: /search/\n"
-			. "\n"
-			. 'Sitemap: https://metal-divider.com/sitemaps.xml',
-			Config::robots( 'https://metal-divider.com/' )
+			. "Disallow: /search/\n",
+			$robots
 		);
+		foreach ( array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended' ) as $bot ) {
+			$this->assertStringContainsString( "User-agent: {$bot}\nAllow: /", $robots );
+		}
+		$this->assertStringEndsWith( 'Sitemap: https://metal-divider.com/sitemaps.xml', $robots );
 	}
 
 	/**
@@ -162,18 +165,24 @@ final class ConfigTest extends TestCase {
 		$this->assertSame( 'sales', $social['seopress_social_knowledge_contact_type'] );
 		$this->assertSame( '1', $social['seopress_social_facebook_og'] );
 		$this->assertSame( '1', $social['seopress_social_twitter_card_og'] );
+		$this->assertSame( 'large', $social['seopress_social_twitter_card_img_size'] );
 		$this->assertArrayNotHasKey( 'seopress_social_knowledge_img', $social );
+		$this->assertArrayNotHasKey( 'seopress_social_facebook_img', $social );
 		$this->assertArrayNotHasKey( 'seopress_social_facebook_img_default', $social );
 	}
 
 	/**
 	 * With the chrome logo's attachment, the Knowledge Graph logo and
-	 * the default og:image carry its URL.
+	 * the fallback og:image / twitter:image carry its URL while leaving
+	 * `seopress_social_facebook_img_default` off (`''`) so per-pattern
+	 * thumbnails are never overridden.
 	 */
 	public function test_social_carries_the_logo_when_it_exists(): void {
 		$social = Config::social( 'https://metal-divider.com/wp-content/uploads/metal-divider-primary-logo--120w.webp' );
 		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/metal-divider-primary-logo--120w.webp', $social['seopress_social_knowledge_img'] );
-		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/metal-divider-primary-logo--120w.webp', $social['seopress_social_facebook_img_default'] );
+		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/metal-divider-primary-logo--120w.webp', $social['seopress_social_facebook_img'] );
+		$this->assertSame( '', $social['seopress_social_facebook_img_default'] );
+		$this->assertSame( 'https://metal-divider.com/wp-content/uploads/metal-divider-primary-logo--120w.webp', $social['seopress_social_twitter_card_img'] );
 	}
 
 	/**
@@ -204,7 +213,15 @@ final class ConfigTest extends TestCase {
 		$social        = $social_method->invoke( $config );
 		$this->assertIsArray( $social );
 		$this->assertSame( $url, $social['seopress_social_knowledge_img'] );
-		$this->assertSame( $url, $social['seopress_social_facebook_img_default'] );
+		$this->assertSame(
+			'https://metal-divider.com/wp-content/plugins/md-site/assets/brand/metal-divider-social-1200x630.png',
+			$social['seopress_social_facebook_img']
+		);
+		$this->assertSame( '', $social['seopress_social_facebook_img_default'] );
+		$this->assertSame(
+			'https://metal-divider.com/wp-content/plugins/md-site/assets/brand/metal-divider-social-1200x630.png',
+			$social['seopress_social_twitter_card_img']
+		);
 	}
 
 	/**
@@ -286,7 +303,7 @@ final class ConfigTest extends TestCase {
 		);
 		$this->assertSame( 'Request a Custom Stainless Screen Quote — MetalDivider', $metas['inquiry']['_seopress_titles_title'] );
 		$this->assertSame( 'Project Inquiry & Data Privacy Policy — MetalDivider', $metas['privacy']['_seopress_titles_title'] );
-		$this->assertSame( 'Blog %%sep%% %%sitetitle%% %%current_pagination%%', $metas['blog']['_seopress_titles_title'] );
+		$this->assertSame( 'Architectural Metal Screen Journal %%sep%% %%sitetitle%% %%current_pagination%%', $metas['blog']['_seopress_titles_title'] );
 		$this->assertSame(
 			array( '_seopress_robots_index' => 'yes' ),
 			$metas['inquiry/thank-you']

@@ -214,4 +214,23 @@ final class TranslationValidatorTest extends TestCase {
 		$this->assertSame( array(), $validator->validate( 'Architectural metal screen.', 'Vách ngăn kim loại kiến trúc.', 'vi' ) );
 		$this->assertSame( array(), $validator->validate( 'Noodle laser-cut stainless pattern.', 'Noodle 激光切割不锈钢图案。', 'zh' ) );
 	}
+
+	/**
+	 * Verbatim English echoes (such as Indonesian PDP `<title>` segments) are rejected.
+	 */
+	public function test_validator_rejects_untranslated_english_echoes_and_id_screen_phrases(): void {
+		$validator = new TranslationValidator();
+
+		$echo = '<k1/> (58%) 304/316 Laser-Cut Screen — MetalDivider';
+		$this->assertNotEmpty( $validator->validate( $echo, $echo, 'id' ) );
+		$this->assertNotEmpty( $validator->validate( '<k1/> (21%) 304/316 Screen Pattern — MetalDivider', '<k1/> (21%) 304/316 Screen Pattern — MetalDivider', 'id' ) );
+		$this->assertSame(
+			array(),
+			$validator->validate(
+				$echo,
+				'<k1/> (58%) Partisi Potong Laser 304/316 — MetalDivider',
+				'id'
+			)
+		);
+	}
 }

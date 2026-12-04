@@ -112,6 +112,9 @@ final class I18nCommand {
 	 * [--force]
 	 * : Force re-translation even if already translated.
 	 *
+	 * [--slugs=<csv>]
+	 * : Optional comma-separated list of product slugs (or short pattern slugs) when `--only=products`.
+	 *
 	 * [--write-repo-tm]
 	 * : Also export updated template segments back to git-tracked `content/i18n/tm-<lang>.json`
 	 *   (local development workflow only; omitted by default so deployed hosts stay read-only).
@@ -127,6 +130,10 @@ final class I18nCommand {
 		$force         = isset( $assoc_args['force'] );
 		$write_repo_tm = isset( $assoc_args['write-repo-tm'] );
 		$tm_cache_path = isset( $assoc_args['tm-cache'] ) ? (string) $assoc_args['tm-cache'] : null;
+		$slugs_raw     = isset( $assoc_args['slugs'] ) ? (string) $assoc_args['slugs'] : '';
+		$slugs         = '' !== trim( $slugs_raw )
+			? array_values( array_filter( array_map( 'trim', explode( ',', $slugs_raw ) ) ) )
+			: array();
 
 		$translator = new Translator( null, null, null, $tm_cache_path, $this->content_dir, $write_repo_tm );
 
@@ -138,6 +145,7 @@ final class I18nCommand {
 					'only'  => $only,
 					'lang'  => $lang,
 					'force' => $force,
+					'slugs' => $slugs,
 				)
 			);
 

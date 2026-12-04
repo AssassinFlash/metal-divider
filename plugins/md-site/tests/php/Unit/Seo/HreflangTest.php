@@ -23,6 +23,24 @@ use WP_Mock;
 final class HreflangTest extends TestCase {
 
 	/**
+	 * Simulated `is_home()` return value.
+	 *
+	 * @var bool
+	 */
+	private bool $is_home = false;
+
+	/**
+	 * Default non-blog view stub for `is_home()`.
+	 */
+	public function setUp(): void {
+		parent::setUp();
+		$this->is_home = false;
+		WP_Mock::userFunction( 'is_home' )->zeroOrMoreTimes()->andReturnUsing(
+			fn(): bool => $this->is_home
+		);
+	}
+
+	/**
 	 * Clean up superglobals after each test.
 	 */
 	public function tearDown(): void {
@@ -73,6 +91,33 @@ final class HreflangTest extends TestCase {
 
 		$out = $rule->filter( array( 'en' => 'https://metal-divider.com/missing/' ) );
 		$this->assertSame( array(), $out );
+	}
+
+	/**
+	 * Empty blog home drops hreflangs until at least one post is published.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_empty_blog_home_drops_hreflangs_reversibly(): void {
+		$this->is_home = true;
+		WP_Mock::userFunction( 'is_search' )->andReturn( false );
+		WP_Mock::userFunction( 'is_404' )->andReturn( false );
+		WP_Mock::userFunction( 'is_paged' )->andReturn( false );
+		WP_Mock::userFunction( 'is_singular' )->andReturn( false );
+
+		$published = 0;
+		WP_Mock::userFunction( 'wp_count_posts' )->andReturnUsing(
+			static function () use ( &$published ): object {
+				return (object) array( 'publish' => $published );
+			}
+		);
+
+		$rule = new Hreflang();
+		$this->assertSame( array(), $rule->filter( $this->nine_language_hreflangs() ) );
+
+		$published = 1;
+		$this->assertCount( 10, $rule->filter( $this->nine_language_hreflangs() ) );
 	}
 
 	/**

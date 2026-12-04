@@ -115,6 +115,7 @@ final class SchemaFiltersTest extends TestCase {
 		WP_Mock::expectFilterAdded( 'seopress_pro_breadcrumbs_crumbs', array( $filters, 'crumbs' ) );
 		WP_Mock::expectFilterAdded( 'seopress_titles_title', array( $filters, 'title' ) );
 		WP_Mock::expectFilterAdded( 'seopress_titles_desc', array( $filters, 'description' ) );
+		WP_Mock::expectFilterAdded( 'seopress_social_og_type', array( $filters, 'og_type' ) );
 		WP_Mock::expectFilterAdded( 'seopress_social_og_title', array( $filters, 'og_title' ) );
 		WP_Mock::expectFilterAdded( 'seopress_social_og_desc', array( $filters, 'og_desc' ) );
 		WP_Mock::expectFilterAdded( 'seopress_social_og_thumb', array( $filters, 'og_thumb' ) );
@@ -962,5 +963,45 @@ final class SchemaFiltersTest extends TestCase {
 		);
 		$this->assertSame( 'https://metal-divider.com/', $crumbs[0][1] );
 		$this->assertSame( 'https://metal-divider.com/patterns/page/2/', $crumbs[1][1] );
+	}
+
+	/**
+	 * Verifies paginated meta description formatting, Open Graph type normalization,
+	 * and localized `/blog/` (`is_home()`) title/description overrides.
+	 */
+	public function test_paginated_descriptions_og_type_and_localized_blog_titles(): void {
+		$this->assertSame(
+			'Page 2 — Browse 146 custom 304/316 stainless steel screen patterns.',
+			SchemaFilters::format_paginated_description( 'Browse 146 custom 304/316 stainless steel screen patterns.', 2, 'en' )
+		);
+		$this->assertSame(
+			'Seite 3 — Entdecken Sie 146 Muster.',
+			SchemaFilters::format_paginated_description( 'Entdecken Sie 146 Muster.', 3, 'de' )
+		);
+		// Strictly idempotent.
+		$this->assertSame(
+			'Seite 3 — Entdecken Sie 146 Muster.',
+			SchemaFilters::format_paginated_description( 'Seite 3 — Entdecken Sie 146 Muster.', 3, 'de' )
+		);
+
+		$filters = new SchemaFilters();
+		$this->assertSame(
+			'<meta property="og:type" content="website">',
+			$filters->og_type( '<meta property="og:type" content="product">' )
+		);
+		$this->assertSame(
+			'<meta property="og:type" content="website">',
+			$filters->og_type( '<meta property="og:type" content="object">' )
+		);
+		$this->assertSame(
+			'<meta property="og:type" content="article">',
+			$filters->og_type( '<meta property="og:type" content="article">' )
+		);
+
+		$titles = array();
+		foreach ( Languages::ALL as $lang ) {
+			$titles[] = Dictionary::text( 'seo_blog_title', $lang );
+		}
+		$this->assertCount( 9, array_unique( $titles ), 'all 9 languages carry distinct localized journal titles' );
 	}
 }

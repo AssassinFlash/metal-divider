@@ -285,4 +285,30 @@ final class SitemapDedupeTest extends TestCase {
 		$this->assertTrue( $out['suppress_filters'], 'WPML language query filters must be suppressed' );
 		$this->assertSame( 'product', $out['post_type'] );
 	}
+
+	/**
+	 * Page sitemap excludes all translated `/blog/` page IDs when zero posts are
+	 * published, and includes them again once a post is published.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_page_sitemap_excludes_blog_pages_until_posts_exist(): void {
+		$published = 0;
+		WP_Mock::userFunction( 'wp_count_posts' )->andReturnUsing(
+			static function () use ( &$published ): object {
+				return (object) array( 'publish' => $published );
+			}
+		);
+		WP_Mock::userFunction( 'get_option' )->with( 'page_for_posts', 0 )->andReturn( 1542 );
+		WP_Mock::userFunction( 'has_filter' )->with( 'wpml_object_id' )->andReturn( false );
+
+		$rule = new SitemapDedupe();
+		$out  = $rule->include_all_languages_in_posts_query( array( 'post_type' => 'page' ), 'page' );
+		$this->assertContains( 1542, $out['post__not_in'] );
+
+		$published = 1;
+		$restored  = $rule->include_all_languages_in_posts_query( array( 'post_type' => 'page' ), 'page' );
+		$this->assertArrayNotHasKey( 'post__not_in', $restored );
+	}
 }

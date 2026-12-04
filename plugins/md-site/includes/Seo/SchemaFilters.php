@@ -88,6 +88,7 @@ final class SchemaFilters {
 		add_filter( 'seopress_pro_breadcrumbs_crumbs', array( $this, 'crumbs' ) );
 		add_filter( 'seopress_titles_title', array( $this, 'title' ) );
 		add_filter( 'seopress_titles_desc', array( $this, 'description' ) );
+		add_filter( 'seopress_social_og_type', array( $this, 'og_type' ) );
 		add_filter( 'seopress_social_og_title', array( $this, 'og_title' ) );
 		add_filter( 'seopress_social_og_desc', array( $this, 'og_desc' ) );
 		add_filter( 'seopress_social_og_thumb', array( $this, 'og_thumb' ) );
@@ -157,6 +158,11 @@ final class SchemaFilters {
 			$term = \function_exists( 'get_queried_object' ) ? \get_queried_object() : null;
 			if ( $term instanceof \WP_Term ) {
 				$graph = $this->build_series_graph( $term );
+			}
+		} elseif ( \function_exists( 'is_page' ) && \is_page() ) {
+			$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
+			if ( $post_id > 0 ) {
+				$graph = $this->build_commercial_page_graph( $post_id );
 			}
 		}
 
@@ -257,10 +263,14 @@ final class SchemaFilters {
 	 * @return array<string, mixed> The converged WebSite schema without SearchAction.
 	 */
 	public function website( array $schema ): array {
-		$schema['@id']       = $this->entity_id( 'website' );
-		$schema['url']       = $this->root_home_url();
-		$schema['name']      = 'MetalDivider';
-		$schema['publisher'] = array( '@id' => $this->entity_id( 'organization' ) );
+		$lang                  = \MetalDivider\Site\I18n\Languages::current();
+		$all_langs             = \MetalDivider\Site\I18n\Languages::all();
+		$schema['@id']         = $this->entity_id( 'website' );
+		$schema['url']         = $this->root_home_url();
+		$schema['name']        = 'MetalDivider';
+		$schema['description'] = \MetalDivider\Site\I18n\Dictionary::text( 'seo_home_desc', $lang );
+		$schema['inLanguage']  = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$schema['publisher']   = array( '@id' => $this->entity_id( 'organization' ) );
 
 		$alternate = isset( $schema['alternateName'] ) && is_string( $schema['alternateName'] ) ? trim( $schema['alternateName'] ) : '';
 		if (
@@ -856,9 +866,41 @@ final class SchemaFilters {
 	public function description( string $desc ): string {
 		$localized = $this->localized_archive_or_home_desc();
 		if ( null !== $localized ) {
-			return $localized;
+			$desc = $localized;
+		} else {
+			$desc = self::decode_title_entities( $desc );
 		}
-		return self::decode_title_entities( $desc );
+		if ( $this->is_paginated_archive() ) {
+			$desc = self::format_paginated_description(
+				$desc,
+				$this->current_page_number(),
+				\MetalDivider\Site\I18n\Languages::current()
+			);
+		}
+		return $desc;
+	}
+
+	/**
+	 * Open Graph type filter (`seopress_social_og_type`): normalizes WooCommerce
+	 * pattern (`product`) and archive (`object`) Open Graph types to `website`
+	 * so social parsers never expect retail `product:price:amount` offers, while
+	 * preserving `article` on journal posts.
+	 *
+	 * @param string $value Current SEOPress `<meta property="og:type" ...>` tag or string.
+	 */
+	public function og_type( string $value ): string {
+		if ( '' === $value ) {
+			return $value;
+		}
+		if ( str_starts_with( ltrim( $value ), '<meta ' ) ) {
+			return (string) preg_replace_callback(
+				'/(content\s*=\s*")(?:product|object)(")/i',
+				static fn( array $m ): string => $m[1] . 'website' . $m[2],
+				$value
+			);
+		}
+		$lower = strtolower( trim( $value ) );
+		return in_array( $lower, array( 'product', 'object' ), true ) ? 'website' : $value;
 	}
 
 	/**
@@ -906,30 +948,64 @@ final class SchemaFilters {
 	 * @return string Localized OG description tag or string.
 	 */
 	public function og_desc( string $value ): string {
+		$is_paged  = $this->is_paginated_archive();
+		$paged     = $is_paged ? $this->current_page_number() : 1;
+		$lang      = \MetalDivider\Site\I18n\Languages::current();
 		$localized = $this->localized_archive_or_home_desc();
 		if ( null !== $localized ) {
-			return self::replace_meta_tag_or_plain( $value, $localized );
+			$final = $is_paged ? self::format_paginated_description( $localized, $paged, $lang ) : $localized;
+			return self::replace_meta_tag_or_plain( $value, $final );
 		}
-		return $value;
+		if ( '' === $value || ! $is_paged ) {
+			return $value;
+		}
+		if ( str_starts_with( ltrim( $value ), '<meta ' ) ) {
+			return (string) preg_replace_callback(
+				'/(content\s*=\s*")([^"]*)(")/i',
+				static function ( array $m ) use ( $paged, $lang ): string {
+					$clean = self::decode_title_entities( $m[2] );
+					$clean = self::format_paginated_description( $clean, $paged, $lang );
+					return $m[1] . self::escape_meta_attr( $clean ) . $m[3];
+				},
+				$value
+			);
+		}
+		return self::format_paginated_description( self::decode_title_entities( $value ), $paged, $lang );
 	}
 
 	/**
 	 * Open Graph image filter (`seopress_social_og_thumb`): automatically upgrades
 	 * the 6 legacy sub-300px original patterns (or any pattern with featured image
-	 * short edge < 600px) to their crisp 1200×630 WebP engineering spec card when present.
+	 * short edge < 600px) to their crisp 1200×630 WebP engineering spec card when present,
+	 * and enriches the shipped 1200×630 brand fallback card with explicit dimensions and alt.
 	 *
 	 * @param string $value Current SEOPress `og:image` meta tag markup.
 	 */
 	public function og_thumb( string $value ): string {
 		$spec_url = $this->upgraded_social_spec_card_url();
-		if ( '' === $spec_url ) {
-			return $value;
+		if ( '' !== $spec_url ) {
+			$escaped = self::escape_meta_attr( $spec_url );
+			return '<meta property="og:image" content="' . $escaped . '">' . "\n"
+				. '<meta property="og:image:secure_url" content="' . $escaped . '">' . "\n"
+				. '<meta property="og:image:width" content="' . SpecCards::WIDTH . '">' . "\n"
+				. '<meta property="og:image:height" content="' . SpecCards::HEIGHT . '">' . "\n";
 		}
-		$escaped = self::escape_meta_attr( $spec_url );
-		return '<meta property="og:image" content="' . $escaped . '">' . "\n"
-			. '<meta property="og:image:secure_url" content="' . $escaped . '">' . "\n"
-			. '<meta property="og:image:width" content="' . SpecCards::WIDTH . '">' . "\n"
-			. '<meta property="og:image:height" content="' . SpecCards::HEIGHT . '">' . "\n";
+
+		if (
+			str_contains( $value, 'metal-divider-social-1200x630.png' )
+			&& ! str_contains( $value, 'og:image:width' )
+			&& 1 === preg_match( '/content\s*=\s*"([^"]*metal-divider-social-1200x630\.png[^"]*)"/i', $value, $m )
+		) {
+			$escaped = self::escape_meta_attr( $m[1] );
+			$alt     = self::escape_meta_attr( \MetalDivider\Site\I18n\Dictionary::text( 'seo_home_title' ) );
+			return '<meta property="og:image" content="' . $escaped . '">' . "\n"
+				. '<meta property="og:image:secure_url" content="' . $escaped . '">' . "\n"
+				. '<meta property="og:image:width" content="1200">' . "\n"
+				. '<meta property="og:image:height" content="630">' . "\n"
+				. '<meta property="og:image:alt" content="' . $alt . '">' . "\n";
+		}
+
+		return $value;
 	}
 
 	/**
@@ -980,6 +1056,93 @@ final class SchemaFilters {
 	}
 
 	/**
+	 * Formats an archive meta description on page 2+ as `{Page N} — {Description}`
+	 * so paginated catalog and series pages never share Page 1's verbatim description.
+	 *
+	 * Strictly idempotent across repeated invocations.
+	 *
+	 * @param string $desc  Assembled meta description.
+	 * @param int    $paged Current 1-based page number.
+	 * @param string $lang  Canonical language code.
+	 */
+	public static function format_paginated_description( string $desc, int $paged, string $lang = 'en' ): string {
+		$clean = trim( (string) preg_replace( '/ {2,}/u', ' ', self::decode_title_entities( $desc ) ) );
+		if ( $paged <= 1 || '' === $clean ) {
+			return $clean;
+		}
+
+		$page_label = sprintf( \MetalDivider\Site\I18n\Dictionary::text( 'seo_page_num', $lang ), $paged );
+		if ( str_contains( $clean, $page_label ) ) {
+			return $clean;
+		}
+
+		return $page_label . ' — ' . $clean;
+	}
+
+	/**
+	 * Builds `AboutPage` (for `/about-us/`) or `ContactPage` (for `/inquiry/`) JSON-LD
+	 * graph nodes linked to the global `#organization` and `#website` singletons.
+	 *
+	 * @param int $post_id Queried WordPress page ID.
+	 * @return array<string, mixed> JSON-LD graph or empty array for non-matching pages.
+	 */
+	private function build_commercial_page_graph( int $post_id ): array {
+		if ( ! \function_exists( 'get_post' ) ) {
+			return array();
+		}
+		$source_id = $post_id;
+		if ( \function_exists( 'has_filter' ) && \has_filter( 'wpml_object_id' ) ) {
+			$en_id = \MetalDivider\Site\I18n\Languages::post_translation( $post_id, \MetalDivider\Site\I18n\Languages::SOURCE );
+			if ( $en_id > 0 ) {
+				$source_id = $en_id;
+			}
+		}
+		$source_post = \get_post( $source_id );
+		if ( ! $source_post instanceof \WP_Post ) {
+			return array();
+		}
+		$slug = strtolower( trim( (string) $source_post->post_name ) );
+		if ( 'about-us' !== $slug && 'inquiry' !== $slug ) {
+			return array();
+		}
+
+		$lang      = \MetalDivider\Site\I18n\Languages::current();
+		$all_langs = \MetalDivider\Site\I18n\Languages::all();
+		$url       = \function_exists( 'get_permalink' ) ? (string) \get_permalink( $post_id ) : '';
+		if ( '' === $url ) {
+			$url = \MetalDivider\Site\I18n\Languages::home_url( '/' . $slug . '/', $lang );
+		}
+		$title = \function_exists( 'get_the_title' ) ? trim( (string) \get_the_title( $post_id ) ) : '';
+
+		$node = array(
+			'@type'      => 'about-us' === $slug ? 'AboutPage' : 'ContactPage',
+			'@id'        => $url . '#webpage',
+			'url'        => $url,
+			'name'       => '' !== $title ? $title : ( 'about-us' === $slug ? 'About MetalDivider' : 'Request a Quote' ),
+			'inLanguage' => $all_langs[ $lang ]['hreflang'] ?? 'en',
+			'isPartOf'   => array( '@id' => $this->entity_id( 'website' ) ),
+			'about'      => array( '@id' => $this->entity_id( 'organization' ) ),
+		);
+
+		if ( 'inquiry' === $slug ) {
+			$node['mainEntity']      = array( '@id' => $this->entity_id( 'organization' ) );
+			$node['potentialAction'] = array(
+				'@type'  => 'QuoteAction',
+				'name'   => \MetalDivider\Site\I18n\Dictionary::text( 'request_a_quote', $lang ),
+				'target' => $url,
+			);
+		}
+
+		return array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array(
+				$this->build_organization_node(),
+				$node,
+			),
+		);
+	}
+
+	/**
 	 * Resolves localized SEO title for front page or pattern catalog archive on
 	 * non-default frontend languages, or null when current route uses per-post/term meta.
 	 */
@@ -998,6 +1161,11 @@ final class SchemaFilters {
 
 		if ( $this->is_pattern_catalog_archive() ) {
 			$base = \MetalDivider\Site\I18n\Dictionary::text( 'seo_shop_title', $lang );
+			return $paged > 1 ? self::format_paginated_title( $base, $paged, $lang ) : $base;
+		}
+
+		if ( \function_exists( 'is_home' ) && \is_home() ) {
+			$base = \MetalDivider\Site\I18n\Dictionary::text( 'seo_blog_title', $lang );
 			return $paged > 1 ? self::format_paginated_title( $base, $paged, $lang ) : $base;
 		}
 
@@ -1089,6 +1257,10 @@ final class SchemaFilters {
 
 		if ( $this->is_pattern_catalog_archive() ) {
 			return \MetalDivider\Site\I18n\Dictionary::text( 'seo_shop_desc', $lang );
+		}
+
+		if ( \function_exists( 'is_home' ) && \is_home() ) {
+			return \MetalDivider\Site\I18n\Dictionary::text( 'seo_blog_desc', $lang );
 		}
 
 		return null;

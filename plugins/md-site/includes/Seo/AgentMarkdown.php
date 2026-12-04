@@ -331,7 +331,11 @@ final class AgentMarkdown {
 			$path = substr( $path, 0, $hpos );
 		}
 
-		if ( 1 === preg_match( '#^/(?:(?:zh|es|pt-br|de|fr|ar|id|vi)/)?(?:wp-admin|wp-json|chat|blog)(?:/|$)#i', $path ) ) {
+		if ( 1 === preg_match( '#^/(?:(?:zh|es|pt-br|de|fr|ar|id|vi)/)?(?:wp-admin|wp-json|chat)(?:/|$)#i', $path ) ) {
+			return true;
+		}
+
+		if ( ! BlogState::has_published_posts() && 1 === preg_match( '#^/(?:(?:zh|es|pt-br|de|fr|ar|id|vi)/)?blog(?:/|$)#i', $path ) ) {
 			return true;
 		}
 

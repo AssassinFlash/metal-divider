@@ -200,7 +200,7 @@ final class CrawlTelemetry {
 			$code   = http_response_code();
 			$status = is_int( $code ) && $code > 0 ? $code : 200;
 		}
-		if ( 404 !== $status && \function_exists( 'is_404' ) && \is_404() ) {
+		if ( 404 !== $status && 410 !== $status && \function_exists( 'is_404' ) && \is_404() ) {
 			$status = 404;
 		}
 

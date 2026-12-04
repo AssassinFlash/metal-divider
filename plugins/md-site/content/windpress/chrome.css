@@ -2275,7 +2275,7 @@ body > header#lc-header:has(#md-masthead) {
 }
 .md-mega[hidden] { display: none; }
 .md-mega__beam { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px 30px; padding-bottom: 28px; margin-bottom: 32px; border-bottom: 1px solid #363a40; }
-.md-mega__beam h2, .md-mega__spot h3 { font: 600 24px/1.28 var(--md-font-display, Inter, sans-serif); letter-spacing: -.018em; margin: 0; color: #eff2f5; }
+.md-mega__beam :is(h2, .md-mega__title), .md-mega__spot :is(h3, .md-mega__spot-title) { font: 600 24px/1.28 var(--md-font-display, Inter, sans-serif); letter-spacing: -.018em; margin: 0; color: #eff2f5; }
 .md-mega__beam nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .md-mega__beam nav a, .md-mega__spot > a {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
@@ -2304,7 +2304,7 @@ body > header#lc-header:has(#md-masthead) {
   color: #d8bd85; font: 400 13px/1.4 var(--md-font-mono, ui-monospace, monospace);
 }
 .md-mega__spot { display: grid; align-content: start; gap: 15px; padding: 28px; background: #191d22; border-radius: 4px; }
-.md-mega__spot h3 { font-size: 21px; }
+.md-mega__spot :is(h3, .md-mega__spot-title) { font-size: 21px; }
 .md-mega__spot p { margin: 0; font-size: 15px; line-height: 1.75; color: #b4bcc8; }
 .md-mega__spot > a { justify-self: start; }
 [dir="rtl"] .md-mega__spot > a svg, [dir="rtl"] .md-footer__social-link svg { transform: scaleX(-1); }
@@ -2312,7 +2312,7 @@ body > header#lc-header:has(#md-masthead) {
 xo-modal.md-drawer.is-open { display: block; }
 .md-drawer__sheet { width: min(100%, 540px); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 38px; background: #101318; color: #eef1f4; }
 .md-drawer__top, .md-drawer summary { display: flex; align-items: center; justify-content: space-between; }
-.md-drawer__top h2 { margin: 0; font: 600 25px/1.28 var(--md-font-display, Inter, sans-serif); }
+.md-drawer__top :is(h2, .md-drawer__title) { margin: 0; font: 600 25px/1.28 var(--md-font-display, Inter, sans-serif); }
 .md-drawer__nav { margin: 26px 0; }
 .md-drawer__nav > a, .md-drawer__nav summary { display: flex; align-items: center; min-height: 52px; padding-block: 8px; border-block-end: 1px solid #363b40; color: #eff2f4; text-decoration: none; font-size: 17px; font-weight: 500; }
 .md-drawer summary { cursor: pointer; list-style: none; }

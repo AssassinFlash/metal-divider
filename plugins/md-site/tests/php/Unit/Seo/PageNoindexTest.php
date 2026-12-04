@@ -31,6 +31,24 @@ use WP_Mock;
 final class PageNoindexTest extends TestCase {
 
 	/**
+	 * Simulated `is_home()` return value.
+	 *
+	 * @var bool
+	 */
+	private bool $is_home = false;
+
+	/**
+	 * Default non-blog view stub for `is_home()`.
+	 */
+	public function setUp(): void {
+		parent::setUp();
+		$this->is_home = false;
+		WP_Mock::userFunction( 'is_home' )->zeroOrMoreTimes()->andReturnUsing(
+			fn(): bool => $this->is_home
+		);
+	}
+
+	/**
 	 * A page whose own checkbox is ticked gets the canonical-safe value, so
 	 * it stays noindex *and* keeps its canonical.
 	 */
@@ -134,6 +152,29 @@ final class PageNoindexTest extends TestCase {
 	 */
 	public function test_another_page_is_not_noindexed_by_the_sample_rule(): void {
 		WP_Mock::userFunction( 'is_page' )->andReturn( false );
+		$this->assertSame( '', ( new PageNoindex() )->noindex( '' ) );
+	}
+
+	/**
+	 * The blog posts index (`is_home()`) returns canonical-safe `noindex` while
+	 * zero posts are published, and reverts to indexable as soon as one post exists.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_empty_blog_home_is_noindexed_until_a_post_is_published(): void {
+		$this->is_home = true;
+		WP_Mock::userFunction( 'is_page' )->andReturn( false );
+
+		$published    = 0;
+		$count_runner = static function () use ( &$published ): object {
+			return (object) array( 'publish' => $published );
+		};
+		WP_Mock::userFunction( 'wp_count_posts' )->andReturnUsing( $count_runner );
+
+		$this->assertSame( 'noindex', ( new PageNoindex() )->noindex( '' ) );
+
+		$published = 1;
 		$this->assertSame( '', ( new PageNoindex() )->noindex( '' ) );
 	}
 

@@ -341,7 +341,10 @@ final class IndexNowCommand {
 			if ( 1 !== preg_match( '#^https?://[^/\s]+(?:/[^\s]*)?$#i', $url ) ) {
 				continue;
 			}
-			if ( 1 === preg_match( '#/(?:inquiry/)?thank-you(?:/|$)|/blog(?:/|$)#i', $url ) ) {
+			if ( 1 === preg_match( '#/(?:inquiry/)?thank-you(?:/|$)#i', $url ) ) {
+				continue;
+			}
+			if ( ! \MetalDivider\Site\Seo\BlogState::has_published_posts() && 1 === preg_match( '#/blog(?:/|$)#i', $url ) ) {
 				continue;
 			}
 			$seen[ $url ] = true;

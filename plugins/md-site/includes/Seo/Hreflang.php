@@ -43,6 +43,10 @@ final class Hreflang {
 			return array();
 		}
 
+		if ( \function_exists( 'is_home' ) && \is_home() && ! BlogState::has_published_posts() ) {
+			return array();
+		}
+
 		if ( \function_exists( 'is_paged' ) && \is_paged() ) {
 			return array();
 		}
