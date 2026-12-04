@@ -23,7 +23,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from md_local import permalinks
 from md_local import versions as local_versions
@@ -126,22 +126,44 @@ def stage_tree(source: Path, staging: Path, *, composer: bool) -> Path:
         # included: a test edit rebuilds, which is merely slower.
         return destination
     destination.mkdir(parents=True, exist_ok=True)
-    excludes: list[str] = []
-    for pattern in plan.DEPLOY_EXCLUDES:
-        excludes += ["--exclude", pattern]
-    completed = subprocess.run(
-        ["rsync", "-a", "--delete", *excludes, f"{source}/", f"{destination}/"],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if completed.returncode != 0:
-        raise DeployError(f"staging {source.name}: {completed.stderr.strip()}")
+    if shutil.which("rsync") is not None:
+        excludes: list[str] = []
+        for pattern in plan.DEPLOY_EXCLUDES:
+            excludes += ["--exclude", pattern]
+        completed = subprocess.run(
+            ["rsync", "-a", "--delete", *excludes, f"{source}/", f"{destination}/"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if completed.returncode != 0:
+            raise DeployError(f"staging {source.name}: {completed.stderr.strip()}")
+    else:
+        _stage_copy_local(source, destination)
     if composer and (destination / "composer.json").is_file():
         _composer_install(destination)
     stamp.parent.mkdir(parents=True, exist_ok=True)
     stamp.write_text(fingerprint + "\n", encoding="utf-8")
     return destination
+
+
+def _stage_copy_local(source: Path, destination: Path) -> None:
+    """Mirror `source` into `destination` applying `plan.DEPLOY_EXCLUDES` without `rsync`."""
+    for child in list(destination.iterdir()):
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+    for item in sorted(source.rglob("*")):
+        rel = item.relative_to(source).as_posix()
+        if not _ships(rel):
+            continue
+        dest = destination / rel
+        if item.is_dir() and not item.is_symlink():
+            dest.mkdir(parents=True, exist_ok=True)
+        elif item.is_file():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, dest)
 
 
 def _composer_install(destination: Path) -> None:
@@ -506,13 +528,16 @@ def opcache_reset_script(target: Target) -> str:
     target, so the flag exists only when the pair does.
     """
     url = shlex.quote(target.base_url.rstrip("/") + "/")
-    directory = shlex.quote(str(Path(target.root).parent / RESET_DIRECTORY))
-    token = shlex.quote(
-        str(Path(target.root).parent / RESET_DIRECTORY / "opcache-reset.token")
-    )
-    header = shlex.quote(
-        str(Path(target.root).parent / RESET_DIRECTORY / "opcache-reset.header")
-    )
+    if target.rsync_remote is not None or target.root.startswith("/"):
+        reset_base = PurePosixPath(target.root).parent / RESET_DIRECTORY
+        directory = shlex.quote(str(reset_base))
+        token = shlex.quote(str(reset_base / "opcache-reset.token"))
+        header = shlex.quote(str(reset_base / "opcache-reset.header"))
+    else:
+        reset_base_local = Path(target.root).parent / RESET_DIRECTORY
+        directory = shlex.quote(str(reset_base_local))
+        token = shlex.quote(str(reset_base_local / "opcache-reset.token"))
+        header = shlex.quote(str(reset_base_local / "opcache-reset.header"))
     marker = atomic.AFTER_SWITCH_MARKER
     auth = f"-u {shlex.quote(target.http_auth)} " if target.http_auth else ""
     return f"""(
@@ -1242,7 +1267,7 @@ def invalidate_chat_widget_templates(target: Target) -> None:
 for template in {status_template} {start_template}; do
   [ -f "$template" ] || continue
   case "$template" in
-    */chatwidget.tpl.php) pattern='mdvisitor[.]css[?]v=[[:alnum:]_.-]+' ;;
+    */chatwidget.tpl.php|*\\chatwidget.tpl.php) pattern='mdvisitor[.]css[?]v=[[:alnum:]_.-]+' ;;
     *) pattern='mdvisitor-chat[.]js[?]v=[[:alnum:]_.-]+' ;;
   esac
   version=$(grep -Eo "$pattern" "$template")

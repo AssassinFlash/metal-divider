@@ -32,7 +32,7 @@ def test_the_chunks_are_the_year_months_plus_loose_files(tmp_path: Path) -> None
 
     chunks, ignored = media.chunks(root)
 
-    assert sorted(str(piece.relative_to(root)) for piece in chunks) == [
+    assert sorted(piece.relative_to(root).as_posix() for piece in chunks) == [
         "2024/03",
         "2024/11",
         "2024/loose.png",

@@ -30,6 +30,7 @@ use MetalDivider\Site\Seo\QueryParamRobots;
 use MetalDivider\Site\Seo\SitemapDedupe;
 use MetalDivider\Site\Seo\SitemapLastmod;
 use MetalDivider\Site\Seo\SchemaFilters;
+use MetalDivider\Site\Seo\WebmasterVerify;
 
 /**
  * Hooks MetalDivider Site into WordPress.
@@ -103,6 +104,7 @@ final class Plugin {
 		( new LlmsTxt() )->register();
 		( new AgentMarkdown() )->register();
 		( new IndexNow() )->register();
+		( new WebmasterVerify() )->register();
 		( new BlockStyles() )->register();
 		( new CacheHeaders() )->register();
 		$this->assets->register();
@@ -136,5 +138,6 @@ final class Plugin {
 		\WP_CLI::add_command( 'md-site', new Cli\WindPressAnchorsCommand() );
 		\WP_CLI::add_command( 'md-site i18n', new Cli\I18nCommand() );
 		\WP_CLI::add_command( 'md-site indexnow', new Cli\IndexNowCommand() );
+		\WP_CLI::add_command( 'md-site telemetry', new Cli\TelemetryCommand() );
 	}
 }

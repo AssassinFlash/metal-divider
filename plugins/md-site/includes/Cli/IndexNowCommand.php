@@ -172,7 +172,8 @@ final class IndexNowCommand {
 		}
 
 		$results = IndexNow::submit_urls( $urls, $host, $sync['key'], $batch_size );
-		$failed  = 0;
+		IndexNow::record_submission_log( $include_all ? 'cli:all' : 'cli:subset', count( $urls ), $results );
+		$failed = 0;
 		foreach ( $results as $row ) {
 			$suffix = '' !== $row['error'] ? ' (' . $row['error'] . ')' : '';
 			WP_CLI::log( sprintf( 'batch %d: %d URL(s) -> HTTP %d%s', $row['batch'], $row['count'], $row['status'], $suffix ) );
@@ -348,5 +349,45 @@ final class IndexNowCommand {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Displays the IndexNow key health and the recent submission ring buffer.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp md-site indexnow status
+	 *
+	 * @when after_wp_load
+	 *
+	 * @param array<int, string>   $args       Positional arguments.
+	 * @param array<string, mixed> $assoc_args Options.
+	 */
+	public function status( array $args, array $assoc_args ): void {
+		unset( $args, $assoc_args );
+
+		$abspath = \defined( 'ABSPATH' ) ? (string) ABSPATH : '';
+		$drift   = IndexNow::drift( $abspath );
+		$log     = IndexNow::get_submission_log();
+
+		WP_CLI::log( sprintf( 'key_configured: %s', '' !== IndexNow::get_key() ? 'yes' : 'no' ) );
+		WP_CLI::log( sprintf( 'drift_issues: %d', count( $drift ) ) );
+		foreach ( $drift as $d ) {
+			WP_CLI::warning( $d );
+		}
+		WP_CLI::log( sprintf( 'logged_runs: %d', count( $log ) ) );
+		foreach ( array_slice( $log, -10 ) as $entry ) {
+			WP_CLI::log(
+				sprintf(
+					'  [%s] trigger=%s urls=%d batches=%d/%d ok',
+					(string) ( $entry['ts'] ?? '' ),
+					(string) ( $entry['trigger'] ?? '' ),
+					(int) ( $entry['urls'] ?? 0 ),
+					(int) ( $entry['ok_batches'] ?? 0 ),
+					(int) ( $entry['batches'] ?? 0 )
+				)
+			);
+		}
+		WP_CLI::success( 'IndexNow status read.' );
 	}
 }

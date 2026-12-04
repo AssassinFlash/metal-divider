@@ -61,7 +61,7 @@ PICOSTRAP5_VERSION = "3.5.0"
 # Multilingual Agency, installed from the local archives verified by SHA-256).
 WPML_CMS_VERSION = "5.3.0"
 WPML_ST_VERSION = "5.3.0"
-WCML_VERSION = "5.8.0"
+WCML_VERSION = "5.9.2"  # autoupdate on staging + prod 2026-12-04
 ACFML_VERSION = "5.3.0"
 
 # WP-CLI as on this Mac (`brew pin wp-cli`); the version the stack requires.
