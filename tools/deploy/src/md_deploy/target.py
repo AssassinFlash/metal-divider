@@ -411,6 +411,22 @@ def _ssh_transfer_once(
 def _run(
     command: list[str], *, cwd: Path | None = None, stdin: str | None = None
 ) -> str:
+    if stdin is not None and subprocess.run is _STDLIB_RUN:
+        raw = subprocess.run(
+            command,
+            capture_output=True,
+            check=False,
+            cwd=cwd,
+            input=stdin.encode("utf-8"),
+        )
+        out = raw.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        err = raw.stderr.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        if raw.returncode != 0:
+            detail = (err or out).strip()
+            raise DeployError(
+                f"{' '.join(shlex.quote(part) for part in command)}: {detail}"
+            )
+        return out
     result = subprocess.run(
         command,
         capture_output=True,
