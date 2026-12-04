@@ -1136,8 +1136,8 @@ final class SchemaFilters {
 		$service = array(
 			'@type'           => 'Service',
 			'@id'             => $url . '#service',
-			'name'            => 'Custom Architectural Screen Fabrication — ' . $material,
-			'serviceType'     => 'Custom Architectural Stainless Steel Screen & Panel Manufacturing',
+			'name'            => $page_title . ' (' . $material . ')',
+			'serviceType'     => $material,
 			'description'     => $page_desc,
 			'provider'        => array( '@id' => $this->entity_id( 'organization' ) ),
 			'areaServed'      => 'Worldwide',

@@ -49,6 +49,8 @@ final class AgentMarkdown {
 				'RewriteEngine On',
 				'RewriteCond %{HTTP:Accept} text/markdown [NC]',
 				'RewriteRule .* - [E=Cache-Control:no-cache]',
+				'RewriteCond %{REQUEST_METHOD} =OPTIONS',
+				'RewriteRule .* - [E=Cache-Control:no-cache]',
 				'</IfModule>',
 				self::HTACCESS_END,
 			)

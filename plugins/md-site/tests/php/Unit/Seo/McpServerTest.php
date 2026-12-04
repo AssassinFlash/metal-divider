@@ -29,6 +29,10 @@ final class McpServerTest extends TestCase {
 		WP_Mock::userFunction( 'wp_json_encode' )->zeroOrMoreTimes()->andReturnUsing(
 			static fn( $data, int $flags = 0 ): string => (string) json_encode( $data, $flags ) // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- WP_Mock test double.
 		);
+		WP_Mock::userFunction( 'wp_doing_cron' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'home_url' )->zeroOrMoreTimes()->andReturnUsing(
+			static fn( string $path = '/' ): string => 'https://metal-divider.com' . $path
+		);
 	}
 
 	/**
@@ -75,8 +79,7 @@ final class McpServerTest extends TestCase {
 			static fn( string $path = '/' ): string => 'https://metal-divider.com' . $path
 		);
 		WP_Mock::userFunction( 'wp_doing_cron' )->zeroOrMoreTimes()->andReturn( false );
-		WP_Mock::expectAction( 'litespeed_control_force_public', 'MCP Server Card' );
-		WP_Mock::expectAction( 'litespeed_control_set_ttl', McpServer::CARD_CACHE_TTL );
+		WP_Mock::expectAction( 'litespeed_control_set_nocache', 'md-site:mcp-card-cors' );
 
 		$statuses   = array();
 		$headers    = array();
@@ -106,7 +109,7 @@ final class McpServerTest extends TestCase {
 		$this->assertSame( 1, $terminated );
 		$this->assertContains( 'Content-Type: application/json; charset=utf-8', $headers );
 		$this->assertContains( 'Access-Control-Allow-Origin: *', $headers );
-		$this->assertContains( 'Cache-Control: public, max-age=3600, stale-while-revalidate=86400', $headers );
+		$this->assertContains( 'Cache-Control: public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400', $headers );
 
 		$card = json_decode( $body, true );
 		$this->assertIsArray( $card );
@@ -260,5 +263,29 @@ final class McpServerTest extends TestCase {
 		);
 		$this->assertIsArray( $read );
 		$this->assertSame( 'application/json', $read['result']['contents'][0]['mimeType'] );
+
+		// 7. OPTIONS preflight on Server Card returns 204 with CORS headers even after GET.
+		$opt_statuses              = array();
+		$opt_headers               = array();
+		$opt_terminated            = 0;
+		$opt_mcp                   = new McpServer(
+			static function ( string $h ) use ( &$opt_headers ): void {
+				$opt_headers[] = $h;
+			},
+			static function () use ( &$opt_terminated ): void {
+				++$opt_terminated;
+			},
+			null,
+			static function ( int $code ) use ( &$opt_statuses ): void {
+				$opt_statuses[] = $code;
+			}
+		);
+		$_SERVER['REQUEST_URI']    = '/.well-known/mcp/server-card.json';
+		$_SERVER['REQUEST_METHOD'] = 'OPTIONS';
+		$opt_mcp->maybe_serve();
+		$this->assertSame( array( 204 ), $opt_statuses );
+		$this->assertSame( 1, $opt_terminated );
+		$this->assertContains( 'Access-Control-Allow-Origin: *', $opt_headers );
+		$this->assertContains( 'Access-Control-Allow-Methods: GET, HEAD, OPTIONS', $opt_headers );
 	}
 }

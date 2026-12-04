@@ -713,10 +713,11 @@ final class McpServer {
 		}
 
 		if ( \function_exists( 'do_action' ) ) {
+			// Bypass LiteSpeed's internal page cache so LiteSpeed Web Server never
+			// synthesizes a bare 200 without CORS headers on subsequent OPTIONS
+			// preflights; browsers and hCDN still cache GET via Cache-Control below.
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- LiteSpeed Cache public API.
-			\do_action( 'litespeed_control_force_public', 'MCP Server Card' );
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- LiteSpeed Cache public API.
-			\do_action( 'litespeed_control_set_ttl', self::CARD_CACHE_TTL );
+			\do_action( 'litespeed_control_set_nocache', 'md-site:mcp-card-cors' );
 		}
 
 		$body = self::encode_json( self::build_server_card( $home_url ) ) . "\n";
@@ -724,7 +725,7 @@ final class McpServer {
 		$this->send_status( 200 );
 		$this->send_header( 'Content-Type: application/json; charset=utf-8' );
 		$this->send_cors_headers( 'GET, HEAD, OPTIONS' );
-		$this->send_header( 'Cache-Control: public, max-age=3600, stale-while-revalidate=86400' );
+		$this->send_header( 'Cache-Control: public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400' );
 		$this->send_header( 'X-Robots-Tag: noindex, follow' );
 		$this->send_header( 'X-Content-Type-Options: nosniff' );
 
