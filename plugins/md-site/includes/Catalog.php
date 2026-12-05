@@ -257,6 +257,7 @@ final class Catalog {
 		\add_shortcode( self::SORT_SELECTED, array( $this, 'sort_selected' ) );
 		\add_shortcode( self::SEARCH_VALUE, array( $this, 'search_value' ) );
 		\add_shortcode( 'md_open_area_url', array( $this, 'open_area_url' ) );
+		\add_shortcode( 'md_open_area_pressed', array( $this, 'open_area_pressed' ) );
 		\add_shortcode( self::ARCHIVE_ACTION, array( $this, 'archive_form_action' ) );
 		\add_shortcode( self::EMPTY_STATE, array( $this, 'empty_state' ) );
 		\add_action( 'pre_get_posts', array( $this, 'filter_query' ), 20 );
@@ -1149,6 +1150,16 @@ final class Catalog {
 		$tier = (string) ( ( (array) $atts )['tier'] ?? '' );
 		$link = \MetalDivider\Site\I18n\Languages::home_url( '/patterns/' );
 		return \esc_url( in_array( $tier, array( 'dense', 'balanced', 'open', 'on-request' ), true ) ? \add_query_arg( 'open_area', $tier, $link ) : $link );
+	}
+
+	/**
+	 * ARIA state of one native submit button in the open-area filter group.
+	 *
+	 * @param array<string, mixed>|string $atts Shortcode attributes.
+	 */
+	public function open_area_pressed( $atts = array() ): string {
+		$tier = (string) ( ( (array) $atts )['tier'] ?? '' );
+		return self::requested_open_area() === $tier ? 'true' : 'false';
 	}
 
 	/**

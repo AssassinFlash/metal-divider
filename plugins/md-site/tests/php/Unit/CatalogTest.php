@@ -49,7 +49,7 @@ final class CatalogTest extends TestCase {
 	public function test_register_hooks_archive_and_semantic_search_filters(): void {
 		$catalog = new Catalog();
 
-		WP_Mock::userFunction( 'add_shortcode' )->times( 16 );
+		WP_Mock::userFunction( 'add_shortcode' )->times( 17 );
 		WP_Mock::expectActionAdded( 'pre_get_posts', array( $catalog, 'filter_query' ), 20 );
 		WP_Mock::expectActionAdded( 'template_redirect', array( $catalog, 'redirect_blog_search' ), 5 );
 		WP_Mock::expectFilterAdded( 'posts_search', array( $catalog, 'expand_semantic_product_search' ), 20, 2 );
@@ -101,6 +101,20 @@ final class CatalogTest extends TestCase {
 		);
 		( new Catalog() )->filter_query( $query );
 		$this->assertSame( 'dense', Catalog::requested_open_area() );
+	}
+
+	/** The archive filter bar exposes the same selection that WooCommerce applies to its query. */
+	public function test_open_area_buttons_announce_the_effective_filter(): void {
+		WP_Mock::passthruFunction( 'wp_unslash' );
+		WP_Mock::passthruFunction( 'sanitize_key' );
+		$catalog = new Catalog();
+		foreach ( array( '', 'dense', 'balanced', 'open', 'on-request', 'invalid' ) as $requested ) {
+			$_GET['open_area'] = $requested;
+			foreach ( array( '', 'dense', 'balanced', 'open', 'on-request' ) as $button ) {
+				$effective = 'invalid' === $requested ? '' : $requested;
+				$this->assertSame( $effective === $button ? 'true' : 'false', $catalog->open_area_pressed( array( 'tier' => $button ) ) );
+			}
+		}
 	}
 
 	/**

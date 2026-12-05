@@ -4536,6 +4536,18 @@
     if (!root) {
       return;
     }
+    var seriesMenu = root.querySelector('.md-beam-series');
+    if (seriesMenu) {
+      document.addEventListener('pointerdown', function (event) {
+        if (!seriesMenu.contains(event.target)) seriesMenu.open = false;
+      });
+      seriesMenu.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && seriesMenu.open) {
+          seriesMenu.open = false;
+          seriesMenu.querySelector('summary').focus();
+        }
+      });
+    }
     var openButton = root.querySelector('[data-md-filter-open]');
     var panel = root.querySelector('#pattern-catalog-filters');
     if (!openButton || !panel) {

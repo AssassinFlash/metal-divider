@@ -16,6 +16,27 @@
   </div>
   <div class="md-archive-beam"><div class="md-shell">
         <div class="pattern-catalog__tools">
+          <details class="md-beam-series">
+            <summary><span class="md-beam-series__label">Series</span><span class="md-beam-series__current">All series</span></summary>
+            <nav class="md-beam-series__list" aria-label="Pattern series">
+              <form action="/patterns/" method="get">
+                [md_preserve_param name="pattern_search"] [md_preserve_param name="sort_by"] [md_preserve_param name="open_area"]
+                <button type="submit" aria-current="page">All Patterns</button>
+              </form>
+              [md_series_nav face="shop"]
+            </nav>
+          </details>
+          <form class="md-beam-area" action="[md_archive_form_action]" method="get" aria-label="Filter by open area">
+            [md_preserve_param name="pattern_search"] [md_preserve_param name="sort_by"]
+            <span class="md-beam-area__label">Open area</span>
+            <div class="md-beam-area__choices">
+              <button type="submit" name="open_area" value="" aria-pressed="[md_open_area_pressed]">All</button>
+              <button type="submit" name="open_area" value="dense" aria-pressed='[md_open_area_pressed tier="dense"]'><bdi dir="ltr" translate="no">&lt;21%</bdi></button>
+              <button type="submit" name="open_area" value="balanced" aria-pressed='[md_open_area_pressed tier="balanced"]'><bdi dir="ltr" translate="no">21%–35%</bdi></button>
+              <button type="submit" name="open_area" value="open" aria-pressed='[md_open_area_pressed tier="open"]'><bdi dir="ltr" translate="no">36%+</bdi></button>
+              <button type="submit" name="open_area" value="on-request" aria-pressed='[md_open_area_pressed tier="on-request"]'>On request</button>
+            </div>
+          </form>
           <button type="button" class="pattern-catalog__filter-open" data-md-filter-open aria-controls="pattern-catalog-filters" aria-expanded="false">
             <svg class="pattern-catalog__filter-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
             <span class="pattern-catalog__filter-copy">
@@ -85,13 +106,13 @@
       </div>
 
       <nav class="pattern-catalog__nav">
-        <a
-          href="/patterns/"
-          class="pattern-catalog__nav-link is-active"
-        >
+        <form action="/patterns/" method="get" class="md-archive-all-series">
+          [md_preserve_param name="pattern_search"] [md_preserve_param name="sort_by"] [md_preserve_param name="open_area"]
+          <button type="submit" class="pattern-catalog__nav-link is-active" aria-current="page">
           <span>All Patterns</span>
           <span class="pattern-catalog__count">[md_pattern_total]</span>
-        </a>
+          </button>
+        </form>
 
         <!-- md-data: the nine series links from the product_cat terms; the shop itself is the active link above -->
         [md_series_nav face="shop"]
