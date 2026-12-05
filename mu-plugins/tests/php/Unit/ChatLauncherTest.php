@@ -150,10 +150,42 @@ final class ChatLauncherTest extends TestCase {
 		$enqueue = $GLOBALS['md_mu_test_enqueues'][0];
 		self::assertSame( 'md-chat-launcher', $enqueue['handle'] );
 		self::assertSame( md_chat_launcher_script_url(), $enqueue['src'] );
-		self::assertSame( '20261203a', MD_CHAT_LAUNCHER_VERSION );
+		self::assertSame( '20261205a', MD_CHAT_LAUNCHER_VERSION );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local extension asset.
+		$script = (string) file_get_contents( dirname( __DIR__, 4 ) . '/lhc-extensions/mdvisitor/design/mdvisitortheme/js/mdvisitor-launcher.js' );
+		self::assertStringContainsString( "var CSS_VERSION = '" . MD_CHAT_LAUNCHER_VERSION . "';", $script );
 		self::assertSame( MD_CHAT_LAUNCHER_VERSION, $enqueue['ver'] );
 		self::assertTrue( $enqueue['args']['in_footer'] );
 		self::assertSame( 'defer', $enqueue['args']['strategy'] );
+	}
+
+	/**
+	 * The phone launcher docks on the trailing edge above the page's sticky controls.
+	 *
+	 * @dataProvider mobile_launcher_docks
+	 * @param string $selector Page-specific launcher rule.
+	 * @param string $clearance Space reserved above the page controls.
+	 */
+	public function test_mobile_launcher_uses_the_writing_direction_and_clears_page_controls( string $selector, string $clearance ): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local extension asset.
+		$css = (string) file_get_contents( dirname( __DIR__, 4 ) . '/lhc-extensions/mdvisitor/design/mdvisitortheme/css/mdvisitor-launcher.css' );
+		preg_match( '~' . preg_quote( $selector, '~' ) . '\s*\{([^}]*)\}~', $css, $matches );
+		$rule = $matches[1] ?? '';
+		self::assertStringContainsString( 'inset-inline-end: 16px;', $rule );
+		self::assertDoesNotMatchRegularExpression( '/(?:^|;)\s*(?:left|right)\s*:/', $rule );
+		self::assertStringContainsString( $clearance, $rule );
+	}
+
+	/**
+	 * Mobile catalogue and single-pattern pages reserve different amounts of space.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function mobile_launcher_docks(): array {
+		return array(
+			'catalogue' => array( 'body:has(#pattern-catalog-template--21844031570173__pattern-catalog-main) .mdvl-launcher', 'bottom: calc( 80px + env( safe-area-inset-bottom ) );' ),
+			'pattern'   => array( 'body:has(.pdp-quote-bar) #mdvl-open', 'bottom: calc( var( --mdvl-quote-bar-height, 100px ) + 12px ) !important;' ),
+		);
 	}
 
 	/**

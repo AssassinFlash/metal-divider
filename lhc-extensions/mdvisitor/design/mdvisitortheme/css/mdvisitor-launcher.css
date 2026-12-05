@@ -99,7 +99,7 @@
 	 * floating layers together stop eating the article: the full 54px pill
 	 * with its 14px label covered a whole line of body copy and an H2 edge. */
 	body:has(#pattern-catalog-template--21844031570173__pattern-catalog-main) .mdvl-launcher {
-		right: 16px;
+		inset-inline-end: 16px;
 		bottom: calc( 80px + env( safe-area-inset-bottom ) );
 		gap: 8px;
 		height: 44px;
@@ -123,7 +123,7 @@
  * not a 54px pill over the content. */
 @media ( max-width: 990px ) {
 	body:has(.pdp-quote-bar) #mdvl-open {
-		right: 16px;
+		inset-inline-end: 16px;
 		bottom: calc( var( --mdvl-quote-bar-height, 100px ) + 12px ) !important;
 		width: 44px;
 		height: 44px;
