@@ -209,7 +209,7 @@ $mdvStartBaseUrl = erLhcoreClassDesign::baseurl('chat/chatwidget') . '/(departme
         </div>
         <div class="mdv-convert-bar" dir="<?php echo htmlspecialchars($mdvDir, ENT_QUOTES, 'UTF-8'); ?>" role="region" aria-label="<?php echo htmlspecialchars($mdvCT['channels_aria'], ENT_QUOTES, 'UTF-8'); ?>">
             <button class="mdv-convert-btn mdv-convert-quote" type="button" data-mdv-open-quote><?php echo htmlspecialchars($mdvCT['request_quote'], ENT_QUOTES, 'UTF-8'); ?></button>
-            <a class="mdv-convert-btn mdv-convert-wa" href="https://wa.me/8613068660419" target="_blank" rel="noopener" data-mdv-wa><?php echo htmlspecialchars($mdvCT['whatsapp_cta'], ENT_QUOTES, 'UTF-8'); ?></a>
+            <a class="mdv-convert-btn mdv-convert-wa" href="https://wa.me/8613068660419" target="_blank" rel="noopener nofollow" data-mdv-wa><?php echo htmlspecialchars($mdvCT['whatsapp_cta'], ENT_QUOTES, 'UTF-8'); ?></a>
         </div>
         <div class="mdv-closed-actions" dir="<?php echo htmlspecialchars($mdvDir, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) : ?> hidden<?php endif; ?>>
             <a class="mdv-new-chat" href="<?php echo htmlspecialchars($mdvStartBaseUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($mdvCT['new_chat'], ENT_QUOTES, 'UTF-8'); ?></a>

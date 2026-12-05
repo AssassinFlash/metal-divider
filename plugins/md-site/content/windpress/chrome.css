@@ -2218,7 +2218,7 @@ body:has(#theme-main [data-bleed-hero="true"]) > header#lc-header:has(#md-masthe
 xo-modal.md-drawer.is-open { display: block; }
 .md-drawer__sheet { width: min(100%, 540px); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 38px; background: var(--md-bg-page); color: var(--md-ink-primary); }
 .md-drawer__top, .md-drawer summary { display: flex; align-items: center; justify-content: space-between; }
-.md-drawer__top h2 { margin: 0; font: 600 25px/1.12 var(--md-font-display); }
+.md-drawer__top :is(h2, .md-drawer__title) { margin: 0; font: 600 25px/1.12 var(--md-font-display); }
 .md-drawer__nav { margin: 26px 0; }
 .md-drawer__nav > a, .md-drawer__nav summary { display: flex; align-items: center; min-height: 52px; padding-block: 8px; border-block-end: 1px solid var(--md-border); color: var(--md-ink-primary); text-decoration: none; font: 500 17px/1.4 var(--md-font-sans); }
 .md-drawer summary { cursor: pointer; list-style: none; }
@@ -2316,3 +2316,5 @@ xo-modal[xo-name="search"] .xo-predictive-search__input { margin-inline-end: 56p
   #md-quote-modal .md-quote-modal__card { max-height: calc(100dvh - 24px); padding: 28px 20px; }
   #md-quote-modal .md-quote-modal__title { font-size: 25px; }
 }
+
+.md-footer__sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

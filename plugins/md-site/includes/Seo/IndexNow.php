@@ -24,6 +24,26 @@ final class IndexNow {
 	public const OPTION_KEY = 'md_site_indexnow_key';
 
 	/**
+	 * WordPress option name storing the bounded recent submission ring buffer (last 50 runs).
+	 */
+	public const LOG_OPTION = 'md_site_indexnow_log';
+
+	/**
+	 * Maximum ring-buffer entries retained in `md_site_indexnow_log`.
+	 */
+	public const MAX_LOG_ENTRIES = 50;
+
+	/**
+	 * Per-post transient cooldown in seconds for automatic publish/update pings (15 minutes).
+	 */
+	public const AUTO_COOLDOWN_TTL = 900;
+
+	/**
+	 * Canonical production hostname eligible for automatic publish/update IndexNow pings.
+	 */
+	public const CANONICAL_HOST = 'metal-divider.com';
+
+	/**
 	 * Canonical IndexNow submission endpoint.
 	 */
 	public const ENDPOINT = 'https://api.indexnow.org/indexnow';
@@ -59,10 +79,163 @@ final class IndexNow {
 	}
 
 	/**
-	 * Registers the early `do_parse_request` fallback responder for `/<key>.txt`.
+	 * Registers the early `do_parse_request` fallback responder for `/<key>.txt`
+	 * and debounced automatic IndexNow notification on post publication/update.
 	 */
 	public function register(): void {
 		\add_filter( 'do_parse_request', array( $this, 'maybe_serve_early' ), -10, 1 );
+		\add_action( 'transition_post_status', array( $this, 'on_transition_post_status' ), 20, 3 );
+	}
+
+	/**
+	 * Automatically notifies IndexNow when an indexable `page`, `product`, or `post`
+	 * publishes or updates on canonical production (`metal-divider.com`), debounced per post ID.
+	 *
+	 * @param string $new_status New post status.
+	 * @param string $old_status Previous post status.
+	 * @param mixed  $post       Post object.
+	 */
+	public function on_transition_post_status( string $new_status, string $old_status, mixed $post ): void {
+		unset( $old_status );
+		if ( 'publish' !== $new_status || ! ( $post instanceof \WP_Post ) ) {
+			return;
+		}
+		if ( ! in_array( (string) $post->post_type, array( 'page', 'product', 'post' ), true ) ) {
+			return;
+		}
+		$post_id = (int) $post->ID;
+		if ( $post_id <= 0 ) {
+			return;
+		}
+		if ( ( \function_exists( 'wp_is_post_revision' ) && \wp_is_post_revision( $post_id ) )
+			|| ( \function_exists( 'wp_is_post_autosave' ) && \wp_is_post_autosave( $post_id ) ) ) {
+			return;
+		}
+
+		$home_url = \MetalDivider\Site\I18n\Languages::unfiltered_home_url( '/' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Guarded fallback when wp_parse_url() is unavailable in tests.
+		$parsed_host = \function_exists( 'wp_parse_url' ) ? \wp_parse_url( $home_url, PHP_URL_HOST ) : parse_url( $home_url, PHP_URL_HOST );
+		$host        = is_string( $parsed_host ) ? strtolower( trim( $parsed_host ) ) : '';
+		if ( self::CANONICAL_HOST !== $host ) {
+			return;
+		}
+
+		$key = self::get_key();
+		if ( '' === $key ) {
+			return;
+		}
+
+		$transient_key = 'md_indexnow_cd_' . $post_id;
+		if ( \function_exists( 'get_transient' ) && false !== \get_transient( $transient_key ) ) {
+			return;
+		}
+
+		$urls = self::urls_for_post( $post );
+		if ( array() === $urls ) {
+			return;
+		}
+
+		if ( \function_exists( 'set_transient' ) ) {
+			\set_transient( $transient_key, 1, self::AUTO_COOLDOWN_TTL );
+		}
+
+		$results = self::submit_urls( $urls, $host, $key, 50 );
+		self::record_submission_log( 'publish:' . $post->post_type . ':' . $post_id, count( $urls ), $results );
+	}
+
+	/**
+	 * Resolves canonical indexable URLs (across localized editions when source-language) for a post.
+	 *
+	 * @param \WP_Post $post Published post object.
+	 * @return list<string> Filtered canonical URLs (excluding `/blog/` shell and `/inquiry/thank-you/`).
+	 */
+	public static function urls_for_post( \WP_Post $post ): array {
+		$urls      = array();
+		$permalink = \function_exists( 'get_permalink' ) ? (string) \get_permalink( (int) $post->ID ) : '';
+		if ( '' !== $permalink ) {
+			$urls[] = $permalink;
+		}
+		$slug = trim( (string) $post->post_name );
+		if ( 'product' === (string) $post->post_type && '' !== $slug ) {
+			foreach ( \MetalDivider\Site\I18n\Languages::ALL as $lang ) {
+				$urls[] = \MetalDivider\Site\I18n\Languages::home_url( '/pattern/' . $slug . '/', $lang );
+			}
+		}
+
+		$out  = array();
+		$seen = array();
+		foreach ( $urls as $raw ) {
+			$url = trim( $raw );
+			if ( '' === $url || isset( $seen[ $url ] ) ) {
+				continue;
+			}
+			if ( 1 === preg_match( '#/(?:inquiry/)?thank-you(?:/|$)#i', $url ) ) {
+				continue;
+			}
+			if ( ! BlogState::has_published_posts() && 1 === preg_match( '#/blog/?$#i', $url ) ) {
+				continue;
+			}
+			$seen[ $url ] = true;
+			$out[]        = $url;
+		}
+		return $out;
+	}
+
+	/**
+	 * Records a submission summary into the bounded `md_site_indexnow_log` ring buffer.
+	 *
+	 * @param string                                                                    $trigger   Trigger label (`cli` or `publish:<type>:<id>`).
+	 * @param int                                                                       $url_count Total unique URLs submitted.
+	 * @param list<array{batch: int, count: int, status: int, ok: bool, error: string}> $results   Per-batch results.
+	 */
+	public static function record_submission_log( string $trigger, int $url_count, array $results ): void {
+		if ( ! \function_exists( 'get_option' ) || ! \function_exists( 'update_option' ) ) {
+			return;
+		}
+		$ok_batches = 0;
+		$statuses   = array();
+		foreach ( $results as $row ) {
+			if ( ! empty( $row['ok'] ) ) {
+				++$ok_batches;
+			}
+			$statuses[] = (int) $row['status'];
+		}
+		$existing = \get_option( self::LOG_OPTION );
+		$list     = is_array( $existing ) ? array_values( $existing ) : array();
+		$list[]   = array(
+			'ts'         => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			'trigger'    => $trigger,
+			'urls'       => $url_count,
+			'batches'    => count( $results ),
+			'ok_batches' => $ok_batches,
+			'statuses'   => $statuses,
+		);
+		if ( count( $list ) > self::MAX_LOG_ENTRIES ) {
+			$list = array_slice( $list, -self::MAX_LOG_ENTRIES );
+		}
+		\update_option( self::LOG_OPTION, $list, false );
+	}
+
+	/**
+	 * Returns the stored IndexNow submission ring buffer (oldest to newest).
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	public static function get_submission_log(): array {
+		if ( ! \function_exists( 'get_option' ) ) {
+			return array();
+		}
+		$raw = \get_option( self::LOG_OPTION );
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $raw as $item ) {
+			if ( is_array( $item ) ) {
+				$out[] = $item;
+			}
+		}
+		return $out;
 	}
 
 	/**

@@ -12,6 +12,7 @@ parameters:
 		- md-chat-delete.php
 		- md-chat-email.php
 		- md-chat-launcher.php
+		- md-crawl-telemetry.php
 		- md-deploy-reset.php
 		- md-error-recorder.php
 		- md-site-guards.php

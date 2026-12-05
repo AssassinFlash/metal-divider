@@ -105,7 +105,8 @@ final class FormTest extends TestCase {
 		$this->assertStringContainsString( 'class="md-inquiry-pattern__code"', $html );
 		$this->assertStringContainsString( '>APIARY<', $html );
 		$this->assertStringContainsString( 'This pattern is attached to your inquiry.', $html );
-		$this->assertStringContainsString( '<form class="md-inquiry-form" method="post">', $html, 'no action attribute: the form posts to the page it sits on, the CSP\'s form-action honored' );
+		$this->assertDoesNotMatchRegularExpression( '/<form[^>]*\saction=/i', $html, 'no action attribute: the form posts to the page it sits on, the CSP\'s form-action honored' );
+		$this->assertStringContainsString( '<form class="md-inquiry-form" method="post" toolname="request_custom_screen_quote"', $html );
 
 		// Anonymous wp_nonce_field is gone; stateless stamp + dwell inputs replace it.
 		$this->assertStringNotContainsString( 'md_inquiry_nonce', $html, 'anonymous WP nonce must not appear in cached form HTML' );
@@ -179,6 +180,9 @@ final class FormTest extends TestCase {
 
 		$this->assertStringContainsString( 'class="md-inquiry-fields"', $html, 'fields scroll independently of the sticky actions' );
 		$this->assertStringContainsString( 'class="md-inquiry-whatsapp" href="https://wa.me/8613068660419?text=', $html );
+		$this->assertStringContainsString( 'rel="noopener nofollow"', $html );
+		$this->assertStringContainsString( 'toolname="request_custom_screen_quote"', $html );
+		$this->assertStringContainsString( 'width="68" height="68" role="presentation"', $html );
 		$this->assertStringNotContainsString( '85264731687', $html, 'legacy WhatsApp number must not appear' );
 		$this->assertStringNotContainsString( ' style=', $html, 'zero inline styles, always' );
 		$this->assertStringNotContainsString( '<script', $html, 'no inline script: the CSP closes that door' );

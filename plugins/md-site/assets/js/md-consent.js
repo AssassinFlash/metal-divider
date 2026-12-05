@@ -5,13 +5,16 @@
  * Keeps `#md-consent-banner` hidden in initial HTML so LiteSpeed / edge caches
  * serve one static document; reveals the fixed overlay only when no preference
  * has been stored yet, or when a visitor reopens preferences via
- * `[data-md-consent-open]`.
+ * `[data-md-consent-open]`. Dispatches `md:consent-granted` on accept and
+ * `md:consent-denied` on reject so Google Consent Mode v2 and Clarity Consent v2
+ * update dynamically without reloading the page.
  */
 ( function ( w, d ) {
 	'use strict';
 
 	var CONSENT_KEY = 'md_consent_analytics';
 	var CONSENT_EVENT = 'md:consent-granted';
+	var CONSENT_DENIED_EVENT = 'md:consent-denied';
 	var memoryState = null;
 
 	function readConsent() {
@@ -40,12 +43,12 @@
 		}
 	}
 
-	function dispatchGranted() {
+	function dispatchConsentEvent( eventName ) {
 		try {
-			w.dispatchEvent( new w.CustomEvent( CONSENT_EVENT ) );
+			w.dispatchEvent( new w.CustomEvent( eventName ) );
 		} catch ( err ) {
 			var fallback = d.createEvent( 'Event' );
-			fallback.initEvent( CONSENT_EVENT, false, false );
+			fallback.initEvent( eventName, false, false );
 			w.dispatchEvent( fallback );
 		}
 	}
@@ -103,12 +106,13 @@
 			if ( target.closest( '[data-md-consent-accept]' ) ) {
 				writeConsent( 'granted' );
 				hideBanner( true );
-				dispatchGranted();
+				dispatchConsentEvent( CONSENT_EVENT );
 				return;
 			}
 			if ( target.closest( '[data-md-consent-reject]' ) ) {
 				writeConsent( 'denied' );
 				hideBanner( true );
+				dispatchConsentEvent( CONSENT_DENIED_EVENT );
 			}
 		} );
 

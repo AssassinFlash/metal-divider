@@ -379,6 +379,9 @@ final class TranslationValidator {
 			if ( ! $source_has_display && 1 === preg_match( '/(?<![\p{L}\p{N}])layar(?![\p{L}\p{N}])/iu', $normalized_trans ) ) {
 				$problems[] = 'Banned Indonesian display mistranslation: "Layar" (use Partisi Stainless Steel / Kisi-kisi Fasad)';
 			}
+			if ( 1 === preg_match( '/\b(?:laser-cut\s+screen|screen\s+pattern)\b/iu', $normalized_trans ) ) {
+				$problems[] = 'Untranslated English phrase in Indonesian: use Partisi Potong Laser / Pola Partisi';
+			}
 		} elseif ( 'vi' === $canonical_lang ) {
 			if ( 1 === preg_match( '/lưới\s+kim\s+loại/iu', $normalized_trans ) ) {
 				$problems[] = 'Banned Vietnamese wire-mesh mistranslation: "Lưới kim loại" (use Tấm lưới thép kéo giãn inox / Kim loại kéo giãn)';
@@ -388,7 +391,35 @@ final class TranslationValidator {
 			}
 		}
 
+		// 7. Reject verbatim English echoes on non-English targets when >= 3 translatable words exist.
+		if ( Languages::SOURCE !== $canonical_lang ) {
+			$src_residual   = self::strip_preserved_and_non_words( $source_clean );
+			$trans_residual = self::strip_preserved_and_non_words( $trans_clean );
+			if (
+				'' !== $src_residual
+				&& $src_residual === $trans_residual
+				&& count( explode( ' ', $src_residual ) ) >= 3
+			) {
+				$problems[] = 'Translation echoed English source verbatim without localizing';
+			}
+		}
+
 		return $problems;
+	}
+
+	/**
+	 * Strips preserved brand/technical tokens, digits, and punctuation so verbatim
+	 * untranslated English echoes can be detected without false positives on proper nouns.
+	 *
+	 * @param string $text Placeholder-stripped text.
+	 */
+	private static function strip_preserved_and_non_words( string $text ): string {
+		$work = $text;
+		foreach ( self::PRESERVED_TERMS as $term ) {
+			$work = str_ireplace( $term, ' ', $work );
+		}
+		$work = (string) preg_replace( '/[^a-zA-Z]+/', ' ', $work );
+		return strtolower( trim( (string) preg_replace( '/\s+/', ' ', $work ) ) );
 	}
 
 	/**

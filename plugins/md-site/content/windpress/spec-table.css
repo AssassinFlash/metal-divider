@@ -109,7 +109,7 @@ font-family: var(--md-font-sans);
 overflow: hidden;
 padding: 88px 20px 88px;
 }
-#pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide a {
+:where(#pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide) a {
 color: inherit;
 text-decoration: none;
 }

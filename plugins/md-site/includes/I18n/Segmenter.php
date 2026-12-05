@@ -86,7 +86,7 @@ final class Segmenter {
 	 * Pattern for content that must be preserved verbatim inside text:
 	 * shortcodes, SEOPress variables, email addresses, URLs, and alphanumeric model codes.
 	 */
-	private const KEEP_PATTERN = '/\[\/?[A-Za-z][\w-]*(?:\s[^\[\]]*)?\]|%%[a-z_]+%%|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/[^\s<>"]+|(?<model>\b(?=[\w.\/-]*\d)(?=[\w.\/-]*[A-Z])[A-Za-z0-9]+(?:[-.\/][A-Za-z0-9]+)*\b)/';
+	private const KEEP_PATTERN = '/\{Field\s+[\w.-]+\}|\b(?:wordpress_test_cookie|md_consent_analytics|Google Analytics 4|Microsoft Clarity)\b|\.(?:dwg|dxf|ai|pdf|step|iges)\b|\[\/?[A-Za-z][\w-]*(?:\s[^\[\]]*)?\]|%%[a-z_]+%%|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/[^\s<>"]+|(?<model>\b(?=[\w.\/-]*\d)(?=[\w.\/-]*[A-Z])[A-Za-z0-9]+(?:[-.\/][A-Za-z0-9]+)*\b)/';
 
 	/**
 	 * Initializer.

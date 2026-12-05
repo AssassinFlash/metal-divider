@@ -199,7 +199,7 @@ final class Form {
 
 		$out .= '<div class="md-inquiry">';
 
-		$out        .= '<form class="md-inquiry-form" method="post">';
+		$out        .= '<form class="md-inquiry-form" method="post" toolname="request_custom_screen_quote" tooldescription="Submit architectural 304/316 stainless steel screen dimensions, PVD finish, and pattern code for a Foshan factory quote within 1 business day">';
 		$out        .= '<input type="hidden" name="' . \esc_attr( AntiSpam::STAMP_FIELD ) . '" id="' . \esc_attr( $this->id_of( 'md-inquiry-stamp' ) ) . '" value="' . \esc_attr( AntiSpam::generate_stamp() ) . '">';
 		$out        .= '<input type="hidden" name="' . \esc_attr( AntiSpam::DWELL_FIELD ) . '" id="' . \esc_attr( $this->id_of( 'md-inquiry-dwell' ) ) . '" value="">';
 		$out        .= '<input type="hidden" name="md_inquiry_action" value="submit">';
@@ -235,7 +235,7 @@ final class Form {
 			: $this->t( 'The WhatsApp button opens a chat pre-filled with your details. Choosing WhatsApp does not submit this form.' );
 		$out .= '<div class="md-inquiry-actions">';
 		$out .= '<button type="submit" class="md-inquiry-submit">' . \esc_html( $this->t( 'Send inquiry' ) ) . '</button>';
-		$out .= '<a class="md-inquiry-whatsapp" href="' . $this->whatsapp_href( WhatsApp::cta_text( $source['module'], $pattern, $source['page'], $form_locale ) ) . '" target="_blank" rel="noopener">' . \esc_html( $this->t( 'Send via WhatsApp instead' ) ) . '</a>';
+		$out .= '<a class="md-inquiry-whatsapp" href="' . $this->whatsapp_href( WhatsApp::cta_text( $source['module'], $pattern, $source['page'], $form_locale ) ) . '" target="_blank" rel="noopener nofollow">' . \esc_html( $this->t( 'Send via WhatsApp instead' ) ) . '</a>';
 		$out .= '</div>';
 		$out .= '<p class="md-inquiry-promise">' . \esc_html( $this->t( 'We reply within 1 business day. Your details are used only to answer this inquiry — we do not share them.' ) ) . '</p>';
 		$out .= '<p class="md-inquiry-note">' . \esc_html( $note ) . '</p>';
@@ -262,9 +262,9 @@ final class Form {
 	private function pattern_row( array $pattern ): string {
 		$out = '<figure class="md-inquiry-pattern" data-md-inquiry-pattern-slot>';
 		if ( '' !== $pattern['thumb'] ) {
-			$out .= '<img data-md-inquiry-pattern-thumb class="md-inquiry-pattern__thumb" src="' . \esc_url( $pattern['thumb'] ) . '" alt="">';
+			$out .= '<img data-md-inquiry-pattern-thumb class="md-inquiry-pattern__thumb" src="' . \esc_url( $pattern['thumb'] ) . '" alt="" width="68" height="68" role="presentation">';
 		} else {
-			$out .= '<img data-md-inquiry-pattern-thumb class="md-inquiry-pattern__thumb" alt="" hidden>';
+			$out .= '<img data-md-inquiry-pattern-thumb class="md-inquiry-pattern__thumb" alt="" width="68" height="68" role="presentation" hidden>';
 		}
 		$out .= '<figcaption class="md-inquiry-pattern__caption">';
 		$out .= '<span data-md-inquiry-pattern-title class="md-inquiry-pattern__name">' . \esc_html( $pattern['name'] ) . '</span>';
@@ -291,7 +291,7 @@ final class Form {
 	 */
 	private function empty_pattern_slot(): string {
 		$out  = '<div class="md-inquiry-pattern" data-md-inquiry-pattern-slot hidden>';
-		$out .= '<img class="md-inquiry-pattern__thumb" data-md-inquiry-pattern-thumb alt="" hidden>';
+		$out .= '<img class="md-inquiry-pattern__thumb" data-md-inquiry-pattern-thumb alt="" width="68" height="68" role="presentation" hidden>';
 		$out .= '<div class="md-inquiry-pattern__caption">';
 		$out .= '<span class="md-inquiry-pattern__note" data-md-inquiry-pattern-eyebrow>' . \esc_html( $this->t( 'Selected pattern' ) ) . '</span>';
 		$out .= '<strong class="md-inquiry-pattern__name" data-md-inquiry-pattern-title></strong>';

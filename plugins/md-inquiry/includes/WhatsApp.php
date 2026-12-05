@@ -77,7 +77,7 @@ final class WhatsApp {
 		$default_label = 'en' === $locale ? \__( 'WhatsApp', 'md-inquiry' ) : Translations::translate( 'WhatsApp', $locale );
 		$label         = \is_string( $content ) && '' !== \trim( $content ) ? \trim( $content ) : $default_label;
 		$module        = \esc_attr( (string) $atts['module'] );
-		return '<a class="md-inquiry-whatsapp-link" data-md-inquiry-module="' . $module . '" href="' . $href . '" target="_blank" rel="noopener">' . \esc_html( $label ) . '</a>';
+		return '<a class="md-inquiry-whatsapp-link" data-md-inquiry-module="' . $module . '" href="' . $href . '" target="_blank" rel="noopener nofollow">' . \esc_html( $label ) . '</a>';
 	}
 
 	/**

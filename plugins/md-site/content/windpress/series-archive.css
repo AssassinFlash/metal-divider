@@ -354,7 +354,7 @@ font-family: var(--md-font-sans);
 overflow: hidden;
 padding: 88px 20px 96px;
 }
-#pattern-project-proof-template--21844031570173__pattern-project-proof a {
+:where(#pattern-project-proof-template--21844031570173__pattern-project-proof) a {
 color: inherit;
 text-decoration: none;
 }

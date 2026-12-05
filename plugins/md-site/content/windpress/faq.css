@@ -722,11 +722,11 @@ font-weight: 700;
   #faq-download-questions .cat-tab:has(span.opacity-100) {
     background: var(--md-accent) !important;
     border-color: var(--md-accent) !important;
-    color: var(--md-ink-primary) !important;
+    color: #fff !important;
   }
   #faq-download-questions .cat-tab.active span,
   #faq-download-questions .cat-tab:has(span.opacity-100) span {
-    color: var(--md-ink-primary) !important;
+    color: #fff !important;
   }
   #faq-download-questions .cat-tab span.h-px {
     display: none !important;

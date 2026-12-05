@@ -192,7 +192,7 @@ def directory_manifest(directory: Path) -> dict[str, dict[str, object]]:
     entries: dict[str, dict[str, object]] = {}
     for path in sorted(directory.rglob("*")):
         if path.is_file() and not path.is_symlink():
-            entries[str(path.relative_to(directory))] = {
+            entries[path.relative_to(directory).as_posix()] = {
                 "sha256": sha256(path),
                 "bytes": path.stat().st_size,
             }
@@ -234,7 +234,7 @@ def _prove_the_tree_arrived(target: Target, relative: str, local: Path) -> None:
     # `find -type f` lists regular files, so the local side ignores symlinks
     # the same way (the manifest agrees).
     arrived = {
-        str(path.relative_to(local)).lower()
+        path.relative_to(local).as_posix().lower()
         for path in local.rglob("*")
         if path.is_file() and not path.is_symlink()
     }

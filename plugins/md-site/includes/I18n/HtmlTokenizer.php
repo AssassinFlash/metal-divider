@@ -42,7 +42,7 @@ final class HtmlTokenizer {
 	/**
 	 * Regex matching HTML start/end tags. Quoted values may contain `>`.
 	 */
-	private const TAG_REGEX = '/\G<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^\s"\'>\/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?|\s*\/(?!>))*\s*)(\/?)>/s';
+	private const TAG_REGEX = '/\G<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:\s*\[[A-Za-z][\w-]*(?:\s+[^\[\]]*)?\]|\s+[^\s"\'>\/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?|\s*\/(?!>))*\s*)(\/?)>/s';
 
 	/**
 	 * Tokenizes an HTML string into tokens.

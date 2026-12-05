@@ -240,7 +240,7 @@ def install_cli(target: Any, args: Any, *, write: bool) -> int:
     import re
     import sys
     import time
-    from pathlib import Path
+    from pathlib import Path, PurePosixPath
 
     from md_deploy import plan
 
@@ -322,7 +322,9 @@ def install_cli(target: Any, args: Any, *, write: bool) -> int:
 
     # Copy the artifact to the target, then install it through the plugin's own
     # writer. The script travels beside the CSS so both are one upload.
-    remote_dir = str(Path(target.root) / plan.WINDPRESS_CACHE).rsplit("/", 1)[0]
+    remote_dir = str(PurePosixPath(target.root) / plan.WINDPRESS_CACHE).rsplit("/", 1)[
+        0
+    ]
     remote_css = f"{remote_dir}/md-install-candidate.css"
     script = Path(__file__).resolve().parents[2] / "windpress-install.php"
     target.copy_file_in(

@@ -92,6 +92,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Foshan direct factory for custom 304/316 stainless steel laser-cut screens, welded frames & PVD finishes. Explore 146 patterns; quote in 1 business day.',
 			'seo_shop_title'                   => '146 Laser-Cut Stainless Screen Patterns — MetalDivider',
 			'seo_shop_desc'                    => 'Browse 146 custom 304/316 stainless steel screen patterns across 9 architectural series. Compare open area & density, then request a Foshan factory quote.',
+			'seo_blog_title'                   => 'Architectural Metal Screen Journal — MetalDivider',
+			'seo_blog_desc'                    => 'Technical notes on 304/316 stainless steel laser-cut screens, open-area daylighting, 40×40 TIG welded frames & PVD finishes from our Foshan factory.',
 			'seo_page_num'                     => 'Page %d',
 		),
 		'zh'    => array(
@@ -165,6 +167,8 @@ final class Dictionary {
 			'seo_home_desc'                    => '佛山直营工厂定制 304/316 不锈钢激光切割屏风、满焊外框与 PVD 真空镀色。浏览 146 款工程图案，1 个工作日内获取报价。',
 			'seo_shop_title'                   => '146 款激光切割不锈钢屏风图案库 — MetalDivider',
 			'seo_shop_desc'                    => '按 9 大建筑系列浏览 146 款 304/316 不锈钢定制屏风图案。对比镂空率与视觉密度，直接向佛山源头工厂发起项目报价。',
+			'seo_blog_title'                   => '不锈钢屏风工程技术日志 — MetalDivider',
+			'seo_blog_desc'                    => '来自佛山直营工厂的 304/316 不锈钢激光切割屏风、镂空采光计算、40×40 满焊外框与 PVD 真空镀色工程技术指南。',
 			'seo_page_num'                     => '第 %d 页',
 		),
 		'es'    => array(
@@ -238,6 +242,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Fábrica directa en Foshan de celosías y paneles en acero inox 304/316 corte láser, marcos soldados y PVD. 146 patrones; presupuesto en 1 día laborable.',
 			'seo_shop_title'                   => '146 Patrones de Celosías Acero Inox Láser — MetalDivider',
 			'seo_shop_desc'                    => 'Explore 146 patrones de celosías en acero inoxidable 304/316 en 9 series arquitectónicas. Compare área abierta y densidad y solicite presupuesto directo.',
+			'seo_blog_title'                   => 'Revista Técnica de Celosías Inox — MetalDivider',
+			'seo_blog_desc'                    => 'Guías técnicas de nuestra fábrica en Foshan sobre celosías en acero inoxidable 304/316 corte láser, marcos soldados 40×40 y acabados PVD.',
 			'seo_page_num'                     => 'Página %d',
 		),
 		'pt-br' => array(
@@ -311,6 +317,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Fábrica direta em Foshan de divisórias e brises em aço inox 304/316 corte a laser, quadros soldados e PVD. 146 padrões; cotação em 1 dia útil.',
 			'seo_shop_title'                   => '146 Padrões Divisórias Aço Inox Laser — MetalDivider',
 			'seo_shop_desc'                    => 'Explore 146 padrões de divisórias em aço inoxidável 304/316 em 9 séries arquitetônicas. Compare área aberta e densidade e solicite cotação de fábrica.',
+			'seo_blog_title'                   => 'Jornal Técnico de Divisórias Inox — MetalDivider',
+			'seo_blog_desc'                    => 'Artigos técnicos da fábrica em Foshan sobre divisórias e brises em aço inox 304/316 corte a laser, quadros soldados 40×40 e acabados PVD.',
 			'seo_page_num'                     => 'Página %d',
 		),
 		'de'    => array(
@@ -384,6 +392,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Direktwerk in Foshan für maßgefertigte 304/316 Edelstahl-Raumteiler mit Laserschnitt, vollverschweißtem Rahmen & PVD. 146 Muster; Angebot in 1 Werktag.',
 			'seo_shop_title'                   => '146 Lasergeschnittene Edelstahl-Muster — MetalDivider',
 			'seo_shop_desc'                    => 'Entdecken Sie 146 maßgefertigte 304/316 Edelstahl-Raumteilermuster in 9 Architekturserien. Freie Fläche & Dichte vergleichen, Direktangebot anfordern.',
+			'seo_blog_title'                   => 'Fachjournal für Edelstahl-Raumteiler — MetalDivider',
+			'seo_blog_desc'                    => 'Technische Leitfäden aus unserem Direktwerk in Foshan zu lasergeschnittenen 304/316 Edelstahl-Raumteilern, 40×40-Rahmen und PVD-Oberflächen.',
 			'seo_page_num'                     => 'Seite %d',
 		),
 		'fr'    => array(
@@ -457,6 +467,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Usine directe à Foshan pour claustras inox 304/316 découpe laser, cadres soudés et finitions PVD. Explorez 146 motifs ; devis sous 1 jour ouvré.',
 			'seo_shop_title'                   => '146 Motifs Claustras Inox Découpe Laser — MetalDivider',
 			'seo_shop_desc'                    => 'Parcourez 146 motifs de claustras inox 304/316 sur mesure en 9 séries architecturales. Comparez zone ouverte et densité ; demandez un devis usine.',
+			'seo_blog_title'                   => 'Journal Technique Claustras Inox — MetalDivider',
+			'seo_blog_desc'                    => 'Notes techniques de notre usine à Foshan sur les claustras inox 304/316 découpe laser, cadres soudés 40×40, entraxes et finitions PVD.',
 			'seo_page_num'                     => 'Page %d',
 		),
 		'ar'    => array(
@@ -530,6 +542,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'مصنع مباشر في فوشان لتفصيل فواصل ومشربيات ستانلس ستيل 304/316 بقص الليزر وإطارات ملحومة وطلاء PVD. تصفح 146 نمطاً؛ عرض سعر خلال يوم عمل واحد.',
 			'seo_shop_title'                   => '146 نمط فواصل ستانلس ستيل قص ليزر — MetalDivider',
 			'seo_shop_desc'                    => 'تصفح 146 نمطاً لفواصل ومشربيات ستانلس ستيل 304/316 عبر 9 مجموعات معمارية. قارن نسبة الفراغ والكثافة البصرية واطلب عرض سعر مباشر من مصنع فوشان.',
+			'seo_blog_title'                   => 'المدونة الهندسية لفواصل الستانلس ستيل — MetalDivider',
+			'seo_blog_desc'                    => 'أدلة هندسية من مصنعنا المباشر في فوشان حول فواصل ومشربيات ستانلس ستيل 304/316 بقص الليزر والإطارات الملحومة وطلاء PVD.',
 			'seo_page_num'                     => 'الصفحة %d',
 		),
 		'id'    => array(
@@ -603,6 +617,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Pabrik langsung di Foshan untuk partisi stainless steel 304/316 laser cutting custom, rangka las penuh & PVD. 146 pola; penawaran dalam 1 hari kerja.',
 			'seo_shop_title'                   => '146 Pola Partisi Stainless Steel Laser — MetalDivider',
 			'seo_shop_desc'                    => 'Jelajahi 146 pola partisi stainless steel 304/316 custom dalam 9 seri arsitektur. Bandingkan area terbuka & kepadatan, minta penawaran pabrik Foshan.',
+			'seo_blog_title'                   => 'Jurnal Teknis Partisi Stainless Steel — MetalDivider',
+			'seo_blog_desc'                    => 'Panduan teknis pabrik Foshan mengenai partisi stainless steel 304/316 potong laser, rangka las penuh 40×40, area terbuka & pelapisan PVD.',
 			'seo_page_num'                     => 'Halaman %d',
 		),
 		'vi'    => array(
@@ -676,6 +692,8 @@ final class Dictionary {
 			'seo_home_desc'                    => 'Nhà máy trực tiếp tại Phật Sơn gia công vách ngăn inox 304/316 cắt laser, khung hàn kín & mạ PVD. Khám phá 146 hoa văn; báo giá trong 1 ngày làm việc.',
 			'seo_shop_title'                   => '146 Hoa Văn Vách Ngăn Inox Cắt Laser — MetalDivider',
 			'seo_shop_desc'                    => 'Khám phá 146 hoa văn vách ngăn inox 304/316 cắt laser theo yêu cầu qua 9 bộ sưu tập kiến trúc. So sánh tỷ lệ thông gió và gửi yêu cầu báo giá trực tiếp.',
+			'seo_blog_title'                   => 'Tạp Chí Kỹ Thuật Vách Ngăn Inox — MetalDivider',
+			'seo_blog_desc'                    => 'Hướng dẫn kỹ thuật từ nhà máy Phật Sơn về vách ngăn inox 304/316 cắt laser, khung hàn kín 40×40, tỷ lệ thông gió và mạ màu PVD.',
 			'seo_page_num'                     => 'Trang %d',
 		),
 	);

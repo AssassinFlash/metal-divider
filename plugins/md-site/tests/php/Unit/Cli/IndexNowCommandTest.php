@@ -122,6 +122,7 @@ final class IndexNowCommandTest extends TestCase {
 		);
 		WP_Mock::userFunction( 'get_page_by_path' )->andReturn( null );
 		WP_Mock::userFunction( 'get_terms' )->andReturn( array() );
+		WP_Mock::userFunction( 'update_option' )->andReturn( true );
 		WP_Mock::userFunction( 'wp_json_encode' )->andReturnUsing(
 			static fn( $data, $flags = 0 ) => (string) json_encode( $data, $flags )
 		);
@@ -172,5 +173,37 @@ final class IndexNowCommandTest extends TestCase {
 		$this->assertContains( 'https://metal-divider.com/zh/pattern/agave-architectural-metal-screen-pattern/', $urls );
 		$this->assertNotContains( 'https://metal-divider.com/blog/', $urls );
 		$this->assertNotContains( 'https://metal-divider.com/inquiry/thank-you/', $urls );
+	}
+
+	/**
+	 * Verifies `wp md-site indexnow status` outputs key status and logged runs.
+	 */
+	public function test_status_outputs_key_state_and_logged_runs(): void {
+		$key = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+
+		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+			static fn( string $name ) => match ( $name ) {
+				IndexNow::OPTION_KEY => $key,
+				IndexNow::LOG_OPTION => array(
+					array(
+						'ts'         => '2026-12-04T10:00:00Z',
+						'trigger'    => 'cli:all',
+						'urls'       => 1557,
+						'batches'    => 32,
+						'ok_batches' => 32,
+						'statuses'   => array( 200 ),
+					),
+				),
+				default              => false,
+			}
+		);
+
+		ob_start();
+		( new IndexNowCommand() )->status( array(), array() );
+		$output = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'wp-cli log: key_configured: yes', $output );
+		$this->assertStringContainsString( 'trigger=cli:all urls=1557 batches=32/32 ok', $output );
+		$this->assertStringContainsString( 'wp-cli success: IndexNow status read.', $output );
 	}
 }

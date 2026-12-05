@@ -118,13 +118,14 @@ final class Translator {
 	/**
 	 * Translates all layers across requested languages.
 	 *
-	 * @param array{only?: string, lang?: string, force?: bool} $options Execution options.
+	 * @param array{only?: string, lang?: string, force?: bool, slugs?: list<string>} $options Execution options.
 	 * @return array{terms: int, pages: int, products: int, templates: int}
 	 */
 	public function translate_all( array $options = array() ): array {
 		$only    = $options['only'] ?? 'all';
 		$lang    = isset( $options['lang'] ) && 'all' !== $options['lang'] ? $options['lang'] : null;
 		$force   = (bool) ( $options['force'] ?? false );
+		$slugs   = $options['slugs'] ?? array();
 		$targets = null !== $lang ? array( Languages::from_wpml( $lang ) ) : Languages::TARGETS;
 		$report  = array(
 			'terms'     => 0,
@@ -133,7 +134,9 @@ final class Translator {
 			'templates' => 0,
 		);
 
-		$this->prewarm_all( $targets, $only, $force );
+		if ( array() === $slugs ) {
+			$this->prewarm_all( $targets, $only, $force );
+		}
 
 		if ( in_array( $only, array( 'all', 'terms' ), true ) ) {
 			$report['terms'] = $this->translate_terms( $lang, $force );
@@ -144,7 +147,7 @@ final class Translator {
 		}
 
 		if ( in_array( $only, array( 'all', 'products' ), true ) ) {
-			$report['products'] = $this->translate_products( $lang, $force );
+			$report['products'] = $this->translate_products( $lang, $force, $slugs );
 		}
 
 		if ( in_array( $only, array( 'all', 'templates' ), true ) ) {
@@ -435,11 +438,12 @@ final class Translator {
 	/**
 	 * Layer 3: Translates 146 pattern products.
 	 *
-	 * @param string|null $target_lang Target language code or null for all.
-	 * @param bool        $force       Force re-translation.
+	 * @param string|null        $target_lang Target language code or null for all.
+	 * @param bool               $force       Force re-translation.
+	 * @param array<int, string> $only_slugs  Optional subset of English product slugs (exact or short prefix).
 	 * @return int Total translated products.
 	 */
-	public function translate_products( ?string $target_lang = null, bool $force = false ): int {
+	public function translate_products( ?string $target_lang = null, bool $force = false, array $only_slugs = array() ): int {
 		$targets = null !== $target_lang ? array( Languages::from_wpml( $target_lang ) ) : Languages::TARGETS;
 		$count   = 0;
 
@@ -450,6 +454,23 @@ final class Translator {
 				'order'   => 'ASC',
 			)
 		);
+
+		if ( array() !== $only_slugs ) {
+			$allowed = array();
+			foreach ( $only_slugs as $raw_slug ) {
+				$clean = strtolower( trim( $raw_slug ) );
+				if ( '' !== $clean ) {
+					$allowed[ $clean ] = true;
+					$allowed[ $clean . '-architectural-metal-screen-pattern' ] = true;
+				}
+			}
+			$products = array_values(
+				array_filter(
+					$products,
+					static fn( \WP_Post $p ): bool => isset( $allowed[ strtolower( (string) $p->post_name ) ] )
+				)
+			);
+		}
 
 		if ( \function_exists( 'kses_remove_filters' ) ) {
 			\kses_remove_filters();
@@ -898,9 +919,15 @@ final class Translator {
 			}
 			$key = $lang . ':' . hash( 'sha256', $seg );
 			if ( isset( $this->tm_cache[ $key ] ) ) {
-				$results[ $seg ] = 'zh' === $lang
+				$cached = 'zh' === $lang
 					? TemplateStore::sanitize_zh_glossary_text( $this->tm_cache[ $key ] )
 					: $this->tm_cache[ $key ];
+				if ( array() === $this->validator->validate( $seg, $cached, $lang ) ) {
+					$results[ $seg ] = $cached;
+				} else {
+					unset( $this->tm_cache[ $key ] );
+					$misses[] = $seg;
+				}
 			} else {
 				$misses[] = $seg;
 			}

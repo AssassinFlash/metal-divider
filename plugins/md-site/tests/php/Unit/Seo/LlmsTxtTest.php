@@ -41,6 +41,7 @@ final class LlmsTxtTest extends TestCase {
 		WP_Mock::expectActionAdded( 'init', array( $llms, 'unhook_seopress_llms_txt' ), 100, 0 );
 		WP_Mock::expectFilterAdded( 'seopress_llms_txt_file', array( $llms, 'filter_seopress_llms_txt' ), 99, 1 );
 		WP_Mock::expectActionAdded( 'wp_head', array( $llms, 'output_head_link' ), 5, 0 );
+		WP_Mock::expectActionAdded( 'template_redirect', array( $llms, 'output_http_link_header' ), 11, 0 );
 		WP_Mock::expectActionAdded( 'save_post_product', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'deleted_post', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'trashed_post', array( $llms, 'invalidate_cache' ), 10, 0 );
@@ -961,5 +962,39 @@ final class LlmsTxtTest extends TestCase {
 				rmdir( $tmp_dir );
 			}
 		}
+	}
+
+	/**
+	 * Verifies `output_http_link_header()` emits the RFC 8288 `Link` header on
+	 * the front page and omits it when `Accept: text/markdown` is negotiated.
+	 */
+	public function test_output_http_link_header_advertises_agent_resources_on_home(): void {
+		WP_Mock::userFunction( 'home_url' )->zeroOrMoreTimes()->andReturnUsing(
+			static fn( string $path = '/' ): string => 'https://metal-divider.com' . $path
+		);
+		WP_Mock::userFunction( 'is_admin' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'is_404' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'is_search' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'is_front_page' )->zeroOrMoreTimes()->andReturn( true );
+		WP_Mock::userFunction( 'wp_doing_ajax' )->zeroOrMoreTimes()->andReturn( false );
+		WP_Mock::userFunction( 'wp_doing_cron' )->zeroOrMoreTimes()->andReturn( false );
+
+		$sent = array();
+		$llms = new LlmsTxt(
+			static function ( string $header ) use ( &$sent ): void {
+				$sent[] = $header;
+			}
+		);
+
+		$llms->output_http_link_header();
+		$this->assertCount( 1, $sent );
+		$this->assertStringContainsString( '<https://metal-divider.com/llms.txt>; rel="describedby"; type="text/plain"', $sent[0] );
+		$this->assertStringContainsString( '<https://metal-divider.com/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"', $sent[0] );
+
+		$sent                   = array();
+		$_SERVER['HTTP_ACCEPT'] = 'text/markdown';
+		$llms->output_http_link_header();
+		unset( $_SERVER['HTTP_ACCEPT'] );
+		$this->assertSame( array(), $sent );
 	}
 }

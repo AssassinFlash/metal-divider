@@ -35,6 +35,7 @@ final class IndexNowTest extends TestCase {
 	public function test_register_hooks_do_parse_request(): void {
 		$indexnow = new IndexNow();
 		WP_Mock::expectFilterAdded( 'do_parse_request', array( $indexnow, 'maybe_serve_early' ), -10, 1 );
+		WP_Mock::expectActionAdded( 'transition_post_status', array( $indexnow, 'on_transition_post_status' ), 20, 3 );
 
 		$indexnow->register();
 		$this->assertConditionsMet();
@@ -275,5 +276,95 @@ final class IndexNowTest extends TestCase {
 			),
 			$results
 		);
+	}
+
+	/**
+	 * Verifies automatic post publication submits localized pattern URLs once per 15-minute
+	 * cooldown on production, skips staging hosts, and bounds `md_site_indexnow_log`.
+	 */
+	public function test_on_transition_post_status_submits_with_cooldown_and_skips_staging(): void {
+		$key  = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+		$home = 'https://metal-divider.com';
+
+		/**
+		 * Simulated WP option store.
+		 *
+		 * @var array<string, mixed> $options
+		 */
+		$options = array( IndexNow::OPTION_KEY => $key );
+
+		/**
+		 * Simulated WP transient store.
+		 *
+		 * @var array<string, mixed> $transients
+		 */
+		$transients = array();
+		$posts_sent = 0;
+
+		WP_Mock::userFunction( 'wp_is_post_revision' )->andReturn( false );
+		WP_Mock::userFunction( 'wp_is_post_autosave' )->andReturn( false );
+		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+			static function ( string $name ) use ( &$home, &$options ) {
+				if ( 'home' === $name ) {
+					return $home;
+				}
+				return $options[ $name ] ?? false;
+			}
+		);
+		WP_Mock::userFunction( 'update_option' )->andReturnUsing(
+			static function ( string $name, $value ) use ( &$options ): bool {
+				$options[ $name ] = $value;
+				return true;
+			}
+		);
+		WP_Mock::userFunction( 'get_transient' )->andReturnUsing(
+			static function ( string $k ) use ( &$transients ) {
+				return $transients[ $k ] ?? false;
+			}
+		);
+		WP_Mock::userFunction( 'set_transient' )->andReturnUsing(
+			static function ( string $k, $v ) use ( &$transients ): bool {
+				$transients[ $k ] = $v;
+				return true;
+			}
+		);
+		WP_Mock::userFunction( 'get_permalink' )->andReturn( 'https://metal-divider.com/pattern/agave/' );
+		WP_Mock::userFunction( 'wp_json_encode' )->andReturnUsing(
+			static fn( $d, $f = 0 ) => (string) json_encode( $d, $f )
+		);
+		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
+		WP_Mock::userFunction( 'wp_remote_post' )->andReturnUsing(
+			static function () use ( &$posts_sent ): array {
+				++$posts_sent;
+				return array( 'response' => array( 'code' => 200 ) );
+			}
+		);
+		WP_Mock::userFunction( 'wp_remote_retrieve_response_code' )->andReturn( 200 );
+
+		$post              = new \WP_Post( new \stdClass() );
+		$post->ID          = 777;
+		$post->post_type   = 'product';
+		$post->post_name   = 'agave';
+		$post->post_status = 'publish';
+
+		$indexnow = new IndexNow();
+
+		// 1. Staging host is ignored completely.
+		$home = 'https://staging.metal-divider.com';
+		$indexnow->on_transition_post_status( 'publish', 'draft', $post );
+		$this->assertSame( 0, $posts_sent );
+
+		// 2. Production host submits all 9 language URLs and writes ring-buffer log.
+		$home = 'https://metal-divider.com';
+		$indexnow->on_transition_post_status( 'publish', 'draft', $post );
+		$this->assertSame( 1, $posts_sent );
+		$log = IndexNow::get_submission_log();
+		$this->assertCount( 1, $log );
+		$this->assertSame( 'publish:product:777', $log[0]['trigger'] );
+		$this->assertSame( 9, $log[0]['urls'] );
+
+		// 3. Immediate second save hits transient cooldown -> no duplicate HTTP POST.
+		$indexnow->on_transition_post_status( 'publish', 'publish', $post );
+		$this->assertSame( 1, $posts_sent );
 	}
 }

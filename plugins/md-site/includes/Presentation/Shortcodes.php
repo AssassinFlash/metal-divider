@@ -181,6 +181,7 @@ final class Shortcodes {
 	public const VISUAL_DENSITY     = 'md_pdp_visual_density';
 	public const REPEAT_BEHAVIOR    = 'md_pdp_repeat_behavior';
 	public const PLATE_URL          = 'md_pdp_plate_url';
+	public const PLATE_DIMENSIONS   = 'md_pdp_plate_dimensions';
 	public const SPEC_CARD_URL      = 'md_pdp_spec_card_url';
 	public const SPEC_CARD_FILENAME = 'md_pdp_spec_card_filename';
 	public const SPEC_CARD_DOWNLOAD = 'md_pdp_spec_card_download';
@@ -283,6 +284,7 @@ final class Shortcodes {
 		add_shortcode( self::VISUAL_DENSITY, array( $this, 'visual_density' ) );
 		add_shortcode( self::REPEAT_BEHAVIOR, array( $this, 'repeat_behavior' ) );
 		add_shortcode( self::PLATE_URL, array( $this, 'plate_url' ) );
+		add_shortcode( self::PLATE_DIMENSIONS, array( $this, 'plate_dimensions' ) );
 		add_shortcode( self::SPEC_CARD_URL, array( $this, 'spec_card_url' ) );
 		add_shortcode( self::SPEC_CARD_FILENAME, array( $this, 'spec_card_filename' ) );
 		add_shortcode( self::SPEC_CARD_DOWNLOAD, array( $this, 'spec_card_download' ) );
@@ -636,6 +638,40 @@ final class Shortcodes {
 			$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		}
 		return '' === $url ? '' : esc_url( $url );
+	}
+
+	/**
+	 * Leading-spaced ` width="W" height="H"` attributes for the PVD Finish Studio
+	 * plate image resolved by `plate_url()`, or empty string when unknown.
+	 *
+	 * @param array<string, mixed>|string $atts    Shortcode attributes (unused).
+	 * @param string|null                 $content Enclosed content (unused).
+	 */
+	public function plate_dimensions( $atts = array(), ?string $content = '' ): string {
+		unset( $atts, $content );
+		$id = $this->slot_attachment( 'plate' );
+		if ( null === $id ) {
+			$post = get_post();
+			if ( null !== $post && 'product' === $post->post_type ) {
+				$thumb = (int) get_post_thumbnail_id( $post->ID );
+				$id    = $thumb > 0 ? $thumb : null;
+			}
+		}
+		if ( null === $id ) {
+			return '';
+		}
+		$url = (string) wp_get_attachment_image_url( $id, 'large' );
+		if ( '' === $url ) {
+			$url = (string) wp_get_attachment_image_url( $id, 'full' );
+		}
+		if ( '' === $url ) {
+			return '';
+		}
+		$size = Cards::attachment_size( $id, $url );
+		if ( $size['width'] <= 0 || $size['height'] <= 0 ) {
+			return '';
+		}
+		return sprintf( ' width="%d" height="%d"', $size['width'], $size['height'] );
 	}
 
 	/**

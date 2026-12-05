@@ -37,3 +37,4 @@ parameters:
 		- vendor/10up/wp_mock/php/WP_Mock/Action.php
 		- vendor/10up/wp_mock/php/WP_Mock/Filter.php
 		- vendor/10up/wp_mock/php/WP_Mock/HookedCallback.php
+		- ../../mu-plugins/md-crawl-telemetry.php

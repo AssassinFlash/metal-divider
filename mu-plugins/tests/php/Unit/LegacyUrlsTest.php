@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers ::md_legacy_urls_url
  * @covers ::md_legacy_urls_series_exists
  * @covers ::md_legacy_urls_resolve_product_slug
+ * @covers ::md_legacy_urls_is_prior_owner_gone
  * @covers ::md_legacy_urls_redirect
  */
 final class LegacyUrlsTest extends TestCase {
@@ -636,6 +637,23 @@ final class LegacyUrlsTest extends TestCase {
 			'static woff2'             => array( '/assets/Font.WOFF2' ),
 			'static pdf'               => array( '/assets/Spec-Sheet.PDF' ),
 			'static mp4'               => array( '/assets/Demo.MP4' ),
+			'uppercase html file'      => array( '/product_381068_Metallic_cloth.html' ),
 		);
+	}
+
+	/**
+	 * Prior-owner `/product_<id>_<slug>.html` URLs are detected for 410 Gone
+	 * without touching legitimate pattern or static paths.
+	 */
+	public function test_prior_owner_product_html_urls_are_marked_gone(): void {
+		self::assertTrue( md_legacy_urls_is_prior_owner_gone( '/product_387417_ceiling_pannel.html' ) );
+		self::assertTrue( md_legacy_urls_is_prior_owner_gone( '/product_381068_Metallic_cloth.html' ) );
+		self::assertTrue( md_legacy_urls_is_prior_owner_gone( '/product_381068_metallic_cloth.html/' ) );
+		self::assertTrue( md_legacy_urls_is_prior_owner_gone( '/zh/product_426760_metal_bead_fabric.html' ) );
+		self::assertFalse( md_legacy_urls_is_prior_owner_gone( '/pattern/agave-architectural-metal-screen-pattern/' ) );
+		self::assertFalse( md_legacy_urls_is_prior_owner_gone( '/products/agave' ) );
+		self::assertSame( '/inquiry/', md_legacy_urls_target( '/contact/' ) );
+		self::assertSame( '/inquiry/', md_legacy_urls_target( '/contact-us' ) );
+		self::assertSame( '/de/inquiry/', md_legacy_urls_target( '/de/contact/' ) );
 	}
 }

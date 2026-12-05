@@ -64,10 +64,10 @@ final class InquiryStylesheetTest extends TestCase {
 		$submit  = $this->rule( '.md-inquiry-app .md-inquiry-submit' );
 		$this->assertStringContainsString( 'min-height: 56px;', $buttons );
 		$this->assertStringContainsString( 'width: 100%;', $buttons );
-		$this->assertStringContainsString( 'border: 1px solid #b8b3a9;', $buttons );
-		$this->assertStringContainsString( 'background: #191c20;', $buttons );
-		$this->assertStringContainsString( 'background: #d4bc89;', $submit );
-		$this->assertStringContainsString( 'color: #111317;', $submit );
+		$this->assertStringContainsString( 'border: 1px solid var(--md-line-strong);', $buttons );
+		$this->assertStringContainsString( 'background: var(--md-bg-card);', $buttons );
+		$this->assertStringContainsString( 'background: var(--md-accent);', $submit );
+		$this->assertStringContainsString( 'color: #fff;', $submit );
 	}
 
 	/** Only name and email share a desktop row. The message and project-details disclosure span it. */

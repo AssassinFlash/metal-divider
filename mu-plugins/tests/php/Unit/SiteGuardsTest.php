@@ -41,7 +41,7 @@ final class SiteGuardsTest extends TestCase {
 				'X-Frame-Options: SAMEORIGIN',
 				'X-Content-Type-Options: nosniff',
 				'Referrer-Policy: strict-origin-when-cross-origin',
-				"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+				"Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com https://*.cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
 			),
 			md_site_guards_header_lines()
 		);
@@ -141,6 +141,8 @@ final class SiteGuardsTest extends TestCase {
 
 		self::assertContains( $expected, $hooks['xmlrpc_enabled'] ?? array() );
 		self::assertContains( array( 'rsd_link', 10 ), $removed['wp_head'] ?? array() );
+		self::assertContains( array( 'wp_shortlink_wp_head', 10 ), $removed['wp_head'] ?? array() );
+		self::assertContains( array( 'wp_shortlink_header', 11 ), $removed['template_redirect'] ?? array() );
 	}
 
 	/**

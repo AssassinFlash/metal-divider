@@ -112,6 +112,7 @@ final class ShortcodesTest extends TestCase {
 				Shortcodes::VISUAL_DENSITY,
 				Shortcodes::REPEAT_BEHAVIOR,
 				Shortcodes::PLATE_URL,
+				Shortcodes::PLATE_DIMENSIONS,
 				Shortcodes::SPEC_CARD_URL,
 				Shortcodes::SPEC_CARD_FILENAME,
 				Shortcodes::SPEC_CARD_DOWNLOAD,

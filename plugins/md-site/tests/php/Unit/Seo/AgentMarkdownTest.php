@@ -431,6 +431,7 @@ final class AgentMarkdownTest extends TestCase {
 			$after = (string) file_get_contents( $htaccess );
 			$this->assertStringContainsString( AgentMarkdown::HTACCESS_BEGIN, $after );
 			$this->assertStringContainsString( 'RewriteCond %{HTTP:Accept} text/markdown [NC]', $after );
+			$this->assertStringContainsString( 'RewriteCond %{REQUEST_METHOD} =OPTIONS', $after );
 			$this->assertStringContainsString( 'RewriteRule .* - [E=Cache-Control:no-cache]', $after );
 			$this->assertLessThan(
 				strpos( $after, '# BEGIN WordPress' ),

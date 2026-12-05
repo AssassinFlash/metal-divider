@@ -12,10 +12,18 @@ requiring it defines the functions and touches no database.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
-PHP = "/opt/homebrew/opt/php@8.3/bin/php"
+_HOMEBREW_PHP = "/opt/homebrew/opt/php@8.3/bin/php"
+PHP = (
+    os.environ.get("PHP")
+    or (_HOMEBREW_PHP if Path(_HOMEBREW_PHP).is_file() else None)
+    or shutil.which("php")
+    or "php"
+)
 TRANSFORMER = (
     Path(__file__).resolve().parents[1] / "seed" / "export-chat-seed.php"
 ).resolve()

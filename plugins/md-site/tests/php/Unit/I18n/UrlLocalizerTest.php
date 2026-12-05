@@ -119,4 +119,20 @@ final class UrlLocalizerTest extends TestCase {
 		$this->assertStringContainsString( 'xo-src="/wp-content/uploads/2026/10/ext-gold-laser-cut-screen-collage-480w.webp"', $zh_html );
 		$this->assertSame( $html, UrlLocalizer::rewrite_html( $html, 'en' ) );
 	}
+
+	/**
+	 * Unexpanded shortcodes inside single-quoted `href='[md_open_area_url tier="dense"]'`
+	 * keep their literal double quotes unescaped across all non-English languages.
+	 */
+	public function test_rewrite_html_preserves_shortcodes_with_inner_double_quotes(): void {
+		$html = '<a href=\'[md_open_area_url tier="dense"]\'>Under 21%</a>'
+			. '<form action="[md_archive_form_action]"></form>';
+
+		foreach ( array( 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi' ) as $lang ) {
+			$out = UrlLocalizer::rewrite_html( $html, $lang );
+			$this->assertStringContainsString( 'href=\'[md_open_area_url tier="dense"]\'', $out );
+			$this->assertStringNotContainsString( '&quot;', $out );
+			$this->assertStringContainsString( 'action="[md_archive_form_action]"', $out );
+		}
+	}
 }

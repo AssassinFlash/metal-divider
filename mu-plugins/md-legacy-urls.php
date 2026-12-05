@@ -78,8 +78,12 @@ const MD_LEGACY_URLS_ALIASES = array(
 	'/laser-cut-metal-panels'                  => '/laser-cut-panels/',
 	'/perforated-metal-panels'                 => '/perforated-panels/',
 	'/outdoor-privacy-screens'                 => '/outdoor-privacy-landscape-screens/',
+	'/contact'                                 => '/inquiry/',
+	'/contact-us'                              => '/inquiry/',
 	'/pages'                                   => '/',
 	'/pages/about-us'                          => '/about-us/',
+	'/pages/contact'                           => '/inquiry/',
+	'/pages/contact-us'                        => '/inquiry/',
 	'/pages/chinese-style-artistic-screens'    => '/chinese-style-artistic-screens/',
 	'/pages/custom-metal-divider'              => '/custom-metal-divider-screens/',
 	'/pages/custom-metal-divider-screens'      => '/custom-metal-divider-screens/',
@@ -130,7 +134,7 @@ function md_legacy_urls_lowercase_target( string $path ): string {
 		return '';
 	}
 
-	if ( 1 === preg_match( '/\.(?:xml|txt|php|js|css|webp|png|jpg|jpeg|svg|woff2|pdf|mp4)$/i', $trimmed ) ) {
+	if ( 1 === preg_match( '/\.(?:xml|txt|php|js|css|webp|png|jpg|jpeg|svg|woff2|pdf|mp4|html?)$/i', $trimmed ) ) {
 		return '';
 	}
 
@@ -465,6 +469,18 @@ function md_legacy_urls_root_home( string $home ): string {
 }
 
 /**
+ * Whether a request path belongs to the domain's pre-acquisition B2B catalog
+ * (`/product_<id>_<slug>.html`) that has no pattern equivalent on this site
+ * and should answer `410 Gone` so search crawlers drop it permanently.
+ *
+ * @param string $path Request path starting with `/`.
+ * @return bool True when the path matches the retired prior-owner pattern.
+ */
+function md_legacy_urls_is_prior_owner_gone( string $path ): bool {
+	return 1 === preg_match( '#^/(?:(?:zh|es|pt-br|de|fr|ar|id|vi)/)?product_\d+_[a-z0-9_-]+\.html/?$#i', $path );
+}
+
+/**
  * The 301 itself.
  *
  * Admin screens, the REST API and AJAX are left alone: none of them is a
@@ -486,7 +502,17 @@ function md_legacy_urls_redirect(): void {
 	}
 	$raw_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 	$uri     = md_legacy_urls_effective_uri( $raw_uri );
-	$url     = md_legacy_urls_url( $uri );
+	$path    = (string) wp_parse_url( $uri, PHP_URL_PATH );
+	if ( md_legacy_urls_is_prior_owner_gone( $path ) ) {
+		if ( function_exists( 'status_header' ) ) {
+			status_header( 410 );
+		}
+		if ( ! headers_sent() ) {
+			header( 'X-Robots-Tag: noindex' );
+		}
+		return;
+	}
+	$url = md_legacy_urls_url( $uri );
 	if ( '' === $url ) {
 		return;
 	}

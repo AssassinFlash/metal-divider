@@ -150,7 +150,9 @@ def test_local_entries_cover_every_kind_of_file(tmp_path: Path) -> None:
     (source / "onefile" / "only.php").write_text("c")
     (source / "root.php").write_text("d")
 
-    entries = {str(piece.relative_to(source)) for piece in target.local_entries(source)}
+    entries = {
+        piece.relative_to(source).as_posix() for piece in target.local_entries(source)
+    }
 
     assert entries == {
         "root.php",
@@ -808,3 +810,24 @@ def test_fetch_retries_truncated_error_body_and_cbq_stripped_self_redirect(
     status, _, body = _remote_site(tmp_path).fetch("/", cache_buster="abc")
     assert (calls, status, body) == (3, 200, "recovered")
     assert sleeps == [1.0, 1.5]
+
+
+def test_tar_gz_round_trip_and_local_sync_mirror(tmp_path: Path) -> None:
+    """Rsync-less tar stream packing/extraction and local mirror delete stale files."""
+    src = tmp_path / "src"
+    (src / "nested").mkdir(parents=True)
+    (src / "nested" / "a.php").write_text("alpha", encoding="utf-8")
+    (src / "root.txt").write_text("beta", encoding="utf-8")
+
+    packed = target._tar_gz_bytes(src)
+    extracted = tmp_path / "extracted"
+    target._extract_tar_gz(packed, extracted)
+    assert (extracted / "nested" / "a.php").read_text(encoding="utf-8") == "alpha"
+    assert (extracted / "root.txt").read_text(encoding="utf-8") == "beta"
+
+    mirror = tmp_path / "mirror"
+    (mirror / "stale").mkdir(parents=True)
+    (mirror / "stale" / "old.txt").write_text("gone", encoding="utf-8")
+    target._sync_local_dir(src, mirror, delete=True)
+    assert not (mirror / "stale").exists()
+    assert (mirror / "nested" / "a.php").read_text(encoding="utf-8") == "alpha"

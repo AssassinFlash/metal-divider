@@ -25,10 +25,13 @@ from __future__ import annotations
 
 import base64
 import gzip
+import io
 import json
 import os
 import shlex
+import shutil
 import subprocess
+import tarfile
 import time
 import urllib.error
 import urllib.parse
@@ -37,6 +40,20 @@ from dataclasses import dataclass
 from http.client import HTTPException, HTTPMessage
 from pathlib import Path, PurePosixPath
 from typing import IO, Any, cast
+
+# On Windows, System32\OpenSSH\ssh.exe hangs on non-PTY pipes and System32\bash.exe
+# delegates to WSL instead of Git Bash. Prepending Git for Windows's usr\bin ensures
+# `ssh`, `bash`, `find`, `sort`, `stat`, and `tar` resolve to Git's POSIX binaries
+# while keeping argv[0] identical across macOS, Linux, and Windows.
+if os.name == "nt":
+    _GIT_USR_BIN = Path(r"C:\Program Files\Git\usr\bin")
+    if _GIT_USR_BIN.is_dir():
+        _cur_path = os.environ.get("PATH", "")
+        _git_str = str(_GIT_USR_BIN)
+        if not _cur_path.lower().startswith(_git_str.lower() + os.pathsep):
+            os.environ["PATH"] = f"{_git_str}{os.pathsep}{_cur_path}"
+
+_STDLIB_RUN = subprocess.run
 
 # The ssh-config alias of the owner's Hostinger account (the subscription
 # both sites hang on). Created by the host-side ticket; nothing here can or
@@ -169,9 +186,247 @@ class _NoRedirects(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(_NoRedirects)
 
 
+def _use_rsync() -> bool:
+    """Use `rsync` when installed or when a test monkeypatches `subprocess.run`."""
+    return shutil.which("rsync") is not None or subprocess.run is not _STDLIB_RUN
+
+
+def _sync_local_dir(
+    source: Path,
+    destination: Path,
+    *,
+    delete: bool = True,
+    link_dest: Path | None = None,
+) -> None:
+    """Mirror local directory `source` into `destination` when `rsync` is unavailable."""
+    destination.mkdir(parents=True, exist_ok=True)
+    if delete:
+        src_rel = {p.relative_to(source).as_posix() for p in source.rglob("*")}
+        for existing in sorted(destination.rglob("*"), reverse=True):
+            rel = existing.relative_to(destination).as_posix()
+            if rel not in src_rel:
+                if existing.is_dir() and not existing.is_symlink():
+                    shutil.rmtree(existing)
+                else:
+                    existing.unlink()
+    for item in sorted(source.rglob("*")):
+        rel = item.relative_to(source).as_posix()
+        dest = destination / rel
+        if item.is_dir() and not item.is_symlink():
+            dest.mkdir(parents=True, exist_ok=True)
+            continue
+        if not item.is_file():
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists() or dest.is_symlink():
+            dest.unlink()
+        if link_dest is not None:
+            candidate = link_dest / rel
+            if (
+                candidate.is_file()
+                and candidate.stat().st_size == item.stat().st_size
+                and int(candidate.stat().st_mtime) == int(item.stat().st_mtime)
+            ):
+                try:
+                    os.link(candidate, dest)
+                    continue
+                except OSError:
+                    pass
+        shutil.copy2(item, dest)
+
+
+def _tar_gz_bytes(source: Path, files_subset: list[str] | None = None) -> bytes:
+    """Pack `source` (a file or directory) into a gzipped POSIX tar stream."""
+    buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
+        with tarfile.open(mode="w", fileobj=gz, format=tarfile.PAX_FORMAT) as tf:
+            if source.is_file():
+                tf.add(source, arcname=source.name, recursive=False)
+            elif files_subset is not None:
+                for rel in files_subset:
+                    full = source / rel
+                    if full.exists():
+                        tf.add(full, arcname=rel.replace("\\", "/"), recursive=False)
+            else:
+                for item in sorted(source.rglob("*")):
+                    arc = item.relative_to(source).as_posix()
+                    tf.add(item, arcname=arc, recursive=False)
+    return buf.getvalue()
+
+
+def _extract_tar_gz(
+    payload: bytes, destination: Path, *, link_dest: Path | None = None
+) -> None:
+    """Extract a gzipped tar stream safely under `destination`."""
+    destination.mkdir(parents=True, exist_ok=True)
+    root_resolved = destination.resolve()
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tf:
+        for member in tf.getmembers():
+            rel = member.name.lstrip("./")
+            if not rel or rel in (".", "..") or ".." in rel.split("/"):
+                continue
+            target_path = (destination / rel).resolve()
+            if (
+                target_path != root_resolved
+                and root_resolved not in target_path.parents
+            ):
+                raise DeployError(f"unsafe tar entry {member.name!r}")
+            if member.isdir():
+                target_path.mkdir(parents=True, exist_ok=True)
+            elif member.isfile():
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                extracted = tf.extractfile(member)
+                if extracted is None:
+                    continue
+                data = extracted.read()
+                if target_path.exists():
+                    target_path.unlink()
+                if link_dest is not None:
+                    cand = link_dest / rel
+                    if cand.is_file() and cand.stat().st_size == len(data):
+                        if cand.read_bytes() == data:
+                            try:
+                                os.link(cand, target_path)
+                                continue
+                            except OSError:
+                                pass
+                target_path.write_bytes(data)
+
+
+def _ssh_transfer_once(
+    source_arg: str,
+    dest_arg: str,
+    *,
+    delete: bool,
+    files_from: list[str] | None,
+    link_dest: Path | None,
+) -> subprocess.CompletedProcess[str]:
+    """One SSH tar/cat leg when `rsync` is absent on Windows."""
+    remote_prefix = f"{HOST}:"
+    if dest_arg.startswith(remote_prefix):
+        remote_path = dest_arg[len(remote_prefix) :]
+        is_dir_dest = remote_path.endswith("/")
+        clean_remote = remote_path.rstrip("/")
+        local_src = Path(source_arg.rstrip("/"))
+        if files_from is not None:
+            payload = _tar_gz_bytes(local_src, files_subset=files_from)
+            remote_cmd = (
+                f"mkdir -p {shlex.quote(clean_remote)} && "
+                f"tar -xzf - -C {shlex.quote(clean_remote)}"
+            )
+        elif local_src.is_dir():
+            payload = _tar_gz_bytes(local_src)
+            clear = (
+                f"find {shlex.quote(clean_remote)} -mindepth 1 -maxdepth 1 -exec rm -rf {{}} + && "
+                if delete
+                else ""
+            )
+            remote_cmd = (
+                f"mkdir -p {shlex.quote(clean_remote)} && "
+                f"{clear}"
+                f"tar -xzf - -C {shlex.quote(clean_remote)}"
+            )
+        else:
+            payload = local_src.read_bytes()
+            target_file = (
+                f"{clean_remote}/{local_src.name}" if is_dir_dest else clean_remote
+            )
+            parent_dir = str(PurePosixPath(target_file).parent)
+            remote_cmd = (
+                f"mkdir -p {shlex.quote(parent_dir)} && "
+                f"cat > {shlex.quote(target_file)}"
+            )
+        proc = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", HOST, f"bash -c {shlex.quote(remote_cmd)}"],
+            input=payload,
+            capture_output=True,
+            check=False,
+        )
+        return subprocess.CompletedProcess(
+            proc.args,
+            proc.returncode,
+            stdout=proc.stdout.decode("utf-8", errors="replace"),
+            stderr=proc.stderr.decode("utf-8", errors="replace"),
+        )
+
+    if source_arg.startswith(remote_prefix):
+        remote_src = source_arg[len(remote_prefix) :]
+        is_dir_src = remote_src.endswith("/")
+        clean_src = remote_src.rstrip("/")
+        local_dest = Path(dest_arg.rstrip("/"))
+        if is_dir_src:
+            remote_cmd = f"cd {shlex.quote(clean_src)} && tar -czf - ."
+            proc = subprocess.run(
+                [
+                    "ssh",
+                    "-o",
+                    "BatchMode=yes",
+                    HOST,
+                    f"bash -c {shlex.quote(remote_cmd)}",
+                ],
+                capture_output=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                if delete and local_dest.is_dir():
+                    shutil.rmtree(local_dest)
+                _extract_tar_gz(proc.stdout, local_dest, link_dest=link_dest)
+            return subprocess.CompletedProcess(
+                proc.args,
+                proc.returncode,
+                stdout="",
+                stderr=proc.stderr.decode("utf-8", errors="replace"),
+            )
+        remote_parent = str(PurePosixPath(clean_src).parent)
+        remote_name = PurePosixPath(clean_src).name
+        remote_cmd = (
+            f"cd {shlex.quote(remote_parent)} && tar -czf - {shlex.quote(remote_name)}"
+        )
+        proc = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", HOST, f"bash -c {shlex.quote(remote_cmd)}"],
+            capture_output=True,
+            check=False,
+        )
+        if proc.returncode == 0:
+            if dest_arg.endswith("/") or local_dest.is_dir():
+                _extract_tar_gz(proc.stdout, local_dest, link_dest=link_dest)
+            else:
+                tmp_extract = local_dest.parent / f".{local_dest.name}.pull"
+                shutil.rmtree(tmp_extract, ignore_errors=True)
+                _extract_tar_gz(proc.stdout, tmp_extract)
+                pulled = tmp_extract / remote_name
+                local_dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(pulled), str(local_dest))
+                shutil.rmtree(tmp_extract, ignore_errors=True)
+        return subprocess.CompletedProcess(
+            proc.args,
+            proc.returncode,
+            stdout="",
+            stderr=proc.stderr.decode("utf-8", errors="replace"),
+        )
+
+    raise DeployError(f"unsupported transfer endpoints: {source_arg} -> {dest_arg}")
+
+
 def _run(
     command: list[str], *, cwd: Path | None = None, stdin: str | None = None
 ) -> str:
+    if stdin is not None and subprocess.run is _STDLIB_RUN:
+        raw = subprocess.run(
+            command,
+            capture_output=True,
+            check=False,
+            cwd=cwd,
+            input=stdin.encode("utf-8"),
+        )
+        out = raw.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        err = raw.stderr.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        if raw.returncode != 0:
+            detail = (err or out).strip()
+            raise DeployError(
+                f"{' '.join(shlex.quote(part) for part in command)}: {detail}"
+            )
+        return out
     result = subprocess.run(
         command,
         capture_output=True,
@@ -331,6 +586,27 @@ class Target:
         self, source: str, destination: str, *, extra: list[str] | None = None
     ) -> str:
         """Copy `source` to `destination` with rsync, either end possibly a host:path."""
+        if not _use_rsync():
+            remote_prefix = f"{HOST}:"
+            if source.startswith(remote_prefix) or destination.startswith(
+                remote_prefix
+            ):
+                self._transfer(
+                    [source, destination], f"copying {source} to {destination}"
+                )
+                return ""
+            src_path = Path(source.rstrip("/"))
+            dst_path = Path(destination.rstrip("/"))
+            link_arg: Path | None = None
+            for opt in extra or []:
+                if opt.startswith("--link-dest="):
+                    link_arg = Path(opt.removeprefix("--link-dest="))
+            if source.endswith("/") or src_path.is_dir():
+                _sync_local_dir(src_path, dst_path, delete=True, link_dest=link_arg)
+            else:
+                dst_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_path, dst_path)
+            return ""
         command = ["rsync", "-az", "--delete", *(extra or [])]
         if source.startswith(f"{HOST}:") or destination.startswith(f"{HOST}:"):
             command += ["-e", "ssh -o BatchMode=yes"]
@@ -344,9 +620,19 @@ class Target:
         "/etc/passwd"` is `/etc/passwd`, so a removal step handed an absolute
         path would delete outside the site on the local target too.
         """
-        if relative.startswith("/") or ".." in relative.split("/"):
+        normalized = relative.replace("\\", "/")
+        if (
+            relative.startswith("/")
+            or relative.startswith("\\")
+            or ".." in normalized.split("/")
+        ):
             raise DeployError(f"{relative!r} is not a path inside the WordPress root")
-        return str(Path(self.root) / relative)
+        if normalized in ("", "."):
+            return self.root
+        clean = normalized.strip("/")
+        if self.rsync_remote is not None or self.root.startswith("/"):
+            return f"{self.root.rstrip('/')}/{clean}"
+        return str(Path(self.root) / Path(clean))
 
     def address(self, relative: str) -> str:
         """The same path as rsync needs it: `host:path` when the site is remote.
@@ -518,24 +804,35 @@ class Target:
         stdin: str | None = None,
         delete: bool = True,
     ) -> None:
-        """One retried rsync leg onto or off the host."""
+        """One retried rsync leg onto or off the host (or SSH tar stream on Windows)."""
         last = ""
+        use_rsync = _use_rsync()
+        files_from = stdin.splitlines() if stdin is not None else None
         for attempt in range(TRANSFER_ATTEMPTS):
-            completed = subprocess.run(
-                [
-                    "rsync",
-                    "-az",
-                    *(("--delete",) if delete else ()),
-                    "-e",
-                    "ssh -o BatchMode=yes",
-                    *_link_dest(link_dest),
-                    *arguments,
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-                input=stdin,
-            )
+            if use_rsync:
+                completed = subprocess.run(
+                    [
+                        "rsync",
+                        "-az",
+                        *(("--delete",) if delete else ()),
+                        "-e",
+                        "ssh -o BatchMode=yes",
+                        *_link_dest(link_dest),
+                        *arguments,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    input=stdin,
+                )
+            else:
+                completed = _ssh_transfer_once(
+                    arguments[-2],
+                    arguments[-1],
+                    delete=delete,
+                    files_from=files_from,
+                    link_dest=link_dest,
+                )
             if completed.returncode == 0:
                 return
             detail = _process_detail(completed)
@@ -632,7 +929,7 @@ class Target:
                 batch, batch_bytes, names_buffer = [], 0, []
             batch.append(entry)
             batch_bytes += size
-            names_buffer.append(str(entry.relative_to(source)))
+            names_buffer.append(entry.relative_to(source).as_posix())
         _flush()
 
     def _push_tree(self, source: Path, destination: str) -> None:

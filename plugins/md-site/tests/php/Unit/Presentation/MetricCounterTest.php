@@ -139,12 +139,13 @@ final class MetricCounterTest extends TestCase {
 	 */
 	private function templates_with_counters(): array {
 		$found = array();
-		$root  = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
+		$root  = str_replace( '\\', '/', dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas' );
 		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $files as $file ) {
 			$source = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 			if ( str_contains( $source, 'data-num' ) ) {
-				$found[] = str_replace( $root . '/', '', (string) $file );
+				$normalized = str_replace( '\\', '/', (string) $file );
+				$found[]    = str_replace( $root . '/', '', $normalized );
 			}
 		}
 		return $found;

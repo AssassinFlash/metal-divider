@@ -119,7 +119,7 @@ def push(
     pushed: list[str] = []
     local_count = 0
     for piece in pieces:
-        relative = f"wp-content/uploads/{piece.relative_to(source)}"
+        relative = f"wp-content/uploads/{piece.relative_to(source).as_posix()}"
         print(f"media: {relative}", flush=True)
         if piece.is_dir():
             target.copy_in(piece, relative)

@@ -19,6 +19,15 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class HtmlTokenizerTest extends TestCase {
 
+	/** Presentation shortcodes can emit a complete attribute after an adjoining quoted value. */
+	public function test_shortcode_attributes_are_part_of_the_opening_tag(): void {
+		$html   = '<option value="created-descending"[md_sort_selected value="created-descending"]>Newest</option>';
+		$tokens = ( new HtmlTokenizer() )->tokens( $html );
+		$this->assertSame( array( HtmlTokenizer::TYPE_TAG, HtmlTokenizer::TYPE_TEXT, HtmlTokenizer::TYPE_TAG ), array_column( $tokens, 'type' ) );
+		$this->assertSame( 'Newest', $tokens[1]['raw'] );
+		$this->assertSame( $html, implode( '', array_column( $tokens, 'raw' ) ) );
+	}
+
 	/**
 	 * Verifies lossless roundtrip tokenization.
 	 */

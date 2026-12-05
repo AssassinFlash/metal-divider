@@ -18,7 +18,7 @@ color: var(--md-ink-primary);
 font-family: var(--md-font-sans);
 padding: 54px 20px 96px;
 }
-#pattern-catalog-template--21844031570173__pattern-catalog-main a {
+:where(#pattern-catalog-template--21844031570173__pattern-catalog-main) a {
 color: inherit;
 text-decoration: none;
 }

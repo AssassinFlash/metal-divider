@@ -16,7 +16,7 @@ import shlex
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from md_deploy.target import DeployError, Target, backup_root, legacy_backup_root
 
@@ -116,8 +116,22 @@ def _human(size: int) -> str:
     return f"{size} B"
 
 
+def _join_store(base: str, *parts: str) -> str:
+    """Join paths inside a batch store, keeping POSIX slashes on remote roots."""
+    if base.startswith("/"):
+        return str(PurePosixPath(base, *parts))
+    return str(Path(base, *parts))
+
+
+def _parent_store(path: str) -> str:
+    """Parent of a path on the target, keeping POSIX slashes on remote roots."""
+    if path.startswith("/"):
+        return str(PurePosixPath(path).parent)
+    return str(Path(path).parent)
+
+
 def _siblings(relative: str) -> Siblings:
-    path = Path(relative)
+    path = PurePosixPath(relative)
     return Siblings(
         *(
             str(path.with_name(f".{path.name}.{suffix}"))
@@ -150,7 +164,7 @@ def identities(target: Target, paths: list[str]) -> dict[str, str]:
 
 
 def _manifest_path(directory: str) -> str:
-    return str(Path(directory) / "manifest.json")
+    return _join_store(directory, "manifest.json")
 
 
 def _write_manifest(manifest: Manifest, directory: str) -> str:
@@ -160,7 +174,7 @@ def _write_manifest(manifest: Manifest, directory: str) -> str:
 
 
 def _phase_notes_path(directory: str) -> str:
-    return str(Path(directory) / "phase-notes.json")
+    return _join_store(directory, "phase-notes.json")
 
 
 def write_phase_notes(target: Target, directory: str, notes: list[str]) -> None:
@@ -244,13 +258,13 @@ def _manifest_at(
     target: Target, root: str, *, required: bool
 ) -> tuple[str | None, Manifest | None]:
     """The manifest under one batch root, or (None, None) when it holds no pointer."""
-    pointer = shlex.quote(str(Path(root) / "latest"))
+    pointer = shlex.quote(_join_store(root, "latest"))
     deploy_id = target.shell(f"if [ -f {pointer} ]; then cat {pointer}; fi").strip()
     if not deploy_id:
         if required:
             raise DeployError(f"no deployment manifest in {root}")
         return None, None
-    directory = str(Path(root) / _check_id(deploy_id))
+    directory = _join_store(root, _check_id(deploy_id))
     try:
         raw = json.loads(target.shell(f"cat {shlex.quote(_manifest_path(directory))}"))
         manifest = Manifest(
@@ -269,7 +283,7 @@ def _backup_path(
     target: Target, directory: str, manifest: Manifest, entry: Backup
 ) -> str:
     if manifest.state == "archived":
-        return str(Path(directory) / "files" / entry.relative)
+        return _join_store(directory, "files", entry.relative)
     names = _siblings(entry.relative)
     return target.path_of(names.previous if entry.existed else names.absent)
 
@@ -319,9 +333,9 @@ def publish(
     # not be silently buried by a fresh deploy writing elsewhere — and a
     # *pending* one there is refused outright (`latest_manifest`), because
     # de-linker's archive prunes that directory.
-    pointer = shlex.quote(str(Path(root) / "latest"))
+    pointer = shlex.quote(_join_store(root, "latest"))
     prior_id = target.shell(f"if [ -f {pointer} ]; then cat {pointer}; fi").strip()
-    legacy_pointer = shlex.quote(str(Path(legacy_backup_root(target)) / "latest"))
+    legacy_pointer = shlex.quote(_join_store(legacy_backup_root(target), "latest"))
     legacy_id = target.shell(
         f"if [ -f {legacy_pointer} ]; then cat {legacy_pointer}; fi"
     ).strip()
@@ -342,7 +356,7 @@ def publish(
             target.exists(path) for path in (names.previous, names.absent, names.failed)
         ):
             raise DeployError(f"unresolved previous deployment: {artifact.relative}")
-        parent = _quoted(target, str(Path(artifact.relative).parent))
+        parent = _quoted(target, str(PurePosixPath(artifact.relative).parent))
         target.shell(
             f"set -eu\nmkdir -p {parent}\nrm -rf {_quoted(target, names.next)}"
         )
@@ -362,9 +376,12 @@ def publish(
     _same_filesystem(
         target,
         root,
-        [target.path_of(str(Path(item.relative).parent)) for item in artifacts],
+        [
+            target.path_of(str(PurePosixPath(item.relative).parent))
+            for item in artifacts
+        ],
     )
-    directory = str(Path(root) / deploy_id)
+    directory = _join_store(root, deploy_id)
     target.shell(
         f"set -eu\ntest ! -e {shlex.quote(directory)}\nmkdir {shlex.quote(directory)}"
     )
@@ -527,8 +544,10 @@ def _batch_root(target: Target, directory: str) -> str:
     create it (`_same_filesystem` does `mkdir -p`) and compare devices across
     a directory the batch is not in.
     """
+    norm_dir = directory.replace("\\", "/")
     for root in (backup_root(target), legacy_backup_root(target)):
-        if directory == root or directory.startswith(root.rstrip("/") + "/"):
+        norm_root = root.replace("\\", "/").rstrip("/")
+        if norm_dir == norm_root or norm_dir.startswith(norm_root + "/"):
             return root
     return backup_root(target)
 
@@ -541,14 +560,14 @@ def archive(target: Target, receipt: Receipt) -> None:
     _same_filesystem(
         target,
         _batch_root(target, directory),
-        [str(Path(path).parent) for path in paths],
+        [_parent_store(path) for path in paths],
     )
     prepare: list[str] = []
     switch: list[str] = []
     recover: list[str] = []
     for entry, path in zip(manifest.backups, paths, strict=True):
-        destination = str(Path(directory) / "files" / entry.relative)
-        parent = shlex.quote(str(Path(destination).parent))
+        destination = _join_store(directory, "files", entry.relative)
+        parent = shlex.quote(_parent_store(destination))
         source, saved = shlex.quote(path), shlex.quote(destination)
         prepare.append(f"mkdir -p {parent}\ntest ! -e {saved}")
         switch.append(f"mv {source} {saved}")
@@ -593,8 +612,9 @@ def archive(target: Target, receipt: Receipt) -> None:
     # de-linker's batches, and pointed at a fresh namespace while archiving a
     # legacy recovery point it would leave that point unreachable.
     root = shlex.quote(_batch_root(target, directory))
+    keep_id = shlex.quote(manifest.deploy_id)
     target.shell(
-        f'set -eu\nfor old in {root}/*; do\n    [ -d "$old" ] || continue\n    if [ "$old" != {shlex.quote(directory)} ]; then rm -rf "$old"; fi\ndone\n'
+        f'set -eu\nfor old in {root}/*; do\n    [ -d "$old" ] || continue\n    if [ "$(basename "$old")" != {keep_id} ]; then rm -rf "$old"; fi\ndone\n'
     )
 
 
@@ -629,7 +649,7 @@ def rollback(target: Target, relatives: list[str]) -> Receipt:
     _same_filesystem(
         target,
         _batch_root(target, directory),
-        [str(Path(path).parent) for path in live_paths],
+        [_parent_store(path) for path in live_paths],
     )
     prepare: list[str] = []
     checks: list[str] = []

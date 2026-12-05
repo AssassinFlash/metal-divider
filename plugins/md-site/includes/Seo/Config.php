@@ -168,7 +168,7 @@ final class Config {
 			'seopress_titles_archive_titles'          => array(
 				// T6: the blog index.
 				'post'    => array(
-					'title' => 'Blog %%sep%% %%sitetitle%%',
+					'title' => 'Architectural Metal Screen Journal %%sep%% %%sitetitle%%',
 				),
 				// T5: the 146-pattern catalog archive (54 chars title, 154 chars desc).
 				// Pagination page 2+ is formatted by `SchemaFilters::title()` as
@@ -191,10 +191,11 @@ final class Config {
 	 * §3.3: Organization with name, email and WhatsApp — no address,
 	 * so no LocalBusiness; OG on with the page's own meta and image).
 	 *
-	 * @param string|null $logo_url The logo attachment's URL, null when no attachment exists yet.
+	 * @param string|null $logo_url        The logo attachment's URL, null when no attachment exists yet.
+	 * @param string|null $social_card_url Optional 1200×630 brand social card URL (falls back to $logo_url).
 	 * @return array<string, mixed> The full social option value.
 	 */
-	public static function social( ?string $logo_url ): array {
+	public static function social( ?string $logo_url, ?string $social_card_url = null ): array {
 		$social = array(
 			'seopress_social_knowledge_type'         => 'Organization',
 			'seopress_social_knowledge_name'         => self::ENTITY,
@@ -204,17 +205,18 @@ final class Config {
 			'seopress_social_facebook_og'            => '1',
 			'seopress_social_twitter_card'           => '1',
 			'seopress_social_twitter_card_og'        => '1',
+			'seopress_social_twitter_card_img_size'  => 'large',
 		);
 		if ( null !== $logo_url && '' !== $logo_url ) {
-			// The stored URL is what the Organization schema's logo and the
-			// default og:image both reuse, so the scheme is settled here, once:
-			// an attachment resolved while the site still answered on http
-			// would otherwise publish http in both places for as long as the
-			// option lives. The site is https-only.
 			$logo_url = (string) \preg_replace( '#^http://#i', 'https://', $logo_url );
+			$card_url = ( null !== $social_card_url && '' !== $social_card_url )
+				? (string) \preg_replace( '#^http://#i', 'https://', $social_card_url )
+				: $logo_url;
 
 			$social['seopress_social_knowledge_img']        = $logo_url;
-			$social['seopress_social_facebook_img_default'] = $logo_url;
+			$social['seopress_social_facebook_img']         = $card_url;
+			$social['seopress_social_facebook_img_default'] = '';
+			$social['seopress_social_twitter_card_img']     = $card_url;
 		}
 		return $social;
 	}
@@ -271,12 +273,30 @@ final class Config {
 	 * @return string The virtual robots.txt file.
 	 */
 	public static function robots( string $home ): string {
-		return "User-agent: *\n"
+		$rules = "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
 			. "Allow: /\n"
 			. "Disallow: /wp-admin/\n"
 			. "Allow: /wp-admin/admin-ajax.php\n"
 			. "Disallow: /?s=\n"
-			. "Disallow: /search/\n"
+			. "Disallow: /search/\n";
+
+		$agents = array(
+			'*',
+			'GPTBot',
+			'OAI-SearchBot',
+			'ChatGPT-User',
+			'ClaudeBot',
+			'PerplexityBot',
+			'Google-Extended',
+			'Applebot-Extended',
+		);
+
+		$blocks = array();
+		foreach ( $agents as $agent ) {
+			$blocks[] = 'User-agent: ' . $agent . "\n" . $rules;
+		}
+
+		return implode( "\n", $blocks )
 			. "\n"
 			. 'Sitemap: ' . untrailingslashit( $home ) . '/sitemaps.xml';
 	}
@@ -357,7 +377,7 @@ final class Config {
 				'_seopress_titles_desc'  => 'Custom laser-cut geometric 304/316 stainless steel screens with 40×40 welded frames & PVD finishes for hotel dividers, feature walls & lobbies.',
 			),
 			'blog'                              => array(
-				'_seopress_titles_title' => 'Blog %%sep%% %%sitetitle%% %%current_pagination%%',
+				'_seopress_titles_title' => 'Architectural Metal Screen Journal %%sep%% %%sitetitle%% %%current_pagination%%',
 				'_seopress_titles_desc'  => 'Metal Divider journal: technical guidance for architects, contractors and dealers. Browse patterns, read the FAQs, or send an inquiry.',
 			),
 			'custom-metal-divider-screens'      => array(
@@ -1024,12 +1044,24 @@ final class Config {
 	}
 
 	/**
-	 * The social target with the logo resolved.
+	 * Resolves the shipped 1200×630 landscape brand social card asset URL
+	 * (`assets/brand/metal-divider-social-1200x630.png`), falling back to `logo_url()`.
+	 */
+	private function social_card_url(): string {
+		$root = \defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/md-site' : '';
+		if ( '' !== $root && \is_readable( $root . '/assets/brand/metal-divider-social-1200x630.png' ) ) {
+			return \plugins_url( 'assets/brand/metal-divider-social-1200x630.png', $root . '/md-site.php' );
+		}
+		return $this->logo_url();
+	}
+
+	/**
+	 * The social target with the logo and landscape social card resolved.
 	 *
 	 * @return array<string, mixed> The full social option value.
 	 */
 	private function social_with_logo(): array {
-		return self::social( $this->logo_url() );
+		return self::social( $this->logo_url(), $this->social_card_url() );
 	}
 
 	/**

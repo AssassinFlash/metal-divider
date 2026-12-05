@@ -72,6 +72,9 @@ final class UrlLocalizer {
 					$raw   = isset( $matches[4] ) && '' !== $matches[4] ? $matches[4] : ( $matches[3] ?? '' );
 
 					$rewritten = self::rewrite_url( $raw, $lang );
+					if ( $rewritten === $raw ) {
+						return $matches[0];
+					}
 					return $attr . '=' . $quote . htmlspecialchars( $rewritten, ENT_QUOTES | ENT_HTML5, 'UTF-8', false ) . $quote;
 				},
 				$tag_raw
@@ -92,7 +95,7 @@ final class UrlLocalizer {
 			return $url;
 		}
 
-		// Fast skip for non-HTTP / fragment / mailto links.
+		// Fast skip for non-HTTP / fragment / mailto / unexpanded shortcode links.
 		if (
 			str_starts_with( $url, '#' ) ||
 			str_starts_with( $url, 'mailto:' ) ||
@@ -100,6 +103,10 @@ final class UrlLocalizer {
 			str_starts_with( $url, 'javascript:' ) ||
 			str_starts_with( $url, '//' )
 		) {
+			return $url;
+		}
+
+		if ( str_contains( $url, '[' ) && 1 === preg_match( '/\[[a-zA-Z_][a-zA-Z0-9_-]*(?:\s[^\]]*)?\]/', $url ) ) {
 			return $url;
 		}
 
