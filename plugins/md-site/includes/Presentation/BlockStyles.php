@@ -1,6 +1,6 @@
 <?php
 /**
- * Stops WordPress and WindPress Gutenberg integration from printing unused block styles.
+ * Configures WordPress and WindPress styles for the LiveCanvas presentation.
  *
  * @package MetalDivider\Site
  */
@@ -46,6 +46,15 @@ final class BlockStyles {
 		add_action( 'wp_footer', array( $this, 'drop_unused_styles' ), self::CORE_FOOTER_PRIORITY + 1 );
 		add_filter( 'should_load_separate_core_block_assets', '__return_true' );
 		add_filter( 'f!windpress/integration/gutenberg:enabled', '__return_false' );
+		add_filter( 'f!windpress/integration/livecanvas/compile:get_contents.post_per_page', array( $this, 'livecanvas_scan_size' ) );
+	}
+
+	/**
+	 * Scan the LiveCanvas templates and partials together. Their rendered markup
+	 * exceeds the host's Memcached item limit for a paginated build checkpoint.
+	 */
+	public function livecanvas_scan_size(): int {
+		return 100;
 	}
 
 	/**

@@ -32,8 +32,10 @@ final class BlockStylesTest extends TestCase {
 		WP_Mock::expectActionAdded( 'wp_footer', array( $styles, 'drop_unused_styles' ), 2 );
 		WP_Mock::expectFilterAdded( 'should_load_separate_core_block_assets', '__return_true' );
 		WP_Mock::expectFilterAdded( 'f!windpress/integration/gutenberg:enabled', '__return_false' );
+		WP_Mock::expectFilterAdded( 'f!windpress/integration/livecanvas/compile:get_contents.post_per_page', array( $styles, 'livecanvas_scan_size' ) );
 
 		$styles->register();
+		$this->assertSame( 100, $styles->livecanvas_scan_size() );
 
 		$this->assertConditionsMet();
 	}
