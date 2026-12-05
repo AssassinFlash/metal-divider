@@ -508,7 +508,8 @@ final class ImageSizesTest extends TestCase {
 			array( 'id="home-outcomes"', 'finish-03-champagne-gold', '48vw, 100vw' ),
 			array( 'id="home-projects"', 'scene-09-travertine-colonnade', '40vw, 82vw' ),
 		) as [ $opening, $stem, $slot ] ) {
-			$this->assertSame( 1, preg_match( '~<section\b[^>]*' . preg_quote( $opening, '~' ) . '[^>]*>.*?</section>~s', $home, $section ), $opening );
+			preg_match( '~<section\b[^>]*' . preg_quote( $opening, '~' ) . '[^>]*>.*?</section>~s', $home, $section );
+			$this->assertNotEmpty( $section, $opening );
 			$tag = $this->image_naming( $section[0], $stem );
 			$this->assertNotNull( $tag, $stem );
 			$this->assertStringContainsString( $slot, $tag, $stem );

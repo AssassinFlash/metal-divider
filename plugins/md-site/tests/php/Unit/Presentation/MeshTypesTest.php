@@ -38,7 +38,8 @@ final class MeshTypesTest extends TestCase {
 	/** The five-stage process signs off the mesh sample before slit-and-stretch production. */
 	public function test_expanded_mesh_process_matches_the_forming_route(): void {
 		$html = (string) file_get_contents( Templates::path( 'family-expanded-metal' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped template.
-		$this->assertSame( 1, preg_match( '~<section\b[^>]*id="expanded-process-[^"]+"[^>]*>.*?</section>~s', $html, $section ) );
+		preg_match( '~<section\b[^>]*id="expanded-process-[^"]+"[^>]*>.*?</section>~s', $html, $section );
+		$this->assertNotEmpty( $section );
 		preg_match_all( '~<article\b[^>]*data-ep-panel="([1-5])"[^>]*>(.*?)</article>~s', $section[0], $panels );
 		$this->assertSame( array( '1', '2', '3', '4', '5' ), $panels[1] );
 		foreach ( array( 'doc-cad-blueprints-01', 'doc-spec-binder-02', 'mfg-04-expanded-metal-mesh', 'mfg-07-deburred-protective-film', 'mfg-08-qc-packing-wooden-crate' ) as $index => $image ) {
@@ -53,7 +54,8 @@ final class MeshTypesTest extends TestCase {
 		$html    = (string) file_get_contents( Templates::path( 'family-expanded-metal' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped template.
 		$gallery = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped template.
 		$css     = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/family-expanded-metal.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped stylesheet.
-		$this->assertSame( 1, preg_match( '~<section\b[^>]*data-section-name="expanded-applications"[^>]*>.*?</section>~s', $html, $section ) );
+		preg_match( '~<section\b[^>]*data-section-name="expanded-applications"[^>]*>.*?</section>~s', $html, $section );
+		$this->assertNotEmpty( $section );
 		$this->assertStringContainsString( 'data-showcase-track', $section[0] );
 		$this->assertStringContainsString( 'tabindex="0"', $section[0] );
 		$this->assertSame( 2, substr_count( $section[0], 'aria-controls="expanded-application-track"' ) );

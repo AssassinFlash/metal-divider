@@ -32,7 +32,8 @@ final class HomeRestoredSectionsTest extends TestCase {
 	public function test_specification_map_connects_the_photographs_decisions_and_drawing_brief(): void {
 		$html    = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.
 		$gallery = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.
-		$this->assertSame( 1, preg_match( '~<section id="home-spec-map".*?</section>~s', $html, $section ) );
+		preg_match( '~<section id="home-spec-map".*?</section>~s', $html, $section );
+		$this->assertNotEmpty( $section );
 		preg_match_all( '~<img\b[^>]*\bsrc="/wp-content/uploads/2026/12/([^"]+)-480w\.webp"~', $section[0], $images );
 		$this->assertSame( array( 'mfg-02-fiber-laser-sparks', 'mfg-06-tig-frame-craft', 'finish-03-champagne-gold' ), $images[1] );
 		preg_match_all( '~<li>([^<]+)</li>~', $section[0], $chips );
