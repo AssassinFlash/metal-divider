@@ -142,7 +142,10 @@ final class TemplatesTest extends TestCase {
 		$this->assertStringContainsString( '[md_series_nav]', $nav, 'the series links are rendered from the terms' );
 		$this->assertDoesNotMatchRegularExpression( '/Organic|Geometric|Gradient|Perforated|Landscape|Abstract|Moroccan|Asian|Vintage/i', $nav, 'the sidebar names no series' );
 		$this->assertStringNotContainsString( 'is-active', $nav, 'the active state is not a literal class in the template' );
-		$this->assertStringContainsString( 'href="/patterns/"', $nav, 'the all-patterns link is the catalogue, not the old /shop/ or /collections/all' );
+		$this->assertStringContainsString( 'action="/patterns/" method="get"', $nav, 'All Patterns returns to the catalogue' );
+		foreach ( array( 'pattern_search', 'sort_by', 'open_area' ) as $filter ) {
+			$this->assertStringContainsString( '[md_preserve_param name="' . $filter . '"]', $nav, 'All Patterns retains the active query' );
+		}
 	}
 
 	/**
@@ -157,9 +160,13 @@ final class TemplatesTest extends TestCase {
 		$archive = (string) file_get_contents( Templates::path( 'series-archive' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 		$shop    = (string) file_get_contents( Templates::path( 'shop' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 
-		$this->assertStringContainsString( '[md_series_nav]', $archive, 'the archive marks its queried term' );
-		$this->assertStringNotContainsString( '[md_series_nav face=', $archive, 'the archive must not claim the shop face' );
-		$this->assertStringContainsString( '[md_series_nav face="shop"]', $shop, 'the shop declares its own face' );
+		foreach ( array( 'md-beam-series__list', 'pattern-catalog__nav' ) as $position ) {
+			$pattern = '~<nav class="' . $position . '"[^>]*>(.*?)</nav>~s';
+			$this->assertSame( 1, preg_match( $pattern, $archive, $archive_nav ) );
+			$this->assertSame( 1, preg_match( $pattern, $shop, $shop_nav ) );
+			$this->assertSame( 1, substr_count( $archive_nav[1] ?? '', '[md_series_nav]' ), $position . ' marks the queried archive term' );
+			$this->assertSame( 1, substr_count( $shop_nav[1] ?? '', '[md_series_nav face="shop"]' ), $position . ' declares the all-patterns face' );
+		}
 	}
 
 	/**

@@ -38,6 +38,8 @@ final class PatternTabsTest extends TestCase {
 		preg_match_all( '/data-folio-panel="(\d+)"/', $section[0], $panels );
 		$this->assertSame( array( '0', '1', '2', '3' ), $buttons[1] );
 		$this->assertSame( $buttons[1], $panels[1] );
+		preg_match_all( '~class="md-custom-family-note".*?href="/pattern-category/([^/]+)/"~s', $section[0], $families );
+		$this->assertSame( array( 'pattern-geometric', 'pattern-moroccan-arabic', 'pattern-organic', 'pattern-vintage-retro' ), $families[1] );
 	}
 
 	/**

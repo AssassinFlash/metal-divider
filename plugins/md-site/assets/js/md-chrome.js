@@ -2558,66 +2558,43 @@
     });
   }
 
-  // A spec table whose headers advertise sorting: `th[data-sort]` over rows
-  // that carry `data-original-order` so the original sequence can be restored.
-  // The volume ships the SVG arrows and a `.sort-ic` class but no behaviour, so
-  // the arrows pointed at nothing.
   function setupSpecTableSort() {
     each(document.querySelectorAll('table.spec-table, table[data-spec-table]'), function (table) {
       var headers = [].slice.call(table.querySelectorAll('th[data-sort]'));
       var body = table.querySelector('tbody');
-      if (!headers.length || !body) {
-        return;
-      }
-      var rows = [].slice.call(body.querySelectorAll('tr'));
-      var direction = 1;
-      var current = null;
+      if (!headers.length || !body) return;
 
-      var sortBy = function (header) {
-        var key = header.getAttribute('data-sort');
-        // Clicking the current header reverses it; a different header starts
-        // ascending. There is no third state: the authored order is what the
-        // section ships, and a visitor who wants it back reloads.
-        direction = current === key && direction === 1 ? -1 : 1;
-        var column = headers.indexOf(header);
+      var authoredRows = [].slice.call(body.querySelectorAll('tr'));
+      var collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true });
 
-        var sorted = rows.slice().sort(function (a, b) {
-          var left = (a.children[column] || {}).textContent || '';
-          var right = (b.children[column] || {}).textContent || '';
-          var leftNumber = parseFloat(left.replace(/[^0-9.\-]/g, ''));
-          var rightNumber = parseFloat(right.replace(/[^0-9.\-]/g, ''));
-          // Numeric when both cells lead with a number, textual otherwise: a
-          // "0.8 — 12.0 mm" range and a "Sheet or coil format" note live in the
-          // same table.
-          if (!isNaN(leftNumber) && !isNaN(rightNumber)) {
-            return (leftNumber - rightNumber) * direction;
-          }
-          return left.trim().localeCompare(right.trim()) * direction;
-        });
-
-        sorted.forEach(function (row) {
-          body.appendChild(row);
-        });
-
-        each(headers, function (other) {
-          var sortedThis = other === header;
-          other.setAttribute('aria-sort', sortedThis
-            ? (direction === 1 ? 'ascending' : 'descending')
-            : 'none');
-          if (other !== header) {
-            other.removeAttribute('data-sorted');
-          }
-        });
-        header.setAttribute('data-sorted', direction === 1 ? 'asc' : 'desc');
-        current = key;
-      };
-
-      each(headers, function (header, index) {
+      each(headers, function (header, column) {
         header.setAttribute('tabindex', '0');
-        header.setAttribute('role', 'button');
         header.setAttribute('aria-sort', 'none');
+
         var activate = function () {
-          sortBy(header);
+          var previous = header.getAttribute('aria-sort');
+          var order = 'ascending';
+          if (previous === 'ascending') order = 'descending';
+          if (previous === 'descending') order = 'none';
+
+          var sorted = authoredRows.slice();
+          if (order !== 'none') {
+            var direction = order === 'ascending' ? 1 : -1;
+            sorted.sort(function (a, b) {
+              return direction * collator.compare(a.cells[column].textContent.trim(), b.cells[column].textContent.trim());
+            });
+          }
+          sorted.forEach(function (row) { body.appendChild(row); });
+
+          each(headers, function (other) {
+            var selected = other === header && order !== 'none';
+            other.setAttribute('aria-sort', selected ? order : 'none');
+            if (selected) {
+              other.setAttribute('data-sorted', order === 'ascending' ? 'asc' : 'desc');
+            } else {
+              other.removeAttribute('data-sorted');
+            }
+          });
         };
         header.addEventListener('click', activate);
         header.addEventListener('keydown', function (event) {
@@ -2626,10 +2603,6 @@
             activate();
           }
         });
-        if (index === 0) {
-          // No default sort: the table is authored in the order the section
-          // wants read.
-        }
       });
     });
   }
@@ -3936,11 +3909,14 @@
   // scroll lock, inert page, Escape handling and focus restore the gallery
   // lightbox uses.
   function setupApplicationLightboxes() {
+    var groups = new Map();
     each(document.querySelectorAll('[data-app-lightbox]'), function (trigger) {
       var dialog = document.getElementById(trigger.getAttribute('data-app-lightbox'));
-      if (!dialog) {
-        return;
-      }
+      if (!dialog) return;
+      if (!groups.has(dialog)) groups.set(dialog, []);
+      groups.get(dialog).push(trigger);
+    });
+    groups.forEach(function (triggers, dialog) {
       var opener = null;
 
       var setClosed = function (closed) {
@@ -3963,20 +3939,31 @@
       };
       dialog.__mdClose = close;
 
-      var open = function () {
-        opener = trigger;
+      var photo = dialog.querySelector('[data-app-photo]');
+      var open = function (event) {
+        opener = event.currentTarget;
+        if (photo) {
+          var image = opener.querySelector('img').cloneNode(false);
+          image.loading = 'eager';
+          image.sizes = '(max-width: 680px) 92vw, (max-width: 1320px) 86vw, 1130px';
+          photo.replaceChildren(image);
+          dialog.querySelector('figcaption').textContent = image.alt;
+        }
         setClosed(false);
         dialog.classList.add('active');
         pushSurface(dialog);
         initialFocusTarget(dialog).focus({ preventScroll: true });
       };
 
-      trigger.addEventListener('click', open);
-      trigger.addEventListener('keydown', function (event) {
-        // role="button" on a div carries no native activation.
-        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-          event.preventDefault();
-          open();
+      each(triggers, function (trigger) {
+        trigger.addEventListener('click', open);
+        if (trigger.tagName !== 'BUTTON') {
+          trigger.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+              event.preventDefault();
+              open(event);
+            }
+          });
         }
       });
 

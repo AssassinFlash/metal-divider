@@ -8,68 +8,37 @@
 .min-w-full { min-width:100% }
 .pl-6 { padding-left:24px }
 .w-24 { width:96px }
-@keyframes expanded-marquee {
-0%   { transform: translateX(0); }
-100% { transform: translateX(-50%); }
+.md-expanded-applications {
+  padding-block: var(--md-section-space, 140px);
+  color: var(--md-ink-primary);
+  background: var(--md-bg-band);
 }
-.expanded-marquee-track {
-animation: expanded-marquee 30s linear infinite;
-display: flex;
-width: max-content;
+.md-expanded-applications-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 18px 32px; margin-bottom: clamp(32px, 4vw, 60px); }
+.md-expanded-applications-head h2 { margin: 0; font: 600 clamp(32px, 3.8vw, 54px)/1.12 var(--md-font-display); letter-spacing: -.035em; }
+.md-expanded-applications-head p { max-width: 60ch; margin: 12px 0 0; color: var(--md-ink-secondary); line-height: 1.6; }
+.md-expanded-applications-controls { display: flex; flex: none; gap: 8px; }
+.md-expanded-applications-controls button { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--md-line-strong); border-radius: 50%; background: var(--md-bg-card); color: var(--md-ink-primary); cursor: pointer; font: 600 20px/1 var(--md-font-sans); }
+.md-expanded-applications-controls button:disabled { opacity: .45; cursor: default; }
+[dir="rtl"] .md-expanded-applications-controls button span { transform: scaleX(-1); }
+.md-expanded-application-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 54px) / 4); gap: 18px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.md-expanded-application { display: flex; flex-direction: column; min-width: 0; overflow: hidden; color: var(--md-ink-primary); background: var(--md-bg-card); border: 1px solid var(--md-border); border-radius: 16px; scroll-snap-align: start; text-decoration: none; }
+.md-expanded-application img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.md-expanded-application-copy { display: flex; flex: 1; flex-direction: column; align-items: start; gap: 10px; padding: clamp(18px, 2vw, 30px); }
+.md-expanded-application-type { font: 600 13px/1.45 var(--md-font-mono); color: var(--md-gold-ink); }
+.md-expanded-application h3 { margin: 0; font: 600 clamp(22px, 2vw, 30px)/1.15 var(--md-font-display); }
+.md-expanded-application p { margin: 0; color: var(--md-ink-secondary); line-height: 1.6; }
+.md-expanded-application-link { margin-top: auto; padding-top: 10px; color: var(--md-gold-ink); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+.md-expanded-application:hover, .md-expanded-applications-controls button:not(:disabled):hover { border-color: var(--md-gold-ink); }
+.md-expanded-applications :is(a, button, [data-showcase-track]):focus-visible { outline: 3px solid var(--md-gold-ink); outline-offset: -3px; }
+@media (max-width: 1179px) {
+  .md-expanded-application-track { grid-auto-columns: calc((100% - 36px) / 3); }
 }
-.expanded-marquee-wrap:hover .expanded-marquee-track {
-animation-play-state: paused;
+@media (max-width: 899px) {
+  .md-expanded-application-track { grid-auto-columns: calc((100% - 18px) / 2); }
 }
-
-/* This marquee is a desktop device: it drifts under the pointer and pauses on
-   hover, which a touch screen cannot do. On a phone it kept running while the
-   cards were cut in half by the 96px fades, the caption still said "HOVER TO
-   PAUSE", and nothing could be picked — measured 2026-10-27: overflow hidden,
-   track 3200px, `animation: expanded-marquee 30s linear infinite`, no card
-   ever fully readable. Below 768 it becomes an ordinary rail: it holds still,
-   it snaps, one card fits with the next one showing, and the fades come off
-   so the showing edge is not washed out. */
-@media (max-width: 767px) {
-/* `overflow-hidden` is the utility this wrapper carries, and utilities beat
-   this layer — hence !important. The track holds two identical copies of the
-   same list (the marquee's own duplication), so on a rail the second copy is
-   dropped instead of being swiped into twice. */
-.expanded-marquee-wrap {
-overflow-x: auto !important;
--webkit-overflow-scrolling: touch;
-scroll-snap-type: x mandatory;
-scroll-padding-inline: 16px;
-}
-.expanded-marquee-wrap > div[class*="bg-gradient-to-"] {
-display: none;
-}
-.expanded-marquee-track {
-animation: none !important;
-display: block;
-}
-.expanded-marquee-track > div:not(:first-child) {
-display: none;
-}
-.expanded-marquee-track > div {
-display: flex;
-gap: 12px;
-width: auto;
-padding-inline: 16px;
-}
-/* The cards carry their own fixed width (380px, and min(300px, …) inside the
-   applications section), so the rail has to state the width rather than just
-   the flex basis. */
-.expanded-marquee-track > div > *,
-.expanded-marquee-track .md-t9bc14b94,
-.expanded-marquee-track .md-t2abb772b {
-flex: 0 0 auto;
-width: calc(100vw - 88px) !important;
-scroll-snap-align: start;
-}
-/* The caption still instructed a hover on a screen that cannot hover. */
-.md-marquee-hint {
-display: none;
-}
+@media (max-width: 679px) {
+  .md-expanded-applications { padding-block: 56px; }
+  .md-expanded-application-track { grid-auto-columns: 84%; gap: 12px; }
 }
 #expanded-vs-perforated-template--22084675240189__expanded-vs-perforated [data-evp-switch][data-active] {
 background-color: #8C6A3F;
@@ -259,8 +228,6 @@ background: white;
 .md-t722f84cd { text-wrap: balance }
 .md-t78970fa2 { text-wrap: pretty }
 .md-taf2adc0d { background: linear-gradient(180deg, var(--md-bg-card) 0%, var(--md-bg-card) 100%) }
-.md-t9bc14b94 { display: block;width: 380px;height: 520px }
-.md-t2abb772b { width: 380px;height: 520px }
 .md-tf636bf81 { position: absolute;inset: 0;overflow: hidden;z-index: 1 }
 .md-t214c5857 { position: absolute;inset: 0;background: linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.38) 45%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0.42) 100%);pointer-events: none }
 .md-t3e6a46d4 { position: absolute;inset: 0;background: linear-gradient(135deg, var(--md-bg-card) 0%, var(--md-bg-card) 50%, var(--md-bg-card) 100%) }
@@ -341,12 +308,6 @@ justify-content: center;
 #expanded-hero-template--22084675240189__expanded-hero .mb-8.rounded-2xl > .grid > div > div:first-child {
 font-size: 18px !important;
 line-height: 1.25 !important;
-}
-#expanded-applications-template--22084675240189__expanded-applications .md-t9bc14b94,
-#expanded-applications-template--22084675240189__expanded-applications .md-t2abb772b {
-width: min(300px, calc(100vw - 64px));
-height: 420px;
-border-radius: 16px;
 }
 #emf-template--22084675240189__expanded-material-finish .emf-container-template--22084675240189__expanded-material-finish {
 padding: 48px 16px calc(32px + env(safe-area-inset-bottom));

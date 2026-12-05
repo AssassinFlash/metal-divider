@@ -199,33 +199,15 @@ final class ControlFamiliesTest extends TestCase {
 		}
 	}
 
-	/**
-	 * The spec table sorts, and says so.
-	 *
-	 * The volume ships the sort arrows and the header hook; the arrows pointed
-	 * at nothing. `aria-sort` is the part a screen reader needs — a reordered
-	 * table without it is a silent reshuffle.
-	 */
+	/** Exercises click and keyboard sorting on the three authored manufacturing tables. */
 	public function test_the_spec_table_sorts_and_announces_the_order(): void {
-		$html = $this->markup( 'family-expanded-metal' );
-		$body = $this->pass( 'setupSpecTableSort' );
-
-		$this->assertGreaterThanOrEqual( 4, substr_count( $html, 'data-sort=' ), 'the sortable headers exist' );
-		$this->assertStringContainsString( 'th[data-sort]', $body, 'the headers are the controls' );
-		// The announcement itself, not the word: a header that merely mentions
-		// aria-sort read nowhere is the defect being guarded against.
-		$this->assertMatchesRegularExpression(
-			"/other\\.setAttribute\\('aria-sort', sortedThis/",
-			$body,
-			'the sort is written onto every header'
-		);
-		$this->assertStringContainsString( "'ascending'", $body, 'the direction is stated, not just "sorted"' );
-		$this->assertStringContainsString( "'descending'", $body, 'and the reverse' );
-		$this->assertStringContainsString( 'appendChild', $body, 'rows are actually reordered' );
-		// Numeric and textual cells share a column set: a range like
-		// "0.8 — 12.0 mm" and a note like "Sheet or coil format" must both sort.
-		$this->assertStringContainsString( 'localeCompare', $body, 'textual cells sort as text' );
-		$this->assertStringContainsString( 'parseFloat', $body, 'numeric cells sort as numbers' );
+		$script = dirname( __DIR__, 4 ) . '/tests/js/spec-table-sort.cjs';
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Node runs the targeted table interaction with its published template data.
+		$process = proc_open( array( 'node', $script ), array( 2 => array( 'pipe', 'w' ) ), $pipes );
+		$this->assertIsResource( $process );
+		$stderr = stream_get_contents( $pipes[2] );
+		fclose( $pipes[2] );
+		$this->assertSame( 0, proc_close( $process ), (string) $stderr );
 	}
 
 	/**

@@ -28,6 +28,25 @@ final class HomeRestoredSectionsTest extends TestCase {
 		}
 	}
 
+	/** Each pre-production decision links to a populated gallery filter beside the drawing brief. */
+	public function test_specification_map_connects_the_photographs_decisions_and_drawing_brief(): void {
+		$html    = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.
+		$gallery = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.
+		$this->assertSame( 1, preg_match( '~<section id="home-spec-map".*?</section>~s', $html, $section ) );
+		preg_match_all( '~<img\b[^>]*\bsrc="/wp-content/uploads/2026/12/([^"]+)-480w\.webp"~', $section[0], $images );
+		$this->assertSame( array( 'mfg-02-fiber-laser-sparks', 'mfg-06-tig-frame-craft', 'finish-03-champagne-gold' ), $images[1] );
+		preg_match_all( '~<li>([^<]+)</li>~', $section[0], $chips );
+		$this->assertSame( array( 'Drawing', 'Grade', 'Finish', 'Packing' ), $chips[1] );
+		$this->assertMatchesRegularExpression( '~<a\b[^>]*href="#open-quote"[^>]*data-quote-source="home-spec-map"[^>]*>Send Drawing</a>~', $section[0] );
+		preg_match_all( '~<a\b[^>]*href="/project-gallery/#category=([a-z]+)"[^>]*>.*?<h3[^>]*>([^<]+)</h3>.*?</a>~s', $section[0], $cards );
+		$this->assertSame( array( 'hospitality', 'commercial', 'workshop', 'commercial' ), $cards[1] );
+		$this->assertSame( array( 'Installation and exposure', 'Open area and gauge', 'Finish and grain', 'Frame and fixings' ), $cards[2] );
+		foreach ( array_unique( $cards[1] ) as $category ) {
+			$this->assertStringContainsString( 'data-filter="' . $category . '"', $gallery );
+			$this->assertStringContainsString( 'data-category="' . $category . '"', $gallery );
+		}
+	}
+
 	/** Each application has its own pair of buyer answers and matched photograph. */
 	public function test_application_stage_has_six_photographs_and_twelve_questions(): void {
 		$html = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.

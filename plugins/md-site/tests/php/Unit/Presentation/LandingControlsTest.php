@@ -35,7 +35,7 @@ final class LandingControlsTest extends TestCase {
 		$css  = $this->volume( 'custom-screens.css' );
 		$tile = $this->markup( 'partials/pattern-tile' );
 		$this->assertMatchesRegularExpression( '~<a[^>]*href="#open-quote"[^>]*data-quote-source="hero-landing"[^>]*>Request Project Quote</a>~', $html );
-		$this->assertMatchesRegularExpression( '/#md-custom-screens \.panel-grid\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/#md-custom-screens \.panel-grid\s*\{[^}]*repeat\(4,minmax\(0,1fr\)\)/', $css );
 		$this->assertMatchesRegularExpression( '/#md-custom-screens \.panel-grid\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/', $css );
 		$this->assertMatchesRegularExpression( '/class="pattern-main-card".*?class="pattern-name".*?\[md_pattern_fragment name="tile-thumbs"\].*?class="pattern-tile-quote"/s', $tile );
 	}
@@ -47,6 +47,17 @@ final class LandingControlsTest extends TestCase {
 		$this->assertStringContainsString( 'Within 1 business day', $html );
 		$this->assertStringContainsString( 'Typical bay', $html );
 		$this->assertDoesNotMatchRegularExpression( '/Mirror PVD Inventory|READY STOCK|500 tons|24\/7 Service|1500mm x 6000mm|Warehouse stock/i', $html );
+	}
+
+	/** The manufacturing reference rail has photographs and two visitor-operated directions. */
+	public function test_manufacturing_project_photographs_can_be_paged(): void {
+		preg_match( '~<section id="mfg-projects".*?</section>~s', $this->markup( 'manufacturing' ), $rail );
+		$this->assertNotEmpty( $rail );
+		$this->assertSame( 4, substr_count( $rail[0], '<figure>' ) );
+		$this->assertStringContainsString( 'data-showcase-track', $rail[0] );
+		foreach ( array( '-1', '1' ) as $direction ) {
+			$this->assertStringContainsString( 'data-showcase-direction="' . $direction . '"', $rail[0] );
+		}
 	}
 
 	/**
@@ -266,12 +277,14 @@ final class LandingControlsTest extends TestCase {
 	public function test_the_application_lightboxes_are_dialogs_with_real_close_buttons(): void {
 		$html = $this->markup( 'custom-screens' );
 		preg_match_all( '/<button\b[^>]*data-app-lightbox="([^"]+)"/', $html, $openers );
-		$this->assertCount( 3, array_unique( $openers[1] ) );
+		$this->assertCount( 4, array_unique( $openers[1] ) );
+		$this->assertSame( 5, count( array_keys( $openers[1], 'md-custom-photograph', true ) ) );
 		foreach ( $openers[1] as $id ) {
 			$this->assertStringContainsString( 'id="' . $id . '" class="md-custom-dialog" role="dialog" aria-modal="true"', $html );
 			$this->assertStringContainsString( 'aria-labelledby="' . $id . '-title"', $html );
 		}
-		$this->assertSame( 6, substr_count( $html, 'data-app-lightbox-close' ) );
+		$this->assertSame( 8, substr_count( $html, 'data-app-lightbox-close' ) );
+		$this->assertSame( 3, substr_count( $html, 'class="md-custom-case-photo"' ) );
 		$body = $this->pass( 'setupApplicationLightboxes' );
 		foreach ( array( 'pushSurface(', 'popSurface(', 'restoreFocus(', "setAttribute('inert', '')" ) as $call ) {
 			$this->assertStringContainsString( $call, $body );
@@ -392,7 +405,7 @@ final class LandingControlsTest extends TestCase {
 		$html = $this->markup( 'custom-screens' );
 		$this->assertSame( 3, substr_count( $html, 'class="md-custom-story"' ) );
 		$this->assertSame( 3, substr_count( $html, 'class="md-custom-collage"' ) );
-		$this->assertSame( 3, substr_count( $html, 'class="md-custom-dialog"' ) );
+		$this->assertSame( 3, preg_match_all( '/id="md-custom-detail-[1-3]" class="md-custom-dialog"/', $html ) );
 		foreach ( array( 'Hotel lobbies', 'Exterior facades', 'Dining rooms and villas' ) as $setting ) {
 			$this->assertSame( 2, substr_count( $html, '>' . $setting . '</p>' ) );
 		}

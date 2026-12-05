@@ -498,16 +498,18 @@ final class ImageSizesTest extends TestCase {
 		return array_map( 'count', $widths );
 	}
 
-	/** Hero, family, sample-wall and project images declare different slots in the architectural shell. */
+	/** The same photograph requests its own slot in each homepage module. */
 	public function test_the_high_cost_home_slots_declare_their_grid_width(): void {
 		$home = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
 		foreach ( array(
-			'scene-01-hero-travertine-lobby'  => 'sizes="(max-width: 680px) max(100vw, 178vh), 100vw"',
-			'scene-19-balcony-privacy-screen' => 'sizes="100vw"',
-			'finish-03-champagne-gold'        => '48vw, 100vw',
-			'scene-09-travertine-colonnade'   => '40vw, 82vw',
-		) as $stem => $slot ) {
-			$tag = $this->image_naming( $home, $stem );
+			array( 'aria-labelledby="md-home-title"', 'scene-01-hero-travertine-lobby', 'sizes="(max-width: 680px) max(100vw, 178vh), 100vw"' ),
+			array( 'id="home-spec-map"', 'finish-03-champagne-gold', 'sizes="(max-width: 680px) 48px, 56px"' ),
+			array( 'id="home-applications"', 'scene-19-balcony-privacy-screen', 'sizes="100vw"' ),
+			array( 'id="home-outcomes"', 'finish-03-champagne-gold', '48vw, 100vw' ),
+			array( 'id="home-projects"', 'scene-09-travertine-colonnade', '40vw, 82vw' ),
+		) as [ $opening, $stem, $slot ] ) {
+			$this->assertSame( 1, preg_match( '~<section\b[^>]*' . preg_quote( $opening, '~' ) . '[^>]*>.*?</section>~s', $home, $section ), $opening );
+			$tag = $this->image_naming( $section[0], $stem );
 			$this->assertNotNull( $tag, $stem );
 			$this->assertStringContainsString( $slot, $tag, $stem );
 		}
