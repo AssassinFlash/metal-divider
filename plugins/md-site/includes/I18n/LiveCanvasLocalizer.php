@@ -64,22 +64,7 @@ final class LiveCanvasLocalizer {
 			return $id;
 		}
 
-		$post = \function_exists( 'get_post' ) ? \get_post( $id ) : null;
-		if ( ! $post instanceof WP_Post ) {
-			return $id;
-		}
-
-		$file_key  = $this->resolve_template_key( $post );
-		$localized = TemplateStore::get_template( $file_key, $post->post_content, Languages::current() );
-
-		$clone               = clone $post;
-		$clone->post_content = $localized;
-
-		if ( \function_exists( 'wp_cache_set' ) ) {
-			\wp_cache_set( $id, $clone, 'posts' );
-		}
-
-		return $id;
+		return $this->prime_localized_post( $id, false );
 	}
 
 	/**
@@ -99,19 +84,32 @@ final class LiveCanvasLocalizer {
 			return $id;
 		}
 
-		$post = \function_exists( 'get_post' ) ? \get_post( $id ) : null;
+		return $this->prime_localized_post( $id, true );
+	}
+
+	/**
+	 * Supplies the raw post field LiveCanvas reads before expanding shortcodes.
+	 *
+	 * @param int  $id      Resolved LiveCanvas post ID.
+	 * @param bool $partial Whether the post is a header or footer partial.
+	 */
+	private function prime_localized_post( int $id, bool $partial ): int {
+		// LiveCanvas reads the standard posts group by ID. Translated entries belong to this request only.
+		\wp_cache_add_non_persistent_groups( array( 'posts' ) );
+		$post = \get_post( $id );
 		if ( ! $post instanceof WP_Post ) {
 			return $id;
 		}
 
-		$localized           = TemplateStore::get_partial( $post->post_name, $post->post_content, Languages::current() );
-		$clone               = clone $post;
-		$clone->post_content = $localized;
-
-		if ( \function_exists( 'wp_cache_set' ) ) {
+		$lang      = Languages::current();
+		$localized = $partial
+			? TemplateStore::get_partial( $post->post_name, $post->post_content, $lang )
+			: TemplateStore::get_template( $this->resolve_template_key( $post ), $post->post_content, $lang );
+		if ( $localized !== $post->post_content ) {
+			$clone               = clone $post;
+			$clone->post_content = $localized;
 			\wp_cache_set( $id, $clone, 'posts' );
 		}
-
 		return $id;
 	}
 
