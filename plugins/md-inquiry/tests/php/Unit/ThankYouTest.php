@@ -254,10 +254,14 @@ final class ThankYouTest extends TestCase {
 	}
 
 	/**
-	 * A verified general inquiry with no attached pattern name or code renders
-	 * empty string instead of an empty bordered `<p>` box on /inquiry/thank-you/.
+	 * The verified receipt prints the pattern name and any distinct code.
+	 *
+	 * @dataProvider pattern_lines
+	 * @param string $name Stored pattern name.
+	 * @param string $code Stored pattern code.
+	 * @param string $expected Expected receipt line.
 	 */
-	public function test_render_pattern_returns_empty_when_pattern_fields_are_blank(): void {
+	public function test_render_pattern_shows_each_distinct_value_once( string $name, string $code, string $expected ): void {
 		$this->mock_passthroughs();
 		WP_Mock::userFunction( 'wp_hash' )->andReturn( 'the-key' );
 		$_GET = array(
@@ -271,10 +275,26 @@ final class ThankYouTest extends TestCase {
 			)
 		);
 		WP_Mock::userFunction( 'get_post' )->once()->andReturn( $post );
-		WP_Mock::userFunction( 'get_post_meta' )->andReturn( '   ' );
+		WP_Mock::userFunction( 'get_post_meta' )->with( 456, 'pattern_name', true )->andReturn( $name );
+		WP_Mock::userFunction( 'get_post_meta' )->with( 456, 'pattern_code', true )->andReturn( $code );
 
-		$thank_you = new ThankYou();
-		$this->assertSame( '', $thank_you->render_pattern() );
+		$this->assertSame( $expected, ( new ThankYou() )->render_pattern() );
+	}
+
+	/**
+	 * Pattern fields received by the single-pattern and general inquiry forms.
+	 *
+	 * @return array<string, array{string, string, string}>
+	 */
+	public static function pattern_lines(): array {
+		return array(
+			'same name and code'    => array( 'Agave', 'Agave', '<p class="md-inquiry-thank-you-pattern">Agave</p>' ),
+			'case differs'          => array( 'Apiary', 'APIARY', '<p class="md-inquiry-thank-you-pattern">Apiary</p>' ),
+			'distinct pattern code' => array( 'Agave', 'AG-01', '<p class="md-inquiry-thank-you-pattern">Agave <span class="md-inquiry-thank-you-code">AG-01</span></p>' ),
+			'code only'             => array( '', 'AG-01', '<p class="md-inquiry-thank-you-pattern"><span class="md-inquiry-thank-you-code">AG-01</span></p>' ),
+			'name only'             => array( 'Agave', '', '<p class="md-inquiry-thank-you-pattern">Agave</p>' ),
+			'blank fields'          => array( '   ', '', '' ),
+		);
 	}
 
 	/**

@@ -122,7 +122,7 @@ final class ThankYou {
 			return '';
 		}
 		$line = \esc_html( $name );
-		if ( '' !== $code ) {
+		if ( '' !== $code && 0 !== strcasecmp( $name, $code ) ) {
 			$line .= ( '' !== $line ? ' ' : '' ) . '<span class="md-inquiry-thank-you-code">' . \esc_html( $code ) . '</span>';
 		}
 		return '<p class="md-inquiry-thank-you-pattern">' . $line . '</p>';
