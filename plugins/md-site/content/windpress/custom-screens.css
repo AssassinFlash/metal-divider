@@ -43,11 +43,21 @@
 .md-custom-process li bdi { color: var(--md-gold-ink); font: 600 14px/1.5 var(--md-font-mono); }
 .md-custom-process li p, .md-custom-brief-note > p { margin-top: 12px; color: var(--md-ink-secondary); }
 .md-work-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: clamp(380px, 48vw, 650px); overflow: hidden; }
+.md-work-wall-control { margin-top: 18px; }
 .md-work-wall-column { min-width: 0; overflow: hidden; }
 .md-work-wall-strip { animation: md-work-wall-travel 38s linear infinite; }
 .md-work-wall-column + .md-work-wall-column .md-work-wall-strip { animation-direction: reverse; }
 .md-work-wall-strip > div { display: grid; gap: 12px; padding-bottom: 12px; }
-.md-work-wall:hover .md-work-wall-strip { animation-play-state: paused; }
+.md-work-wall .md-folio-media { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+.md-work-wall-zoom { position: absolute; inset-inline-end: 8px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--md-bg-card); color: var(--md-ink-primary); font: 600 19px/1 var(--md-font-sans); pointer-events: none; }
+.md-work-wall button:focus-visible { outline: 3px solid var(--md-gold-ink); outline-offset: -4px; }
+.md-work-wall:has(button:focus-visible) .md-work-wall-strip { animation: none; }
+.md-work-wall:has(button:focus-visible) .md-work-wall-column { overflow-y: auto; }
+.md-work-wall:has(button:focus-visible) .md-work-wall-strip > [aria-hidden="true"] { display: none; }
+.md-work-wall[data-motion="paused"] .md-work-wall-strip { animation-play-state: paused; }
+@media (hover: hover) {
+  .md-work-wall:hover .md-work-wall-strip { animation-play-state: paused; }
+}
 @keyframes md-work-wall-travel { to { transform: translateY(-50%); } }
 .md-custom-proof { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
 .md-custom-bento { display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; aspect-ratio: 1.4; }
@@ -101,7 +111,9 @@
   #md-custom-screens .panel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .md-work-wall-strip { animation: none; }
+  .md-work-wall:not([data-motion="playing"]) .md-work-wall-strip { animation: none; }
+  .md-work-wall:not([data-motion="playing"]) .md-work-wall-column { overflow-y: auto; }
+  .md-work-wall:not([data-motion="playing"]) .md-work-wall-strip > [aria-hidden="true"] { display: none; }
   .md-feature { transition: none; }
 }
 

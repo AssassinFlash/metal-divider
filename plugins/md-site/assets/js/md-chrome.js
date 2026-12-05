@@ -1895,10 +1895,9 @@
    * shape (bindTabSet), so it is reused rather than duplicated.
    * ================================================================== */
 
-  // A horizontal scroll-snap carousel: two arrows, optional dots and a
-  // counter. Scrolling is the state, so dragging, wheel and keyboard scrolling
-  // all stay in sync with the arrows for free — the same reason the expanded
-  // mesh section reads scroll position instead of tracking an index.
+  // A horizontal scroll-snap carousel with arrows, optional dots and a counter.
+  // Arrow presses can queue a destination while the track is moving. Direct
+  // scrolling reports the visible stop to the controls.
   //
   // `step` is measured from the track's own children rather than assumed: the
   // cards differ per page (a 620px proof card, a 300px case card), and a
@@ -1909,6 +1908,7 @@
     }
     var settings = options || {};
     var rtl = getComputedStyle(track).direction === 'rtl';
+    var requested = null;
 
     var step = function () {
       var first = track.firstElementChild;
@@ -1972,7 +1972,10 @@
     };
 
     var announce = function () {
-      var index = current();
+      if (requested && Math.abs(Math.abs(track.scrollLeft) - requested.offset) <= 1) {
+        requested = null;
+      }
+      var index = requested ? requested.index : current();
       if (settings.counter) {
         settings.counter.textContent = String(index + 1);
       }
@@ -1986,10 +1989,10 @@
       // An arrow at the end of its travel says so rather than looking
       // pressable and doing nothing.
       if (settings.prev) {
-        settings.prev.disabled = atStart();
+        settings.prev.disabled = requested ? requested.offset === 0 : atStart();
       }
       if (settings.next) {
-        settings.next.disabled = atEnd();
+        settings.next.disabled = requested ? requested.offset === maxScroll() : atEnd();
       }
     };
 
@@ -2000,6 +2003,10 @@
       var left = target * card;
       if (target === total - 1) {
         left = maxScroll();
+      }
+      if (settings.dots) {
+        // A second arrow press can arrive before scrollLeft has left the first card.
+        requested = { index: target, offset: Math.min(left, maxScroll()) };
       }
       if (rtl) {
         left = -left;
@@ -2012,10 +2019,11 @@
       } else {
         track.scrollLeft = left;
       }
+      if (requested) announce();
     };
 
     var step_by = function (direction) {
-      goTo(current() + direction);
+      goTo((requested ? requested.index : current()) + direction);
     };
 
     if (settings.prev) {
@@ -2034,6 +2042,10 @@
           goTo(i);
         });
       });
+      // Direct scrolling takes control back from the arrows and dots.
+      ['pointerdown', 'wheel', 'keydown'].forEach(function (type) {
+        track.addEventListener(type, function () { requested = null; }, { passive: true });
+      });
     }
 
     // One recomputation per frame, for the same reason the mesh section uses
@@ -2048,7 +2060,13 @@
         announce();
       }, 16);
     }, { passive: true });
-    window.addEventListener('resize', announce);
+    window.addEventListener('resize', function () {
+      if (requested) {
+        goTo(requested.index);
+      } else {
+        announce();
+      }
+    });
 
     // Keyboard: the track is a scroll container, so Left/Right already work
     // natively once it has focus. Focusability is what the markup is missing.
@@ -3877,6 +3895,22 @@
     }
   }
 
+  function setupWorkshopWall() {
+    var control = document.getElementById('md-work-wall-control');
+    if (!control) return;
+    var wall = document.getElementById(control.getAttribute('aria-controls'));
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var setPaused = function (paused) {
+      wall.dataset.motion = paused ? 'paused' : 'playing';
+      control.setAttribute('aria-pressed', String(paused));
+      control.querySelector('[data-wall-pause-label]').hidden = paused;
+      control.querySelector('[data-wall-resume-label]').hidden = !paused;
+    };
+    setPaused(motion.matches);
+    control.addEventListener('click', function () { setPaused(wall.dataset.motion !== 'paused'); });
+    motion.addEventListener('change', function (event) { setPaused(event.matches); });
+  }
+
   function setupFabricationPanels() {
     each(document.querySelectorAll('[data-custom-features]'), function (gallery) {
       var panels = Array.from(gallery.querySelectorAll('.md-feature'));
@@ -3941,9 +3975,11 @@
 
       var photo = dialog.querySelector('[data-app-photo]');
       var open = function (event) {
-        opener = event.currentTarget;
+        var trigger = event.currentTarget;
+        var returnTo = trigger.getAttribute('data-app-return-focus');
+        opener = returnTo ? document.getElementById(returnTo) : trigger;
         if (photo) {
-          var image = opener.querySelector('img').cloneNode(false);
+          var image = trigger.querySelector('img').cloneNode(false);
           image.loading = 'eager';
           image.sizes = '(max-width: 680px) 92vw, (max-width: 1320px) 86vw, 1130px';
           photo.replaceChildren(image);
@@ -5276,6 +5312,7 @@
     setupFolioTabs();
     setupProjectBriefs();
     setupFabricationPanels();
+    setupWorkshopWall();
     setupApplicationLightboxes();
 
     setupCatalogFilter();

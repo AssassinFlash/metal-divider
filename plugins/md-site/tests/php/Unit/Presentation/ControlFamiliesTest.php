@@ -31,6 +31,18 @@ use MetalDivider\Site\Tests\TestCase;
  * @coversNothing
  */
 final class ControlFamiliesTest extends TestCase {
+	/** The release record identifies the two actual checks before export packing. */
+	public function test_laser_panel_release_record_shows_the_two_pre_crating_checks(): void {
+		$html = $this->markup( 'family-laser-cut-panels' );
+		preg_match( '~>Release record</span>(.*?)</section>~s', $html, $record );
+		$this->assertNotEmpty( $record );
+		preg_match( '~<ol class="md-qc-signoff">(.*?)</ol>~s', $record[1], $list );
+		$this->assertNotEmpty( $list );
+		preg_match_all( '~<li>([^<]+)</li>~', $list[1], $checks );
+		$this->assertSame( array( 'Measure the panel against the approved drawing.', 'Match the finish to the signed sample before crating.' ), $checks[1] );
+		$this->assertDoesNotMatchRegularExpression( '/6mo ago|trending down|>today</i', $record[1] );
+	}
+
 
 	/**
 	 * The chrome runtime's source.
@@ -148,6 +160,17 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertStringContainsString( 'atStart()', $body, 'the previous arrow asks the geometry, not scrollLeft' );
 		$this->assertStringContainsString( 'atEnd()', $body, 'and so does the next arrow' );
 		$this->assertStringNotContainsString( 'track.scrollLeft <= 1', $body, 'no zero comparison decides the arrows' );
+	}
+
+	/** A visitor can advance or reverse all four approvals while a smooth scroll is in flight. */
+	public function test_outcomes_carousel_keeps_every_arrow_press_during_motion(): void {
+		$script = dirname( __DIR__, 4 ) . '/tests/js/outcomes-carousel.cjs';
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Node exercises the shipped carousel with a moving scroll position.
+		$process = proc_open( array( 'node', $script ), array( 2 => array( 'pipe', 'w' ) ), $pipes );
+		$this->assertIsResource( $process );
+		$stderr = stream_get_contents( $pipes[2] );
+		fclose( $pipes[2] );
+		$this->assertSame( 0, proc_close( $process ), (string) $stderr );
 	}
 
 	/**
@@ -325,6 +348,14 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertStringContainsString( 'emf-active', $body, 'the paired image follows the open material' );
 
 		$html = $this->markup( 'family-expanded-metal' );
+		preg_match_all( '~class="emf-acc-body"[^>]*>\s*<div class="emf-acc-clip">\s*<div class="[^"]+">.*?<div class="emf-swatch-grid">(.*?)</span></div></div>~s', $html, $grades );
+		$this->assertCount( 2, $grades[1], 'Both grade panels collapse on an unpadded row.' );
+		foreach ( $grades[1] as $swatches ) {
+			$this->assertSame( 6, substr_count( $swatches, 'class="emf-swatch-item"' ) );
+		}
+		$css = $this->volume( 'family-expanded-metal' );
+		$this->assertMatchesRegularExpression( '/\.emf-swatch-grid\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/\.emf-swatch-grid\s*\{[^}]*repeat\(6,\s*minmax\(0,\s*1fr\)\)/', $css );
 		$this->assertSame( 2, substr_count( $html, 'data-emf-acc=' ), 'two stainless grades' );
 		$this->assertSame( 2, substr_count( $html, 'data-emf-img=' ), 'paired interior and coastal images' );
 	}

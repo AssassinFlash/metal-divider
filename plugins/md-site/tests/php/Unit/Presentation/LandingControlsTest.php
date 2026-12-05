@@ -278,7 +278,9 @@ final class LandingControlsTest extends TestCase {
 		$html = $this->markup( 'custom-screens' );
 		preg_match_all( '/<button\b[^>]*data-app-lightbox="([^"]+)"/', $html, $openers );
 		$this->assertCount( 4, array_unique( $openers[1] ) );
-		$this->assertSame( 5, count( array_keys( $openers[1], 'md-custom-photograph', true ) ) );
+		preg_match( '~<div class="md-custom-bento">(.*?)</section>~s', $html, $bento );
+		$this->assertNotEmpty( $bento );
+		$this->assertSame( 5, substr_count( $bento[1], 'data-app-lightbox="md-custom-photograph"' ) );
 		foreach ( $openers[1] as $id ) {
 			$this->assertStringContainsString( 'id="' . $id . '" class="md-custom-dialog" role="dialog" aria-modal="true"', $html );
 			$this->assertStringContainsString( 'aria-labelledby="' . $id . '-title"', $html );
@@ -335,12 +337,36 @@ final class LandingControlsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<section\b[^>]*data-bleed-hero="true"/', $html );
 	}
 
+	/** Visitors can stop and restart the two moving strips with a native control. */
+	public function test_the_custom_workshop_wall_can_be_paused_and_resumed(): void {
+		$html = $this->markup( 'custom-screens' );
+		$css  = $this->volume( 'custom-screens.css' );
+		preg_match( '~<button\b[^>]*aria-controls="md-work-wall"[^>]*>(.*?)</button>~s', $html, $control );
+		$this->assertNotEmpty( $control );
+		$this->assertStringContainsString( 'aria-pressed="false"', $control[0] );
+		$this->assertStringContainsString( 'Pause photo wall', $control[1] );
+		$this->assertStringContainsString( 'Resume photo wall', $control[1] );
+		$this->assertStringContainsString( 'id="md-work-wall"', $html );
+		$this->assertStringContainsString( '.md-work-wall[data-motion="paused"] .md-work-wall-strip', $css );
+	}
+
+	/** Each real workshop photograph opens large, including the copy visible during a seamless loop. */
+	public function test_the_workshop_photos_open_in_the_existing_gallery_dialog(): void {
+		preg_match( '~<div class="md-work-wall"[^>]*>(.*?)</section>~s', $this->markup( 'custom-screens' ), $wall );
+		$this->assertNotEmpty( $wall );
+		preg_match_all( '~<button\b[^>]*data-app-lightbox="md-custom-photograph"[^>]*>\s*<img\b[^>]*src="([^"]+)"~', $wall[1], $originals );
+		$this->assertCount( 8, $originals[1] );
+		$this->assertCount( 8, array_unique( $originals[1] ) );
+		preg_match_all( '~<div\b[^>]*data-app-lightbox="md-custom-photograph"[^>]*data-app-return-focus="md-work-wall-control"[^>]*>\s*<img\b[^>]*src="([^"]+)"~', $wall[1], $copies );
+		$this->assertSame( $originals[1], $copies[1] );
+	}
+
 	/** The fabrication wall repeats both four-image sequences and respects reduced motion. */
 	public function test_the_custom_workshop_has_two_opposed_seamless_strips(): void {
 		$html = $this->markup( 'custom-screens' );
 		$css  = $this->volume( 'custom-screens.css' );
 		$this->assertSame( 2, substr_count( $html, 'class="md-work-wall-column"' ) );
-		preg_match( '~<div class="md-work-wall">(.*?)</section>~s', $html, $wall );
+		preg_match( '~<div class="md-work-wall"[^>]*>(.*?)</section>~s', $html, $wall );
 		$this->assertNotEmpty( $wall );
 		preg_match_all( '~<img\b[^>]*\bsrc="([^"]+)"~', $wall[1], $images );
 		$this->assertCount( 16, $images[1] );

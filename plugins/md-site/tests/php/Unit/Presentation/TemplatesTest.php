@@ -853,6 +853,10 @@ final class TemplatesTest extends TestCase {
 		preg_match_all( '~data-images="([^"]+)-[0-9]+w\.webp"[^>]*>\s*<div[^>]*><img[^>]* src="([^"]+)-[0-9]+w\.webp"~', $source, $images );
 		$this->assertCount( 24, $images[1] );
 		$this->assertSame( $images[1], $images[2] );
+		preg_match_all( '~<article\b[^>]*data-title="([^"]+)"[^>]*>.*?<img\b[^>]* alt="([^"]*)".*?<h2 class="md-gallery-card-title">([^<]+)</h2>~s', $source, $captions );
+		$this->assertCount( 24, $captions[1] );
+		$this->assertSame( $captions[1], $captions[2], 'the lightbox title also describes the thumbnail' );
+		$this->assertSame( $captions[1], $captions[3], 'the card heading identifies the same photograph as its lightbox' );
 		$this->assertStringNotContainsString( 'Specification visualization', $source );
 	}
 

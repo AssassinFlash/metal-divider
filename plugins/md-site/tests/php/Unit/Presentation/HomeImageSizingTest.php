@@ -51,4 +51,21 @@ final class HomeImageSizingTest extends TestCase {
 			}
 		}
 	}
+
+	/** The project gallery keeps the next photograph visible at both screen sizes. */
+	public function test_project_rail_uses_fixed_fractions_of_the_viewport(): void {
+		$volume = dirname( __DIR__, 4 ) . '/content/windpress/home.css';
+		$css    = (string) file_get_contents( $volume ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+		$this->assertMatchesRegularExpression( '~\.md-project-track\s*\{\s*grid-auto-columns:\s*39%;~', $css );
+		$this->assertMatchesRegularExpression( '~@media\s*\(max-width:\s*680px\)\s*\{(?:(?!@media).)*\.md-project-track\s*\{\s*grid-auto-columns:\s*84%;~s', $css );
+
+		$html    = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		$symbols = array(
+			'-1' => '←',
+			'1'  => '→',
+		);
+		foreach ( $symbols as $direction => $symbol ) {
+			$this->assertMatchesRegularExpression( '~data-showcase-direction="' . $direction . '"[^>]*><span[^>]*translate="no"[^>]*>' . $symbol . '</span>~', $html );
+		}
+	}
 }

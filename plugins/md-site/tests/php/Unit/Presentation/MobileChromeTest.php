@@ -968,6 +968,28 @@ CSS;
 		$this->assertStringNotContainsString( 'style="', $footer, 'no inline style: the presentation rule keeps styling in WindPress' );
 	}
 
+	/** Opening a desktop menu fetches its photos, while privacy choices mirror the chat launcher. */
+	public function test_daylight_menu_and_consent_positions(): void {
+		$chrome = $this->volume( 'chrome.css' );
+		$this->assertMatchesRegularExpression( '~#md-consent-banner\.md-consent\s*\{[^}]*inset-inline-start:\s*20px~', $chrome );
+		$this->assertMatchesRegularExpression( '~\.md-mega__process \.md-mega__photo\s*\{[^}]*max-height:\s*24dvh~', $chrome );
+		$header = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/livecanvas/partials/header.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+		preg_match_all( '~<template data-md-menu-image>\s*<img [^>]*>~', $header, $photos );
+		$this->assertNotEmpty( $photos[0] );
+		foreach ( $photos[0] as $photo ) {
+			$this->assertStringContainsString( 'loading="eager"', $photo );
+		}
+	}
+
+	/** The pattern preview uses matching daylight surfaces and text. */
+	public function test_pattern_lightbox_daylight_palette(): void {
+		$lightbox = $this->volume( 'marquee.css' );
+		$actions  = $this->volume( 'pattern-grid.css' );
+		$this->assertMatchesRegularExpression( '~\.pattern-lightbox-dialog\s*\{[^}]*background:\s*var\(--md-bg-card\)~', $lightbox );
+		$this->assertMatchesRegularExpression( '~\.pattern-lightbox-title\s*\{[^}]*color:\s*var\(--md-ink-primary\)~', $lightbox );
+		$this->assertMatchesRegularExpression( '~\.pattern-lightbox-btn--wa[^{}]*\{[^}]*background:\s*var\(--md-bg-band\)~', $actions );
+	}
+
 	/** Copy, social and legal controls keep a desktop-sized touch target at every width. */
 	public function test_the_footer_tap_floor_is_not_confined_to_phones(): void {
 		$css  = $this->volume( 'footer.css' );

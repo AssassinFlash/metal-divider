@@ -136,7 +136,7 @@
 .md-spec-download { display: grid; position: relative; gap: 20px; align-content: space-between; min-height: 130px; padding: 24px; border-inline-end: 1px solid var(--md-line-strong); border-block-end: 1px solid var(--md-line-strong); color: var(--md-ink-primary); background: var(--md-bg-card); text-decoration: none; }
 .md-spec-download:hover { background: var(--md-bg-band); }
 .md-doc-arrow { position: absolute; inset-inline-end: 20px; top: 18px; color: var(--md-gold-ink); }
-.md-project-track { grid-auto-columns: minmax(0, 39%); }
+.md-project-track { grid-auto-columns: 39%; }
 .md-project-track figcaption { padding-inline: 20px; }
 .md-folio-faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 50px; margin-top: 65px; }
 .md-folio-faq-grid article { padding: 24px 0; border-block-start: 1px solid var(--md-line-strong); }

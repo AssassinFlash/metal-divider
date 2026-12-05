@@ -1924,7 +1924,7 @@ details.md-lang-switcher--mobile[open] .md-lang-switcher__chevron {
 /* --- Analytics Consent Banner (zero-CLS fixed overlay, px only) --- */
 #md-consent-banner.md-consent {
   position: fixed;
-  left: 20px;
+  inset-inline-start: 20px;
   bottom: 20px;
   max-width: 380px;
   width: calc(100% - 40px);
@@ -2027,8 +2027,7 @@ details.md-lang-switcher--mobile[open] .md-lang-switcher__chevron {
 }
 @media (max-width: 560px) {
   #md-consent-banner.md-consent {
-    left: 12px;
-    right: 12px;
+    inset-inline: 12px;
     bottom: 12px;
     width: auto;
     max-width: none;
@@ -2189,6 +2188,7 @@ body:has(#theme-main [data-bleed-hero="true"]) > header#lc-header:has(#md-masthe
   border: 1px solid var(--md-border); border-radius: 4px; background: var(--md-bg-elev); color: var(--md-ink-primary); text-decoration: none;
 }
 .md-mega__photo { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--md-bg-band); }
+.md-mega__process .md-mega__photo { max-height: 24dvh; }
 .md-mega__photo img, .md-mega__swatches img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .md-family-card > strong { padding: 13px 14px; font: 600 15px/1.4 var(--md-font-sans); }
 .md-family-card:hover, .md-mega__series a:hover { border-color: var(--md-accent); color: var(--md-gold-ink); }
