@@ -138,6 +138,8 @@
 .md-doc-arrow { position: absolute; inset-inline-end: 20px; top: 18px; color: var(--md-gold-ink); }
 .md-project-track { grid-auto-columns: 39%; }
 .md-project-track figcaption { padding-inline: 20px; }
+#home-projects [data-showcase-direction="-1"] span::before { content: "←"; }
+#home-projects [data-showcase-direction="1"] span::before { content: "→"; }
 .md-folio-faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 50px; margin-top: 65px; }
 .md-folio-faq-grid article { padding: 24px 0; border-block-start: 1px solid var(--md-line-strong); }
 .md-folio-faq-grid h3 { margin-bottom: 10px; font-size: 21px; }

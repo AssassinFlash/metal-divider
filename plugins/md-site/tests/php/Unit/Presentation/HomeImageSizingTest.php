@@ -65,7 +65,8 @@ final class HomeImageSizingTest extends TestCase {
 			'1'  => '→',
 		);
 		foreach ( $symbols as $direction => $symbol ) {
-			$this->assertMatchesRegularExpression( '~data-showcase-direction="' . $direction . '"[^>]*><span[^>]*translate="no"[^>]*>' . $symbol . '</span>~', $html );
+			$this->assertMatchesRegularExpression( '~data-showcase-direction="' . $direction . '"[^>]*aria-label="[^"]+"[^>]*><span aria-hidden="true"></span>~', $html );
+			$this->assertStringContainsString( '#home-projects [data-showcase-direction="' . $direction . '"] span::before { content: "' . $symbol . '"; }', $css );
 		}
 	}
 }
