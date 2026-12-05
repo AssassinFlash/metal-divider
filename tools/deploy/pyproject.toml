@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["md-local"]
 
 [tool.uv.sources]
-md-local = { path = "../local" }
+md-local = { path = "../local", editable = true }
 
 [project.scripts]
 md-deploy = "md_deploy.cli:main"
