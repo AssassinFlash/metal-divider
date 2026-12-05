@@ -44,17 +44,17 @@ padding-bottom: 80px;
 .md-t722f84cd { text-wrap: balance }
 .md-te73a22bd { width: 50% }
 .md-t66682c10 { left: 50% }
-.md-t5e79aea9 { background-image: radial-gradient(circle, #c9a962 1px, transparent 1px);background-size: 24px 24px }
+.md-t5e79aea9 { background-image: radial-gradient(circle, #8C6A3F 1px, transparent 1px);background-size: 24px 24px }
 .md-t3f9c748b { padding-top: 80px;padding-bottom: 88px }
 .md-tcc07631f { padding-top: 64px;padding-bottom: 64px }
 .md-t78970fa2 { text-wrap: pretty }
-.md-tba09eb61 { background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%) }
-.md-te05c0d99 { background-image: radial-gradient(circle at center, rgba(201,169,98,.16) 0%, transparent 68%) }
+.md-tba09eb61 { background: linear-gradient(180deg, var(--md-bg-card) 0%, var(--md-bg-card) 100%) }
+.md-te05c0d99 { background-image: radial-gradient(circle at center, rgba(140,106,63,.16) 0%, transparent 68%) }
 .md-t819516cc { aspect-ratio:3/2 }
-.md-tecede96f { background-color: #141414 }
-.md-t16705960 { aspect-ratio:9/14;background-color:#0a0a0a }
-.md-t156d2b52 { --pt:0;--pb:0;--bg-color:#141414 }
-.md-tb30e9d9a { background-image: linear-gradient(45deg, #c9a962 1px, transparent 1px), linear-gradient(-45deg, #c9a962 1px, transparent 1px);background-size: 60px 60px }
+.md-tecede96f { background-color: var(--md-bg-card) }
+.md-t16705960 { aspect-ratio:9/14;background-color:var(--md-bg-card) }
+.md-t156d2b52 { --pt:0;--pb:0;--bg-color:var(--md-bg-card) }
+.md-tb30e9d9a { background-image: linear-gradient(45deg, #8C6A3F 1px, transparent 1px), linear-gradient(-45deg, #8C6A3F 1px, transparent 1px);background-size: 60px 60px }
 
 /* ── Hero float pair ─────────────────────────────────────────────────────
    Old-site values (`oh-float` 6s / −12px, `oh-float-accent` 5s / −8px after
@@ -97,7 +97,7 @@ isolation: isolate;
    a specified width wins over the right offset, so the reveal follows width. */
 .pa-scope-template--21844034814205__perforated-applications-masked-left {
 overflow: hidden;
-border-right: 1px solid rgba(201, 169, 98, 0.55);
+border-right: 1px solid rgba(140,106,63, 0.55);
 box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
 }
 .pa-scope-template--21844034814205__perforated-applications-masked-left > * {
@@ -143,7 +143,7 @@ bottom: 0;
 left: 50%;
 width: 2px;
 margin-left: -1px;
-background: rgba(255, 255, 255, 0.75);
+background: var(--md-bg-band);
 box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
 }
 [data-pa-slider] > div {
@@ -154,8 +154,8 @@ transform: translate(-50%, -50%);
 width: 48px;
 height: 48px;
 border-radius: 9999px;
-background: var(--md-gold, #c9a962);
-box-shadow: 0 0 24px rgba(201, 169, 98, 0.5);
+background: var(--md-gold, #8C6A3F);
+box-shadow: 0 0 24px rgba(140,106,63, 0.5);
 display: flex;
 align-items: center;
 justify-content: center;
@@ -180,11 +180,11 @@ outline-offset: 4px;
    `background-color` is not. The glow is the old site's `.…-marker.is-active`
    ring, carried on the free property. */
 [data-pa-marker][data-pa-marker].is-active > div {
-border-color: var(--md-gold, #c9a962);
-box-shadow: 0 0 20px rgba(201, 169, 98, 0.4);
+border-color: var(--md-gold, #8C6A3F);
+box-shadow: 0 0 20px rgba(140,106,63, 0.4);
 }
 [data-pa-marker].is-active [data-pa-marker-label] {
-color: #fff;
+color: var(--md-ink-primary);
 }
 
 /* The dot lattices behind the comparison: the old site's dense field (14px),
@@ -193,15 +193,15 @@ color: #fff;
    three rules did, so the mask uncovered nothing and the split read as a
    photograph sliding over another. */
 .pa-scope-template--21844034814205__perforated-applications-pattern-left {
-background-image: radial-gradient(circle, rgba(201, 169, 98, 0.35) 1.5px, transparent 1.5px);
+background-image: radial-gradient(circle, rgba(140,106,63, 0.35) 1.5px, transparent 1.5px);
 background-size: 14px 14px;
 }
 .pa-scope-template--21844034814205__perforated-applications-pattern-right {
-background-image: radial-gradient(circle, rgba(201, 169, 98, 0.25) 3px, transparent 3px);
+background-image: radial-gradient(circle, rgba(140,106,63, 0.25) 3px, transparent 3px);
 background-size: 32px 32px;
 }
 .pa-scope-template--21844034814205__perforated-applications-pattern-masked {
-background-image: radial-gradient(circle, rgba(201, 169, 98, 0.4) 1.5px, transparent 1.5px);
+background-image: radial-gradient(circle, rgba(140,106,63, 0.4) 1.5px, transparent 1.5px);
 background-size: 14px 14px;
 }
 [data-pa-rail-fill] {
@@ -209,7 +209,7 @@ position: absolute;
 top: 17px;
 left: 0;
 height: 2px;
-background: linear-gradient(to right, rgba(201, 169, 98, 0.2), var(--md-gold, #c9a962));
+background: linear-gradient(to right, rgba(140,106,63, 0.2), var(--md-gold, #8C6A3F));
 transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
 pointer-events: none;
 }
@@ -236,7 +236,7 @@ display: none;
    setupPatternRouteCards) toggles `aria-pressed` and `is-active` together;
    the selected card is drawn from the attribute the runtime owns. */
 [data-ppr-card][aria-pressed="true"] {
-outline: 2px solid rgba(201, 169, 98, 0.7);
+outline: 2px solid rgba(140,106,63, 0.7);
 outline-offset: 2px;
 }
 [data-ppr-card]:focus-visible {
@@ -256,24 +256,24 @@ outline-offset: 2px;
    `duration-400` was a step no build defines, so the lift ran on the
    default timing. */
 .ppr-scope-template--21844034814205__perforated-pattern-routes-card {
-border: 1px solid rgba(255, 255, 255, 0.08);
+border: 1px solid var(--md-border);
 }
 .ppr-scope-template--21844034814205__perforated-pattern-routes-card:hover {
-border-color: rgba(201, 169, 98, 0.4);
+border-color: rgba(140,106,63, 0.4);
 transform: translateY(-4px);
 }
 /* After the hover rule, and equal in weight to it, so the selected frame wins
    while the cursor is still on the tile it selected. */
 [data-ppr-card][aria-pressed="true"] {
-border-color: #c9a962;
-box-shadow: 0 0 32px rgba(201, 169, 98, 0.25), 0 8px 32px rgba(0, 0, 0, 0.4);
+border-color: #8C6A3F;
+box-shadow: 0 0 32px rgba(140,106,63, 0.25), 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 /* The badge's ring, fill and type are utilities (`border-white/20`,
    `text-white`), and a components-layer rule cannot outrank them. Its glow is
    the one part of the old site's selected-badge treatment no utility sets, so
    the glow is all this volume can carry. */
 [data-ppr-card][aria-pressed="true"] .ppr-scope-template--21844034814205__perforated-pattern-routes-num-badge {
-box-shadow: 0 0 12px rgba(201, 169, 98, 0.3);
+box-shadow: 0 0 12px rgba(140,106,63, 0.3);
 }
 
 @media (max-width: 749px) {
@@ -317,8 +317,8 @@ display: inline-flex !important;
 align-items: center;
 padding: 12px 18px !important;
 border-radius: 12px;
-border: 1px solid rgba(201,169,98,0.45);
-background: rgba(201,169,98,0.12);
+border: 1px solid rgba(140,106,63,0.45);
+background: rgba(140,106,63,0.12);
 font-size: 16px !important;
 }
 [id*="21844034814205"][id*="cta"]:not([id*="mid"]),
@@ -364,7 +364,7 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   padding: 16px 0;
   cursor: pointer;
   list-style: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--md-ink-secondary);
 }
 #perforated-faq-template--21844034814205__perforated_faq .md-faq-summary::-webkit-details-marker {
   display: none;
@@ -373,13 +373,13 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   content: "";
 }
 #perforated-faq-template--21844034814205__perforated_faq .md-faq-row[open] > .md-faq-summary {
-  color: #fff;
+  color: var(--md-ink-primary);
 }
 #perforated-faq-template--21844034814205__perforated_faq .md-faq-icon {
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
-  color: #c9a962;
+  color: #8C6A3F;
   transition: transform 0.3s ease;
 }
 #perforated-faq-template--21844034814205__perforated_faq .md-faq-row[open] > .md-faq-summary .md-faq-icon {
@@ -389,7 +389,7 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   padding: 0 0 28px 0;
 }
 #perforated-faq-template--21844034814205__perforated_faq .md-faq-summary:focus-visible {
-  outline: 2px solid #c9a962;
+  outline: 2px solid #8C6A3F;
   outline-offset: 3px;
 }
 body:has(#perforated-faq-template--21844034814205__perforated_faq) .md-back-to-top {
@@ -405,3 +405,9 @@ body:has(#perforated-faq-template--21844034814205__perforated_faq) .md-back-to-t
 }
 
 .md-family--perforated-panels { --md-family-photo-focus: center 46%; }
+
+.md-pa-range { display: flex; align-items: center; gap: 12px; margin-block-start: 8px; color: var(--md-ink-secondary); font-family: var(--md-font-mono); font-size: 12px; }
+.md-pa-range input { width: min(48vw, 280px); min-height: 32px; accent-color: var(--md-accent); }
+[data-pa-left-panel] { container-type: inline-size; }
+[data-pa-masked-left] .md-pa-reference { width: 100cqw; max-width: none; height: 100%; object-fit: cover; }
+html[dir="rtl"] [data-pa-masked-left] { left: auto; right: 0; }

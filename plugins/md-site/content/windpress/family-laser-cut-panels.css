@@ -66,8 +66,8 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 height: 16px;
 overflow: hidden;
 border-radius: 999px;
-border: 1px solid rgba(255, 255, 255, 0.08);
-background: rgba(255, 255, 255, 0.04);
+border: 1px solid var(--md-border);
+background: var(--md-bg-band);
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-segment {
 position: relative;
@@ -75,18 +75,18 @@ height: 100%;
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-segment--dense {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.28), rgba(201, 169, 98, 0.12)),
+linear-gradient(180deg, rgba(140,106,63, 0.28), rgba(140,106,63, 0.12)),
 repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 9px, rgba(255, 255, 255, 0.04) 9px 10px);
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-segment--filtered {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.2), rgba(201, 169, 98, 0.08)),
+linear-gradient(180deg, rgba(140,106,63, 0.2), rgba(140,106,63, 0.08)),
 radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 14px);
 background-size: auto, 18px 18px;
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-segment--open {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.12), rgba(201, 169, 98, 0.04)),
+linear-gradient(180deg, rgba(140,106,63, 0.12), rgba(140,106,63, 0.04)),
 linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px),
 linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px);
 background-size: auto, 32px 32px, 32px 32px;
@@ -98,7 +98,7 @@ width: 6px;
 height: 6px;
 border-radius: 999px;
 transform: translate(-50%, -50%);
-background: rgba(255, 255, 255, 0.85);
+background: var(--md-bg-band);
 z-index: 1;
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-stop--left { left: 2px; }
@@ -116,7 +116,7 @@ background: transparent;
 cursor: pointer;
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-range:focus-visible {
-outline: 2px solid #c9a962;
+outline: 2px solid #8C6A3F;
 outline-offset: 10px;
 border-radius: 999px;
 }
@@ -131,7 +131,7 @@ height: 32px;
 margin-top: -8px;
 border-radius: 999px;
 border: 3px solid #141414;
-background: #c9a962;
+background: #8C6A3F;
 box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
 }
 #laser-cut-panels-install-template--21844033995005__laser-cut-panels-install .lcpi-range::-moz-range-track {
@@ -144,7 +144,7 @@ width: 32px;
 height: 32px;
 border-radius: 999px;
 border: 3px solid #141414;
-background: #c9a962;
+background: #8C6A3F;
 box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -187,9 +187,9 @@ padding-bottom: 80px;
 #laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .panel.active .bar-row:nth-child(4) .bar-fill { transition-delay: 300ms; }
 #laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .pct-fade { opacity: 0; transition: opacity 600ms ease 600ms; }
 #laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .panel.active .pct-fade { opacity: 1; }
-#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn { color: rgba(255,255,255,0.85); }
-#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn:hover { color: #fff; }
-#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn.active { background: linear-gradient(to right, #c9a962, #d4b878); color: #1a1a1a; }
+#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn { color: var(--md-ink-secondary); }
+#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn:hover { color: var(--md-ink-primary); }
+#laser-cut-panels-comparison-template--21844033995005__laser-cut-panels-comparison .tab-btn.active { background: var(--md-accent); color: #fff; }
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc {
 padding-top: 72px;
 padding-bottom: 72px;
@@ -207,7 +207,7 @@ padding-bottom: 96px;
 }
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .pulse-dot { animation: pulseRing-template--21844033995005__laser-cut-panels-qc 2s infinite; }
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .qc-card { transition: transform 350ms ease, border-color 350ms ease; }
-#laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .qc-card:hover { transform: translateY(-4px); border-color: rgba(201,169,98,0.3); }
+#laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .qc-card:hover { transform: translateY(-4px); border-color: rgba(140,106,63,0.3); }
 /* Chart reveal animations */
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .chart-arc {
 stroke-dasharray: var(--len);
@@ -236,14 +236,14 @@ stroke-dashoffset: 0;
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .qc-card.is-revealed .chart-dot:nth-child(5) { transition-delay: 1600ms; }
 #laser-cut-panels-qc-template--21844033995005__laser-cut-panels-qc .qc-card.is-revealed .chart-dot:nth-child(6) { transition-delay: 1800ms; }
 .md-t09274b5a { --pt: 20;--pb: 20 }
-.md-te21ba3d9 { min-height: 82vh;background: #141414;margin: 0;padding: 0 }
+.md-te21ba3d9 { min-height: 82vh;background: var(--md-bg-card);margin: 0;padding: 0 }
 .md-t7a2e528f { background: linear-gradient(to right, rgba(20,20,20,0.88) 0%, rgba(20,20,20,0.55) 45%, rgba(20,20,20,0.15) 70%, rgba(20,20,20,0) 100%) }
 .md-tc0555a3a { background: linear-gradient(to bottom, rgba(20,20,20,0.35) 0%, rgba(20,20,20,0.55) 40%, rgba(20,20,20,0.78) 100%) }
 .md-t722f84cd { text-wrap: balance }
-.md-taf2adc0d { background: linear-gradient(180deg, #141414 0%, #1a1a1a 100%) }
+.md-taf2adc0d { background: linear-gradient(180deg, var(--md-bg-card) 0%, var(--md-bg-card) 100%) }
 .md-t78970fa2 { text-wrap: pretty }
-.md-tba09eb61 { background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%) }
-.md-te05c0d99 { background-image: radial-gradient(circle at center, rgba(201,169,98,.16) 0%, transparent 68%) }
+.md-tba09eb61 { background: linear-gradient(180deg, var(--md-bg-card) 0%, var(--md-bg-card) 100%) }
+.md-te05c0d99 { background-image: radial-gradient(circle at center, rgba(140,106,63,.16) 0%, transparent 68%) }
 .md-tcc07631f { padding-top: 64px;padding-bottom: 64px }
 .md-t3f9c748b { padding-top: 80px;padding-bottom: 88px }
 .md-t9fbfe303 { --w: 95% }
@@ -257,7 +257,7 @@ stroke-dashoffset: 0;
 .md-td4af0f6b { --len: 365;--off: 0 }
 .md-t58129e41 { --len: 100;--off: 8 }
 .md-t28c04a94 { --len: 80;--off: 0 }
-.md-tb30e9d9a { background-image: linear-gradient(45deg, #c9a962 1px, transparent 1px), linear-gradient(-45deg, #c9a962 1px, transparent 1px);background-size: 60px 60px }
+.md-tb30e9d9a { background-image: linear-gradient(45deg, #8C6A3F 1px, transparent 1px), linear-gradient(-45deg, #8C6A3F 1px, transparent 1px);background-size: 60px 60px }
 
 @media (max-width: 749px) {
 [id*="21844033995005"] .tracking-\[0\.22em\],
@@ -317,8 +317,8 @@ display: inline-flex !important;
 align-items: center;
 padding: 12px 18px !important;
 border-radius: 12px;
-border: 1px solid rgba(201,169,98,0.45);
-background: rgba(201,169,98,0.12);
+border: 1px solid rgba(140,106,63,0.45);
+background: rgba(140,106,63,0.12);
 font-size: 16px !important;
 }
 [id*="21844033995005"] input[type="text"],
@@ -377,8 +377,8 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .question[aria-expanded="true"] .toggle-ic,
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .faq-group:not(:has([aria-expanded="true"])) .faq-item:first-child .toggle-ic {
   transform: rotate(45deg);
-  border-color: #c9a962;
-  color: #c9a962;
+  border-color: #8C6A3F;
+  color: #8C6A3F;
 }
 @media (max-width: 749px) {
   #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq > .mx-auto {
@@ -414,3 +414,6 @@ body:has(.md-back-to-top:not([hidden])) #laser-cut-panels-faq-template--21844033
 }
 
 .md-family--laser-cut-panels { --md-family-photo-focus: center 50%; }
+
+.md-qc-signoff { display: grid; gap: 14px; padding-inline-start: 24px; color: var(--md-ink-primary); list-style: decimal; }
+.md-qc-signoff li::marker { color: var(--md-gold-ink); font-family: var(--md-font-mono); }

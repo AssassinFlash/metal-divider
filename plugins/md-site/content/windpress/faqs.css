@@ -21,3 +21,9 @@
   min-height: 54px;
   border-radius: 4px;
 }
+
+.md-faq-response { align-self: center; margin-inline-start: auto; color: var(--md-ink-secondary); }
+@media (max-width: 760px) {
+  #faqs-download-template--21844278411517__faqs_download .md-shell:has(> .md-faq-response) { flex-wrap: wrap; }
+  .md-faq-response { flex: 1 0 100%; margin: 0; }
+}

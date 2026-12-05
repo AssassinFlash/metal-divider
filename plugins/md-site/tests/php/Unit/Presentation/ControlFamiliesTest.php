@@ -343,8 +343,8 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertStringContainsString( 'emf-active', $body, 'the paired image follows the open material' );
 
 		$html = $this->markup( 'family-expanded-metal' );
-		$this->assertSame( 3, substr_count( $html, 'data-emf-acc=' ), 'three materials' );
-		$this->assertSame( 3, substr_count( $html, 'data-emf-img=' ), 'three paired images' );
+		$this->assertSame( 2, substr_count( $html, 'data-emf-acc=' ), 'two stainless grades' );
+		$this->assertSame( 2, substr_count( $html, 'data-emf-img=' ), 'paired interior and coastal images' );
 	}
 
 	/**
@@ -423,6 +423,7 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertSame( 4, substr_count( $html, 'data-pa-marker=' ), 'four application markers' );
 		$this->assertGreaterThanOrEqual( 4, substr_count( $html, 'data-pa-bg-panel=' ), 'four backgrounds to switch' );
 		$this->assertStringContainsString( 'data-pa-slider', $html, 'the split handle exists' );
+		$this->assertStringContainsString( 'data-pa-range', $html, 'the same opening can be set from the marked range' );
 
 		$this->assertStringContainsString( 'aria-pressed', $marker, 'a marker states its selection' );
 		$this->assertStringContainsString( 'data-pa-position', $marker, 'the open-area readout follows the marker' );
@@ -444,7 +445,7 @@ final class ControlFamiliesTest extends TestCase {
 
 		$slider_matched = preg_match( '/<div\b[^>]*\bdata-pa-slider\b[^>]*>/', $html, $slider );
 		$this->assertSame( 1, $slider_matched, 'one split slider handle ships in the markup' );
-		foreach ( array( 'role="slider"', 'tabindex="0"', 'aria-valuemin="0"', 'aria-valuemax="100"', 'aria-valuenow="50"' ) as $attr ) {
+		foreach ( array( 'role="slider"', 'tabindex="0"', 'aria-valuemin="15"', 'aria-valuemax="70"', 'aria-valuenow="20"' ) as $attr ) {
 			$this->assertStringContainsString( $attr, $slider[0], 'split handle ships ' . $attr );
 		}
 	}
@@ -616,69 +617,18 @@ final class ControlFamiliesTest extends TestCase {
 		}
 	}
 
-	/**
-	 * The manufacturing technique nav rail uses the same active class the
-	 * runtime toggles, and desktop/tablet CSS rules match both `.active` and
-	 * `[aria-current="true"]`.
-	 *
-	 * `md-chrome.js` binds `[data-mfg-tech-nav]` with controlClass `'active'`
-	 * and `aria-current="true"`, while keeping `'mfg-tech-active'` on the
-	 * content panels. Before this fix, button 0 shipped `mfg-tech-active` and
-	 * desktop/tablet CSS only targeted `.mfg-tech-active`, so clicking another
-	 * technique left button 0 permanently highlighted.
-	 */
-	public function test_manufacturing_tech_nav_matches_runtime_active_class_and_css(): void {
+	/** Each method index controls its photograph and engineering description without a scroll track. */
+	public function test_manufacturing_forms_match_the_three_method_photographs(): void {
 		$html = $this->markup( 'manufacturing' );
-
-		$nav_matched = preg_match( '/<button\b[^>]*\bdata-mfg-tech-nav="0"[^>]*>/', $html, $nav );
-		$this->assertSame( 1, $nav_matched, 'manufacturing technique nav button 0 exists' );
-		$this->assertArrayHasKey( 0, $nav );
-
-		$class_matched = preg_match( '/\bclass="([^"]+)"/', $nav[0], $nav_class );
-		$this->assertSame( 1, $class_matched, 'nav button 0 declares a class attribute' );
-		$this->assertArrayHasKey( 1, $nav_class );
-		$this->assertMatchesRegularExpression( '/(?:^|\s)active(?:\s|$)/', $nav_class[1], 'nav button 0 starts with the runtime active class' );
-		$this->assertStringNotContainsString( 'mfg-tech-active', $nav_class[1], 'nav button 0 no longer carries stale mfg-tech-active' );
-		$this->assertStringContainsString( 'aria-current="true"', $nav[0], 'nav button 0 starts with aria-current="true"' );
-
-		$content_matched = preg_match( '/<div\b[^>]*\bdata-mfg-tech-content="0"[^>]*>/', $html, $content );
-		$this->assertSame( 1, $content_matched, 'manufacturing technique content panel 0 exists' );
-		$this->assertArrayHasKey( 0, $content );
-		$this->assertMatchesRegularExpression(
-			'/\bclass="[^"]*\bmfg-tech-active\b[^"]*"/',
-			$content[0],
-			'content panel 0 keeps mfg-tech-active for the runtime content group'
-		);
-
-		$css          = $this->volume( 'manufacturing' );
-		$tablet_start = strpos( $css, '@media (max-width: 991px)' );
-		$mobile_start = strpos( $css, '@media (max-width: 767px)' );
-		$this->assertNotFalse( $tablet_start, 'manufacturing.css defines the tablet media query' );
-		$this->assertNotFalse( $mobile_start, 'manufacturing.css defines the mobile media query' );
-
-		$desktop_css = substr( $css, 0, (int) $tablet_start );
-		$tablet_css  = substr( $css, (int) $tablet_start, (int) $mobile_start - (int) $tablet_start );
-
-		$btn   = '\.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques';
-		$label = '\.mfg-tech-nav-label-template--21844034879741__manufacturing_techniques';
-
-		$desktop_rule_matched = preg_match( '/([^{}]*' . $btn . '\.mfg-tech-active[^{}]*)\{([^}]*border-left-color:\s*#c9a962[^}]*)\}/s', $desktop_css, $desktop_rule );
-		$this->assertSame( 1, $desktop_rule_matched, 'desktop highlight rule exists in manufacturing.css' );
-		$this->assertArrayHasKey( 1, $desktop_rule );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques.active', $desktop_rule[1], 'desktop highlight selector matches .active' );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques[aria-current="true"]', $desktop_rule[1], 'desktop highlight selector matches [aria-current="true"]' );
-
-		$tablet_color_matched = preg_match( '/([^{}]*' . $btn . '\.mfg-tech-active[^{}]*)\{([^}]*color:\s*#c9a962[^}]*)\}/s', $tablet_css, $tablet_color );
-		$this->assertSame( 1, $tablet_color_matched, 'tablet active color rule exists in manufacturing.css' );
-		$this->assertArrayHasKey( 1, $tablet_color );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques.active', $tablet_color[1], 'tablet color selector matches .active' );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques[aria-current="true"]', $tablet_color[1], 'tablet color selector matches [aria-current="true"]' );
-
-		$tablet_label_matched = preg_match( '/([^{}]*' . $btn . '\.mfg-tech-active\s+' . $label . '[^{}]*)\{([^}]*max-width:\s*192px[^}]*)\}/s', $tablet_css, $tablet_label );
-		$this->assertSame( 1, $tablet_label_matched, 'tablet active label expansion rule exists in manufacturing.css' );
-		$this->assertArrayHasKey( 1, $tablet_label );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques.active .mfg-tech-nav-label-template--21844034879741__manufacturing_techniques', $tablet_label[1], 'tablet label selector matches .active' );
-		$this->assertStringContainsString( '.mfg-tech-nav-btn-template--21844034879741__manufacturing_techniques[aria-current="true"] .mfg-tech-nav-label-template--21844034879741__manufacturing_techniques', $tablet_label[1], 'tablet label selector matches [aria-current="true"]' );
+		foreach ( array( 'data-mfg-tech-nav', 'data-mfg-tech-content', 'data-mfg-tech-bg' ) as $attribute ) {
+			preg_match_all( '/\b' . $attribute . '="(\d+)"/', $html, $ids );
+			$this->assertSame( array( '0', '1', '2' ), $ids[1], $attribute );
+		}
+		$css = $this->volume( 'manufacturing' );
+		$this->assertMatchesRegularExpression( '/\.md-method-stage\s*\{[^}]*aspect-ratio: 16 \/ 9/', $css );
+		$this->assertStringContainsString( '.md-method-photo.mfg-tech-bg-active', $css );
+		$this->assertStringContainsString( '.md-method-panel:not(.mfg-tech-active)', $css );
+		$this->assertStringContainsString( '.md-method-tab[aria-current="true"]', $css );
 	}
 
 	/**
@@ -746,14 +696,12 @@ final class ControlFamiliesTest extends TestCase {
 		$this->assertSame( 12, $total, 'all 12 sortable specification headers are audited' );
 	}
 
-	/** Exactly one initial series is selected and hides the other eight panels until interaction. */
-	public function test_home_starts_with_one_selected_series(): void {
-		$html = $this->markup( 'home' );
-		preg_match_all( '/<xo-tabs-(?:trigger|pane)\b[^>]*\bxo-active\b[^>]*>/', $html, $selected );
-		$this->assertCount( 2, $selected[0] );
-		foreach ( $selected[0] as $tag ) {
-			$this->assertStringContainsString( 'xo-name="home-abstract"', $tag );
-		}
-		$this->assertStringContainsString( 'xo-tabs-pane[hidden]', $this->volume( 'home' ) );
+	/** One of the four pattern directions is visible before JavaScript initializes the tab strip. */
+	public function test_home_starts_with_one_selected_pattern_direction(): void {
+		preg_match( '~<section id="home-pattern-library".*?</section>~s', $this->markup( 'home' ), $section );
+		$this->assertNotEmpty( $section );
+		$this->assertSame( 1, substr_count( $section[0], 'aria-selected="true"' ) );
+		$this->assertSame( 3, preg_match_all( '/data-folio-panel="\d+" hidden/', $section[0] ) );
+		$this->assertStringContainsString( 'data-folio-trigger="0" aria-selected="true">Mashrabiya', $section[0] );
 	}
 }

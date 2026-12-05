@@ -21,11 +21,11 @@
   --grid-gap: 24px;
 
   /* Brand colors (unified with landing page) */
-  --color-gold: #c9a962;
-  --color-gold-light: #d4b878;
-  --color-gold-dark: #a88a4a;
-  --color-gold-accent: #d4af37;
-  --color-surface-light: #faf9f7;
+  --color-gold: var(--md-accent);
+  --color-gold-light: var(--md-gold-light);
+  --color-gold-dark: var(--md-accent-hover);
+  --color-gold-accent: var(--md-accent);
+  --color-surface-light: var(--md-bg-card);
   --color-surface-dark: var(--md-bg-band);
   --color-surface-card: var(--md-bg-card);
   --color-text-primary: var(--md-ink-primary);
@@ -57,9 +57,9 @@
   --font-heading-scale: 1.4;
   --font-body-line-height: 1.78;
   --font-custom-family: var(--md-font-sans);
-  --color-background: 11, 13, 16;
-  --color-foreground: 241, 243, 246;
-  --color-accent: 201, 169, 98;
+  --color-background: 246, 244, 239;
+  --color-foreground: 28, 27, 24;
+  --color-accent: 140, 106, 63;
 
   --spacing-sections-desktop: 0px;
   --spacing-sections-mobile: 0px;
@@ -230,12 +230,12 @@ main p[class*="watermark"] {
   max-width: none;
 }
 
-#theme-main :is(h1, h2, h3),
+:where(#theme-main) :is(h1, h2, h3),
 :where(.site-header, .site-footer) :is(h1, h2, h3, h4) {
   font-family: var(--md-font-display) !important;
   font-weight: 600 !important;
   letter-spacing: -0.022em !important;
-  line-height: 1.27 !important;
+  line-height: 1.27;
 }
 [dir="rtl"] #theme-main :is(h1, h2, h3) {
   letter-spacing: 0 !important;
@@ -289,7 +289,7 @@ main p[class*="watermark"] {
   font-family: var(--md-font-display);
   font-weight: 600 !important;
   letter-spacing: -0.022em;
-  line-height: 1.26 !important;
+  line-height: 1.12;
 }
 .md-editorial-band :is(.text-center, .section-heading, .section-header):has(> .md-editorial-title) {
   margin-block-end: var(--md-section-head-gap) !important;

@@ -30,30 +30,14 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class PatternTabsTest extends TestCase {
 
-	/**
-	 * The page's four buttons and four panels are paired by name: every
-	 * `data-tab` has a `data-panel` and the sets are the same size, so no
-	 * button can select nothing and no panel can be unreachable.
-	 */
+	/** The four custom screen pattern directions select the corresponding WooCommerce grids. */
 	public function test_the_tab_buttons_and_panels_stay_paired(): void {
-		$html = $this->template( 'custom-screens' );
-
-		preg_match_all( '/class="tab-button[^"]*"\s*\n?\s*data-tab="([^"]*)"/', $html, $buttons );
-		preg_match_all( '/class="tab-panel[^"]*"\s*\n?\s*data-panel="([^"]*)"/', $html, $panels );
-
-		$this->assertCount( 4, $buttons[1], 'the pattern library carries its four series tabs' );
-		$this->assertCount( 4, $panels[1], 'and one panel each' );
-
-		$names = static fn( array $raw ): array => array_map(
-			static fn( string $name ): string => html_entity_decode( $name, ENT_QUOTES ),
-			$raw
-		);
-
-		$this->assertSame(
-			$names( $buttons[1] ),
-			$names( $panels[1] ),
-			'every tab selects a panel of the same series'
-		);
+		preg_match( '~<section id="patterns".*?</section>~s', $this->template( 'custom-screens' ), $section );
+		$this->assertNotEmpty( $section );
+		preg_match_all( '/data-folio-trigger="(\d+)"/', $section[0], $buttons );
+		preg_match_all( '/data-folio-panel="(\d+)"/', $section[0], $panels );
+		$this->assertSame( array( '0', '1', '2', '3' ), $buttons[1] );
+		$this->assertSame( $buttons[1], $panels[1] );
 	}
 
 	/**
@@ -83,30 +67,15 @@ final class PatternTabsTest extends TestCase {
 	 * passes. A second tab implementation would show up as a second
 	 * definition.
 	 */
-	/**
-	 * The runtime binds every tab vocabulary from the same engine — one
-	 * `bindTabSet`, called once per discovery pass. A second tab
-	 * implementation would show up as a second definition.
-	 *
-	 * The pass count is asserted by name rather than by a bare number: the
-	 * third caller is the laser-cut panels' method strip (`data-target` /
-	 * `data-panel`), whose container carries no class of its own. Adding a
-	 * fourth vocabulary should mean adding a pass, and this test should have to
-	 * be updated to say so.
-	 */
+	/** The converted, architectural and method strips share the same keyboard navigation. */
 	public function test_one_tab_engine_serves_every_vocabulary(): void {
 		$js = $this->runtime();
-
-		$this->assertSame( 1, substr_count( $js, 'function bindTabSet(' ), 'the tab engine is defined once' );
-		$this->assertSame(
-			4,
-			substr_count( $js, 'bindTabSet(triggers, panes, {' ),
-			'every vocabulary — converted, pattern library, method strip, trust tabs — uses the one engine'
-		);
-		$this->assertStringContainsString( "querySelectorAll('xo-tabs')", $js, 'the converted strip is still bound' );
-		$this->assertStringContainsString( "querySelectorAll('.patterns-tabs')", $js, 'the pattern library strip is bound too' );
-		$this->assertStringContainsString( "'.tab-btn[data-target]'", $js, 'and so is the laser-cut method strip' );
-		$this->assertStringContainsString( "'.tab-btn[role=\"tab\"]'", $js, 'and the landing trust tabs' );
+		$this->assertSame( 1, substr_count( $js, 'function bindTabSet(' ) );
+		foreach ( array( 'setupTabs', 'setupFolioTabs', 'setupDeadTabFamilies' ) as $function ) {
+			preg_match( '/function ' . $function . '\(\).*?(?=\n  function )/s', $js, $definition );
+			$this->assertNotEmpty( $definition );
+			$this->assertStringContainsString( 'bindTabSet(', $definition[0] );
+		}
 	}
 
 	/**

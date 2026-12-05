@@ -225,18 +225,35 @@ PROBE = r"""() => {
     // control that sits fine once it is the active slide — measured
     // 2026-10-29, all six surviving home findings were exactly that.
     if (box.width < 80 || box.right <= 0 || box.left >= vw) continue;
-    const gutter = Math.min(box.left, vw - box.right);
+    // A full-width control can touch the viewport while its label has a generous inset.
+    // Read the actual lines of the direct text node, including wrapped flex-button labels.
+    const range = document.createRange();
+    const lines = [];
+    for (const node of c.el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const first = node.textContent.search(/\S/);
+      if (first < 0) continue;
+      range.setStart(node, first);
+      range.setEnd(node, node.textContent.trimEnd().length);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0 && rect.height > 0) lines.push(rect);
+      }
+    }
+    if (!lines.length) continue;
+    const lineGutter = (rect) => Math.min(rect.left, vw - rect.right);
+    const closest = lines.reduce((a, b) => lineGutter(a) <= lineGutter(b) ? a : b);
+    const gutter = lineGutter(closest);
     if (gutter >= MIN_GUTTER) continue;
     const hit = document.elementFromPoint(
-      Math.min(Math.max(box.left + box.width / 2, 1), vw - 1),
-      Math.min(Math.max(box.top + box.height / 2, 1), innerHeight - 1)
+      Math.min(Math.max(closest.left + closest.width / 2, 1), vw - 1),
+      Math.min(Math.max(closest.top + closest.height / 2, 1), innerHeight - 1)
     );
     const visible = hit && (hit === c.el || c.el.contains(hit) || hit.contains(c.el));
     if (!visible) continue;
     edge.push({
       tag: c.el.tagName.toLowerCase(),
       cls: (c.el.className || '').toString().slice(0, 70),
-      left: Math.round(box.left), right: Math.round(vw - box.right),
+      left: Math.round(closest.left), right: Math.round(vw - closest.right),
       gutter: +gutter.toFixed(1),
       text: c.text.slice(0, 120),
     });
@@ -284,7 +301,11 @@ SELF_CHECK_FIXTURES = """() => {
     'margin:24px 20px 0;font-size:16px;line-height:1.6;color:#fff;max-width:300px';
   ok.textContent =
     'This paragraph is set at an ordinary leading and wraps, and it must not be reported.';
+  const flush = document.createElement('button');
+  flush.style.cssText = 'display:block;box-sizing:border-box;width:100%;padding:16px;text-align:start';
+  flush.textContent = 'Flush control with an inset label';
   host.appendChild(edge);
+  host.appendChild(flush);
   host.appendChild(tight);
   host.appendChild(ok);
   document.querySelector('main').appendChild(host);
@@ -305,6 +326,12 @@ def self_check(page, probe: str, base: str) -> int:
             "deliberately one pixel from the left edge" in edge_texts,
             True,
             "a paragraph 1px from the edge",
+        ),
+        (
+            "inset",
+            "Flush control with an inset label" in edge_texts,
+            False,
+            "a full-width button keeps its label 16px inside",
         ),
         (
             "ink-gap",

@@ -24,7 +24,7 @@ use WP_Post;
 final class TokensTest extends TestCase {
 
 	/** The normalized architectural palette and typographic scale. */
-	private const NORMALIZED_SHA256 = 'd1b0cd22ad6560af03fb7d7d61d79ab64ee551413a2c29b029d6a2834969f082';
+	private const NORMALIZED_SHA256 = '722d8bdabd2772f332ed297a310f0757b0626ec4208a18baf31adb96ba44c053';
 
 	/**
 	 * The exported stylesheet carries the design tokens of the MASTER.md
@@ -35,10 +35,10 @@ final class TokensTest extends TestCase {
 		$css = Tokens::css();
 
 		$this->assertSame( '/* md-site-tokens */', Tokens::MARKER );
-		$this->assertStringContainsString( 'color-scheme: dark', $css );
-		$this->assertStringContainsString( '--md-bg-page: #0b0d10', $css );
-		$this->assertStringContainsString( '--md-bg-footer: #07080b', $css );
-		$this->assertStringContainsString( '--md-gold: #c9a962', $css );
+		$this->assertStringContainsString( 'color-scheme: light', $css );
+		$this->assertStringContainsString( '--md-bg-page: #F6F4EF', $css );
+		$this->assertStringContainsString( '--md-bg-footer: #191815', $css );
+		$this->assertStringContainsString( '--md-gold: #8C6A3F', $css );
 		$this->assertStringContainsString( '--md-whatsapp: #25D366', $css );
 		$this->assertStringContainsString( '--md-font-display: var(--md-font-sans)', $css );
 		$this->assertStringContainsString( '--md-font-sans: "Inter",', $css );
@@ -46,8 +46,8 @@ final class TokensTest extends TestCase {
 		$this->assertStringContainsString( 'html[dir="rtl"]', $css );
 		$this->assertStringContainsString( '--md-section-space: 140px', $css );
 		$this->assertStringContainsString( '--md-section-space: 56px', $css );
-		$this->assertStringContainsString( '--md-header-h: 96px', $css );
-		$this->assertStringContainsString( '--md-header-h: 60px', $css );
+		$this->assertStringContainsString( '--md-header-h: 86px', $css );
+		$this->assertStringContainsString( '--md-header-h: 68px', $css );
 		$this->assertStringContainsString( '/wp-content/plugins/md-site/assets/fonts/inter-var.woff2', $css, 'the fonts are self-hosted from this plugin (OFL), never a third-party CDN' );
 
 		$stripped   = preg_replace( '/\/\*.*?\*\//s', '', $css ) ?? '';

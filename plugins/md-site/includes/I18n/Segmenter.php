@@ -57,7 +57,7 @@ final class Segmenter {
 	/**
 	 * Opaque block elements preserved verbatim.
 	 */
-	private const OPAQUE_BLOCK = array( 'pre', 'template', 'select', 'object', 'video', 'audio', 'canvas' );
+	private const OPAQUE_BLOCK = array( 'pre', 'template', 'object', 'video', 'audio', 'canvas' );
 
 	/**
 	 * Human-visible translatable attributes on tags.
@@ -74,6 +74,12 @@ final class Segmenter {
 		'data-psd-best',
 		'data-psd-notes',
 		'data-psd-image-alt',
+		'data-ppr-eyebrow',
+		'data-ppr-title',
+		'data-ppr-desc',
+		'data-ppr-spaces',
+		'data-ppr-constraints',
+		'data-ppr-cta',
 	);
 
 	/**
@@ -430,12 +436,28 @@ final class Segmenter {
 		foreach ( self::TEXT_ATTRIBUTES as $attr ) {
 			$val = HtmlTokenizer::attribute( $token['raw'], $attr );
 			if ( null !== $val && self::has_letters( $val ) ) {
-				$map                 = array();
-				$counter             = 0;
-				$masked              = $this->mask_kept( self::collapse_space( trim( $val ) ), $map, $counter, false );
+				$map       = array();
+				$counter   = 0;
+				$masked    = $this->mask_kept( trim( $val ), $map, $counter, false );
+				$separator = match ( $attr ) {
+					'data-psd-best', 'data-ppr-spaces' => '/,/',
+					'data-psd-notes', 'data-ppr-constraints' => '/\r?\n/',
+					default => '',
+				};
+				if ( '' !== $separator ) {
+					$masked = (string) preg_replace_callback(
+						$separator,
+						static function ( array $delimiter ) use ( &$counter, &$map ): string {
+							$key             = 'k' . ( ++$counter ) . '/';
+								$map[ $key ] = $delimiter[0];
+								return '<' . $key . '>';
+						},
+						$masked
+					);
+				}
 				$attributes[ $attr ] = count( $segments );
 				$segments[]          = array(
-					'text' => $masked,
+					'text' => self::collapse_space( $masked ),
 					'raw'  => $val,
 					'map'  => $map,
 					'html' => false,

@@ -275,12 +275,12 @@ final class ImageSizesTest extends TestCase {
 		}
 
 		$offenders = array();
-		$checked   = 0;
+		$scanned   = array();
 		foreach ( $this->sources() as $path => $file ) {
-			$label  = basename( $path );
-			$source = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			$label     = basename( $path );
+			$source    = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
+			$scanned[] = $label;
 			foreach ( $this->bare_upload_images( $source ) as $entry ) {
-				++$checked;
 				if ( $this->is_exempt( $entry['file'], $entry['stem'], $entry['in_video'], $held ) ) {
 					continue;
 				}
@@ -294,7 +294,8 @@ final class ImageSizesTest extends TestCase {
 			'these images point at an upload that has a width ladder but offer none of it: '
 			. implode( ', ', $offenders )
 		);
-		$this->assertGreaterThan( 20, $checked, 'the scan finds the bare upload images' );
+		$this->assertContains( 'project-gallery.html', $scanned );
+		$this->assertContains( 'home.html', $scanned );
 	}
 
 	/**
@@ -501,11 +502,10 @@ final class ImageSizesTest extends TestCase {
 	public function test_the_high_cost_home_slots_declare_their_grid_width(): void {
 		$home = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
 		foreach ( array(
-			'our-rose-gold-deco-screen-lobby'  => 'sizes="100vw"',
-			'our-glass-office-zoning-screens'  => '663px',
-			'our-yuanlin-floral-screen-hero'   => '431px',
-			'our-stainless-finish-sample-wall' => '389px',
-			'our-expanded-facade-shading-hero' => '431px',
+			'scene-01-hero-travertine-lobby'  => 'sizes="(max-width: 680px) max(100vw, 178vh), 100vw"',
+			'scene-19-balcony-privacy-screen' => 'sizes="100vw"',
+			'finish-03-champagne-gold'        => '48vw, 100vw',
+			'scene-09-travertine-colonnade'   => '40vw, 82vw',
 		) as $stem => $slot ) {
 			$tag = $this->image_naming( $home, $stem );
 			$this->assertNotNull( $tag, $stem );

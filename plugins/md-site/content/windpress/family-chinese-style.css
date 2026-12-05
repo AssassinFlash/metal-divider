@@ -46,12 +46,12 @@ position: relative;
 display: flex;
 flex-direction: column;
 justify-content: flex-end;
-border: 1px solid rgba(255, 255, 255, 0.08);
-background: #0a0a0a;
+border: 1px solid var(--md-border);
+background: var(--md-bg-card);
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel--active {
 flex: 2.5;
-border-color: rgba(201, 169, 98, 0.4);
+border-color: rgba(140,106,63, 0.4);
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-img {
 position: absolute;
@@ -70,8 +70,8 @@ transform: scale(1.02);
 display: flex;
 align-items: center;
 justify-content: center;
-background: rgba(255,255,255,0.03);
-color: rgba(255,255,255,0.5);
+background: var(--md-bg-band);
+color: var(--md-ink-secondary);
 font-size: 13px;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-label {
@@ -82,9 +82,9 @@ display: inline-flex;
 align-items: center;
 gap: 6px;
 padding: 5px 10px;
-background: rgba(0, 0, 0, 0.6);
+background: rgba(25,24,21,.84);
 backdrop-filter: blur(4px);
-border: 1px solid rgba(255,255,255,0.1);
+border: 1px solid var(--md-border);
 border-radius: 4px;
 font-size: 12px;
 font-weight: 700;
@@ -104,7 +104,7 @@ transform: translateY(0);
 width: 6px;
 height: 6px;
 border-radius: 50%;
-background: #c9a962;
+background: #8C6A3F;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-overlay {
 position: relative;
@@ -121,22 +121,22 @@ font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
-color: rgba(255,255,255,0.9);
+color: var(--md-ink-secondary);
 transition: all 0.4s ease;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel--active .csa-panel-title {
 font-size: 20px;
-color: #fff;
+color: var(--md-ink-primary);
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-desc {
 font-size: 13px;
 line-height: 1.5;
-color: rgba(255,255,255,0.8);
+color: var(--md-ink-secondary);
 margin: 6px 0 0;
 transition: all 0.4s ease;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel--active .csa-panel-desc {
-color: rgba(255,255,255,0.9);
+color: var(--md-ink-secondary);
 font-size: 14px;
 }
 @media (max-width: 749px) {
@@ -192,8 +192,8 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 height: 16px;
 overflow: hidden;
 border-radius: 999px;
-border: 1px solid rgba(255, 255, 255, 0.08);
-background: rgba(255, 255, 255, 0.04);
+border: 1px solid var(--md-border);
+background: var(--md-bg-band);
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment {
 position: relative;
@@ -201,18 +201,18 @@ height: 100%;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--dense {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.28), rgba(201, 169, 98, 0.12)),
+linear-gradient(180deg, rgba(140,106,63, 0.28), rgba(140,106,63, 0.12)),
 repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 9px, rgba(255, 255, 255, 0.04) 9px 10px);
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--filtered {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.2), rgba(201, 169, 98, 0.08)),
+linear-gradient(180deg, rgba(140,106,63, 0.2), rgba(140,106,63, 0.08)),
 radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 14px);
 background-size: auto, 18px 18px;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--open {
 background:
-linear-gradient(180deg, rgba(201, 169, 98, 0.12), rgba(201, 169, 98, 0.04)),
+linear-gradient(180deg, rgba(140,106,63, 0.12), rgba(140,106,63, 0.04)),
 linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px),
 linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px);
 background-size: auto, 32px 32px, 32px 32px;
@@ -224,7 +224,7 @@ width: 6px;
 height: 6px;
 border-radius: 999px;
 transform: translate(-50%, -50%);
-background: rgba(255, 255, 255, 0.65);
+background: var(--md-bg-band);
 z-index: 1;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-stop--left { left: 2px; }
@@ -242,7 +242,7 @@ background: transparent;
 cursor: pointer;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-range:focus-visible {
-outline: 2px solid #c9a962;
+outline: 2px solid #8C6A3F;
 outline-offset: 10px;
 border-radius: 999px;
 }
@@ -257,7 +257,7 @@ height: 32px;
 margin-top: -8px;
 border-radius: 999px;
 border: 3px solid #141414;
-background: #c9a962;
+background: #8C6A3F;
 box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-range::-moz-range-track {
@@ -270,7 +270,7 @@ width: 32px;
 height: 32px;
 border-radius: 999px;
 border: 3px solid #141414;
-background: #c9a962;
+background: #8C6A3F;
 box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -282,18 +282,18 @@ transition: none !important;
 }
 }
 .md-t09274b5a { --pt: 20;--pb: 20 }
-.md-taf2adc0d { background: linear-gradient(180deg, #141414 0%, #1a1a1a 100%) }
+.md-taf2adc0d { background: linear-gradient(180deg, var(--md-bg-card) 0%, var(--md-bg-card) 100%) }
 .md-t3f9c748b { padding-top: 80px;padding-bottom: 88px }
 .md-t722f84cd { text-wrap: balance }
 .md-t78970fa2 { text-wrap: pretty }
 .md-tcc07631f { padding-top: 64px;padding-bottom: 64px }
-.md-tecede96f { background-color: #141414 }
+.md-tecede96f { background-color: var(--md-bg-card) }
 .md-t312247e4 { scrollbar-width: none }
-.md-t4d66bb95 { background-color: #141414;padding-top: 80px;padding-bottom: 80px }
+.md-t4d66bb95 { background-color: var(--md-bg-card);padding-top: 80px;padding-bottom: 80px }
 .md-taf3fcd44 { scrollbar-width: none;-ms-overflow-style: none }
 .md-t80e98d4a { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);-webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent) }
-.md-t156d2b52 { --pt:0;--pb:0;--bg-color:#141414 }
-.md-tb30e9d9a { background-image: linear-gradient(45deg, #c9a962 1px, transparent 1px), linear-gradient(-45deg, #c9a962 1px, transparent 1px);background-size: 60px 60px }
+.md-t156d2b52 { --pt:0;--pb:0;--bg-color:var(--md-bg-card) }
+.md-tb30e9d9a { background-image: linear-gradient(45deg, #8C6A3F 1px, transparent 1px), linear-gradient(-45deg, #8C6A3F 1px, transparent 1px);background-size: 60px 60px }
 
 @media (max-width: 749px) {
 [id*="21873710498045"] .tracking-\[0\.22em\],
@@ -422,8 +422,8 @@ justify-content: center;
 gap: 8px;
 padding: 12px 18px !important;
 border-radius: 12px;
-border: 1px solid rgba(201,169,98,0.45);
-background: rgba(201,169,98,0.12);
+border: 1px solid rgba(140,106,63,0.45);
+background: rgba(140,106,63,0.12);
 font-size: 16px !important;
 }
 /* A mobile-only `.cmp-range{height:44px}` override used to sit here and
@@ -479,10 +479,10 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
 }
 
 #chinese-collaboration-modes-template--21873710498045__chinese_collaboration_modes article > button > span:first-child > span:first-child {
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: var(--md-ink-secondary) !important;
 }
 #chinese-collaboration-modes-template--21873710498045__chinese_collaboration_modes article > button[aria-expanded="true"] > span:first-child > span:first-child {
-  color: #c9a962 !important;
+  color: #8C6A3F !important;
 }
 #chinese-collaboration-modes-template--21873710498045__chinese_collaboration_modes article > button > span:last-child {
   margin-inline-end: 56px;
@@ -514,7 +514,7 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   gap: 32px;
   position: relative;
   margin-bottom: 48px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--md-border);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -525,8 +525,8 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   flex: 0 0 auto;
 }
 #chinese-specs-template--21873710498045__chinese_specs .md-spec-tabs > button[aria-selected="true"] {
-  color: #c9a962;
-  border-bottom-color: #c9a962;
+  color: #8C6A3F;
+  border-bottom-color: #8C6A3F;
 }
 @media (max-width: 749px) {
   #chinese-specs-template--21873710498045__chinese_specs .md-spec-tabs {

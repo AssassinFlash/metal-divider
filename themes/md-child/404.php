@@ -149,7 +149,9 @@ defined( 'ABSPATH' ) || exit;
 	get_header();
 	?>
 	<section class="md-404 md-error-route" aria-labelledby="md-404-title">
-		<div class="md-404__lattice" aria-hidden="true"></div>
+		<figure class="md-404__detail" aria-hidden="true">
+			<img src="/wp-content/uploads/2026/12/scene-08-hidden-channel-detail-768w.webp" srcset="/wp-content/uploads/2026/12/scene-08-hidden-channel-detail-480w.webp 480w, /wp-content/uploads/2026/12/scene-08-hidden-channel-detail-768w.webp 768w, /wp-content/uploads/2026/12/scene-08-hidden-channel-detail-1024w.webp 1024w" sizes="(min-width: 960px) 36vw, 100vw" alt="" width="768" height="512">
+		</figure>
 		<div class="md-404__inner md-shell">
 			<div class="md-404__header">
 				<p class="md-404__eyebrow"><?php echo esc_html( $strings['eyebrow'] ); ?></p>

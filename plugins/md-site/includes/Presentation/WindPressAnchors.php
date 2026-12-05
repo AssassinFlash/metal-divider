@@ -24,7 +24,7 @@ namespace MetalDivider\Site\Presentation;
  *   template and built the utility. That is exactly what #58 broke: the entry
  *   lacked the Tailwind v4 utilities import, so all 502 unique arbitrary
  *   classes compiled to nothing and the page heights doubled.
- * - **The token declarations of `tokens.css`** — `--md-gold: #c9a962` and the
+ * - **The token declarations of `tokens.css`** — `--md-gold: #8C6A3F` and the
  *   rest of the design tokens (spec 17 §4.4.4's own acceptance sentence:
  *   after the compile the anchor declarations are in the output).
  *
@@ -421,6 +421,13 @@ final class WindPressAnchors {
 	 * @param string $value A declaration value.
 	 */
 	private static function normalised( string $value ): string {
-		return strtolower( (string) preg_replace( '/\s+/', '', $value ) );
+		$value = strtolower( (string) preg_replace( '/\s+/', '', $value ) );
+		if ( preg_match( '/^#[0-9a-f]{3}$/', $value ) ) {
+			return (string) preg_replace( '/[0-9a-f]/', '$0$0', $value );
+		}
+		if ( preg_match( '/^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/', $value, $rgba ) ) {
+			return sprintf( '#%02x%02x%02x%02x', (int) $rgba[1], (int) $rgba[2], (int) $rgba[3], (int) round( (float) $rgba[4] * 255 ) );
+		}
+		return $value;
 	}
 }

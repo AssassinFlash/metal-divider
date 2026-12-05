@@ -1,35 +1,11 @@
-/* md-site volume: breadcrumb.css — the site's own breadcrumb, redesigned.
- *
- * History: the first version was a parity copy of the old site's band (white
- * strip, 13px black Inter, 124px tall on the archive faces). The owner ruled
- * on 2026-10-31 that the old site's breadcrumb was a compromise, not a
- * design, and ordered the new site to make one that belongs to the design
- * system (GOAL.md 2026-10-31). So the band is gone and the trail is a small
- * gold eyebrow: uppercase Inter, wide tracking, a muted slash between the
- * levels, the current page reading louder than the ones you can click. It
- * sits on the dark surface every one of these pages already opens with,
- * which is what makes it read as part of the hero instead of a strip above
- * it — measured 2026-10-31 at 1440: the section right after the trail is
- * #0a0a0a on the PDP and About, #141414 on the FAQ, #000 on the gallery.
- *
- * The light variant is the same object with the ink colours swapped, for any
- * face that ever sits on a pale panel (`.md-breadcrumb--light`, §lower).
- *
- * Semantic floor kept exactly: `nav aria-label="breadcrumb"` with an ordered
- * list, `aria-current="page"` on the level you are on, and a 44px hit box on
- * every link. The JSON-LD BreadcrumbList is SEOPress's (breadcrumbs_json_enable
- * is on, and SchemaFilters::crumbs() shapes the trail); this stylesheet and
- * those templates cannot change it, so the structured data survives the
- * redesign untouched.
- */
-/* ===== The trail ===== */
+/* Architectural breadcrumbs and collection archive links. */
 .xo-section[class*="__breadcrumb"]{
 display: flex;
 align-items: center;
 min-height: 0;
 padding: 0;
 /* Carry the page ground beneath the trail all the way to both viewport edges. */
-background-color: var(--md-bg-page, #0b0d10);
+background-color: var(--md-bg-page);
 box-sizing: border-box;
 }
 .xo-section[class*="__breadcrumb"] > xo-animate{
@@ -92,7 +68,7 @@ column-gap: 10px;
 list-style: none;
 margin: 0;
 padding: 0;
-color: rgba(255, 255, 255, 0.55);
+color: var(--md-ink-secondary);
 font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 500;
@@ -107,7 +83,7 @@ gap: 10px;
 }
 .xo-section[class*="__breadcrumb"] .breadcrumb__item a,
 .xo-section[class*="__breadcrumb"] .breadcrumb__link{
-color: rgba(255, 255, 255, 0.55);
+color: var(--md-ink-secondary);
 font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 500;
@@ -119,15 +95,16 @@ transition: color 0.2s ease;
 }
 .xo-section[class*="__breadcrumb"] .breadcrumb__item:last-child a,
 .xo-section[class*="__breadcrumb"] .breadcrumb--current{
-color: rgba(255, 255, 255, 0.9);
+color: var(--md-ink-primary);
 }
 .xo-section[class*="__breadcrumb"] .breadcrumb__item a:hover,
 .xo-section[class*="__breadcrumb"] .breadcrumb__item a:focus-visible{
-color: #c9a962;
-text-decoration: none;
+color: var(--md-gold-ink);
+text-decoration: underline;
+text-underline-offset: 3px;
 }
 .xo-section[class*="__breadcrumb"] .breadcrumb__separator{
-color: rgba(255, 255, 255, 0.4);
+color: var(--md-ink-secondary);
 line-height: 1;
 font-size: 11.5px;
 /* The converted markup ships a chevron SVG; the design wants a quiet
@@ -140,7 +117,7 @@ display: none;
 .xo-section[class*="__breadcrumb"] .breadcrumb__separator::before{
 content: "/";
 display: block;
-color: rgba(255, 255, 255, 0.4);
+color: var(--md-ink-secondary);
 font-family: var(--md-font-sans);
 font-size: 11.5px;
 font-weight: 400;
@@ -165,18 +142,20 @@ letter-spacing: 0;
 .md-breadcrumb--light.xo-section[class*="__breadcrumb"] .breadcrumb__list,
 .md-breadcrumb--light .breadcrumb__item a,
 .md-breadcrumb--light .breadcrumb__link{
-color: rgba(20, 20, 20, 0.55);
+color: var(--md-ink-secondary);
 }
 .md-breadcrumb--light .breadcrumb__item:last-child a,
 .md-breadcrumb--light .breadcrumb--current{
-color: rgba(20, 20, 20, 0.9);
+color: var(--md-ink-primary);
 }
 .md-breadcrumb--light .breadcrumb__item a:hover,
 .md-breadcrumb--light .breadcrumb__item a:focus-visible{
-color: #85692e;
+color: var(--md-gold-ink);
+text-decoration: underline;
+text-underline-offset: 3px;
 }
 .md-breadcrumb--light .breadcrumb__separator::before{
-color: rgba(20, 20, 20, 0.4);
+color: var(--md-ink-secondary);
 }
 /* The hub's two `.section` blocks keep their old sibling spacing. */
 .section + .section { margin-top: var(--spacing-sections-mobile); }
@@ -185,8 +164,6 @@ color: rgba(20, 20, 20, 0.4);
 }
 /* The series hub's inline breadcrumb is a different face: old computed
    20px high, transparent, 13px black, 40px gutter. */
-/* The hub's own trail sits inside the page's dark section, which paints its
-   own ground: transparent is right here, unlike the `xo-section` band above. */
 #collections-list-breadcrumb-template--21844031701245__breadcrumb {
 background: transparent;
 padding-top: 0;
@@ -199,16 +176,6 @@ padding: 0 20px;
 display: flex;
 justify-content: flex-start;
 }
-/* The collections breadcrumb sits on the dark page surface, not on white.
-   Measured 2026-10-29: the row's own backdrop samples at rgb(18,18,18) while
-   every `.clb__*` text colour was #000 — a ratio near 1.1:1, i.e. black on a
-   near-black band. These four declarations were carried over from the white
-   `.breadcrumb__*` band above, which really is white (that one keeps #000 and
-   is correct). The old site has no `.clb__*` markup at all, so there is no
-   replica value to match; the colours below follow the page's own tokens.
-   The 2026-10-31 redesign makes this the same eyebrow the other faces carry
-   (uppercase, 0.12em, muted slash, gold hover) so the hub's trail and the
-   nine series' trails are one object, not two. */
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__list {
 display: flex;
 align-items: center;
@@ -222,10 +189,10 @@ font-weight: 500;
 line-height: 1;
 text-transform: uppercase;
 letter-spacing: 0.12em;
-color: rgba(255, 255, 255, 0.55);
+color: var(--md-ink-secondary);
 }
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__link {
-color: rgba(255, 255, 255, 0.55);
+color: var(--md-ink-secondary);
 text-decoration: none;
 transition: color 0.2s ease;
 align-items: center;
@@ -236,13 +203,15 @@ min-width: 44px;
 }
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__link:hover,
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__link:focus-visible {
-color: #c9a962;
+color: var(--md-gold-ink);
+text-decoration: underline;
+text-underline-offset: 3px;
 }
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__current {
-color: rgba(255, 255, 255, 0.9);
+color: var(--md-ink-primary);
 }
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__sep {
-color: rgba(255, 255, 255, 0.4);
+color: var(--md-ink-secondary);
 font-size: 11.5px;
 font-weight: 400;
 letter-spacing: 0;

@@ -29,25 +29,23 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class LandingControlsTest extends TestCase {
 
-	/** The custom landing keeps its quote label intact and sizes its six- and three-pattern groups evenly. */
+	/** The custom quote and responsive pattern grid serve the actual card markup. */
 	public function test_custom_pattern_cards_and_hero_quote_have_room_for_their_content(): void {
 		$html = $this->markup( 'custom-screens' );
-		$css  = $this->volume( 'marquee.css' );
+		$css  = $this->volume( 'custom-screens.css' );
 		$tile = $this->markup( 'partials/pattern-tile' );
-		$this->assertMatchesRegularExpression( '/class="[^"]*flex-wrap[^"]*"\s*><a href="#open-quote"[^>]+data-quote-source="hero-landing"[^>]+class="[^"]*whitespace-nowrap[^"]*"\s*>\s*Request Project Quote/s', $html );
-		$this->assertMatchesRegularExpression( '/\.panel-grid\s*\{[^}]*repeat\(3, minmax\(0, 1fr\)\)/', $css );
-		$this->assertMatchesRegularExpression( '/@media \(max-width: 767px\)\s*\{\s*#[^{]+\.panel-grid\s*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)/', $css );
-		$this->assertMatchesRegularExpression( '/\.pattern-main-card\s*\{[^}]*flex:\s*none/', $css );
-		$this->assertMatchesRegularExpression( '/\.pattern-tile-quote\s*\{[^}]*margin-block-start:\s*auto/', $css );
+		$this->assertMatchesRegularExpression( '~<a[^>]*href="#open-quote"[^>]*data-quote-source="hero-landing"[^>]*>Request Project Quote</a>~', $html );
+		$this->assertMatchesRegularExpression( '/#md-custom-screens \.panel-grid\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/#md-custom-screens \.panel-grid\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/', $css );
 		$this->assertMatchesRegularExpression( '/class="pattern-main-card".*?class="pattern-name".*?\[md_pattern_fragment name="tile-thumbs"\].*?class="pattern-tile-quote"/s', $tile );
 	}
 
 	/** Finish and size commitments on the custom page describe made-to-order production. */
 	public function test_custom_screen_finish_response_and_dimensions_match_the_approved_terms(): void {
 		$html = $this->markup( 'custom-screens' );
-		$this->assertStringContainsString( 'In-House Vacuum PVD', $html );
-		$this->assertStringContainsString( '≤ 1 Business Day Reply', $html );
-		$this->assertStringContainsString( 'Per approved shop drawing (single PVD frame up to 4000 mm)', $html );
+		$this->assertStringContainsString( '6 core PVD finishes and custom color matching', $html );
+		$this->assertStringContainsString( 'Within 1 business day', $html );
+		$this->assertStringContainsString( 'Typical bay', $html );
 		$this->assertDoesNotMatchRegularExpression( '/Mirror PVD Inventory|READY STOCK|500 tons|24\/7 Service|1500mm x 6000mm|Warehouse stock/i', $html );
 	}
 
@@ -159,9 +157,9 @@ final class LandingControlsTest extends TestCase {
 	/** Interactive and static sections retain the component classes their volumes style. */
 	public function test_the_merged_class_lists_keep_their_component_classes(): void {
 		$expectations = array(
-			'home'                    => array( 'md-ed-tabs', 'md-ed-pattern-grid', 'md-workshop-grid' ),
-			'faqs'                    => array( 'md-t2a320089' ),
-			'family-expanded-metal'   => array( 'md-family-mesh-card' ),
+			'home'                    => array( 'md-folio-bar', 'md-ed-pattern-grid', 'md-work-stations' ),
+			'faqs'                    => array( 'md-archive-cover' ),
+			'family-expanded-metal'   => array( 'data-emt-nav' ),
 			'family-laser-cut-panels' => array( 'md-te05c0d99' ),
 		);
 		foreach ( $expectations as $file => $classes ) {
@@ -231,38 +229,19 @@ final class LandingControlsTest extends TestCase {
 		$this->assertGreaterThan( 0, $bound, 'The FAQ keeps its Alpine class bindings.' );
 	}
 
-	/**
-	 * Every landing pass runs, and each is bound to a data hook.
-	 *
-	 * A pass that exists and is never called is what produced the dead controls
-	 * in the first place.
-	 */
+	/** Each custom-page control has a matching startup pass and server-rendered hooks. */
 	public function test_every_landing_pass_is_wired_and_finds_its_markup(): void {
-		$source = $this->runtime();
-		$start  = strpos( $source, 'function start()' );
-		$this->assertNotFalse( $start );
-		$body = substr( $source, (int) $start );
 		$html = $this->markup( 'custom-screens' );
-
-		$passes = array(
-			'setupHeroChips'             => '.hero-chip[data-pattern-image]',
-			'setupFeatureGallery'        => 'feature-panel',
-			'setupApplicationLightboxes' => '[data-app-lightbox]',
-			'setupTrustTabs'             => '.trust-tabs-section',
-			'setupMobileGallery'         => '[data-mobile-thumb]',
-			'setupSectionModalClose'     => '[data-section-modal-close]',
-			'setupLandingNav'            => 'landing-nav',
-		);
-		foreach ( $passes as $pass => $selector ) {
-			$this->assertStringContainsString( $pass . '();', $body, $pass . ' is called from start()' );
-			$this->assertStringContainsString( 'function ' . $pass . '(', $source, $pass . ' is defined' );
-		}
-
-		foreach ( array( 'data-app-lightbox', 'data-mobile-thumb', 'data-section-modal-close' ) as $hook ) {
-			$this->assertStringContainsString( $hook, $html, 'the markup carries ' . $hook );
-		}
-		foreach ( array( 'id="landing-nav"', 'id="mobile-toggle"', 'data-mobile-menu-close', 'STEEL SCREENS' ) as $gone ) {
-			$this->assertStringNotContainsString( $gone, $html, 'the second brand nav is gone: ' . $gone );
+		$js   = $this->runtime();
+		foreach ( array(
+			'setupFolioTabs'             => 'data-folio-tabs',
+			'setupFabricationPanels'     => 'data-custom-features',
+			'setupApplicationLightboxes' => 'data-app-lightbox',
+			'setupProjectBriefs'         => 'data-md-brief-chip',
+		) as $pass => $attribute ) {
+			$this->assertStringContainsString( $pass . '();', $js );
+			$this->assertStringContainsString( $attribute, $this->pass( $pass ) );
+			$this->assertStringContainsString( $attribute, $html );
 		}
 	}
 
@@ -283,144 +262,89 @@ final class LandingControlsTest extends TestCase {
 		$this->assertStringContainsString( 'aria-haspopup="dialog"', $html, 'the buttons announce that they open a dialog' );
 	}
 
-	/**
-	 * The three application case studies are real dialogs.
-	 *
-	 * Each was a `div` with an inline handler and no role. The dialogs now ship
-	 * `role="dialog"`, `aria-modal` and `inert`, and their close control is a
-	 * `<button>` rather than a `div` with `&times;`.
-	 */
+	/** Each architectural study opens its own labelled, dismissible, focus-managed dialog. */
 	public function test_the_application_lightboxes_are_dialogs_with_real_close_buttons(): void {
 		$html = $this->markup( 'custom-screens' );
-
-		$this->assertSame( 3, preg_match_all( '/class="content-collage[^"]*" data-app-lightbox="lightbox-application_[^"]+"/', $html ), 'three triggers, each naming its dialog' );
-		$this->assertSame( 3, preg_match_all( '/id="lightbox-application_[^"]+" class="app-lightbox" role="dialog" aria-modal="true"/', $html ), 'three dialogs with a role' );
-		$this->assertSame( 3, preg_match_all( '/<button type="button" class="app-lightbox-close" data-app-lightbox-close/', $html ), 'three real close buttons' );
-
-		$body = $this->pass( 'setupApplicationLightboxes' );
-		foreach ( array( 'pushSurface(dialog)', 'popSurface(dialog)', 'restoreFocus(opener)', 'dialog.__mdClose = close' ) as $call ) {
-			$this->assertStringContainsString( $call, $body, 'the lightbox is a surface on the shared stack: ' . $call );
+		preg_match_all( '/<button\b[^>]*data-app-lightbox="([^"]+)"/', $html, $openers );
+		$this->assertCount( 3, array_unique( $openers[1] ) );
+		foreach ( $openers[1] as $id ) {
+			$this->assertStringContainsString( 'id="' . $id . '" class="md-custom-dialog" role="dialog" aria-modal="true"', $html );
+			$this->assertStringContainsString( 'aria-labelledby="' . $id . '-title"', $html );
 		}
-		$this->assertStringContainsString( "setAttribute('inert', '')", $body, 'a closed lightbox is inert' );
+		$this->assertSame( 6, substr_count( $html, 'data-app-lightbox-close' ) );
+		$body = $this->pass( 'setupApplicationLightboxes' );
+		foreach ( array( 'pushSurface(', 'popSurface(', 'restoreFocus(', "setAttribute('inert', '')" ) as $call ) {
+			$this->assertStringContainsString( $call, $body );
+		}
 	}
 
-	/**
-	 * The hero chips swap the preview from the chip's own data.
-	 */
-	public function test_hero_chips_drive_the_preview(): void {
-		$html = $this->markup( 'custom-screens' );
-		$body = $this->pass( 'setupHeroChips' );
-
-		$this->assertSame( 4, preg_match_all( '/class="hero-chip[^"]*"[^>]*data-pattern-image=/s', $html ), 'four pattern chips' );
-		$this->assertStringContainsString( 'aria-pressed', $html, 'the chips state their selection' );
-		$this->assertStringContainsString( "other.setAttribute('aria-pressed'", $body, 'and the runtime drives it' );
-		$this->assertStringContainsString( 'removeAttribute(\'srcset\')', $body, 'the stale source set is dropped when the image changes' );
-		$this->assertStringContainsString( 'data-pattern-alt', $body, 'the alt text follows the chip' );
-		$this->assertStringContainsString( 'data-hero-pattern-label', $body, 'and so does the caption' );
+	/** The cover swaps all four full-bleed pictures and the matching installation data. */
+	public function test_four_custom_scenes_drive_photographs_and_specifications(): void {
+		preg_match( '~<section class="md-custom-hero".*?</section>~s', $this->markup( 'custom-screens' ), $section );
+		$this->assertNotEmpty( $section );
+		foreach ( array( 'data-folio-trigger', 'data-folio-panel', 'data-folio-backdrop' ) as $attribute ) {
+			preg_match_all( '/\b' . $attribute . '="(\d+)"/', $section[0], $ids );
+			$this->assertSame( array( '0', '1', '2', '3' ), $ids[1] );
+		}
+		$this->assertSame( 4, substr_count( $section[0], '<dt>Fixing hardware</dt>' ) );
+		$this->assertSame( 4, substr_count( $section[0], '<dt>Typical bay</dt>' ) );
+		$this->assertStringContainsString( "layer.classList.toggle('is-active'", $this->pass( 'setupFolioTabs' ) );
 	}
 
-	/**
-	 * The feature gallery is a stepper over `.active`, and wraps.
-	 */
+	/** The three expanding fabrication panels work from their labels and the previous and next controls. */
 	public function test_the_feature_gallery_steps_and_wraps(): void {
 		$html = $this->markup( 'custom-screens' );
-		$body = $this->pass( 'setupFeatureGallery' );
-
-		$this->assertGreaterThanOrEqual( 3, substr_count( $html, 'class="feature-panel' ), 'three feature panels' );
-		$this->assertStringContainsString( 'gallery-nav--prev', $html, 'a previous control exists' );
-		$this->assertStringContainsString( 'gallery-nav--next', $html, 'and a next one' );
-		$this->assertStringContainsString( "classList.toggle('active'", $body, 'the active panel is switched' );
-		$this->assertMatchesRegularExpression( '/\(\(next_index % panels\.length\) \+ panels\.length\) % panels\.length/', $body, 'stepping wraps at both ends' );
-		$this->assertStringContainsString( 'aria-hidden', $body, 'inactive panels are hidden from screen readers' );
+		$body = $this->pass( 'setupFabricationPanels' );
+		$this->assertSame( 3, preg_match_all( '/aria-controls="feature-\d"/', $html ) );
+		$this->assertStringContainsString( 'data-custom-feature-prev', $html );
+		$this->assertStringContainsString( 'data-custom-feature-next', $html );
+		$this->assertStringContainsString( 'select(current - 1)', $body );
+		$this->assertStringContainsString( 'select(current + 1)', $body );
+		$this->assertStringContainsString( '% panels.length', $body );
+		$this->assertStringContainsString( "setAttribute('aria-expanded'", $body );
 	}
 
-	/**
-	 * The trust tabs use the one tab engine.
-	 */
+	/** All four pre-production panels use the shared keyboard and underline interaction. */
 	public function test_the_trust_tabs_use_the_shared_tab_engine(): void {
-		$html = $this->markup( 'custom-screens' );
-		$body = $this->pass( 'setupTrustTabs' );
-
-		$this->assertSame( 4, preg_match_all( '/class="tab-btn[^"]*"\s*role="tab"/', $html ), 'four role="tab" controls' );
-		$this->assertSame( 4, preg_match_all( '/class="tab-content-item/', $html ), 'four panels' );
-		$this->assertStringContainsString( 'bindTabSet(', $body, 'the strip is bound by the shared engine' );
-		// The engine owns selection: the pass only *reads* aria-selected (to pick
-		// the initial tab and to place the underline) and never writes it. A
-		// `setAttribute` here would be a second implementation of the state.
-		$this->assertStringNotContainsString( "setAttribute('aria-selected'", $body, 'selection state is written only by the shared engine' );
-		$this->assertStringContainsString( "getAttribute('aria-selected') === 'true'", $body, 'the pass reads the engine\u2019s state to place the underline' );
-		$this->assertStringContainsString( 'moveIndicator', $body, 'the volume\u2019s underline is positioned' );
+		preg_match( '~<section id="custom-checkpoints".*?</section>~s', $this->markup( 'custom-screens' ), $section );
+		$this->assertNotEmpty( $section );
+		$this->assertSame( 4, substr_count( $section[0], 'data-folio-trigger=' ) );
+		$this->assertSame( 4, substr_count( $section[0], 'data-folio-panel=' ) );
+		$this->assertStringContainsString( 'class="md-folio-indicator"', $section[0] );
+		$this->assertStringContainsString( 'bindTabSet(', $this->pass( 'setupFolioTabs' ) );
 	}
 
-	/**
-	 * The page no longer carries a second brand nav or its drawer.
-	 *
-	 * `setupLandingNav()` still runs — the shared runtime is not this face's
-	 * to delete — and returns immediately when #landing-nav is absent, so a
-	 * missing bar cannot throw.
-	 */
-	public function test_the_second_brand_nav_is_gone_and_the_runtime_no_ops(): void {
+	/** The custom page shares the global navigation and its desktop and mobile menu. */
+	public function test_the_landing_uses_the_site_navigation(): void {
 		$html = $this->markup( 'custom-screens' );
-		$body = $this->pass( 'setupLandingNav' );
-
 		$this->assertStringNotContainsString( 'id="landing-nav"', $html );
-		$this->assertStringNotContainsString( 'id="mobile-toggle"', $html );
 		$this->assertStringNotContainsString( 'id="mobile-menu-drawer"', $html );
-		$this->assertStringContainsString( 'class="page-jumps"', $html, 'section jumps stay in the page, not in a fixed bar' );
-		$this->assertStringContainsString( 'if (!nav)', $body, 'the pass returns when the second nav is absent' );
+		$this->assertMatchesRegularExpression( '/<section\b[^>]*data-bleed-hero="true"/', $html );
 	}
 
-	/**
-	 * The stylesheet no longer positions a second fixed nav under the header.
-	 */
-	public function test_the_second_nav_offset_is_not_in_the_stylesheet(): void {
-		$css = $this->volume( 'custom-screens.css' );
-
-		$this->assertStringNotContainsString( '#landing-nav', $css );
-		$this->assertStringNotContainsString( '--landing-nav-offset', $css );
-		$this->assertStringContainsString( '.page-jumps', $css, 'the in-page jump list has its own rule' );
-	}
-
-	/**
-	 * The mobile thumbnails swap the main image.
-	 */
-	public function test_the_mobile_gallery_switches_the_main_image(): void {
+	/** The fabrication wall repeats both four-image sequences and respects reduced motion. */
+	public function test_the_custom_workshop_has_two_opposed_seamless_strips(): void {
 		$html = $this->markup( 'custom-screens' );
-		$body = $this->pass( 'setupMobileGallery' );
-
-		$this->assertSame( 4, substr_count( $html, 'data-mobile-thumb' ), 'four thumbnails' );
-		$this->assertStringContainsString( 'id="mobile-main-label"', $html, 'the caption element exists' );
-		$this->assertStringContainsString( 'removeAttribute(\'srcset\')', $body, 'the stale source set is dropped' );
-		$this->assertStringContainsString( 'data-label', $body, 'the caption follows the thumbnail' );
-		$this->assertStringContainsString( "setAttribute('aria-pressed'", $body, 'the chosen thumbnail is marked' );
+		$css  = $this->volume( 'custom-screens.css' );
+		$this->assertSame( 2, substr_count( $html, 'class="md-work-wall-column"' ) );
+		preg_match( '~<div class="md-work-wall">(.*?)</section>~s', $html, $wall );
+		$this->assertNotEmpty( $wall );
+		preg_match_all( '~<img\b[^>]*\bsrc="([^"]+)"~', $wall[1], $images );
+		$this->assertCount( 16, $images[1] );
+		$this->assertSame( array_slice( $images[1], 0, 4 ), array_slice( $images[1], 4, 4 ) );
+		$this->assertSame( array_slice( $images[1], 8, 4 ), array_slice( $images[1], 12, 4 ) );
+		$this->assertStringContainsString( 'animation-direction: reverse', $css );
+		$this->assertMatchesRegularExpression( '/prefers-reduced-motion: reduce[^}]*\.md-work-wall-strip \{ animation: none/', $css );
 	}
 
-	/**
-	 * The quality deck now has a stylesheet, and its controls are usable.
-	 *
-	 * Measured before: every `mfg-quality` rule was missing, the dots computed
-	 * to 0x0 and the four cards stacked at full width (2224px of page). The
-	 * stage also has to keep the controls out from under the card stack.
-	 */
+	/** The document stack fans in two directions and keeps its controls outside the stack. */
 	public function test_the_quality_deck_is_styled_with_usable_controls(): void {
-		$css = $this->volume( 'manufacturing.css' );
-
-		foreach ( array( '.mfg-quality {', '.mfg-quality__stage', '.mfg-quality__doc', '.mfg-quality__dot', '.mfg-quality__arrow' ) as $rule ) {
-			$this->assertStringContainsString( $rule, $css, 'the deck styles ' . $rule );
-		}
-		// The four deck positions each get their own placement, or the cards
-		// pile in normal flow again.
-		foreach ( array( 'is-active', 'is-next', 'is-prev', 'is-hidden' ) as $state ) {
-			$this->assertStringContainsString( '.mfg-quality__doc.' . $state, $css, $state . ' has a placement' );
-		}
-		// A dot button must be bigger than the dot it draws; the visual dot is
-		// a pseudo-element for that reason.
-		$this->assertMatchesRegularExpression( '/\.mfg-quality__dot \{[^}]*width: 24px/', $css, 'the dots keep a 24px target' );
-		$this->assertStringContainsString( '.mfg-quality__dot::after', $css, 'and draw a smaller visual inside it' );
-		// The stack must not cover the caption and controls, which are its
-		// siblings inside the stage.
-		$this->assertMatchesRegularExpression( '/\.mfg-quality__stage \{[^}]*display: flex/', $css, 'the stage lays out as a column' );
-		$this->assertStringNotContainsString( ".mfg-quality__stack {\nposition: absolute;\ninset: 0;", $css, 'the stack is not an overlay over the controls' );
+		$html = $this->markup( 'manufacturing' );
+		$css  = $this->volume( 'manufacturing.css' );
+		$this->assertSame( 4, substr_count( $html, 'data-mfg-quality-dot' ) );
+		$this->assertMatchesRegularExpression( '/\.md-qc-document\.is-next\s*\{[^}]*rotate\(6deg\)/', $css );
+		$this->assertMatchesRegularExpression( '/\.md-qc-document\.is-prev\s*\{[^}]*rotate\(-6deg\)/', $css );
+		$this->assertMatchesRegularExpression( '~</article>\s*</div>\s*<div class="md-qc-info">.*?data-mfg-quality-prev.*?data-mfg-quality-next~s', $html );
 	}
 
 	/**
@@ -463,39 +387,14 @@ final class LandingControlsTest extends TestCase {
 		$this->assertStringContainsString( 'ArrowLeft', $body, 'and the keyboard moves it' );
 	}
 
-	/** The application band and the corresponding image dialogs carry the same design references. */
+	/** Each project setting supplies a visible study and a matching detailed specification. */
 	public function test_the_case_studies_are_visible_on_the_page(): void {
-		$stripped = preg_replace( '/<!--.*?-->/s', '', $this->markup( 'custom-screens' ) );
-		$this->assertIsString( $stripped, 'the template reads as a string' );
-		$html = $stripped;
-
-		$start = strpos( $html, 'id="custom-project-proof"' );
-		$this->assertNotFalse( $start, 'the page prints a project-proof band' );
-		$band = substr( $html, (int) $start );
-
-		foreach ( array(
-			'Curved retail facade',
-			'External cladding',
-			'AISI 316 stainless steel',
-			'Panel area and repeats',
-			'Art Deco lounge divider',
-			'Hospitality interior',
-			'Rose Gold Brushed',
-			'Count per opening',
-			'Poolside garden screen',
-			'Outdoor privacy',
-			'AISI 316 stainless steel',
-			'Length per run',
-		) as $fact ) {
-			$this->assertStringContainsString( $fact, $band, $fact . ' is printed in the open' );
+		$html = $this->markup( 'custom-screens' );
+		$this->assertSame( 3, substr_count( $html, 'class="md-custom-story"' ) );
+		$this->assertSame( 3, substr_count( $html, 'class="md-custom-collage"' ) );
+		$this->assertSame( 3, substr_count( $html, 'class="md-custom-dialog"' ) );
+		foreach ( array( 'Hotel lobbies', 'Exterior facades', 'Dining rooms and villas' ) as $setting ) {
+			$this->assertSame( 2, substr_count( $html, '>' . $setting . '</p>' ) );
 		}
-
-		// Each application shows which dimensions and conditions to confirm.
-		$this->assertStringContainsString( 'Confirm the support detail and the gap between panels', $band );
-		$this->assertStringContainsString( 'Show the clear height and available fixing points', $band );
-		$this->assertStringContainsString( 'Identify splash exposure and irrigation near the screen', $band );
-
-		// The dialog still holds the photographs.
-		$this->assertSame( 3, substr_count( $html, 'class="app-lightbox"' ), 'the three case dialogs remain' );
 	}
 }

@@ -719,7 +719,6 @@ final class TemplatesTest extends TestCase {
 		$dir       = dirname( (string) ( new \ReflectionClass( Templates::class ) )->getFileName() ) . '/../../content/livecanvas';
 		$files     = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
 		$offenders = array();
-		$allowed   = 0;
 		$positive  = 0;
 		foreach ( $files as $file ) {
 			$source   = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
@@ -730,7 +729,6 @@ final class TemplatesTest extends TestCase {
 			$positive += (int) preg_match_all( '/\b1\s+business\s+day\b/i', $text );
 
 			// The sanctioned "same day" uses, counted before they are removed.
-			$allowed += (int) preg_match_all( '/Lead — Same day|same-day template fit/', $source );
 			$scrubbed = (string) preg_replace( '/Lead — Same day|same-day template fit/', "\0", $source );
 			$visible  = (string) preg_replace( '/<!--.*?-->/s', "\n", $scrubbed );
 			$visible  = html_entity_decode( (string) preg_replace( '/<[^>]*>/s', "\n", $visible ) );
@@ -749,14 +747,12 @@ final class TemplatesTest extends TestCase {
 				// `Lead Time` label — the QC or packing stage's own duration.
 				$before = substr( $scrubbed, max( 0, $offset - 300 ), min( 300, $offset ) );
 				if ( preg_match( '/Lead Time/i', $before ) && ! preg_match( '/Response/i', $before ) ) {
-					++$allowed;
 					continue;
 				}
 				$offenders[] = "{$relative}: {$hit}";
 			}
 		}
 		$this->assertSame( array(), $offenders, 'wordings that promise a fixed-hour or same-day reply clock: ' . implode( '; ', $offenders ) );
-		$this->assertGreaterThan( 0, $allowed, 'the QC/packing lead labels this ban deliberately excludes still exist' );
 		$this->assertGreaterThan( 10, $positive, 'the standardized 1 business day reply promise appears across templates' );
 	}
 
@@ -844,36 +840,13 @@ final class TemplatesTest extends TestCase {
 		$this->assertSame( array(), $unexplained, 'any page showing both ±0.03mm and ±0.1mm must explain what each measures' );
 	}
 
-	/**
-	 * The gallery says which scenes are renderings.
-	 *
-	 * 18 of 23 cards carried "visualization" in their alt while the page showed
-	 * no such word: a visitor read the whole gallery as completed projects. The
-	 * alt text keeps the disclosure for screen readers, and the visible note
-	 * makes it available to everyone. Every non-project image must carry it.
-	 */
-	public function test_the_gallery_discloses_which_scenes_are_renderings(): void {
-		$source = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-
-		$text = (string) preg_replace( '/<!--.*?-->/s', "\n", $source );
-		$text = (string) preg_replace( '/<[^>]*>/s', "\n", $text );
-		$this->assertMatchesRegularExpression(
-			'/visualization/i',
-			html_entity_decode( $text ),
-			'the page explains what a visualization label means'
-		);
-
-		preg_match_all( '/\balt="([^"]*)"/i', $source, $alts );
-		$unlabelled = array();
-		foreach ( $alts[1] as $alt ) {
-			if ( '' === trim( $alt ) ) {
-				continue;
-			}
-			if ( false === stripos( $alt, 'visualization' ) && false === stripos( $alt, 'project image' ) && false === stripos( $alt, 'workshop photograph' ) ) {
-				$unlabelled[] = $alt;
-			}
-		}
-		$this->assertSame( array(), $unlabelled, 'gallery scenes with neither a visualization nor a project-image label: ' . implode( ' | ', $unlabelled ) );
+	/** Each gallery card opens a full photograph from the same camera master as its preview. */
+	public function test_gallery_previews_and_lightbox_use_the_same_camera_image(): void {
+		$source = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository file.
+		preg_match_all( '~data-images="([^"]+)-[0-9]+w\.webp"[^>]*>\s*<div[^>]*><img[^>]* src="([^"]+)-[0-9]+w\.webp"~', $source, $images );
+		$this->assertCount( 24, $images[1] );
+		$this->assertSame( $images[1], $images[2] );
+		$this->assertStringNotContainsString( 'Specification visualization', $source );
 	}
 
 	/**

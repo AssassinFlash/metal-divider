@@ -123,6 +123,7 @@ def run(
 ) -> int:
     started = time.monotonic()
     manifest = inventory.load_manifest(manifest_path)
+    manifest.extend(inventory.site_photographs(raw_dir))
     by_master_src = {e.master_src: e for e in manifest if e.master_src}
     products = inventory.load_products(products_path, by_master_src)
     plan = inventory.plan(manifest, products, raw_dir)

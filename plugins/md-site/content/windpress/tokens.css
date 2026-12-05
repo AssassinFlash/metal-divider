@@ -52,38 +52,41 @@
 }
 
 :root {
-  color-scheme: dark;
-  --md-bg-page: #0b0d10;
-  --md-bg-band: #101318;
-  --md-bg-card: #13171e;
-  --md-bg-elev: #191e27;
-  --md-bg-footer: #07080b;
-  --md-bg-header: #0b0d10e6;
-  --md-bg-mega: #0e1116fa;
-  --md-bg: #101318;
-  --md-bg-deep: #0b0d10;
-  --md-bg-darkest: #07080b;
-  --md-ink-primary: #f1f3f6;
-  --md-ink-secondary: #b4bcc8;
-  --md-ink-muted: #939eaf;
-  --md-gold: #c9a962;
-  --md-gold-light: #dfc382;
-  --md-gold-dark: #a88a4a;
-  --md-gold-accent: #d4af37;
-  --md-gold-ink: #85692e;
-  --md-gold-bright: #dfc382;
-  --md-gold-line: #c9a9624d;
-  --md-gold-soft: #c9a9621f;
-  --md-line-subtle: #ffffff17;
-  --md-line-strong: #ffffff29;
-  --md-cream: #f1f3f6;
+  color-scheme: light;
+  --md-bg-page: #F6F4EF;
+  --md-bg-band: #EDE9E0;
+  --md-bg-card: #FAF9F6;
+  --md-bg-elev: #FFFFFF;
+  --md-bg-footer: #191815;
+  --md-bg-header: rgba(246, 244, 239, 0.94);
+  --md-bg-mega: #FAF9F6;
+  --md-bg: #EDE9E0;
+  --md-bg-deep: #F6F4EF;
+  --md-bg-darkest: #191815;
+  --md-ink-primary: #1C1B18;
+  --md-ink-secondary: #57534A;
+  --md-ink-muted: #757065;
+  --md-accent: #8C6A3F;
+  --md-accent-hover: #755732;
+  --md-gold: #8C6A3F;
+  --md-gold-light: #A88455;
+  --md-gold-dark: #755732;
+  --md-gold-accent: var(--md-accent);
+  --md-gold-ink: #6E522E;
+  --md-gold-bright: var(--md-gold-light);
+  --md-gold-line: rgba(140, 106, 63, 0.28);
+  --md-gold-soft: rgba(140, 106, 63, 0.10);
+  --md-line-subtle: #E5E0D6;
+  --md-line-strong: #DCD7CE;
+  --md-border: #DCD7CE;
+  --md-cream: #FAF9F6;
   --md-whatsapp: #25D366;
   --md-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --md-font-display: var(--md-font-sans);
   --md-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --md-font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
   --md-container: 1400px;
-  --md-header-h: 96px;
+  --md-header-h: 86px;
   --md-section-space: 140px;
   --md-section-compact: 108px;
   --md-section-head-gap: 60px;
@@ -94,11 +97,11 @@ html[dir="rtl"] {
 }
 
 @media (min-width: 961px) and (max-width: 1180px) {
-  :root { --md-header-h: 112px; }
+  :root { --md-header-h: 104px; }
 }
 
 @media (max-width: 960px) {
-  :root { --md-header-h: 60px; }
+  :root { --md-header-h: 68px; }
 }
 
 @media (max-width: 767px) {

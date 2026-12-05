@@ -166,7 +166,7 @@ final class ReplicaPageTypesTest extends TestCase {
 		$this->assertNotFalse( $end );
 		$group = substr( $faqs, (int) $from, (int) $end - (int) $from );
 
-		$badge_at = strpos( $group, 'font-semibold text-[#c9a962]' );
+		$badge_at = strpos( $group, 'data-faq-group-count' );
 		$this->assertNotFalse( $badge_at, 'the group carries its badge' );
 		// The badge is the digits inside the span that follows the label.
 		$digit = substr( $group, (int) $badge_at );
@@ -238,42 +238,23 @@ final class ReplicaPageTypesTest extends TestCase {
 		$this->assertStringNotContainsString( 'wc_get_related_products', $js, 'the runtime does not select patterns itself' );
 	}
 
-	/**
-	 * The manufacturing page's closing band fits the brief's ceiling, and the
-	 * mechanism that gets it there is stated where it lives.
-	 */
-	public function test_the_closing_band_is_shaped_to_fit(): void {
-		$css  = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/manufacturing.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$page = $this->template( 'manufacturing' );
-
-		$this->assertStringContainsString( 'md-closing-facts', $page, 'the facts row has its own hook' );
-		$this->assertStringContainsString( '.md-closing-facts', $css, 'and its own rules' );
-		$this->assertMatchesRegularExpression(
-			'/\.md-closing-well \.md-inquiry-fields \{[^}]*display: grid/',
-			$css,
-			'the closing form takes the two-column shape'
-		);
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 767px\) \{\s*\.md-closing-well \.md-inquiry-fields \{\s*grid-template-columns: minmax\(0, 1fr\)/',
-			$css,
-			'and a phone keeps one column'
-		);
+	/** The two-column fabrication desk stacks the actual inquiry form beside its contact details. */
+	public function test_the_manufacturing_closing_desk_keeps_the_live_form(): void {
+		$css  = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/manufacturing.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository stylesheet.
+		$html = $this->template( 'manufacturing' );
+		$this->assertStringContainsString( 'class="md-mill-contact"', $html );
+		$this->assertStringContainsString( '[md_inquiry_form source_page="manufacturing-process"', $html );
+		$this->assertMatchesRegularExpression( '/\.md-mill-fit, \.md-mill-contact\s*\{[^}]*display: grid/', $css );
+		$this->assertMatchesRegularExpression( '/@media \(max-width: 800px\)\s*\{[^}]+\.md-mill-contact\s*\{ grid-template-columns: minmax\(0,1fr\)/', $css );
 	}
 
-	/**
-	 * The mid CTA is a thin band.
-	 *
-	 * The ruling asks for ~24px top and bottom. Measured after: 281px against
-	 * the 553 it carried, whose padding was 64 a side on the band and 64/96
-	 * on its inner wrapper — the second pair is the one that decided the
-	 * height, so both are pinned here.
-	 */
-	public function test_the_mid_cta_is_a_thin_band(): void {
-		$css  = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/manufacturing.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$page = $this->template( 'manufacturing' );
-
-		$this->assertStringContainsString( 'py-6 text-center md:py-6', $page, 'the CTA\'s inner wrapper pads 24px a side' );
-		$this->assertStringContainsString( '.md-tcc07631f { padding-top: 0;padding-bottom: 0 }', $css, 'and the band adds none of its own' );
+	/** The manufacturing cover ends in a full-width four-part ledger with a functioning quotation link. */
+	public function test_the_technical_quote_is_the_fourth_ledger_cell(): void {
+		$html = $this->template( 'manufacturing' );
+		preg_match( '~<div class="md-mill-ledger">(.*?)</section>~s', $html, $ledger );
+		$this->assertNotEmpty( $ledger );
+		$this->assertSame( 3, substr_count( $ledger[1], '<strong>' ) );
+		$this->assertStringContainsString( 'class="md-mill-cta" href="#open-quote" data-quote-source="manufacturing-hero"', $ledger[1] );
 	}
 
 	/**

@@ -18,25 +18,21 @@ use MetalDivider\Site\Tests\TestCase;
  * @coversNothing
  */
 final class HomeVerticalRhythmTest extends TestCase {
-	/** The hero keeps a clear photograph, a comfortable text stage and four factory facts. */
+	/** The home cover fills tall screens and the directional scrim follows the writing direction. */
 	public function test_the_hero_and_ledger_share_the_approved_scale(): void {
-		$html = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
-		$css  = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/home.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
-		$this->assertStringContainsString( 'min-height: 840px', $css );
-		$this->assertStringContainsString( 'padding-block: 148px 116px', $css );
-		$this->assertStringContainsString( 'linear-gradient(90deg', $css );
+		$css = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/home.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository stylesheet.
+		$this->assertStringContainsString( 'min-height: max(100vh, 960px)', $css );
+		$this->assertStringContainsString( 'padding-block: calc(var(--md-header-h) + 84px) 76px', $css );
+		$this->assertMatchesRegularExpression( '/\.md-home-hero::before\s*\{[^}]*linear-gradient\(90deg/', $css );
 		$this->assertMatchesRegularExpression( '/\[dir="rtl"\] \.md-home-hero::before\s*\{[^}]*linear-gradient\(270deg/', $css );
-		$this->assertSame( 4, substr_count( $html, '<dt>' ) );
 	}
 
-	/** Regular and closing sections follow the three approved desktop and mobile spacings. */
+	/** The template uses the shared desktop section scale and a 56px phone rhythm. */
 	public function test_sections_use_the_architectural_spacing_scale(): void {
-		$css = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/home.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
-		$this->assertMatchesRegularExpression( '/\.md-ed-band\s*\{\s*padding-block: 140px/', $css );
-		$this->assertMatchesRegularExpression( '/\.md-ed-band--tight\s*\{\s*padding-block: 108px/', $css );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)\s*\{\s*\.md-ed-band\s*\{\s*padding-block: 56px/', $css );
-		$this->assertMatchesRegularExpression( '/\.md-ed-head\s*\{[^}]*margin-bottom: 60px/', $css );
-		$this->assertMatchesRegularExpression( '/\.md-ed-closing\s*\{[^}]*grid-template-columns: 7fr 5fr/', $css );
+		$css = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/home.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository stylesheet.
+		$this->assertStringContainsString( 'padding-block: var(--md-section-space, 140px)', $css );
+		$this->assertMatchesRegularExpression( '/@media \(max-width: 680px\)\s*\{\s*\.md-folio-band, \.md-ed-band \{ padding-block: 56px/', $css );
+		$this->assertMatchesRegularExpression( '/\.md-folio-heading, \.md-ed-head\s*\{[^}]*margin-bottom: 60px/', $css );
 	}
 
 	/** Clients can use the full form, review the five workshop steps and reach the centered receipt. */

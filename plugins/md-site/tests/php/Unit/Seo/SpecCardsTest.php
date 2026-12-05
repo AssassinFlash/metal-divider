@@ -48,6 +48,36 @@ final class SpecCardsTest extends TestCase {
 	}
 
 	/**
+	 * Use the local server's scheme and the public sites' secure origin.
+	 *
+	 * @dataProvider spec_card_origins
+	 * @param string $configured Origin returned by WordPress.
+	 * @param string $expected Origin the browser should request.
+	 */
+	public function test_card_url_uses_the_serving_origin( string $configured, string $expected ): void {
+		$slug = 'agave-architectural-metal-screen-pattern';
+		$path = '/wp-content/plugins/md-site/' . SpecCards::RELATIVE_DIR . '/' . $slug . '.webp';
+		WP_Mock::userFunction( 'plugins_url' )->once()
+			->with( SpecCards::RELATIVE_DIR . '/' . $slug . '.webp', SpecCards::plugin_root() . '/md-site.php' )
+			->andReturn( $configured . $path );
+
+		$this->assertSame( $expected . $path, SpecCards::url_for_slug( $slug ) );
+	}
+
+	/**
+	 * Configured and browser-visible origins for each serving environment.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function spec_card_origins(): array {
+		return array(
+			'local HTTP' => array( 'http://127.0.0.1:9890', 'http://127.0.0.1:9890' ),
+			'production' => array( 'http://metal-divider.com', 'https://metal-divider.com' ),
+			'staging'    => array( 'http://staging.metal-divider.com', 'https://staging.metal-divider.com' ),
+		);
+	}
+
+	/**
 	 * Verifies the 6 legacy sub-300px original patterns automatically upgrade their OG
 	 * image to the crisp 1200x630 spec card while high-res patterns keep their native photo.
 	 */

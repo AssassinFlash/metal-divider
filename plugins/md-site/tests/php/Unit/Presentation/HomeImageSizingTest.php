@@ -24,7 +24,7 @@ final class HomeImageSizingTest extends TestCase {
 		if ( 1 !== preg_match( '~<picture class="md-home-hero-image">\s*<img([^>]+)>~', $html, $hero ) ) {
 			$this->fail( 'The homepage hero must have a source image.' );
 		}
-		$this->assertStringContainsString( 'sizes="100vw"', $hero[1] );
+		$this->assertStringContainsString( 'sizes="(max-width: 680px) max(100vw, 178vh), 100vw"', $hero[1] );
 		$this->assertStringContainsString( 'loading="eager"', $hero[1] );
 		$this->assertStringContainsString( 'fetchpriority="high"', $hero[1] );
 		$this->assertSame( 1, substr_count( $html, 'fetchpriority="high"' ) );
@@ -33,18 +33,22 @@ final class HomeImageSizingTest extends TestCase {
 		}
 	}
 
-	/** System and selected-work photographs declare their grid slot independently of which image is reused. */
-	public function test_family_and_case_cards_use_their_actual_grid_widths(): void {
-		$html = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
-		preg_match_all( '~<span class="md-system-image"><img([^>]+)>~', $html, $systems );
-		preg_match_all( '~<div class="md-ed-work-image"><img([^>]+)>~', $html, $cases );
-		$this->assertCount( 8, $systems[1] );
-		$this->assertCount( 3, $cases[1] );
-		foreach ( array_merge( $systems[1], $cases[1] ) as $index => $attributes ) {
-			$this->assertStringContainsString( $index < 2 ? '663px' : '431px', $attributes );
-			$this->assertStringContainsString( 'calc(100vw - 40px)', $attributes );
-			$this->assertStringContainsString( 'loading="lazy"', $attributes );
-			$this->assertMatchesRegularExpression( '/width="\d+"\s+height="\d+"/', $attributes );
+	/** Paired approval photographs and the peeking gallery rail declare separate widths. */
+	public function test_approval_cards_and_gallery_references_use_their_actual_slots(): void {
+		$html = (string) file_get_contents( Templates::path( 'home' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository template.
+		foreach ( array(
+			'home-outcomes' => array( 4, '48vw, 100vw' ),
+			'home-projects' => array( 7, '40vw, 82vw' ),
+		) as $id => $slot ) {
+			preg_match( '~<section id="' . $id . '".*?</section>~s', $html, $section );
+			$this->assertNotEmpty( $section );
+			preg_match_all( '~<img\b[^>]*>~', $section[0], $images );
+			$this->assertCount( $slot[0], $images[0] );
+			foreach ( $images[0] as $image ) {
+				$this->assertStringContainsString( $slot[1], $image );
+				$this->assertStringContainsString( 'loading="lazy"', $image );
+				$this->assertMatchesRegularExpression( '/width="\d+"\s+height="\d+"/', $image );
+			}
 		}
 	}
 }

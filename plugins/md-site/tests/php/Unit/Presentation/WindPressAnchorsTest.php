@@ -143,7 +143,7 @@ final class WindPressAnchorsTest extends TestCase {
 				$tokens[] = $row['anchor'];
 			}
 		}
-		$this->assertContains( '--md-gold: #c9a962', $tokens, 'the gold anchor of spec 17 §4.4' );
+		$this->assertContains( '--md-gold: #8C6A3F', $tokens, 'the approved brushed-bronze accent' );
 		$this->assertContains( '--md-container: 1400px', $tokens );
 		$this->assertContains( '--md-whatsapp: #25D366', $tokens, 'the value keeps its source casing: the compile normalises it, the anchor does not' );
 		// The anchors are distinct `--md-<name>: <value>` pairs, so the volume
@@ -225,14 +225,37 @@ final class WindPressAnchorsTest extends TestCase {
 		$this->assertSame( array(), $missing, 'case and spacing are CSS-insignificant' );
 	}
 
+	/** WindPress compresses opaque white and converts the translucent palette to hex with alpha. */
+	public function test_compiler_color_serializations_keep_the_same_palette(): void {
+		$this->cache(
+			$this->compiled(
+				values: array(
+					'--md-bg-elev'   => '#fff',
+					'--md-bg-header' => '#f6f4eff0',
+					'--md-gold-line' => '#8c6a3f47',
+					'--md-gold-soft' => '#8c6a3f1a',
+				)
+			)
+		);
+
+		$this->assertSame( array(), ( new WindPressAnchors() )->missing() );
+	}
+
 	/**
 	 * A token with the same name and a different value is a drift, not a pass.
 	 */
 	public function test_a_token_with_another_value_does_not_match(): void {
-		$this->cache( $this->compiled( values: array( '--md-gold' => '#000000' ) ) );
+		$this->cache(
+			$this->compiled(
+				values: array(
+					'--md-bg-header' => '#f6f4efef',
+					'--md-gold'      => '#000000',
+				)
+			)
+		);
 
 		$this->assertSame(
-			array( '--md-gold: #c9a962' ),
+			array( '--md-bg-header: rgba(246, 244, 239, 0.94)', '--md-gold: #8C6A3F' ),
 			( new WindPressAnchors() )->missing()
 		);
 	}

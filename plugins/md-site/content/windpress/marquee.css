@@ -4,8 +4,8 @@
  */
 /* ===== Patterns Section ===== */
 #patterns-template--22465876033789__patterns_marquee_hqqfqz {
-background: #0a0a0a;
-color: #fff;
+background: var(--md-bg-page);
+color: var(--md-ink-primary);
 padding: 80px 20px;
 font-family: var(--md-font-sans);
 position: relative; /* 确保内部锚点定位准确 */
@@ -21,7 +21,7 @@ margin-bottom: 48px;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .patterns-eyebrow {
 margin-inline: auto;
-color: #d4af37;
+color: var(--md-gold-ink);
 font-size: 12px;
 font-weight: 700;
 letter-spacing: 0.2em;
@@ -40,7 +40,7 @@ letter-spacing: -0.01em;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .patterns-description {
 font-size: 16px;
 line-height: 1.7;
-color: rgba(255, 255, 255, 0.7);
+color: var(--md-ink-secondary);
 margin: 0 auto;
 max-width: 600px;
 }
@@ -60,7 +60,7 @@ padding: 10px 20px;
 background: rgba(255, 255, 255, 0.05);
 border: 1px solid rgba(255, 255, 255, 0.1);
 border-radius: 9999px;
-color: rgba(255, 255, 255, 0.7);
+color: var(--md-ink-secondary);
 font-size: 12px;
 font-weight: 600;
 letter-spacing: 0.1em;
@@ -71,16 +71,16 @@ transition: all 0.3s ease;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-button:hover {
 background: rgba(255, 255, 255, 0.08);
 border-color: rgba(255, 255, 255, 0.2);
-color: #fff;
+color: var(--md-ink-primary);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-button.active {
 background: rgba(212, 175, 55, 0.15);
 border-color: rgba(212, 175, 55, 0.4);
-color: #d4af37;
+color: var(--md-gold-ink);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-count {
 font-size: 10px;
-color: rgba(255, 255, 255, 0.5);
+color: var(--md-ink-secondary);
 letter-spacing: 0.12em;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-button.active .tab-count {
@@ -119,7 +119,7 @@ position: sticky;
 top: calc(var(--md-header-h, 60px) + 16px);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .info-category {
-color: #d4af37;
+color: var(--md-gold-ink);
 font-size: 10px;
 font-weight: 700;
 letter-spacing: 0.15em;
@@ -136,7 +136,7 @@ margin: 0 0 16px;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .info-description {
 font-size: 14px;
 line-height: 1.7;
-color: rgba(255, 255, 255, 0.7);
+color: var(--md-ink-secondary);
 margin: 0 0 24px;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .info-tags {
@@ -153,7 +153,7 @@ font-size: 10px;
 font-weight: 600;
 letter-spacing: 0.1em;
 text-transform: uppercase;
-color: rgba(255, 255, 255, 0.6);
+color: var(--md-ink-secondary);
 }
 /* 右侧网格 */
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .panel-grid {
@@ -164,12 +164,12 @@ gap: 12px;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .panel-empty {
 grid-column: 1 / -1;
 margin: 0;
-color: rgba(255, 255, 255, 0.72);
+color: var(--md-ink-secondary);
 font-size: 14px;
 line-height: 1.6;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .panel-empty a {
-color: #d4af37;
+color: var(--md-gold-ink);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .panel-grid:has(.pattern-item) .panel-empty {
 display: none;
@@ -247,7 +247,7 @@ margin-block-start: auto;
 padding-block-start: 4px;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .pattern-name {
-color: rgba(255, 255, 255, 0.9);
+color: var(--md-ink-secondary);
 font-size: 12px;
 font-weight: 600;
 text-transform: uppercase;
@@ -273,7 +273,7 @@ align-items: center;
 justify-content: center;
 background: rgba(212, 175, 55, 0.15);
 border-radius: 12px;
-color: #d4af37;
+color: var(--md-gold-ink);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .cta-content {
 flex: 1;
@@ -287,7 +287,7 @@ margin: 0 0 8px;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .cta-text {
 font-size: 14px;
 line-height: 1.7;
-color: rgba(255, 255, 255, 0.7);
+color: var(--md-ink-secondary);
 margin: 0;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .cta-buttons {
@@ -308,23 +308,23 @@ transition: all 0.3s ease;
 white-space: nowrap;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-primary {
-background: #d4af37;
-color: #000;
+background: var(--md-accent);
+color: var(--md-ink-primary);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-primary:hover {
-background: #d4b878;
+background: var(--md-accent);
 transform: translateY(-2px);
 box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-secondary {
 background: rgba(255, 255, 255, 0.05);
 border: 1px solid rgba(255, 255, 255, 0.1);
-color: rgba(255, 255, 255, 0.8);
+color: var(--md-ink-secondary);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-secondary:hover {
 background: rgba(255, 255, 255, 0.1);
 border-color: rgba(255, 255, 255, 0.2);
-color: #fff;
+color: var(--md-ink-primary);
 }
 /* Pattern Preview Hint */
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .pattern-main-card { position: relative; }
@@ -332,10 +332,10 @@ color: #fff;
 position: absolute;
 top: 8px;
 right: 8px;
-background: rgba(0,0,0,0.65);
+background: var(--md-bg-card);
 backdrop-filter: blur(4px);
 -webkit-backdrop-filter: blur(4px);
-color: #fff;
+color: var(--md-ink-primary);
 font-size: 9px;
 font-weight: 700;
 text-transform: uppercase;

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from corpus import Corpus, load_json
+from PIL import Image
 
 from md_media import build, check, params
 
@@ -26,6 +27,18 @@ def _run_check(corpus: Corpus) -> int:
     return check.run(
         corpus.raw, corpus.manifest_path, corpus.products_path, corpus.out, 2
     )
+
+
+def test_site_photographs_are_encoded_and_verified(corpus: Corpus) -> None:
+    source = corpus.raw / "photography" / "screen.jpg"
+    source.parent.mkdir()
+    Image.new("RGB", (900, 600), "#b69162").save(source)
+    assert _run_build(corpus) == 0
+    manifest = load_json(corpus.out / "site-manifest.json")
+    photograph = manifest["refs"]["photography"][0]
+    assert photograph["source"]["file"] == "photography/screen.jpg"
+    assert [tier["w"] for tier in photograph["tiers"]] == [480, 768, 900]
+    assert _run_check(corpus) == 0
 
 
 def test_build_produces_the_tree_and_green_check(corpus: Corpus) -> None:

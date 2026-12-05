@@ -1,1 +1,1 @@
-#md-blog-category .journal-intro { border-inline-start: 2px solid #c7af82; padding-inline-start: 24px; }
+#md-blog-category .journal-intro { border-inline-start: 2px solid var(--md-accent); padding-inline-start: 24px; }

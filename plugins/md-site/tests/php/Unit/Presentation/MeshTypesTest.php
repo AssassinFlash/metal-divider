@@ -19,27 +19,32 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class MeshTypesTest extends TestCase {
 
-	/** The four mesh geometries expose their own image, dimensions and native disclosure. */
-	public function test_mesh_specs_can_be_read_without_scrolling_a_sticky_stage(): void {
+	/** Each mesh has a selectable scene, unique copy and an always-readable specification. */
+	public function test_mesh_scenes_and_specifications_share_the_four_shapes(): void {
 		$html = (string) file_get_contents( Templates::path( 'family-expanded-metal' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped template.
 		preg_match_all( '~<article class="md-family-mesh-card">(.*?)</article>~s', $html, $cards );
 		$this->assertCount( 4, $cards[1] );
 		foreach ( array( 'Standard Diamond', 'Hexagonal', 'Micro / Fine', 'Raised Flat' ) as $index => $name ) {
-			$card = $cards[1][ $index ];
-			$this->assertStringContainsString( '<h3>' . $name . '</h3>', $card );
-			$this->assertMatchesRegularExpression( '~<img\b[^>]+src="/wp-content/uploads/[^"]+"~s', $card );
-			$this->assertMatchesRegularExpression( '~<details>\s*<summary>[^<]+</summary>\s*<p>[^<]+</p>\s*</details>~s', $card );
+			$this->assertStringContainsString( '<h3>' . $name . '</h3>', $cards[1][ $index ] );
+			$this->assertStringNotContainsString( '<details', $cards[1][ $index ] );
+			foreach ( array( 'data-emt-bg', 'data-emt-nav', 'data-emt-content' ) as $state ) {
+				$this->assertSame( 1, substr_count( $html, $state . '="' . $index . '"' ) );
+			}
 		}
-		$this->assertStringNotContainsString( 'data-emt-bg', $html );
-		$this->assertStringNotContainsString( 'Micro \\/ Fine', $html );
+		$this->assertStringContainsString( '1.5–6 mm', $html );
+		$this->assertStringNotContainsString( 'Micro \/ Fine', $html );
 	}
 
-	/** Every system opens the same six engineering sections and keeps its catalog, fixing details and quote form. */
-	public function test_all_family_pages_expose_the_six_sections_in_order(): void {
+	/** Each family opens at its cover and exposes its catalog, dedicated FAQ and quote form. */
+	public function test_all_family_pages_expose_the_dedicated_sections_in_order(): void {
 		foreach ( array( 'stainless-steel', 'laser-cut-geometric', 'glass-hybrid', 'chinese-style', 'outdoor-privacy', 'laser-cut-panels', 'perforated-panels', 'expanded-metal' ) as $family ) {
 			$html = (string) file_get_contents( Templates::path( 'family-' . $family ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the shipped template.
 			preg_match_all( '/data-family-section="([^"]+)"/', $html, $sections );
-			$this->assertSame( array( 'overview', 'patterns', 'specifications', 'fixings', 'applications', 'inquiry' ), $sections[1], $family );
+			$this->assertSame( array( 'overview', 'patterns', 'specifications', 'fixings', 'applications' ), $sections[1], $family );
+			$this->assertSame( 1, substr_count( $html, 'data-bleed-hero="true"' ), $family );
+			$this->assertStringNotContainsString( 'md-family-study', $html );
+			$this->assertStringNotContainsString( 'md-family-questions', $html );
+			$this->assertStringContainsString( 'md-family-spec-strip', $html );
 			$this->assertStringContainsString( '[md_pattern_cards ', $html );
 			$this->assertStringContainsString( '[lc_get_partial slug="md-family-fixings"]', $html );
 			$this->assertStringContainsString( 'data-form-wrapper', $html );

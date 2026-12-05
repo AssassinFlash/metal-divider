@@ -78,3 +78,10 @@
 }
 
 .md-editorial-hero :is(.md-shell, h1) { color: var(--md-ink-primary); }
+
+.md-about-scenes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px; margin-block-start: var(--md-section-head-gap); }
+.md-about-scenes a { color: var(--md-ink-primary); text-decoration: none; }
+.md-about-scenes figure { margin: 0; position: relative; aspect-ratio: 16/10; overflow: hidden; }
+.md-about-scenes img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.md-about-scenes h3 { margin: 16px 0 0; line-height: 1.2; }
+@media(max-width:760px) { .md-about-scenes { grid-template-columns: 1fr; } }

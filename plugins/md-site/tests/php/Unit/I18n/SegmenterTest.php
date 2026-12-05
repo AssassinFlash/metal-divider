@@ -19,6 +19,28 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class SegmenterTest extends TestCase {
 
+	/** Card details and sorting labels are translated, while their link targets and list boundaries survive. */
+	public function test_interactive_choices_translate_the_strings_the_controls_display(): void {
+		$html   = '<button data-ppr-eyebrow="Picture" data-ppr-title="Panel" data-ppr-desc="Metal" ';
+		$html  .= 'data-ppr-cta="Quote" data-ppr-spaces="Offices, Villas" data-ppr-constraints="Drawing' . "\n" . 'Finish" data-ppr-cta-url="#open-quote"></button>';
+		$html  .= '<select name="sort_by"><option value="created-descending"[md_sort_selected value="created-descending"]>Newest</option></select>';
+		$engine = new Segmenter();
+		$doc    = $engine->segment_html( $html );
+		$words  = array(
+			'Picture' => 'Bild',
+			'Panel'   => 'Platte',
+			'Metal'   => 'Metall',
+			'Quote'   => 'Anfragen',
+			'Offices' => 'Büros',
+			'Villas'  => 'Villen',
+			'Drawing' => 'Zeichnung',
+			'Finish'  => 'Oberfläche',
+			'Newest'  => 'Neueste',
+		);
+		$values = array_map( static fn( array $segment ): string => strtr( $segment['text'], $words ), $doc['segments'] );
+		$this->assertSame( strtr( $html, $words ), $engine->reassemble( $doc, $values ) );
+	}
+
 	/**
 	 * Verifies plain text segmentation and whitespace preservation.
 	 */

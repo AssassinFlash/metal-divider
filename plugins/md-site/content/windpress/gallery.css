@@ -163,7 +163,7 @@ display: none;
 #stainless-project-stories-template--21844035043581__stainless-project-stories {
 padding-top: 60px;
 padding-bottom: 72px;
-background: #141414;
+background: var(--md-bg-page);
 }
 /* View Gallery measured 39.5px at 1440: the 44px floor lived only in the
    max-width: 990px query. Base layer, so 390, 768 and 1440 all hit it. */
@@ -211,28 +211,28 @@ transition: border-bottom-color 0.2s ease;
 border-bottom-color: #c9a962;
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-label {
-color: rgba(255, 255, 255, 0.50);
+color: var(--md-ink-secondary);
 transition: color 0.2s ease;
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-row.is-active .sps-story-label,
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-button:hover .sps-story-label,
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-button:focus-visible .sps-story-label {
-color: #c9a962;
+color: var(--md-gold-ink);
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-chevron-wrap {
 border-color: rgba(255, 255, 255, 0.30);
 transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-row.is-active .sps-chevron-wrap {
-border-color: #c9a962;
+border-color: var(--md-accent);
 background-color: rgba(201, 169, 98, 0.08);
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-chevron {
-color: rgba(255, 255, 255, 0.50);
+color: var(--md-ink-secondary);
 transition: transform 0.3s ease, color 0.2s ease;
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-story-row.is-active .sps-chevron {
-color: #c9a962;
+color: var(--md-gold-ink);
 transform: rotate(180deg);
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-balanced {
@@ -242,7 +242,7 @@ text-wrap: balance;
 text-wrap: pretty;
 }
 #stainless-project-stories-template--21844035043581__stainless-project-stories-scope .sps-focus:focus-visible {
-outline: 2px solid #c9a962;
+outline: 2px solid var(--md-accent);
 outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -295,8 +295,8 @@ text-align: right;
 }
 /* ===== Project Gallery - Black & Gold ===== */
 #project-gallery-template--21844034846973__project_gallery_8jJr6t {
-background: #000;
-color: #fff;
+background: var(--md-bg-page);
+color: var(--md-ink-primary);
 padding: 80px 20px;
 min-height: 100vh;
 }
@@ -314,7 +314,7 @@ font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.15em;
 text-transform: uppercase;
-color: #d4af37 !important;
+color: var(--md-gold-ink) !important;
 margin-bottom: 16px;
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .gallery-title {
@@ -330,7 +330,7 @@ color: #fff !important;
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .gallery-description {
 font-size: 16px;
 line-height: 1.6;
-color: rgba(255, 255, 255, 0.7) !important;
+color: var(--md-ink-secondary) !important;
 max-width: 600px;
 margin: 0 auto;
 }
@@ -347,7 +347,7 @@ padding: 12px 24px;
 border: 1px solid rgba(212, 175, 55, 0.3);
 border-radius: 999px;
 background: rgba(255, 255, 255, 0.05);
-color: rgba(255, 255, 255, 0.85);
+color: var(--md-ink-secondary);
 font-size: 14px;
 font-weight: 600;
 cursor: pointer;
@@ -356,12 +356,12 @@ transition: all 0.3s ease;
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .filter-btn:hover {
 background: rgba(212, 175, 55, 0.1);
 border-color: rgba(212, 175, 55, 0.5);
-color: #fff;
+color: var(--md-ink-primary);
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .filter-btn.active {
-background: linear-gradient(135deg, #d4af37 0%, #d4b878 100%);
-border-color: #d4af37;
-color: #000;
+background: linear-gradient(135deg, var(--md-accent) 0%, var(--md-accent) 100%);
+border-color: var(--md-accent);
+color: var(--md-ink-primary);
 }
 /* Projects Grid */
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .projects-grid {
@@ -412,10 +412,10 @@ align-items: center;
 gap: 6px;
 padding: 8px 14px;
 border-radius: 999px;
-background: rgba(0, 0, 0, 0.8);
+background: var(--md-bg-card);
 backdrop-filter: blur(10px);
 border: 1px solid rgba(212, 175, 55, 0.3);
-color: #d4af37;
+color: var(--md-gold-ink);
 font-size: 13px;
 font-weight: 700;
 z-index: 2;
@@ -426,7 +426,7 @@ height: 100%;
 display: flex;
 align-items: center;
 justify-content: center;
-color: rgba(255, 255, 255, 0.35);
+color: var(--md-ink-secondary);
 font-weight: 600;
 padding: 20px;
 text-align: center;
@@ -435,7 +435,7 @@ text-align: center;
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-overlay {
 position: absolute;
 inset: 0;
-background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
+background: linear-gradient(to top, var(--md-bg-card) 0%, var(--md-bg-card) 50%, transparent 100%);
 opacity: 0;
 transition: opacity 0.4s ease;
 display: flex;
@@ -459,7 +459,7 @@ padding: 4px 12px;
 border-radius: 999px;
 background: rgba(212, 175, 55, 0.2);
 border: 1px solid rgba(212, 175, 55, 0.4);
-color: #d4af37;
+color: var(--md-gold-ink);
 font-size: 11px;
 font-weight: 700;
 text-transform: uppercase;
@@ -470,14 +470,14 @@ margin-bottom: 12px;
 font-size: 22px;
 font-weight: 700;
 margin: 0 0 8px;
-color: #fff;
+color: var(--md-ink-primary);
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-location {
 display: flex;
 align-items: center;
 gap: 6px;
 font-size: 13px;
-color: rgba(255, 255, 255, 0.85);
+color: var(--md-ink-secondary);
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .view-gallery-btn {
 display: inline-flex;
@@ -487,7 +487,7 @@ min-height: 44px;
 padding: 10px 20px;
 border-radius: 999px;
 background: rgba(212, 175, 55, 0.9);
-color: #000;
+color: var(--md-ink-primary);
 font-size: 13px;
 font-weight: 700;
 border: none;
@@ -497,7 +497,7 @@ transition: all 0.3s ease;
 width: fit-content;
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .view-gallery-btn:hover {
-background: #d4af37;
+background: var(--md-accent);
 transform: translateX(4px);
 }
 /* Card Footer */
@@ -510,17 +510,17 @@ gap: 16px;
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-name {
 font-size: 18px;
 font-weight: 700;
-color: #fff;
+color: var(--md-ink-primary);
 margin-bottom: 4px;
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-subtitle {
 font-size: 13px;
-color: rgba(255, 255, 255, 0.6);
+color: var(--md-ink-secondary);
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-year {
 font-size: 14px;
 font-weight: 600;
-color: #d4af37;
+color: var(--md-gold-ink);
 white-space: nowrap;
 }
 /* Load More */
@@ -541,8 +541,8 @@ margin-top: 40px;
 padding: 14px 28px;
 border: 1px solid rgba(212, 175, 55, 0.6);
 border-radius: 999px;
-background: linear-gradient(135deg, #d4af37 0%, #d4b878 100%);
-color: #000;
+background: linear-gradient(135deg, var(--md-accent) 0%, var(--md-accent) 100%);
+color: var(--md-ink-primary);
 font-size: 14px;
 font-weight: 800;
 cursor: pointer;
@@ -563,7 +563,7 @@ box-shadow: none;
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .empty-state {
 text-align: center;
 padding: 80px 20px;
-color: rgba(255, 255, 255, 0.55);
+color: var(--md-ink-secondary);
 }
 #project-gallery-template--21844034846973__project_gallery_8jJr6t .empty-state svg {
 margin-bottom: 20px;
@@ -850,7 +850,7 @@ transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   #project-gallery-template--21844034846973__project_gallery_8jJr6t .project-card-hover .project-overlay {
     opacity: 1;
     transform: none;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.18) 100%);
+    background: linear-gradient(to top, var(--md-bg-card) 0%, var(--md-bg-card) 52%, rgba(0, 0, 0, 0.18) 100%);
   }
   /* The overlay is permanent here, so its title is the visible one; the footer
      repeated the same string 17px below it at 18px (measured 2026-10-27: both

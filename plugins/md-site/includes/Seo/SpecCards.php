@@ -176,7 +176,7 @@ final class SpecCards {
 	}
 
 	/**
-	 * Resolves the public HTTPS URL for a pattern slug's engineering spec card,
+	 * Resolves the asset URL for a pattern slug's engineering spec card,
 	 * or empty string when no spec card file exists on disk yet.
 	 *
 	 * @param string      $slug       Canonical pattern slug.
@@ -198,11 +198,11 @@ final class SpecCards {
 			$url  = $base . '/wp-content/plugins/md-site/' . $rel;
 		}
 
-		return (string) preg_replace( '#^http://#i', 'https://', $url );
+		return (string) preg_replace( '#^http://(?=(?:www\.|staging\.)?metal-divider\.com/)#i', 'https://', $url );
 	}
 
 	/**
-	 * Resolves the public HTTPS spec card URL for a WordPress product post ID.
+	 * Resolves the spec card URL for a WordPress product post ID.
 	 *
 	 * @param int         $post_id    Pattern post ID.
 	 * @param string|null $plugin_dir Optional plugin directory override for tests.

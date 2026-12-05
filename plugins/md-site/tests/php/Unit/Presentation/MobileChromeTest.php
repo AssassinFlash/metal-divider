@@ -29,9 +29,9 @@ final class MobileChromeTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/\bfont-family\s*:[^;}]*\b(?:Playfair|Georgia|(?<!-)serif)\b/i', $css );
 	}
 
-	/** The gold quote action stays legible next to the secondary link on a featured card. */
-	public function test_featured_pattern_quotes_use_dark_ink_on_gold(): void {
-		$this->assertMatchesRegularExpression( '/\.md-ed-pattern-actions \.hpl__card-quote-btn\s*\{[^}]*color:\s*#0b0c0e\b/i', $this->volume( 'home.css' ) );
+	/** Pattern quote buttons use light text on solid bronze. */
+	public function test_featured_pattern_quotes_remain_legible_on_bronze(): void {
+		$this->assertMatchesRegularExpression( '/\.md-ed-pattern-actions \.hpl__card-quote-btn\s*\{[^}]*background: var\(--md-accent\); color: #fff/', $this->volume( 'home.css' ) );
 	}
 
 	/** Phone navigation opens one sheet and keeps both enquiry actions within it. */
@@ -39,7 +39,7 @@ final class MobileChromeTest extends TestCase {
 		$header = $this->template( 'partials/header.html' );
 		$this->assertSame( 1, substr_count( $header, 'aria-label="Close menu"' ) );
 		$this->assertSame( 1, substr_count( $header, '<xo-modal class="md-drawer"' ) );
-		$this->assertSame( 2, substr_count( $header, '<details><summary>' ) );
+		$this->assertSame( 4, substr_count( $header, '<details><summary>' ) );
 		$this->assertStringContainsString( 'data-quote-source="mobile-drawer"', $header );
 		$this->assertStringContainsString( 'href="/pattern-category/"', $header );
 		$this->assertStringContainsString( '[md_lang_switcher context="header-mobile"]', $header );
@@ -49,8 +49,8 @@ final class MobileChromeTest extends TestCase {
 	}
 
 	/**
-	 * The search sheet is a dark panel under the header, not a full-viewport
-	 * white card, and the quote dialog scrolls its fields instead of pinning
+	 * The search sheet is a travertine panel under the header, with a
+	 * bounded height, and the quote dialog scrolls its fields without pinning
 	 * the buttons over them.
 	 */
 	public function test_search_and_quote_sheets_do_not_cover_their_own_content(): void {
@@ -62,8 +62,8 @@ final class MobileChromeTest extends TestCase {
 		$this->assertStringContainsString( '[md_partial name="search-series-tile"]', $header );
 		$this->assertStringContainsString( 'id=\'md-search-hit\'', $header );
 		$this->assertStringNotContainsString( "min-height: 100dvh;\n    margin: 0;\n    padding: 80px 20px 24px;", $css );
-		$this->assertStringContainsString( 'max-height:calc(100dvh - var(--md-header-h, 60px) - 24px)', $css );
-		$this->assertStringContainsString( 'background:#141414', $css );
+		$this->assertStringContainsString( 'max-height:calc(100dvh - var(--md-header-h, 68px) - 24px)', $css );
+		$this->assertStringContainsString( 'background:var(--md-bg-card)', $css );
 		$this->assertStringContainsString( '.md-quote-modal__card .md-inquiry-fields{', $css );
 		$this->assertStringContainsString( 'position: static;', $css );
 		// The panel searches the whole site through WordPress's own search, and
@@ -155,12 +155,9 @@ final class MobileChromeTest extends TestCase {
 	}
 
 	/** The response commitment uses a full mobile grid row below the two numeric FAQ indicators. */
-	public function test_the_faq_reply_metric_owns_a_full_row_on_narrow_screens(): void {
-		$html = $this->template( 'faqs.html' );
-		$this->assertMatchesRegularExpression( '~<div class="[^"]*md-faq-metrics[^"]*">[\s\S]*?<p[^>]*>Reply</p>\s*<p[^>]*>1 business day</p>~', $html );
-		$css = $this->volume( 'faq.css' );
-		$this->assertMatchesRegularExpression( '~@media \(max-width: 600px\)\s*\{\s*#[\w-]+ \.md-faq-metrics\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)~', $css );
-		$this->assertMatchesRegularExpression( '~\.md-faq-metrics > :last-child\s*\{[^}]*grid-column:\s*1\s*/\s*-1~', $css );
+	public function test_the_faq_response_has_its_own_line_on_narrow_screens(): void {
+		$this->assertStringContainsString( '<span class="md-faq-response">Drawing review within 1 business day</span>', $this->template( 'faqs.html' ) );
+		$this->assertMatchesRegularExpression( '~@media ?\(max-width: 760px\)[^{]*\{[^}]*\}[^}]*\.md-faq-response\s*\{[^}]*flex:\s*1 0 100%~', $this->volume( 'faqs.css' ) );
 	}
 
 	/**
@@ -173,23 +170,44 @@ final class MobileChromeTest extends TestCase {
 		return (string) file_get_contents( Templates::path( $name, true ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
 	}
 
-	/** Family studies already sit on the outer page ruler when a visitor expands them. */
-	public function test_expanded_family_studies_share_the_outer_ruler(): void {
+	/** Family sections share their outer page ruler. */
+	public function test_family_sections_share_the_outer_ruler(): void {
 		$css = $this->volume( 'family-stainless-steel.css' );
-		$this->assertMatchesRegularExpression( '/\.md-family-study \.md-shell,\s*\.md-family-study \.md-shell-inner\s*\{[^}]*width: 100% !important/', $css );
-		$this->assertSame( 'padding-inline: 0 !important;', trim( $this->rule_body( $css, '.md-family-study .md-shell-band' ) ) );
+		$this->assertMatchesRegularExpression( '/\.md-family-shell \.md-shell,\s*\.md-family-shell \.md-shell-inner\s*\{[^}]*width: 100% !important/', $css );
+		$this->assertSame( 'padding-inline: 0 !important;', trim( $this->rule_body( $css, '.md-family-shell .md-shell-band' ) ) );
 	}
 
-	/** The dark header measures 96px on desktop and 60px on phones, including its 1px rule. */
+	/** The masthead reserves its full height across both logo states and all viewport ranges. */
 	public function test_the_header_has_desktop_and_mobile_rulers(): void {
 		$css    = $this->volume( 'chrome.css' );
 		$tokens = $this->volume( 'tokens.css' );
-		$this->assertStringContainsString( '--md-header-h: 96px;', $tokens );
-		$this->assertMatchesRegularExpression( '~@media \(max-width: 960px\)\s*\{\s*:root \{ --md-header-h: 60px;~', $tokens );
+		$this->assertStringContainsString( '--md-header-h: 86px;', $tokens );
+		$this->assertMatchesRegularExpression( '~@media \(max-width: 960px\)\s*\{\s*:root \{ --md-header-h: 68px;~', $tokens );
 		$this->assertStringContainsString( 'height: calc(var(--md-header-h) - 1px)', $this->rule_body( $css, '.md-mast__row' ) );
 		$this->assertStringContainsString( 'border-bottom: 1px', $this->rule_body( $css, '#md-masthead' ) );
 		$this->assertStringContainsString( '.md-mast__burger { display: inline-flex; }', $css );
 		$this->assertStringNotContainsString( 'color-background-1', $this->template( 'partials/header.html' ) );
+	}
+
+	/** A full-bleed cover begins at the viewport edge in either logo state. */
+	public function test_the_hero_overlay_keeps_the_header_height_while_switching_logos(): void {
+		$header = $this->template( 'partials/header.html' );
+		$css    = $this->volume( 'chrome.css' );
+		$this->assertStringContainsString( '/brand/metal-divider-on-dark.webp', $header );
+		$this->assertStringContainsString( '/brand/metal-divider-logo-480w.webp', $header );
+		$this->assertStringContainsString( '[data-bleed-hero="true"]', $css );
+		$this->assertStringContainsString( 'margin-bottom: calc(-1 * var(--md-header-h))', $css );
+		$this->assertStringContainsString( 'is-over-hero', $css );
+	}
+
+	/** All desktop footer link groups are sections, with buttons for phone disclosures. */
+	public function test_footer_groups_have_single_link_lists_and_labeled_mobile_controls(): void {
+		$footer = $this->template( 'partials/footer.html' );
+		$this->assertStringNotContainsString( '<details class="md-footer__group"', $footer );
+		foreach ( array( 'systems', 'series', 'resources' ) as $group ) {
+			$this->assertStringContainsString( 'aria-controls="md-footer-' . $group . '-links"', $footer );
+			$this->assertSame( 1, substr_count( $footer, 'id="md-footer-' . $group . '-links"' ) );
+		}
 	}
 
 	/** Every disclosure has a keyboard button and a named destination. */
@@ -197,7 +215,7 @@ final class MobileChromeTest extends TestCase {
 		$header = $this->template( 'partials/header.html' );
 		$css    = $this->volume( 'chrome.css' );
 		$this->assertStringContainsString( 'min-height: 44px', $this->rule_body( $css, '.md-mast__nav-link' ) );
-		foreach ( array( 'screens', 'patterns', 'craft' ) as $panel ) {
+		foreach ( array( 'screens', 'pattern', 'process', 'resources' ) as $panel ) {
 			$this->assertMatchesRegularExpression( '~<button[^>]*data-md-menu-toggle="' . $panel . '"[^>]*aria-controls="md-mega-' . $panel . '"~', $header );
 			$this->assertStringContainsString( 'id="md-mega-' . $panel . '"', $header );
 		}
@@ -285,12 +303,11 @@ final class MobileChromeTest extends TestCase {
 		}
 	}
 
-	/** The mobile hero compacts its opening stage, keeps the primary action visible and pairs its four facts. */
+	/** On a phone the home specification card and ledger share the available width. */
 	public function test_the_home_hero_has_a_mobile_stage_and_two_column_ledger(): void {
 		$css = $this->volume( 'home.css' );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-home-hero\s*\{ min-height: 660px/', $css );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-home-hero-content\s*\{ padding-block: 82px 36px/', $css );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:680px\)[\s\S]*?\.md-factory-ledger\s*\{ grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/', $css );
+		$this->assertMatchesRegularExpression( '/@media \(max-width: 680px\).*?\.md-home-hero \{ min-height: 780px/s', $css );
+		$this->assertMatchesRegularExpression( '/\.md-factory-ledger, \.md-folio-kpis\s*\{ grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/', $css );
 	}
 
 	/**
@@ -414,10 +431,10 @@ final class MobileChromeTest extends TestCase {
 	public function test_the_mega_menu_paints_its_wide_gallery_and_features(): void {
 		$css  = $this->volume( 'chrome.css' );
 		$rule = $this->rule_body( $css, '.md-mega' );
-		$this->assertStringContainsString( 'background: #101318', $rule );
-		$this->assertStringContainsString( 'padding: 56px 0 68px', $rule );
+		$this->assertStringContainsString( 'background: var(--md-bg-mega)', $rule );
+		$this->assertStringContainsString( 'padding: 34px 0 42px', $rule );
 		$this->assertStringContainsString( 'minmax(0, 1fr) 336px', $this->rule_body( $css, '.md-mega__split' ) );
-		$this->assertStringContainsString( 'gap: 44px', $this->rule_body( $css, '.md-mega__split' ) );
+		$this->assertStringContainsString( 'gap: 36px', $this->rule_body( $css, '.md-mega__split' ) );
 		$this->assertStringContainsString( '.md-mega[hidden] { display: none; }', $css );
 	}
 
@@ -717,7 +734,7 @@ CSS;
 	/** Hover, keyboard focus and successful email copy are visible on the dark directory. */
 	public function test_footer_links_show_an_explicit_hover_and_keyboard_focus_colour(): void {
 		$css = $this->volume( 'footer.css' );
-		$this->assertMatchesRegularExpression( '~#md-footer :is\([^{}]*\):is\(:hover,:focus-visible\)\s*\{[^}]*color: #e7cc90~', $css );
+		$this->assertMatchesRegularExpression( '~#md-footer :is\([^{}]*\):is\(:hover,:focus-visible\)\s*\{[^}]*color: #E7CCA3~', $css );
 		$this->assertStringContainsString( 'text-underline-offset: 3px', $css );
 		$this->assertStringContainsString( '.md-footer__copy[data-copied="true"]', $css );
 	}
@@ -813,56 +830,31 @@ CSS;
 		);
 	}
 
-	/**
-	 * The desktop search sheet's focus ring and result label are legible on its
-	 * own dark panel.
-	 *
-	 * The focus rule painted a `#131313` ring on the `#141414` sheet — one unit
-	 * lighter than the surface it was meant to stand out from, invisible at
-	 * every width above 990. The phone breakpoint had always used gold. A
-	 * picture-less hit (a page or an article) inserts `.md-search-hit__kind`;
-	 * without a rule it rendered as unstyled text between the card's padding
-	 * and the name.
-	 */
-	public function test_the_search_sheet_paints_its_focus_and_kind_on_the_dark_panel(): void {
+	/** Search results distinguish their category and the field has a visible keyboard focus ring. */
+	public function test_the_search_sheet_paints_its_focus_and_result_type(): void {
 		$css = $this->volume( 'chrome.css' );
-
-		$this->assertStringNotContainsString( 'outline:2px solid #131313 !important;', $css, 'no near-black focus ring on the #141414 panel' );
 		$this->assertMatchesRegularExpression(
-			'/xo-modal\[xo-name="search"\] \.xo-field-input__input:focus,[^{]*\{[^}]*outline:2px solid #d4b878 !important;[^}]*outline-offset:2px;/',
-			$css,
-			'the desktop search field paints the gold ring the phone breakpoint uses'
+			'/xo-modal\[xo-name="search"\] \.xo-field-input__input:focus,[^{]*\{[^}]*outline:2px solid var\(--md-gold-ink\) !important;[^}]*outline-offset:2px;/',
+			$css
 		);
-
 		$kind = $this->rule_body( $css, '.md-search-hit__kind' );
-		$this->assertNotSame( '', $kind, 'the kind label the script inserts has a rule' );
-		$this->assertStringContainsString( 'text-transform:uppercase', $kind, 'the kind reads as a label, not body copy' );
-		$this->assertStringContainsString( 'color:#d4b878', $kind, 'the kind uses the panel gold' );
+		$this->assertStringContainsString( 'text-transform:uppercase', $kind );
+		$this->assertStringContainsString( 'color:var(--md-gold-ink)', $kind );
 	}
 
-	/**
-	 * The search sheet's close control no longer lands on the field.
-	 *
-	 * Measured on the 1440px sheet 2026-11-10: the 44px close control at
-	 * top:16/right:16 sat on the 64px field's right border and on its clear
-	 * button. The field's wrapper now reserves the close control's 44px plus a
-	 * 12px gutter, and the close control is centred on the field (top 30 =
-	 * field top 20 + (64 - 44) / 2). The clear icon was near-black on the dark
-	 * field, invisible until this colour change.
-	 */
+	/** The close and clear controls each retain their own 44px target next to the 54px search field. */
 	public function test_the_search_sheet_reserves_room_for_its_close_button(): void {
-		$css = $this->volume( 'chrome.css' );
-
+		$css   = $this->volume( 'chrome.css' );
 		$field = $this->rule_body( $css, 'xo-modal[xo-name="search"] .xo-predictive-search__input' );
-		$this->assertStringContainsString( 'width:calc(100% - 56px)', $field, 'the field stops before the close control' );
-		$this->assertStringContainsString( 'box-sizing:border-box', $field, 'the reserved gutter stays inside the panel padding' );
-
+		$this->assertStringContainsString( 'width:calc(100% - 56px)', $field );
+		$this->assertStringContainsString( 'box-sizing:border-box', $field );
+		$this->assertStringContainsString( 'height:54px', $this->rule_body( $css, 'xo-modal[xo-name="search"] .xo-field-input__input' ) );
 		$close = $this->rule_body( $css, 'xo-modal[xo-name="search"] .xo-modal-content__close--abs' );
-		$this->assertStringContainsString( 'top:30px', $close, 'the close control is vertically centred on the 64px field' );
-		$this->assertStringContainsString( 'right:20px', $close, 'the close control sits in the reserved gutter' );
-
+		$this->assertStringContainsString( 'width:44px', $close );
+		$this->assertStringContainsString( 'height:44px', $close );
 		$clear = $this->rule_body( $css, 'xo-modal[xo-name="search"] .xo-predictive-search__clear' );
-		$this->assertStringContainsString( 'color:rgba(255,255,255,0.72)', $clear, 'the clear icon is legible on the dark field' );
+		$this->assertStringContainsString( 'color:var(--md-ink-secondary)', $clear );
+		$this->assertStringContainsString( 'width:44px', $clear );
 	}
 
 	/** The page masthead paints the band and its host clears the desktop admin toolbar. */
@@ -870,7 +862,7 @@ CSS;
 		$css  = $this->volume( 'chrome.css' );
 		$host = $this->rule_body( $css, 'body > header#lc-header:has(#md-masthead)' );
 		$this->assertStringContainsString( 'position: sticky', $host );
-		$this->assertStringContainsString( 'background: rgba(11, 13, 16, .90)', $this->rule_body( $css, '#md-masthead' ) );
+		$this->assertStringContainsString( 'background: var(--md-bg-header)', $this->rule_body( $css, '#md-masthead' ) );
 		$this->assertMatchesRegularExpression( '~@media \(min-width: 601px\)\s*\{\s*body\.admin-bar > header#lc-header:has\(#md-masthead\) \{ top: var\(--wp-admin--admin-bar--height, 32px\)~', $css );
 	}
 
@@ -944,31 +936,19 @@ CSS;
 	}
 
 	/** The two standing columns flank three foldable groups with the verified logo and contact controls. */
-	public function test_the_footer_directory_uses_native_disclosures_on_phones(): void {
+	public function test_the_footer_directory_retains_all_five_columns_and_contacts(): void {
 		$footer = $this->template( 'partials/footer.html' );
 		$css    = $this->volume( 'footer.css' );
-		$this->assertSame( 3, substr_count( $footer, '<details class="md-footer__group" open>' ) );
+		$this->assertSame( 3, substr_count( $footer, '<section class="md-footer__group">' ) );
 		$this->assertStringContainsString( 'class="md-footer__identity"', $footer );
 		$this->assertStringContainsString( 'class="md-footer__contact"', $footer );
 		$this->assertStringContainsString( '[md_series_nav face="shop"]', $footer );
 		$this->assertStringContainsString( 'data-md-footer-copy="info@metal-divider.com"', $footer );
 		$this->assertStringContainsString( 'metal-divider-on-dark.webp', $footer );
-		$this->assertStringContainsString( 'background: #07080b', $this->rule_body( $css, '#md-footer' ) );
+		$this->assertStringContainsString( 'background: var(--md-bg-footer)', $this->rule_body( $css, '#md-footer' ) );
 		$this->assertStringContainsString( 'padding: 92px 0 84px', $this->rule_body( $css, '#md-footer .md-footer__columns' ) );
 	}
 
-	/**
-	 * The footer's social block: confirmed brand accounts, named, and safe.
-	 *
-	 * The eight competitor sites all carry social links in the footer and the
-	 * owner's 2026-10-30 ruling follows that. Confirmed accounts live here:
-	 * Facebook (stainlesssteeleverywhere, metaldivider) and LinkedIn
-	 * (chester-john-1800b4312). What a later addition must not lose: a new-tab
-	 * link that says so to the browser (`rel="noopener"`), an accessible name,
-	 * and no inline style — styles live in `footer.css` (AGENTS §5: the
-	 * presentation layer is LiveCanvas markup plus a WindPress volume, never
-	 * a `style` attribute).
-	 */
 	/**
 	 * The footer drops retired/broken social profile links and exposes the
 	 * zero-CLS privacy consent banner plus a reopen trigger in the legal bar.

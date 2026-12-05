@@ -93,7 +93,10 @@ IMAGE_AUDIT = """() => {
   const imgs = [...document.images];
   return {
     total: imgs.length,
-    broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).length,
+    // Chrome marks an unassigned <img> complete. The shared inquiry form assigns
+    // its hidden pattern thumbnail only after the visitor selects a pattern.
+    broken: imgs.filter((i) => (i.currentSrc || i.getAttribute('src') || i.getAttribute('srcset'))
+      && i.complete && i.naturalWidth === 0).length,
     pending: imgs.filter((i) => !i.complete).length,
   };
 }"""

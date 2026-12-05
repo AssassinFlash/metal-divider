@@ -1,71 +1,3 @@
-<!-- md-section: breadcrumb -->
-<div 
-
-
-
-class="xo-section xo-section--template--22148302078205__breadcrumb md-t0512b322"
->
-  
-
-
-
-
-<div
-  class='xo-section-bg-image   '
->
-  
-    <xo-parallax xo-lerp-ease='0.4' class='xo-section-bg-image__item'>
-      <xo-parallax-scroll
-        xo-keyframes="
-          {
-            '0%': { backgroundPositionY: '200px' },
-            '100%': { backgroundPositionY: '-200px' },
-          }
-        "
-        class='xo-section-bg-image__url xo-background-lazyload'
-      >
-      </xo-parallax-scroll>
-    </xo-parallax>
-  
-</div>
-
-  <xo-animate xo-type='fade-down' xo-strength='5'>
-    <xo-container 
-
-
-
-class="xo-container--box"
->
-      
-
-
-<nav class='breadcrumb md-breadcrumb-hidden-mobile' role='navigation' aria-label='breadcrumb'>
-    <ol class='breadcrumb__list'>
-      <li class='breadcrumb__item'>
-        <a class='breadcrumb__link' href='/'>Home</a>
-        <span class='breadcrumb__separator'>
-          
-
-<svg xmlns='http://www.w3.org/2000/svg' height='8' viewBox='0 0 320 512'>
-  <path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z" fill="currentColor"/>
-</svg>
-
-
-        </span>
-      </li><li class='breadcrumb__item breadcrumb__item--current'>
-            <a
-              class='breadcrumb__link breadcrumb--current breadcrumb--normal'
-              href='[lc_the_permalink]'
-              aria-current='page'
-            >[lc_wc_product get="sku"]</a>
-          </li></ol>
-  </nav>
-    </xo-container>
-  </xo-animate>
-</div>
-
-
-
 <!-- md-section: pattern_product_cinematic -->
 
 
@@ -74,7 +6,7 @@ class="xo-container--box"
 <section id="cinematic-pdp-template--22148302078205__pattern_product_cinematic" class="cinematic-pdp" x-data="{ activeFaq: 0 }">
 
   
-  <header class="pdp-hero" id="hero">
+  <section class="pdp-hero" id="hero" data-bleed-hero="true">
     <div class="pdp-hero-bg" aria-hidden="true">
       [md_pdp_image slot="hero-bg"]
         <span class="pdp-hero-scrim"></span>
@@ -119,7 +51,27 @@ class="xo-container--box"
         <div class="pdp-spec-wide"><dt>Best fit</dt><dd>[md_pdp_best_fit]</dd></div>
       </dl>
     </div>
-  </header>
+  </section>
+  <div class="md-shell"><nav class='breadcrumb md-breadcrumb-hidden-mobile' role='navigation' aria-label='breadcrumb'>
+    <ol class='breadcrumb__list'>
+      <li class='breadcrumb__item'>
+        <a class='breadcrumb__link' href='/'>Home</a>
+        <span class='breadcrumb__separator'>
+
+<svg xmlns='http://www.w3.org/2000/svg' height='8' viewBox='0 0 320 512'>
+  <path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z" fill="currentColor"/>
+</svg>
+
+
+        </span>
+      </li><li class='breadcrumb__item breadcrumb__item--current'>
+            <a
+              class='breadcrumb__link breadcrumb--current breadcrumb--normal'
+              href='[lc_the_permalink]'
+              aria-current='page'
+            >[lc_wc_product get="sku"]</a>
+          </li></ol>
+  </nav></div>
 
   
   <section class="pdp-panel pdp-panel-alt" id="identity">
@@ -221,8 +173,8 @@ class="xo-container--box"
       <div class="pdp-pvd-head gs-reveal">
         <div>
           <span class="pdp-eyebrow">In-House Vacuum PVD Coating</span>
-          <h2>6 vacuum PVD surface finish studio</h2>
-          <p class="pdp-body">Preview how this pattern shifts across brushed and mirror Stainless Steel (304 / 316) finishes under warm hospitality lighting or neutral daylight.</p>
+          <h2>6 core PVD finishes</h2>
+          <p class="pdp-body">Compare finish photographs under simulated warm light and daylight. Use a physical sample to approve the color under your project lighting.</p>
         </div>
         <div class="pdp-light-toggle" role="group" aria-label="Lighting temperature">
           <button type="button" class="pdp-light-btn is-active" data-pvd-light-btn="3000k" aria-pressed="true">3000K Warm</button>
@@ -233,40 +185,35 @@ class="xo-container--box"
       <div class="pdp-pvd-grid gs-reveal">
         <div class="pdp-pvd-stage" data-pvd-stage data-finish="champagne-gold" data-light="3000k">
           <div class="pdp-pvd-metal" aria-hidden="true"></div>
-          <div class="pdp-pvd-sheen" aria-hidden="true"></div>
           <div class="pdp-pvd-stage-inner">
             [lc_if condition="md_pdp_has_plate_url"]<figure class="pdp-pvd-plate-wrap"><img class="pdp-pvd-plate-img" src="[md_pdp_plate_url]" alt="[md_pattern_code]" loading="lazy"></figure>[/lc_if]
-            <div class="pdp-pvd-stage-meta">
-              <span class="pdp-arch-chip">Vacuum Ion-Plated PVD</span>
-              <span class="pdp-arch-chip">Colorimeter Batch Check</span>
-            </div>
           </div>
         </div>
 
         <div class="pdp-pvd-controls">
           <div class="pdp-swatch-grid" role="group" aria-label="Surface finish selection">
             <button type="button" class="pdp-swatch-btn is-active" data-pvd-finish-btn="champagne-gold" aria-pressed="true">
-              <span class="pdp-swatch-chip pdp-swatch-chip--champagne-gold" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-03-champagne-gold-480w.webp" srcset="/wp-content/uploads/2026/12/finish-03-champagne-gold-480w.webp 480w, /wp-content/uploads/2026/12/finish-03-champagne-gold-768w.webp 768w" sizes="44px" width="480" height="360" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">Brushed Champagne Gold</span>
             </button>
             <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="black-titanium" aria-pressed="false">
-              <span class="pdp-swatch-chip pdp-swatch-chip--black-titanium" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-06-black-titanium-480w.webp" srcset="/wp-content/uploads/2026/12/finish-06-black-titanium-480w.webp 480w, /wp-content/uploads/2026/12/finish-06-black-titanium-768w.webp 768w" sizes="44px" width="480" height="360" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">Black Titanium</span>
             </button>
             <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="antique-bronze" aria-pressed="false">
-              <span class="pdp-swatch-chip pdp-swatch-chip--antique-bronze" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-05-antique-bronze-480w.webp" srcset="/wp-content/uploads/2026/12/finish-05-antique-bronze-480w.webp 480w, /wp-content/uploads/2026/12/finish-05-antique-bronze-768w.webp 768w" sizes="44px" width="480" height="360" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">Antique Bronze</span>
             </button>
             <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="rose-gold" aria-pressed="false">
-              <span class="pdp-swatch-chip pdp-swatch-chip--rose-gold" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-04-rose-gold-480w.webp" srcset="/wp-content/uploads/2026/12/finish-04-rose-gold-480w.webp 480w, /wp-content/uploads/2026/12/finish-04-rose-gold-768w.webp 768w" sizes="44px" width="480" height="360" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">Rose Gold</span>
             </button>
             <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="satin-stainless" aria-pressed="false">
-              <span class="pdp-swatch-chip pdp-swatch-chip--satin-stainless" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-02-brushed-hairline-480w.webp" srcset="/wp-content/uploads/2026/12/finish-02-brushed-hairline-480w.webp 480w, /wp-content/uploads/2026/12/finish-02-brushed-hairline-768w.webp 768w" sizes="44px" width="480" height="319" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">Satin Hairline 304 / 316</span>
             </button>
             <button type="button" class="pdp-swatch-btn" data-pvd-finish-btn="mirror-8k" aria-pressed="false">
-              <span class="pdp-swatch-chip pdp-swatch-chip--mirror-8k" aria-hidden="true"></span>
+              <img class="pdp-swatch-chip" src="/wp-content/uploads/2026/12/finish-01-mirror-polish-480w.webp" srcset="/wp-content/uploads/2026/12/finish-01-mirror-polish-480w.webp 480w, /wp-content/uploads/2026/12/finish-01-mirror-polish-768w.webp 768w" sizes="44px" width="480" height="320" alt="" role="presentation" loading="lazy" decoding="async">
               <span class="pdp-swatch-name">8K Mirror Polish</span>
             </button>
           </div>
@@ -301,7 +248,7 @@ class="xo-container--box"
             </article>
             <article class="pdp-pvd-detail" data-pvd-panel="rose-gold">
               <h3>Rose Gold · Satin Architectural PVD</h3>
-              <p>Controlled warm metallic tone calibrated to read refined rather than bright. Verified with spectrophotometer batch checks across multi-panel walls.</p>
+              <p>A muted warm metallic finish. Verified with spectrophotometer batch checks across multi-panel walls.</p>
               <dl class="pdp-pvd-specs">
                 <div><dt>Base Polish</dt><dd>#4 Hairline or 8K Mirror</dd></div>
                 <div><dt>Anti-Fingerprint</dt><dd>Recommended for retail fixtures</dd></div>

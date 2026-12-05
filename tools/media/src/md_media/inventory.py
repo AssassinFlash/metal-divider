@@ -14,6 +14,7 @@ Facts this module encodes (spec §1.1, verified against the corpus):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -110,6 +111,29 @@ def load_manifest(path: Path) -> list[ManifestEntry]:
                 refs=tuple(raw["refs"]),
                 bytes=raw["bytes"],
                 sha256=raw["sha256"],
+            )
+        )
+    return entries
+
+
+def site_photographs(raw_dir: Path) -> list[ManifestEntry]:
+    """Include the site's camera masters alongside the imported catalog."""
+    entries = []
+    for path in sorted((raw_dir / "photography").glob("*.jpg")):
+        name = path.relative_to(raw_dir).as_posix()
+        with path.open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        entries.append(
+            ManifestEntry(
+                local_name=name,
+                filename=path.name,
+                cdn_path=name,
+                master_src=None,
+                width=None,
+                height=None,
+                refs=("photography",),
+                bytes=path.stat().st_size,
+                sha256=digest,
             )
         )
     return entries

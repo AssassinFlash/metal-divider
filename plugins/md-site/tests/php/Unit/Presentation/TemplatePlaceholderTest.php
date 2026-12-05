@@ -135,7 +135,7 @@ final class TemplatePlaceholderTest extends TestCase {
 			'the hidden stage image omits src (no empty src and no initial 2048w preload)'
 		);
 		$this->assertMatchesRegularExpression(
-			'/\bwidth="1536"\s+height="1536"/',
+			'/\bwidth="1536"\s+height="788"/',
 			$img_tag,
 			'the stage image declares the 1536w display dimensions'
 		);
@@ -150,17 +150,17 @@ final class TemplatePlaceholderTest extends TestCase {
 			'the stage image decodes asynchronously'
 		);
 		$this->assertMatchesRegularExpression(
-			'/\balt="Hotel lobby mesh partitions[^"]*project image[^"]*"/i',
+			'/\balt="Travertine Colonnade Lobby"/i',
 			$img_tag,
 			'the stage image carries the project\'s written project-image alt'
 		);
 		$this->assertMatchesRegularExpression(
-			'/<div class="lightbox-title">Hotel lobby mesh partitions<\/div>/',
+			'/<div class="lightbox-title">Travertine Colonnade Lobby<\/div>/',
 			$markup,
 			'the info bar starts on the first project\'s name'
 		);
 		$this->assertMatchesRegularExpression(
-			'/<div class="lightbox-counter">1 \/ 3<\/div>/',
+			'/<div class="lightbox-counter">1 \/ 24<\/div>/',
 			$markup,
 			'the counter states the first project\'s real image count'
 		);
@@ -284,25 +284,28 @@ final class TemplatePlaceholderTest extends TestCase {
 		}
 	}
 
-	/** Card image counts, filter totals and initial paging describe the same gallery. */
-	public function test_every_gallery_card_badge_matches_its_image_count(): void {
+	/** The four filters open 24 distinct camera images with complete rows. */
+	public function test_gallery_filters_match_the_photographs(): void {
 		$html = (string) file_get_contents( Templates::path( 'project-gallery' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
-		preg_match_all( '~<article class="(project-card[^"]*)" data-category="([^"]+)"[^>]*data-images="([^"]+)">(.*?)</article>~s', $html, $cards );
-		$this->assertCount( 24, $cards[0] );
-		$counts = array_count_values( $cards[2] );
-		foreach ( $cards[3] as $index => $images ) {
-			$urls = explode( '|', $images );
-			$this->assertSame( $index >= 9, str_contains( $cards[1][ $index ], 'is-paged-out' ) );
-			$this->assertStringContainsString( '<span>(' . count( $urls ) . ')</span>', $cards[4][ $index ] );
-			foreach ( $urls as $url ) {
-				$this->assertMatchesRegularExpression( '~/wp-content/uploads/\d{4}/\d{2}/[^?]+\.webp$~', $url );
-			}
-		}
+		preg_match_all( '~<article class="project-card[^"]*" data-category="([^"]+)"[^>]*data-images="([^"]+)">~', $html, $cards );
+		$this->assertCount( 24, array_unique( $cards[2] ) );
+		$counts = array_count_values( $cards[1] );
+		$this->assertSame(
+			array(
+				'hospitality' => 8,
+				'commercial'  => 4,
+				'exterior'    => 8,
+				'workshop'    => 4,
+			),
+			$counts
+		);
 		$counts['all'] = count( $cards[0] );
 		foreach ( $counts as $category => $count ) {
-			$this->assertMatchesRegularExpression( '~data-filter="' . preg_quote( (string) $category, '~' ) . '"[^>]*>.*?data-gallery-filter-count[^>]*>' . $count . '</span></button>~', $html, (string) $category );
+			$this->assertMatchesRegularExpression( '~data-filter="' . preg_quote( $category, '~' ) . '"[^>]*>.*?data-gallery-filter-count[^>]*>' . $count . '</span></button>~', $html );
 		}
-		$this->assertMatchesRegularExpression( '~<div[^>]*id="loadMoreWrap[^"]*"[^>]*><button[^>]*id="loadMoreBtn~', $html );
-		$this->assertStringContainsString( '@media (scripting: enabled)', (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/gallery.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The initial paging gate.
+		foreach ( $cards[2] as $url ) {
+			$this->assertMatchesRegularExpression( '~/wp-content/uploads/2026/12/(?:scene|mfg)-[0-9]{2}-[a-z0-9-]+-[0-9]+w\.webp$~', $url );
+		}
+		$this->assertStringContainsString( 'href="/inquiry/"', $html );
 	}
 }

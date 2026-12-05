@@ -237,7 +237,7 @@ line-height: 1.5rem }
 .text-lg { font-size: 1.125rem;
 line-height: 1.75rem }
 .text-red-400 { --tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1)) }
-.text-red-400 { color: #f87171 }
+.text-red-400 { color: var(--md-gold-ink) }
 .text-sm { font-size:14px }
 .text-sm { font-size: .875rem;
 line-height: 1.25rem }
@@ -259,7 +259,7 @@ line-height: 1.25rem }
 .text-white\/85 { color:hsla(0,0%,100%,.85) }
 .text-white\/90 { color:hsla(0,0%,100%,.9) }
 .text-white\/\[0\.04\] { color:hsla(0,0%,100%,.04) }
-.text-white { color: #fff }
+.text-white { color: var(--md-ink-primary) }
 .text-white\/20 { color: rgb(255 255 255/.2) }
 .text-white\/30 { color: rgb(255 255 255/.3) }
 .text-white\/40 { color: rgb(255 255 255/.4) }
@@ -416,8 +416,8 @@ border-color: rgba(201, 169, 98, 0.6) !important;
 background: rgba(255, 255, 255, 0.05) !important;
 }
 #perforated-contact-template--21844034814205__perforated_contact select option {
-color: #1a1a1a;
-background: #ffffff;
+color: var(--md-ink-primary);
+background: var(--md-bg-elev);
 }
 #mid-cta-template--22465876033789__mid_cta_section_4T7kBC {
 position: relative;
@@ -426,7 +426,7 @@ background-color: #0a0a0a;
 /* 六边形网格背景 (SVG Data URI) */
 background-image: url("data:image/svg+xml,%3Csvg width='56' height='98' viewBox='0 0 56 98' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23d4af37' stroke-width='1' stroke-opacity='0.1'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16z'/%3E%3Cpath d='M28 49l28 16v33L28 114 0 98V65z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 background-size: 56px 98px;
-color: #fff;
+color: var(--md-ink-primary);
 padding: 100px 20px;
 overflow: hidden;
 font-family: var(--md-font-sans);
@@ -436,7 +436,7 @@ font-family: var(--md-font-sans);
 content: '';
 position: absolute;
 inset: 0;
-background: radial-gradient(circle at center, transparent 0%, #0a0a0a 90%);
+background: radial-gradient(circle at center, transparent 0%, var(--md-bg-page) 90%);
 pointer-events: none;
 z-index: 1;
 }
@@ -478,7 +478,7 @@ text-align: center;
 }
 /* 装饰性小标题 (Gold) */
 .cta-eyebrow {
-color: #d4af37;
+color: var(--md-gold-ink);
 font-size: 12px;
 font-weight: 700;
 letter-spacing: 0.2em;
@@ -497,7 +497,7 @@ font-size: clamp(42px, 5vw, 72px);
 font-weight: 600;
 line-height: 1.1;
 margin-bottom: 24px;
-background: linear-gradient(135deg, #fff 0%, #faf9f7 100%);
+background: linear-gradient(135deg, var(--md-bg-elev) 0%, var(--md-bg-elev) 100%);
 -webkit-background-clip: text;
 -webkit-text-fill-color: transparent;
 text-shadow: 0 4px 20px rgba(0,0,0,0.5); /* 稍微加点阴影防止和网格混淆 */
@@ -505,7 +505,7 @@ text-shadow: 0 4px 20px rgba(0,0,0,0.5); /* 稍微加点阴影防止和网格混
 .cta-desc {
 font-size: 18px;
 line-height: 1.6;
-color: rgba(255, 255, 255, 0.7);
+color: var(--md-ink-secondary);
 max-width: 600px;
 margin: 0 auto 48px;
 }
@@ -529,8 +529,8 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 padding: 16px 40px;
-background: #d4af37;
-color: #000;
+background: var(--md-accent);
+color: var(--md-ink-primary);
 font-weight: 600;
 text-transform: uppercase;
 letter-spacing: 0.1em;
@@ -540,7 +540,7 @@ transition: all 0.3s ease;
 min-width: 200px;
 }
 .btn-primary:hover {
-background: #d4b878; /* Lighter Gold */
+background: var(--md-accent); /* Lighter Gold */
 transform: translateY(-2px);
 box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
 }
@@ -552,7 +552,7 @@ justify-content: center;
 padding: 16px 40px;
 background: transparent;
 border: 1px solid rgba(255,255,255,0.3);
-color: #fff;
+color: var(--md-ink-primary);
 font-weight: 600;
 text-transform: uppercase;
 letter-spacing: 0.1em;
@@ -562,7 +562,7 @@ transition: all 0.3s ease;
 min-width: 200px;
 }
 .btn-secondary:hover {
-border-color: #fff;
+border-color: var(--md-line-strong);
 background: rgba(255,255,255,0.05);
 }
 
@@ -577,7 +577,7 @@ background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   box-sizing: border-box;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--md-ink-secondary);
   container-name: inquiry-cta;
   container-type: inline-size;
   display: grid;
@@ -611,7 +611,7 @@ background: rgba(255,255,255,0.05);
 .md-inquiry-cta__whatsapp {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  color: var(--md-ink-primary);
 }
 .md-inquiry-cta__whatsapp:hover {
   border-color: var(--md-gold);
@@ -624,7 +624,7 @@ background: rgba(255,255,255,0.05);
   color: var(--md-bg-darkest);
 }
 .md-inquiry-cta .md-inquiry-cta__whatsapp {
-  color: #ffffff;
+  color: var(--md-ink-primary);
 }
 .md-inquiry-cta .md-inquiry-cta__whatsapp:hover {
   color: var(--md-gold-light);
@@ -636,7 +636,7 @@ background: rgba(255,255,255,0.05);
 }
 .md-inquiry-cta__note {
   align-self: center;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--md-ink-secondary);
   font-size: 13.5px;
   grid-column: 1 / -1;
   line-height: 1.55;

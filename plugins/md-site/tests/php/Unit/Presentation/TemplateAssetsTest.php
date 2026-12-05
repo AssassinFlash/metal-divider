@@ -302,47 +302,11 @@ final class TemplateAssetsTest extends TestCase {
 		return is_dir( $base ) ? $base : null;
 	}
 
-	/**
-	 * The landing face's 16px rem base stays scoped to that face.
-	 *
-	 * The carried faces were captured from old pages that ran at
-	 * `html { font-size: 62.5% }`; the landing page alone ran at the
-	 * browser's 16px (measured on the old page 2026-10-26: `3rem` = 48px).
-	 * `custom-screens.css` therefore restores a 16px root under
-	 * `html:has(#hero-section-template--22465876033789__hero_landing_yPiYEt)`.
-	 * The second brand nav used to be that guard and has been removed; the
-	 * hero section is the marker this face still emits. The WindPress cache is one stylesheet for
-	 * every face, so an unscoped `html { font-size: 100% }` would resize all
-	 * of them — this test pins the guard, and the body pin that keeps
-	 * base.css's rem-sized body text at its old 16px.
-	 */
-	public function test_the_landing_rem_base_stays_scoped_to_its_face(): void {
-		$volume = (string) ( new \ReflectionClass( Templates::class ) )->getFileName();
-		$path   = dirname( $volume ) . '/../../content/windpress/custom-screens.css';
-		$source = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		$this->assertMatchesRegularExpression(
-			'/html:has\(\s*#hero-section-template--22465876033789__hero_landing_yPiYEt\s*\)\s*\{\s*font-size:\s*100%\s*;?\s*\}/',
-			$source,
-			'the landing face restores the 16px root its capture assumed'
-		);
-		$this->assertMatchesRegularExpression(
-			'/html:has\(\s*#hero-section-template--22465876033789__hero_landing_yPiYEt\s*\)\s*body\s*\{\s*font-size:\s*1rem\s*;?\s*\}/',
-			$source,
-			'the body is pinned so base.css\'s rem body size does not inflate'
-		);
-		// An unscoped root override would resize every other face: every
-		// `html { font-size: … }` in this volume must carry the guard. The
-		// comments are dropped first — this volume's own header explains the
-		// old rule in prose.
-		$rules = (string) preg_replace( '#/\*.*?\*/#s', '', $source );
-		preg_match_all( '/html(?::has\([^)]+\))?\s*\{[^}]*font-size\s*:[^;}]*/', $rules, $roots, PREG_OFFSET_CAPTURE );
-		foreach ( $roots[0] as $root ) {
-			$this->assertStringContainsString(
-				'#hero-section-template--22465876033789__hero_landing_yPiYEt',
-				$root[0],
-				'a root font-size in custom-screens.css is not scoped to this face'
-			);
-		}
+	/** The architectural page uses the site font scale and retains its scoped mobile layout. */
+	public function test_the_landing_preserves_the_site_font_scale(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 4 ) . '/content/windpress/custom-screens.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Repository stylesheet.
+		$this->assertDoesNotMatchRegularExpression( '/(?:^|\})\s*(?:html|:root|body)(?:\s|\{|:has\()[^{}]*\{[^}]*font-size:/m', $css );
+		$this->assertStringContainsString( '.md-custom-hero { min-height: 760px; }', $css );
 	}
 
 	/**
@@ -467,7 +431,7 @@ final class TemplateAssetsTest extends TestCase {
 		$this->assertStringContainsString( 'a[href^="https://wa.me/"]', $chrome_js );
 		$this->assertDoesNotMatchRegularExpression( '~a\[href[^\]]*wa\.me/\d+~', $chrome_js );
 		$this->assertStringNotContainsString( '85264731687', $custom_css );
-		$this->assertStringContainsString( 'a[href^="https://wa.me/"]', $custom_css );
+		$this->assertDoesNotMatchRegularExpression( '~a\[href[^\]]*wa\.me/\d+~', $custom_css );
 
 		// 4. Consent banner + footer button + PDP eyebrow link styles present and rem-free.
 		$this->assertStringContainsString( '#md-consent-banner.md-consent', $chrome_css );
