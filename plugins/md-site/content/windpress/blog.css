@@ -20,7 +20,8 @@
 .md-journal-reader .reader-specification { padding: 28px; border: 1px solid var(--md-line-strong); background: var(--md-bg-card); }
 .md-journal-reader .reader-specification h2 { margin: 0 0 14px; font: 600 25px/1.32 var(--md-font-display); color: var(--md-ink-primary); }
 .md-journal-reader .reader-specification > p:not(.md-ed-eyebrow) { margin: 0 0 18px; line-height: 1.75; font-size: 15px; color: var(--md-ink-secondary); }
-.md-journal-reader .reader-specification .md-ed-button--gold { color: var(--md-ink-primary); }
+.md-journal-reader .reader-specification .md-ed-button--gold { color: #fff; }
+.md-journal-reader .md-inquiry-cta .md-inquiry-cta__whatsapp:hover { color: var(--md-gold-ink); }
 .md-journal-reader .reader-share { margin-top: 24px; }
 .md-journal-reader .reader-adjacent { display: flex; gap: 20px; justify-content: space-between; margin-top: 40px; border-block-start: 1px solid var(--md-line-strong); padding-top: 18px; }
 .md-journal-reader .reader-adjacent span { display: block; font-size: 12px; color: var(--md-ink-secondary); }

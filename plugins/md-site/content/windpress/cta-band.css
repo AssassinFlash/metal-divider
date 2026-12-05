@@ -600,13 +600,14 @@ background: rgba(255,255,255,0.05);
   padding: 0 24px;
   text-decoration: none;
 }
-.md-inquiry-cta__primary {
-  background: var(--md-gold);
-  border: 1px solid var(--md-gold);
-  color: var(--md-bg-darkest);
+.md-inquiry-cta .md-inquiry-cta__primary {
+  background: var(--md-accent);
+  border: 1px solid var(--md-accent);
+  color: #fff;
 }
-.md-inquiry-cta__primary:hover {
-  background: var(--md-gold-light);
+.md-inquiry-cta .md-inquiry-cta__primary:hover {
+  background: var(--md-accent-hover);
+  border-color: var(--md-accent-hover);
 }
 .md-inquiry-cta__whatsapp {
   background: rgba(255, 255, 255, 0.04);
@@ -616,12 +617,6 @@ background: rgba(255,255,255,0.05);
 .md-inquiry-cta__whatsapp:hover {
   border-color: var(--md-gold);
   color: var(--md-gold-light);
-}
-/* Sections that set `.contact-card a { color: inherit }` at (0, 1, 1)
-   would override these class-only button rules and turn the gold button
-   text white on gold. Raise the button selectors to (0, 2, 0). */
-.md-inquiry-cta .md-inquiry-cta__primary {
-  color: var(--md-bg-darkest);
 }
 .md-inquiry-cta .md-inquiry-cta__whatsapp {
   color: var(--md-ink-primary);

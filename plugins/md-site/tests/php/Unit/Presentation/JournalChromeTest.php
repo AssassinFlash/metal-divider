@@ -95,6 +95,17 @@ final class JournalChromeTest extends TestCase {
 	}
 
 
+	/** Article inquiry links retain readable ink on their bronze and travertine surfaces. */
+	public function test_article_inquiry_button_colors(): void {
+		$reader = (string) file_get_contents( $this->volume_path( 'blog.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+		$band   = (string) file_get_contents( $this->volume_path( 'cta-band.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+
+		$this->assertMatchesRegularExpression( '~\.md-journal-reader \.reader-specification \.md-ed-button--gold\s*\{[^}]*color:\s*#fff;~', $reader );
+		$this->assertMatchesRegularExpression( '~\.md-inquiry-cta \.md-inquiry-cta__primary\s*\{[^}]*color:\s*#fff;~', $band );
+		$this->assertMatchesRegularExpression( '~\.md-inquiry-cta__primary:hover\s*\{[^}]*background:\s*var\(--md-accent-hover\)~', $band );
+		$this->assertMatchesRegularExpression( '~\.md-journal-reader \.md-inquiry-cta \.md-inquiry-cta__whatsapp:hover\s*\{[^}]*color:\s*var\(--md-gold-ink\)~', $reader );
+	}
+
 	/** The category title must resolve from the current term even when its article loop is empty. */
 	public function test_empty_category_uses_the_queried_archive_heading(): void {
 		$html = (string) file_get_contents( Templates::path( 'blog-category' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
