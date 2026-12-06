@@ -2,14 +2,6 @@
  * markup and stylesheets by the conversion pipeline (ticket
  * #32, spec 19 §4.2 T2). Rules keep their source order.
  */
-/* The PDP face's breadcrumb opt-out (ticket #47): the shared default in
- * breadcrumb.css is --display-mobile: block; this face's nav hides it on
- * mobile (the class md-breadcrumb-hidden-mobile is on that nav). The
- * two-class selector wins the shared single-class rule wherever the two
- * volumes land in the import order. Placed before the carried rules —
- * see chrome.css for the reason.
- */
-.breadcrumb.md-breadcrumb-hidden-mobile { --display-mobile: none; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic {
 --cp-bg: var(--md-bg-page);
 --cp-bg-alt: var(--md-bg-band);
@@ -43,11 +35,11 @@ overflow-x: hidden;
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-body { max-width: 60ch; margin-bottom: 20px; font-size: 16px; line-height: 1.7; color: var(--cp-muted); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-textlink { color: var(--cp-muted); font-size: 14px; text-decoration: none; border-bottom: 1px solid rgba(201, 169, 98, 0.4); padding-bottom: 2px; transition: color 0.3s; display: inline-flex; align-items: flex-end; box-sizing: border-box; min-height: 44px; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-textlink:hover { color: var(--cp-accent); }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 32px; border-radius: 12px; background: linear-gradient(90deg, var(--md-accent) 0%, var(--md-accent) 100%); color: var(--md-ink-primary); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; box-shadow: 0 4px 16px rgba(201, 169, 98, 0.3); transition: transform 0.3s, box-shadow 0.3s; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 32px; border-radius: 12px; background: linear-gradient(90deg, var(--md-accent) 0%, var(--md-accent) 100%); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; box-shadow: 0 4px 16px rgba(201, 169, 98, 0.3); transition: transform 0.3s, box-shadow 0.3s; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201, 169, 98, 0.4); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary:active { transform: translateY(0) scale(0.98); }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 32px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.04); color: var(--cp-text); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; transition: transform 0.3s, border-color 0.3s, background 0.3s; }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-ghost:hover { transform: translateY(-2px); border-color: rgba(201, 169, 98, 0.4); background: rgba(255, 255, 255, 0.08); }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 32px; border-radius: 10px; border: 1px solid var(--md-border); background: var(--md-bg-card); color: var(--md-ink-primary); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; transition: transform 0.3s, border-color 0.3s, background 0.3s; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-ghost:hover { transform: translateY(-2px); border-color: rgba(201, 169, 98, 0.4); background: var(--md-bg-band); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-ghost:active { transform: translateY(0) scale(0.98); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .md-inquiry-whatsapp-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 14px 28px; border-radius: 12px; border: 1px solid var(--md-line-strong); background: #25d366; color: var(--md-ink-primary); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: transform 0.3s, background 0.3s, box-shadow 0.3s; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .md-inquiry-whatsapp-link:hover { transform: translateY(-2px); background: #1ebe57; border-color: var(--md-line-strong); box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3); }
@@ -78,8 +70,8 @@ overflow-x: hidden;
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-plate { position: relative; aspect-ratio: 3 / 4; max-width: 460px; justify-self: end; width: 100%; border-radius: 4px; overflow: hidden; border: 1px solid var(--md-gold-line); background: linear-gradient(118deg, #8a795f, #d4bf97 32%, #b1a384 54%, #91999e 83%, #606a70); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-plate img { width: 100%; height: 100%; object-fit: contain; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--cp-border); }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div { padding: 20px 24px 24px 0; border-right: 1px solid var(--cp-border); margin-right: 24px; }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div:last-child { border-right: 0; margin-right: 0; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div { padding-inline-end: 24px; border-inline-end: 1px solid var(--cp-border); margin: 16px 0; margin-inline-end: 24px; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div:last-child { border-inline-end: 0; margin-inline-end: 0; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip dt { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cp-accent); margin-bottom: 8px; }
 /* Material reads "Stainless Steel (304 / 316)". Left to the line breaker the
    parenthesis could orphan onto its own line; balancing splits a two-line
@@ -100,7 +92,7 @@ overflow-x: hidden;
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish { margin-top: 28px; border-top: 1px solid var(--cp-border); padding-top: 24px; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish h3 { font-family: var(--md-font-sans); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cp-text); margin-bottom: 14px; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish-pills { display: flex; flex-wrap: wrap; gap: 10px; }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish-pills span { padding: 7px 12px; border: 1px solid var(--cp-border); border-radius: 3px; color: var(--cp-muted); background: rgba(255, 255, 255, 0.04); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish-pills span { padding: 7px 12px; border: 1px solid var(--cp-border); border-radius: 3px; color: var(--cp-muted); background: var(--md-bg-card); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-finish-note { margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--cp-muted); }
 /* Panel 3 */
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-apps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
@@ -132,7 +124,7 @@ overflow-x: hidden;
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-head h2 { margin-bottom: 0; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-card { display: block; text-decoration: none; border: 1px solid var(--cp-border); border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.03); transition: transform 0.3s, border-color 0.3s; }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-card { display: block; text-decoration: none; border: 1px solid var(--cp-border); border-radius: 16px; overflow: hidden; background: var(--md-bg-card); transition: transform 0.3s, border-color 0.3s; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-card:hover { transform: translateY(-4px); border-color: rgba(201, 169, 98, 0.3); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-card figure { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--cp-panel); }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-related-oa { position: absolute; top: 12px; inset-inline-end: 12px; padding: 4px 10px; border-radius: 3px; border: 1px solid rgba(201, 169, 98, 0.45); background: var(--md-bg-card); color: var(--md-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(6px); }
@@ -166,8 +158,8 @@ overflow-x: hidden;
    the horizontal scrim behind it, and at 42% opacity the right column's white
    serif text lost its ground; the inset panel deepens that ground at phone
    width without turning the strip into a card on the full-width layout. */
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 0; padding: 0 14px; border-radius: 14px; background: rgba(10, 10, 10, 0.82); }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div { border-right: 0; margin-right: 0; padding-right: 0; border-top: 1px solid var(--cp-border); }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border: 1px solid var(--md-border); padding: 4px 16px; border-radius: 4px; background: var(--md-bg-card); --cp-text: var(--md-ink-primary); --cp-accent: var(--md-gold-ink); }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div { border: 0; margin: 0; padding: 12px 0; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-wide { grid-column: 1 / -1; }
 }
 /* The related row carries up to four cards (Shortcodes::RELATED_LIMIT), so
@@ -198,7 +190,7 @@ justify-content: space-between;
 gap: 16px;
 padding: 12px 40px calc(12px + env(safe-area-inset-bottom));
 background: var(--md-bg-card);
-border-top: 1px solid rgba(255, 255, 255, 0.12);
+border-top: 1px solid var(--md-border);
 box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
 -webkit-backdrop-filter: blur(18px) saturate(1.3);
 backdrop-filter: blur(18px) saturate(1.3);
@@ -382,20 +374,6 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
 [dir="rtl"] #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-split {
   text-align: right;
 }
-@media (min-width: 991px) {
-  [dir="rtl"] #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div {
-    padding: 20px 0 24px 24px;
-    border-right: 0;
-    border-left: 1px solid var(--cp-border);
-    margin-right: 0;
-    margin-left: 24px;
-    text-align: right;
-  }
-  [dir="rtl"] #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-spec-strip > div:last-child {
-    border-left: 0;
-    margin-left: 0;
-  }
-}
 
 /* ── Variant A Dark Brushed Architectural Engineering Selector (PDP Lower) ── */
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-intent-meta {
@@ -440,7 +418,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-scale-card {
   border: 1px solid var(--cp-border);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: var(--md-bg-card);
   padding: 32px;
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-scale-top {
@@ -483,7 +461,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
   grid-template-columns: 24fr 31fr 45fr;
   height: 12px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--md-border);
   margin: 28px 0 20px;
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-scale-band--dense {
@@ -495,7 +473,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
   border-inline-end: 1px solid rgba(10, 10, 10, 0.9);
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-scale-band--open {
-  background: linear-gradient(90deg, rgba(212, 184, 120, 0.35), rgba(255, 255, 255, 0.22));
+  background: var(--md-bg-band);
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-scale-pin {
   position: absolute;
@@ -568,7 +546,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-meter-rail {
   height: 8px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--md-border);
   overflow: hidden;
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-meter-fill {
@@ -605,7 +583,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
   display: inline-flex;
   border: 1px solid var(--cp-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--md-bg-card);
   padding: 4px;
   gap: 4px;
 }
@@ -713,7 +691,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
   padding: 10px 12px;
   border: 1px solid var(--cp-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--md-bg-card);
   color: var(--cp-text);
   font-size: 13px;
   font-weight: 600;
@@ -741,7 +719,7 @@ padding-bottom: calc(96px + env(safe-area-inset-bottom));
   padding: 24px;
   border: 1px solid var(--cp-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--md-bg-card);
 }
 html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-pvd-detail:not(.is-active) {
   display: none;
@@ -804,7 +782,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   overflow-x: auto;
   border: 1px solid var(--cp-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--md-bg-card);
   margin-bottom: 40px;
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-matrix-table {
@@ -852,7 +830,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   padding: 10px 18px;
   border: 1px solid var(--cp-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--md-bg-card);
   color: var(--cp-muted);
   font-size: 13px;
   font-weight: 700;
@@ -876,7 +854,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   padding: 28px;
   border: 1px solid var(--cp-border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--md-bg-card);
   margin-bottom: 16px;
 }
 html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-panel:not(.is-active) {
@@ -911,7 +889,8 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-cad-list {
   margin: 0;
-  padding-inline-start: 18px;
+  padding-inline-start: 20px;
+  list-style: disc;
   color: var(--cp-muted);
   font-size: 14px;
   line-height: 1.7;
@@ -1044,7 +1023,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
   padding-inline: 24px;
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .md-inquiry-whatsapp-link {
-  background: transparent;
+  background: var(--md-bg-card);
   color: var(--md-ink-primary);
   border: 1px solid var(--md-line-strong);
 }
@@ -1076,11 +1055,7 @@ html.md-js #cinematic-pdp-template--22148302078205__pattern_product_cinematic .p
 }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-inner { padding-block: calc(var(--md-header-h) + 44px) 40px; }
 #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-plate { background: var(--md-bg-band); }
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary,
-#cinematic-pdp-template--22148302078205__pattern_product_cinematic .md-inquiry-whatsapp-link {
-  color: #fff; background: var(--md-accent); border-radius: 3px;
-}
-[dir="rtl"] .cinematic-pdp .pdp-hero-scrim { transform: scaleX(-1); }
+#cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-btn-primary { border-radius: 3px; }
 
 @media (max-width: 767px) {
   #cinematic-pdp-template--22148302078205__pattern_product_cinematic .pdp-hero-bg { bottom: auto; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #1c1b18; }

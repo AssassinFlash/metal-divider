@@ -35,7 +35,7 @@
 .md-custom-dialog.active { display: flex; }
 .md-custom-dialog-shade { position: absolute; inset: 0; border: 0; background: rgb(20 19 16 / 76%); }
 .md-custom-dialog-card { position: relative; width: min(620px, 100%); max-height: 88dvh; overflow: auto; padding: clamp(22px,4vw,54px); border-radius: 14px; background: var(--md-bg-card); color: var(--md-ink-primary); }
-.md-custom-dialog-card > button { float: inline-end; margin-inline-start: 10px; }
+.md-custom-dialog-card > button { position: absolute; z-index: 1; inset-block-start: 18px; inset-inline-end: 18px; background: var(--md-bg-card); }
 .md-custom-dialog-card > p { margin-block: 14px; }
 .md-custom-process, .md-custom-proof, .md-custom-brief, .md-custom-tech { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); align-items: center; gap: clamp(28px,5vw,80px); }
 .md-custom-process ol, .md-mill-timeline { padding: 0; margin: 0; list-style: none; }
@@ -69,7 +69,7 @@
 .md-custom-form .md-folio-heading { margin-bottom: 28px; }
 .md-custom-form h2 { font-size: clamp(26px,3vw,42px); }
 .md-brief-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 22px; }
-.md-brief-chips button { cursor: pointer; }
+.md-brief-chips button { column-gap: .25em; cursor: pointer; }
 .md-custom-tech { align-items: start; }
 .md-folio-faq { border-bottom: 1px solid var(--md-line-strong); color: var(--md-ink-primary); }
 .md-custom-family { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: start; gap: clamp(24px,4vw,64px); }
@@ -119,8 +119,10 @@
 
 .md-custom-bento button { display: block; padding: 0; border: 0; cursor: zoom-in; }
 .md-custom-dialog-card:has(.md-custom-case), .md-custom-photo-card { width: min(1180px, 94vw); }
-.md-custom-case { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(24px,4vw,52px); clear: both; }
-.md-custom-case-photo { position: relative; align-self: stretch; aspect-ratio: 4 / 3; overflow: hidden; }
+.md-custom-case { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(24px, 3vw, 40px); }
+.md-custom-case-photo { position: relative; align-self: stretch; min-width: 0; width: 100%; min-height: 260px; overflow: hidden; }
+.md-custom-case > :last-child { min-width: 0; }
+.md-custom-case .md-folio-kicker { padding-inline-end: 44px; }
 .md-custom-case-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .md-custom-photo-card figure { margin: 0; clear: both; }
 .md-custom-photo-card img { display: block; width: 100%; max-height: 64dvh; object-fit: contain; }
@@ -128,5 +130,5 @@
 #custom-checkpoints .md-folio-specs { margin-top: 20px; }
 @media (max-width: 680px) {
   .md-custom-case { grid-template-columns: minmax(0,1fr); }
-  .md-custom-case-photo { aspect-ratio: 16 / 9; }
+  .md-custom-case-photo { min-height: 0; aspect-ratio: 16 / 9; }
 }

@@ -131,7 +131,7 @@ font-size: 13px;
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel-label {
 position: absolute;
 top: 16px;
-left: 16px;
+inset-inline-start: 16px;
 display: inline-flex;
 align-items: center;
 gap: 6px;
@@ -166,7 +166,7 @@ background: #8C6A3F;
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel-overlay {
 position: relative;
 padding: 20px;
-background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.77) 65%, rgba(0,0,0,0.67) 100%);
 z-index: 2;
 transition: padding 0.5s ease;
 }
@@ -178,22 +178,22 @@ font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
-color: var(--md-ink-secondary);
+color: #FAF9F6;
 transition: all 0.4s ease;
 }
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel--active .ghs-panel-title {
 font-size: 20px;
-color: var(--md-ink-primary);
+color: #FAF9F6;
 }
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel-desc {
 font-size: 13px;
 line-height: 1.5;
-color: var(--md-ink-secondary);
+color: rgba(250,249,246,0.88);
 margin: 6px 0 0;
 transition: all 0.4s ease;
 }
 #glass-hybrid-solutions-template--21873710530813__glass_hybrid_solutions .ghs-panel--active .ghs-panel-desc {
-color: var(--md-ink-secondary);
+color: rgba(250,249,246,0.88);
 font-size: 14px;
 }
 /* Mobile: horizontal scroll. Height is not set here — the phone layout block

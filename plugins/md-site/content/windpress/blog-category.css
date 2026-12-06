@@ -1,1 +1,2 @@
-#md-blog-category .journal-intro { border-inline-start: 2px solid var(--md-accent); padding-inline-start: 24px; }
+#md-blog-category .journal-feed { margin-top: 0; }
+#md-blog-category .journal-intro h1 { max-width: 36ch; }

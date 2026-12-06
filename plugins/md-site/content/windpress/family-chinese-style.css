@@ -77,7 +77,7 @@ font-size: 13px;
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-label {
 position: absolute;
 top: 16px;
-left: 16px;
+inset-inline-start: 16px;
 display: inline-flex;
 align-items: center;
 gap: 6px;
@@ -109,7 +109,7 @@ background: #8C6A3F;
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-overlay {
 position: relative;
 padding: 20px;
-background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.77) 65%, rgba(0,0,0,0.67) 100%);
 z-index: 2;
 transition: padding 0.5s ease;
 }
@@ -121,22 +121,22 @@ font-family: var(--md-font-sans);
 font-size: 16px;
 font-weight: 500;
 margin: 0;
-color: var(--md-ink-secondary);
+color: #FAF9F6;
 transition: all 0.4s ease;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel--active .csa-panel-title {
 font-size: 20px;
-color: var(--md-ink-primary);
+color: #FAF9F6;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel-desc {
 font-size: 13px;
 line-height: 1.5;
-color: var(--md-ink-secondary);
+color: rgba(250,249,246,0.88);
 margin: 6px 0 0;
 transition: all 0.4s ease;
 }
 #chinese-space-applications-template--21873710498045__chinese_space_applications .csa-panel--active .csa-panel-desc {
-color: var(--md-ink-secondary);
+color: rgba(250,249,246,0.88);
 font-size: 14px;
 }
 @media (max-width: 749px) {
@@ -202,19 +202,19 @@ height: 100%;
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--dense {
 background:
 linear-gradient(180deg, rgba(140,106,63, 0.28), rgba(140,106,63, 0.12)),
-repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 9px, rgba(255, 255, 255, 0.04) 9px 10px);
+repeating-linear-gradient(90deg, rgba(87, 83, 74, 0.32) 0 8px, transparent 8px 10px);
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--filtered {
 background:
 linear-gradient(180deg, rgba(140,106,63, 0.2), rgba(140,106,63, 0.08)),
-radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 14px);
+radial-gradient(circle at 20% 50%, rgba(87, 83, 74, 0.45) 0 2px, transparent 2px 14px);
 background-size: auto, 18px 18px;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-segment--open {
 background:
 linear-gradient(180deg, rgba(140,106,63, 0.12), rgba(140,106,63, 0.04)),
-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px),
-linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 22px);
+linear-gradient(90deg, rgba(87, 83, 74, 0.45) 0 2px, transparent 2px 22px),
+linear-gradient(180deg, rgba(87, 83, 74, 0.45) 0 2px, transparent 2px 22px);
 background-size: auto, 32px 32px, 32px 32px;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-stop {
@@ -224,7 +224,7 @@ width: 6px;
 height: 6px;
 border-radius: 999px;
 transform: translate(-50%, -50%);
-background: var(--md-bg-band);
+background: var(--md-ink-secondary);
 z-index: 1;
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-stop--left { left: 2px; }
@@ -256,9 +256,9 @@ width: 32px;
 height: 32px;
 margin-top: -8px;
 border-radius: 999px;
-border: 3px solid #141414;
+border: 2px solid var(--md-bg-card);
 background: #8C6A3F;
-box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
+box-shadow: 0 0 0 1px var(--md-accent), 0 3px 8px rgba(28, 27, 24, 0.18);
 }
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-range::-moz-range-track {
 height: 16px;
@@ -269,9 +269,9 @@ border: none;
 width: 32px;
 height: 32px;
 border-radius: 999px;
-border: 3px solid #141414;
+border: 2px solid var(--md-bg-card);
 background: #8C6A3F;
-box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
+box-shadow: 0 0 0 1px var(--md-accent), 0 3px 8px rgba(28, 27, 24, 0.18);
 }
 @media (prefers-reduced-motion: reduce) {
 #chinese-material-pairing-template--21873710498045__chinese_material_pairing .cmp-choice,

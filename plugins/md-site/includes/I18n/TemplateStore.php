@@ -117,15 +117,7 @@ final class TemplateStore {
 			return $fallback_html;
 		}
 
-		$store = self::load( $target );
-		$entry = $store[ 'tpl:' . $file_key ] ?? null;
-
-		$src_hash = hash( 'sha256', rtrim( $fallback_html, "\n" ) );
-		if ( null !== $entry && $entry['src_hash'] === $src_hash && ! empty( $entry['html'] ) ) {
-			return self::postprocess_output( $entry['html'], $target );
-		}
-
-		return self::postprocess_output( $fallback_html, $target );
+		return self::render_entry( 'tpl:' . $file_key, $fallback_html, $target );
 	}
 
 	/**
@@ -141,15 +133,26 @@ final class TemplateStore {
 			return $fallback_html;
 		}
 
-		$store = self::load( $target );
-		$entry = $store[ 'part:' . $slug ] ?? null;
+		return self::render_entry( 'part:' . $slug, $fallback_html, $target, $slug );
+	}
 
-		$src_hash = hash( 'sha256', rtrim( $fallback_html, "\n" ) );
-		if ( null !== $entry && $entry['src_hash'] === $src_hash && ! empty( $entry['html'] ) ) {
-			return self::postprocess_output( $entry['html'], $target, $slug );
+	/**
+	 * Reads a translation or the current source, including LiveCanvas's request-local post.
+	 *
+	 * @param string      $key          Store key.
+	 * @param string      $source       Current post content.
+	 * @param string      $target       Target language.
+	 * @param string|null $partial_slug Partial name.
+	 */
+	private static function render_entry( string $key, string $source, string $target, ?string $partial_slug = null ): string {
+		$entry = self::load( $target )[ $key ] ?? null;
+		if ( ! empty( $entry['html'] ) ) {
+			$localized = self::postprocess_output( $entry['html'], $target, $partial_slug );
+			if ( $source === $localized || hash( 'sha256', rtrim( $source, "\n" ) ) === $entry['src_hash'] ) {
+				return $localized;
+			}
 		}
-
-		return self::postprocess_output( $fallback_html, $target, $slug );
+		return self::postprocess_output( $source, $target, $partial_slug );
 	}
 
 	/**
@@ -234,50 +237,31 @@ final class TemplateStore {
 	}
 
 	/**
-	 * Mirrors unilateral right-pointing arrows (→ / &rarr;) to left-pointing arrows (←)
-	 * inside HTML text nodes for RTL languages (Arabic), preserving attributes, scripts,
-	 * comments, and bidirectional hints (← ... →).
+	 * Mirrors unilateral arrows in text nodes, preserving two-way range hints.
 	 *
 	 * @param string $html Input HTML.
 	 */
 	public static function mirror_rtl_arrows_html( string $html ): string {
-		if (
-			'' === $html ||
-			(
-				! str_contains( $html, '→' ) &&
-				false === stripos( $html, '&rarr;' ) &&
-				! str_contains( $html, '&#8594;' ) &&
-				false === stripos( $html, '&#x2192;' )
-			)
-		) {
+		$left  = '/(?:←|&larr;|&#8592;|&#x2190;)/iu';
+		$right = '/(?:→|&rarr;|&#8594;|&#x2192;)/iu';
+		if ( ! preg_match( $left, $html ) && ! preg_match( $right, $html ) ) {
 			return $html;
 		}
 
-		$tokenizer = new HtmlTokenizer();
-		$tokens    = $tokenizer->tokens( $html );
-		$out       = '';
-
-		foreach ( $tokens as $token ) {
-			if ( HtmlTokenizer::TYPE_TEXT !== $token['type'] ) {
-				$out .= $token['raw'];
-				continue;
-			}
-
+		$out = '';
+		foreach ( ( new HtmlTokenizer() )->tokens( $html ) as $token ) {
 			$raw = $token['raw'];
-			// Preserve bidirectional range hints such as "← اسحب للاستكشاف →".
-			if (
-				str_contains( $raw, '←' ) ||
-				false !== stripos( $raw, '&larr;' ) ||
-				str_contains( $raw, '&#8592;' ) ||
-				false !== stripos( $raw, '&#x2190;' )
-			) {
-				$out .= $raw;
-				continue;
+			if ( HtmlTokenizer::TYPE_TEXT === $token['type'] ) {
+				$has_left      = preg_match( $left, $raw );
+					$has_right = preg_match( $right, $raw );
+				if ( $has_left && ! $has_right ) {
+					$raw = (string) preg_replace( $left, '→', $raw );
+				} elseif ( $has_right && ! $has_left ) {
+					$raw = (string) preg_replace( $right, '←', $raw );
+				}
 			}
-
-			$out .= (string) preg_replace( '/(?:\x{2192}|&rarr;|&#8594;|&#x2192;)/iu', '←', $raw );
+			$out .= $raw;
 		}
-
 		return $out;
 	}
 
@@ -361,7 +345,7 @@ final class TemplateStore {
 
 	/**
 	 * Sanitizes stored template/partial entries for a target language in place
-	 * (glossary cleanup for `zh`, RTL arrow mirroring for `ar`, header mega-menu sync,
+	 * (glossary cleanup for `zh`, header mega-menu sync,
 	 * and optional custom callback).
 	 *
 	 * @param string        $lang     Canonical language code.
@@ -388,9 +372,6 @@ final class TemplateStore {
 			}
 			if ( 'zh' === $target ) {
 				$updated = self::sanitize_zh_glossary_html( $updated );
-			}
-			if ( Languages::is_rtl( $target ) ) {
-				$updated = self::mirror_rtl_arrows_html( $updated );
 			}
 			if ( null !== $mutator ) {
 				$updated = (string) $mutator( $updated, $target );

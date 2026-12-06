@@ -76,7 +76,7 @@ background: var(--md-accent);
 color: #fff;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__button--secondary {
-border: 1px solid rgba(255, 255, 255, 0.18);
+border: 1px solid var(--md-border);
 color: var(--md-ink-primary);
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__button--secondary:hover,
@@ -92,8 +92,8 @@ margin: 0;
 padding: 0;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__card {
-background: rgba(255, 255, 255, 0.03);
-border: 1px solid rgba(255, 255, 255, 0.08);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 border-radius: 18px;
 display: flex;
 flex-direction: column;
@@ -166,7 +166,7 @@ margin-top: 2px;
 text-transform: uppercase;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__need {
-border-top: 1px solid rgba(255, 255, 255, 0.1);
+border-top: 1px solid var(--md-border);
 display: grid;
 gap: 18px;
 margin-top: 30px;
@@ -209,8 +209,8 @@ outline: none;
 }
 #collections-pattern-hub-template--21844031701245__collections-pattern-hub .cph__cta {
 align-items: center;
-background: rgba(255, 255, 255, 0.03);
-border: 1px solid rgba(255, 255, 255, 0.08);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 border-radius: 20px;
 display: grid;
 gap: 18px;

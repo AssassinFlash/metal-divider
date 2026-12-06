@@ -1,42 +1,32 @@
-/* The journal faces' mobile affordances (spec 19 §5.2, the #118 pass).
- *
- * New-writing styles, not carried old-site CSS: the empty-state and tool
- * links shipped as bare text underlines, and on a phone that is neither a
- * 44px hit nor a recognisable button; the search field sat below 16px, which
- * makes iOS zoom the page on focus. This appendix is a static asset of the
- * pipeline (assets/*.append.css); the converter appends it to its volume
- * after every write, so a rerun keeps it — the volume itself stays the
- * fork's output, byte for byte.
- */
-/* Empty-state and tool links were text underlines. On a phone they need a
-   44px hit and a button shape, and the search field must stay at 16px so
-   iOS does not zoom the page. */
-@media (max-width: 999px) {
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty a,
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool a,
-  #md-blog-index .journal-tool a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 12px;
-    background: var(--md-gold-dark);
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool,
-  #md-blog-index .journal-tool {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-tool a,
-  #md-blog-index .journal-tool a {
-    width: 100%;
-  }
-  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search input[type="search"] {
-    font-size: 16px;
-  }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories:not(:has(.cat-item)) { display: none; }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-grid > .contents { display: contents; }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-feed:has(.journal-empty) > h2,
+#md-blog-index .journal-suggestions:not(:has(.journal-suggestion)) { display: none; }
+#md-blog-index .journal-content-with-rail:not(:has(.journal-suggestion)) { grid-template-columns: minmax(0,1fr); }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-feed:has(.journal-empty) { margin-block-start: 0; }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty { display: flow-root; padding: clamp(20px,3vw,40px); border: 1px solid var(--md-border); border-radius: 18px; background: var(--md-bg-card); }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty h2 { font: 600 clamp(24px,2.2vw,32px)/1.3 var(--md-font-display); color: var(--md-ink-primary); }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty .md-ed-eyebrow { margin-block-start: 0; color: var(--md-gold-ink); font-size: 12px; }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-archive-detail { float: inline-end; width: 34%; max-width: 380px; aspect-ratio: 16/10; object-fit: cover; margin: 0 0 20px; margin-inline-start: 24px; border-radius: 12px; }
+:is(#md-blog-index,#md-blog-category) .journal-empty .md-spec-library { clear: both; margin-block: 24px 16px; }
+:is(#md-blog-index,#md-blog-category) .journal-empty .md-spec-download { color: var(--md-ink-primary); text-decoration: none; }
+:is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-empty .md-ed-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+#md-blog-search .journal-pattern-bridge button { min-height: 44px; margin-block-start: 8px; background: var(--md-accent); color: #fff; }
+@media (min-width:1280px) {
+  #md-blog-index .journal-suggestions { position: sticky; top: calc(var(--md-header-h, 86px) + 24px); }
+}
+@media (max-width:999px) {
+  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics .categories > p { display: none; }
+  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-search input[type="search"] { font-size: 16px; }
+  #md-blog-index .journal-tool a { min-height: 44px; align-items: center; }
+  [dir="rtl"] :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-topics { mask-image: linear-gradient(270deg,#000 calc(100% - var(--journal-topic-fade)),transparent); }
+}
+@media (max-width:639px) {
+  :is(#md-blog-index,#md-blog-category,#md-blog-search) .journal-archive-detail { float: none; width: 100%; max-width: none; margin: 0 0 20px; }
+  :is(#md-blog-index,#md-blog-category) .journal-empty .md-spec-library { grid-template-columns: minmax(0,1fr); }
+  :is(#md-blog-index,#md-blog-category) .journal-empty .md-spec-download { grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 14px; min-height: 52px; }
+  :is(#md-blog-index,#md-blog-category) .journal-empty .md-doc-arrow { position: static; }
+}
+@media (min-width:640px) {
+  [dir="rtl"] #md-blog-index .journal-feature-copy { background-image: linear-gradient(270deg,rgba(28,27,24,.97),rgba(28,27,24,.7) 55%,rgba(28,27,24,.08)); }
 }

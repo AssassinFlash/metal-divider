@@ -45,8 +45,8 @@ background-position: center;
    Measured 2026-10-27: .breadcrumb__link is 36×44 at 390 (the phone-only
    floor in chrome.css stops at 767px) and 36×24 at 768/1440; .clb__link
    is 36×16 at every width. The hit box grows; type and colour do not. */
-.xo-section[class*="__breadcrumb"] .breadcrumb__item a,
-.xo-section[class*="__breadcrumb"] .breadcrumb__link,
+.breadcrumb .breadcrumb__item a,
+.breadcrumb .breadcrumb__link,
 #collections-list-breadcrumb-template--21844031701245__breadcrumb .clb__link{
 align-items: center;
 box-sizing: border-box;
@@ -60,11 +60,11 @@ min-width: 44px;
 @media (max-width: 767px){
 .xo-section[class*="__breadcrumb"] .breadcrumb{ display: var(--display-mobile, block); }
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__list{
+.breadcrumb .breadcrumb__list{
 display: flex;
 flex-wrap: wrap;
 align-items: center;
-column-gap: 10px;
+gap: 8px;
 list-style: none;
 margin: 0;
 padding: 0;
@@ -76,13 +76,13 @@ line-height: 1;
 text-transform: uppercase;
 letter-spacing: 0.12em;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__item{
+.breadcrumb .breadcrumb__item{
 display: flex;
 align-items: center;
-gap: 10px;
+gap: 8px;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__item a,
-.xo-section[class*="__breadcrumb"] .breadcrumb__link{
+.breadcrumb .breadcrumb__item a,
+.breadcrumb .breadcrumb__link{
 color: var(--md-ink-secondary);
 font-family: var(--md-font-sans);
 font-size: 11.5px;
@@ -93,17 +93,17 @@ letter-spacing: 0.12em;
 text-decoration: none;
 transition: color 0.2s ease;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__item:last-child a,
-.xo-section[class*="__breadcrumb"] .breadcrumb--current{
+.breadcrumb .breadcrumb__item:last-child a,
+.breadcrumb .breadcrumb--current{
 color: var(--md-ink-primary);
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__item a:hover,
-.xo-section[class*="__breadcrumb"] .breadcrumb__item a:focus-visible{
+.breadcrumb .breadcrumb__item a:hover,
+.breadcrumb .breadcrumb__item a:focus-visible{
 color: var(--md-gold-ink);
 text-decoration: underline;
 text-underline-offset: 3px;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__separator{
+.breadcrumb .breadcrumb__separator{
 color: var(--md-ink-secondary);
 line-height: 1;
 font-size: 11.5px;
@@ -111,10 +111,10 @@ font-size: 11.5px;
    slash, so the icon is replaced by the glyph on its own pseudo element
    rather than by editing fifteen templates. */
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__separator svg{
+.breadcrumb .breadcrumb__separator svg{
 display: none;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__separator::before{
+.breadcrumb .breadcrumb__separator::before{
 content: "/";
 display: block;
 color: var(--md-ink-secondary);
@@ -124,7 +124,7 @@ font-weight: 400;
 line-height: 1;
 letter-spacing: 0;
 }
-.xo-section[class*="__breadcrumb"] .breadcrumb__item:last-child .breadcrumb__separator{ display: none; }
+.breadcrumb .breadcrumb__item:last-child .breadcrumb__separator{ display: none; }
 /* The band is an eyebrow now, not a shelf: the old heights (60/124/120/54)
    were the old site's white-strip rhythm and do not survive the redesign.
    What stays is the 44px floor on the links (the token above), so the row
@@ -139,7 +139,7 @@ letter-spacing: 0;
    The same object on a pale panel: deep charcoal ink, the gold's dark form
    for the hover. Same metrics, same tracking, so a face that moves between
    surfaces keeps its shape. */
-.md-breadcrumb--light.xo-section[class*="__breadcrumb"] .breadcrumb__list,
+.md-breadcrumb--light.breadcrumb .breadcrumb__list,
 .md-breadcrumb--light .breadcrumb__item a,
 .md-breadcrumb--light .breadcrumb__link{
 color: var(--md-ink-secondary);

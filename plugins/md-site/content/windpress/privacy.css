@@ -37,7 +37,7 @@
   margin: 0;
 }
 .privacy-toc {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--md-border);
   border-radius: 12px;
   display: flex;
   flex-wrap: wrap;
@@ -66,7 +66,9 @@
   line-height: 1.7;
   margin: 0 0 12px;
 }
-.md-privacy ul { margin: 0 0 12px; padding-left: 22px; }
+.md-privacy :is(ul, ol) { margin: 0 0 12px; padding-inline-start: 22px; }
+.md-privacy ul { list-style: disc; }
+.md-privacy ol { list-style: decimal; }
 .md-privacy a { color: var(--md-gold-ink); text-decoration: none; }
 .md-privacy a:hover { text-decoration: underline; }
 .privacy-table {
@@ -77,10 +79,10 @@
 }
 .privacy-table th,
 .privacy-table td {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--md-border);
   color: var(--md-ink-secondary);
   padding: 10px 12px;
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 .privacy-table th {
@@ -96,7 +98,7 @@
   padding-block: var(--md-section-compact) var(--md-section-space);
   background: var(--md-bg-page);
 }
-.md-privacy .privacy-head { max-width: 780px; margin-bottom: var(--md-section-head-gap); }
+.md-privacy .privacy-head { max-width: 100%; margin-bottom: var(--md-section-head-gap); }
 .md-privacy :is(.privacy-lede, .privacy-chapters p, .privacy-chapters li) { line-height: 1.8; font-size: 16px; }
 .md-privacy .privacy-chapters { max-width: 70ch; min-width: 0; }
 .md-privacy .privacy-chapters section { margin-block-end: 60px; scroll-margin-top: calc(var(--md-header-h) + 20px); }
@@ -111,6 +113,12 @@
   .md-privacy .privacy-toc { display: flex; flex-direction: column; align-self: start; position: sticky; top: calc(var(--md-header-h) + 24px); gap: 0; }
 }
 
-.privacy-document-detail { float: inline-end; width: 240px; aspect-ratio: 16/10; object-fit: cover; margin: 0 0 16px; margin-inline-start: 28px; }
-.privacy-head { display: flow-root; }
-@media(max-width: 760px) { .privacy-document-detail { float: none; width: 100%; margin: 0 0 24px; } }
+.privacy-document-detail { grid-area: photo; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.privacy-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "eyebrow photo" "heading photo" "lede photo"; align-content: center; column-gap: clamp(24px, 5vw, 72px); }
+.privacy-head .privacy-eyebrow { grid-area: eyebrow; align-self: end; }
+.privacy-head h1 { grid-area: heading; align-self: center; }
+.privacy-head .privacy-lede { grid-area: lede; }
+@media (max-width: 760px) {
+  .privacy-head { grid-template-columns: minmax(0,1fr); grid-template-areas: "photo" "eyebrow" "heading" "lede"; }
+  .privacy-document-detail { margin-bottom: 24px; }
+}

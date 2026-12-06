@@ -1,45 +1,42 @@
 <tangible class="live-refresh">
-  <article id="md-blog-single" class="md-journal-reader">
-    <div class="md-shell">
+<article id="md-blog-single">
+  <div class="reader-topbar"><a class="reader-back" href="/blog/"><span class="md-icon-directional" aria-hidden="true">←</span> Back to blog</a>
+    <form role="search" method="get" action="/" class="reader-search"><input type="hidden" name="post_type" value="post"><label class="sr-only" for="reader-search">Search the journal</label><input id="reader-search" type="search" name="s" value="[md_search_value]" placeholder="Search the journal"><button type="submit" aria-label="Search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg></button></form>
+  </div>
+  <div class="reader-layout">
+    <aside class="reader-left"><details class="reader-toc" open><summary>On this page</summary><nav class="md-blog-single-map-nav" data-journal-toc aria-label="Post sections"><a href="#md-blog-single-body">Overview</a><a href="#md-blog-single-meta">Post details</a><a href="#md-blog-single-related">Related reading</a></nav></details></aside>
+    <div class="md-blog-single-main-card">
       <header id="md-blog-single-hero" class="reader-head">
-        <p class="md-ed-eyebrow"><a href="/blog/">Architectural engineering journal</a>
-        </p>
-        <h1 class="md-blog-single-hero-title"><field name="title"></field>
-        </h1>
-        <div class="reader-byline"><span><field name="author_full_name"></field></span><time datetime="{Field publish_date date_format='c'}"><field name="publish_date" date_format="M j, Y"></field></time>
-        </div>
-        <div class="reader-cover"><if field="image"><img src="{Field image_url}" srcset="{Field image_srcset}" sizes="(min-width:1440px) 1360px, 100vw" alt="{Field image_alt}" loading="eager"><else><img src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1536w.webp 1536w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1920w.webp 1920w" sizes="(min-width: 1440px) 1360px, calc(100vw - 40px)" width="768" height="512" alt="Engineering drawing under review" loading="lazy" decoding="async"></else></if>
-        </div>
+        <div class="reader-title"><div class="md-blog-single-meta-cats"><loop type="taxonomy_term" taxonomy="category" post="current"><a href="{Field url}"><field name="title"></field></a></loop></div><h1 class="md-blog-single-hero-title"><field name="title"></field></h1><div class="reader-byline"><span><field name="author_full_name"></field></span><span><field name="publish_date" date_format="M j, Y"></field></span></div></div>
+        <div class="reader-cover"><if field="image"><img src="{Field image_url size='full'}" srcset="{Field image_srcset size='full'}" sizes="(min-width: 1000px) 720px, 100vw" alt="{Field image_alt}" loading="eager" fetchpriority="high"><else><img src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1536w.webp 1536w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1920w.webp 1920w" sizes="(min-width: 1000px) 720px, 100vw" width="768" height="512" alt="Engineering drawing under review" loading="eager" fetchpriority="high" decoding="async"></else></if></div>
       </header>
-      <div class="reader-grid">
-        <aside class="reader-left">
-          <nav class="reader-toc" aria-label="Article contents" data-journal-toc hidden>
-            <h2>On this page</h2>
-            <ol data-journal-toc-list>
-            </ol>
-          </nav>
-        </aside>
-        <section id="md-blog-single-body" class="reader-body">
-          <div class="lc-block md-blog-single-content" data-journal-content><field name="content"></field>
-          </div>
-          [lc_get_partial slug="md-inquiry-cta"]
-          <nav class="reader-adjacent" aria-label="More posts">
-            <div><span>Previous post</span>[lc_the_previous_post_link class="md-blog-single-nav-link"]</div>
-            <div><span>Next post</span>[lc_the_next_post_link class="md-blog-single-nav-link"]</div>
-          </nav>
-        </section>
-        <aside class="reader-right">
-          <section class="reader-specification">
-            <p class="md-ed-eyebrow">Engineering desk</p>
-            <h2>Review your screen specification.</h2>
-            <p>Share the opening, material grade and mounting conditions with our Foshan team.</p>
-            <a href="/inquiry/" class="md-ed-button md-ed-button--gold">Start an inquiry</a>
-          </section>
-          <section id="md-blog-single-related"><h2>Related reading</h2><div class="md-blog-single-related-grid"><loop type="post" count="3" category="current" exclude="current" orderby="date" order="desc"><article class="lc-block"><a href="{Field url}" class="md-blog-single-related-card"><div class="md-blog-single-related-img"><if field="image"><img src="{Field image_url size='medium_large'}" srcset="{Field image_srcset}" sizes="(max-width: 300px) 100vw, 300px" loading="lazy" alt="{Field image_alt}"><else><div class="md-blog-single-img-fallback" aria-hidden="true"></div></else></if></div><div class="md-blog-single-related-body"><div class="md-blog-single-related-meta"><time datetime="{Field publish_date date_format='c'}"><field name="publish_date" date_format="M j, Y"></field></time><span aria-hidden="true">&middot;</span></div><h3 class="md-blog-single-related-card-title"><field name="title"></field></h3><div class="md-blog-single-related-excerpt"><field name="excerpt"></field></div><span class="md-blog-single-related-arrow">Read article <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></span></div></a></article></loop></div><a class="reader-all" href="/blog/">All posts <span aria-hidden="true">↗</span></a></section>
-          <div class="reader-share">
-            <h2>Share</h2>[lc_the_sharing class="reader-share-links"]</div>
-        </aside>
-      </div>
+      <section id="md-blog-single-body" class="reader-body"><div class="lc-block md-blog-single-content" data-journal-content><field name="content"></field></div>[lc_get_partial slug="md-inquiry-cta"]
+        <div id="md-blog-single-meta" class="reader-meta"><span>Published: <field name="publish_date" date_format="M j, Y"></field></span><div class="md-blog-single-meta-cats"><loop type="taxonomy_term" taxonomy="category" post="current"><a href="{Field url}"><field name="title"></field></a></loop></div></div>
+        <section id="md-blog-single-cta" class="reader-actions"><a class="md-blog-single-btn-primary-lg" href="/inquiry/">Start an inquiry <span class="md-icon-directional" aria-hidden="true">→</span></a><a href="/blog/">Back to blog</a></section>
+        <nav class="reader-adjacent" aria-label="More posts"><div class="reader-adjacent-item"><span class="reader-adjacent-label">Previous post</span>[lc_the_previous_post_link class="md-blog-single-nav-link" format="%link"]</div><div class="reader-adjacent-item"><span class="reader-adjacent-label">Next post</span>[lc_the_next_post_link class="md-blog-single-nav-link" format="%link"]</div></nav>
+      </section>
     </div>
-  </article>
+    <aside class="reader-right">
+      <section class="reader-author" id="journal-engineering-desk">
+  <h2>Foshan Engineering Desk · Metal Divider</h2>
+  <p class="reader-author-focus">AISI 304 &amp; 316L architectural screens — laser cutting, 40×40 full-TIG frames &amp; vacuum PVD.</p>
+  <a class="reader-author-cta" href="/inquiry/">Start an inquiry <span class="md-icon-directional" aria-hidden="true">→</span></a>
+  <div class="reader-author-contacts">
+    <a href="https://wa.me/8613068660419" target="_blank" rel="noopener nofollow">WhatsApp <bdi dir="ltr">+86 13068660419</bdi></a>
+    <a href="mailto:info@metal-divider.com" dir="ltr">info@metal-divider.com</a>
+  </div>
+  <div class="reader-author-socials"><a href="https://www.facebook.com/stainlesssteeleverywhere" aria-label="Metal Divider on Facebook">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 22v-9.1h3.1l.5-3.6h-3.6V7c0-1 .3-1.8 1.8-1.8h1.9V2a24 24 0 0 0-2.8-.2c-2.8 0-4.7 1.7-4.7 4.8v2.7H6.7v3.6h3.1V22z"/></svg>
+  </a></div>
+</section>
+      <div class="reader-extras"><div class="reader-share"><h2>Share</h2>[lc_the_sharing class="reader-share-links"]</div><section id="md-blog-single-related"><h2>Related reading</h2><div class="md-blog-single-related-grid"><loop type="post" count="3" category="current" exclude="current" orderby="date" order="desc">
+  <article><a href="{Field url}" class="md-blog-single-related-card">
+    <div class="md-blog-single-related-img"><if field="image"><img src="{Field image_url size='medium_large'}" srcset="{Field image_srcset size='medium_large'}" sizes="80px" alt="{Field image_alt}" loading="lazy"><else><img src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1536w.webp 1536w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1920w.webp 1920w" sizes="80px" width="768" height="512" alt="Engineering drawing under review" loading="lazy" decoding="async"></else></if></div>
+    <div class="md-blog-single-related-body"><h3 class="md-blog-single-related-card-title"><field name="title"></field></h3></div>
+  </a></article>
+</loop></div><a class="reader-all" href="/blog/">All posts <span aria-hidden="true">↗</span></a></section></div>
+    </aside>
+  </div>
+
+</article>
 </tangible>

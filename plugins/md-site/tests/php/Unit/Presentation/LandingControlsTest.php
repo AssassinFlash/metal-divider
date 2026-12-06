@@ -29,6 +29,27 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class LandingControlsTest extends TestCase {
 
+	/** Every video call to action keeps its text legible over the photographic scrim. */
+	public function test_each_family_video_cta_uses_light_copy_on_the_dark_scrim(): void {
+		$families = array( 'chinese-style', 'expanded-metal', 'glass-hybrid', 'laser-cut-geometric', 'laser-cut-panels', 'outdoor-privacy', 'perforated-panels', 'stainless-steel' );
+		foreach ( $families as $family ) {
+			$html = $this->markup( 'family-' . $family );
+			if ( 1 !== preg_match( '~<section\b[^>]*id="[^"]*-mid-cta-[^"]*".*?</section>~s', $html, $cta ) ) {
+				$this->fail( $family . ' is missing its video call to action' );
+			}
+			$this->assertMatchesRegularExpression( '~<h2\b[^>]*text-\[#FAF9F6\]~', $cta[0], $family );
+			$this->assertMatchesRegularExpression( '~<p\b[^>]*text-\[#FAF9F6\]/88~', $cta[0], $family );
+			$this->assertMatchesRegularExpression( '~<a\b[^>]*href="https://wa\.me/[^>]*bg-\[#FAF9F6\][^>]*text-\[#1C1B18\]~s', $cta[0], $family );
+		}
+	}
+
+	/** All three collapsed stories hide the padded copy and thumbnail inside the grid row. */
+	public function test_closed_project_stories_do_not_reserve_space(): void {
+		$html = $this->markup( 'family-stainless-steel' );
+		$this->assertSame( 3, preg_match_all( '~data-sps-story-panel="[0-9]+"\s+aria-hidden="true"~', $html ) );
+		$this->assertMatchesRegularExpression( '~\.sps-story-panel\[aria-hidden="true"\]\s*\{[^}]*max-height:\s*0;[^}]*overflow:\s*hidden;~', $this->volume( 'gallery.css' ) );
+	}
+
 	/** The custom quote and responsive pattern grid serve the actual card markup. */
 	public function test_custom_pattern_cards_and_hero_quote_have_room_for_their_content(): void {
 		$html = $this->markup( 'custom-screens' );

@@ -13,30 +13,7 @@ use MetalDivider\Site\Presentation\Templates;
 use MetalDivider\Site\Tests\TestCase;
 
 /**
- * The four blog faces are the de-linker fork of a separate publication's
- * layout (spec 19 §2.2 R1). Two things came with that fork and do not belong
- * on this site, and both were measured before they were removed:
- *
- * 1. **A second header.** The discovery faces opened with their own brand
- *    block — `journal-home` (an `<a>` reading "Metal Divider Journal" behind a
- *    gold `M` mark) — and the reader face opened with a `reader-topbar`
- *    carrying a "Back to blog" link and a journal-only search box. The site
- *    header already renders above all four (LiveCanvas's `is_header` partial),
- *    so those blocks were a second, smaller header directly under the real
- *    one, with its own search that could not search patterns.
- *
- * 2. **A separate surface.** The fork carried de-linker's light reader
- *    palette: `#f7f8f8` page ground with `#fff` panels and `#5a6363` ink.
- *    Measured at 1440 on 2026-10-31: on `/` the site's white header sits on
- *    #141414, and on `/blog/` the same header sat on #f7f8f8 for the whole
- *    page height. A pixel diff of the two header bands is identical to y=59
- *    and diverges from y=60 — the header was never different, the ground under
- *    it was. The owner read it as a different header, which is the outcome the
- *    palette caused.
- *
- * These guards are stated as properties, so the journal can still be styled
- * freely as long as it stays inside the site's chrome and on the site's
- * surface.
+ * Journal discovery, technical downloads and the article reading workspace.
  *
  * @coversNothing
  */
@@ -49,25 +26,23 @@ final class JournalChromeTest extends TestCase {
 	 */
 	private const DISCOVERY = array( 'blog-index', 'blog-category', 'blog-search' );
 
-	/**
-	 * No blog face renders a header of its own.
-	 *
-	 * The site header is the `is_header` partial and renders on every request;
-	 * a second one in the template is duplicated chrome, a duplicated landmark
-	 * for a screen reader, and a second search box that searches something
-	 * else. The assertion names the two blocks by the classes they carried, so
-	 * the failure message says which one came back.
-	 */
-	public function test_no_blog_face_carries_its_own_header(): void {
-		foreach ( array_merge( self::DISCOVERY, array( 'blog-single' ) ) as $face ) {
-			$source = (string) file_get_contents( Templates::path( $face ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-			$markup = (string) preg_replace( '/<!--.*?-->/s', '', $source );
-
-			$this->assertStringNotContainsString( 'journal-home', $markup, "{$face}: the journal's own brand block is gone; the site header is the only one" );
-			$this->assertStringNotContainsString( 'journal-mark', $markup, "{$face}: and its gold mark with it" );
-			$this->assertStringNotContainsString( 'reader-topbar', $markup, "{$face}: the reader's second top bar is gone" );
-			$this->assertStringNotContainsString( 'reader-search', $markup, "{$face}: so is its journal-only search; the site header carries the site search" );
+	/** The three discovery routes share a topic rail and searchable journal. */
+	public function test_discovery_navigation_and_featured_stream(): void {
+		foreach ( self::DISCOVERY as $face ) {
+			$html = (string) file_get_contents( Templates::path( $face ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+			foreach ( array( 'journal-shell', 'journal-sidebar', 'journal-home', 'journal-mark', 'journal-topics', 'journal-topbar', 'journal-stream', 'journal-grid', 'journal-pagination' ) as $part ) {
+				$this->assertStringContainsString( $part, $html, $face );
+			}
+			$this->assertStringContainsString( 'value="[md_search_value]"', $html );
+			$this->assertStringContainsString( '<p>Topics</p>[lc_get_cats title_li="0"', $html, 'LiveCanvas removes empty quoted attributes before WordPress renders the category list.' );
+			$this->assertStringContainsString( 'show_option_none="0"', $html, 'An empty query has neither a category title nor a placeholder.' );
+			$this->assertStringContainsString( 'href="/patterns/"', $html );
+			$this->assertStringNotContainsString( 'linker', strtolower( $html ) );
 		}
+		$index = (string) file_get_contents( Templates::path( 'blog-index' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		$this->assertStringContainsString( 'class="journal-feature"', $index );
+		$this->assertStringContainsString( 'class="journal-suggestions"', $index );
+		$this->assertMatchesRegularExpression( '/<loop (?=[^>]*count="4")(?=[^>]*offset="1")/', $index );
 	}
 
 	/**
@@ -95,15 +70,24 @@ final class JournalChromeTest extends TestCase {
 	}
 
 
-	/** Article inquiry links retain readable ink on their bronze and travertine surfaces. */
-	public function test_article_inquiry_button_colors(): void {
-		$reader = (string) file_get_contents( $this->volume_path( 'blog.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
-		$band   = (string) file_get_contents( $this->volume_path( 'cta-band.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+	/** The reader exposes references, engineering contacts and native sharing. */
+	public function test_article_reading_workspace(): void {
+		$html = (string) file_get_contents( Templates::path( 'blog-single' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository template.
+		foreach ( array( 'reader-topbar', 'reader-search', '<details class="reader-toc" open', 'md-blog-single-map-nav', 'md-blog-single-main-card', 'reader-author', 'reader-meta', 'reader-actions', 'reader-adjacent', 'md-blog-single-related-card', '[lc_the_sharing', '[lc_get_partial slug="md-inquiry-cta"]', 'mailto:info@metal-divider.com', 'https://wa.me/8613068660419', 'https://www.facebook.com/stainlesssteeleverywhere' ) as $part ) {
+			$this->assertStringContainsString( $part, $html );
+		}
+		$this->assertStringNotContainsString( '<script', $html );
+	}
 
-		$this->assertMatchesRegularExpression( '~\.md-journal-reader \.reader-specification \.md-ed-button--gold\s*\{[^}]*color:\s*#fff;~', $reader );
-		$this->assertMatchesRegularExpression( '~\.md-inquiry-cta \.md-inquiry-cta__primary\s*\{[^}]*color:\s*#fff;~', $band );
-		$this->assertMatchesRegularExpression( '~\.md-inquiry-cta__primary:hover\s*\{[^}]*background:\s*var\(--md-accent-hover\)~', $band );
-		$this->assertMatchesRegularExpression( '~\.md-journal-reader \.md-inquiry-cta \.md-inquiry-cta__whatsapp:hover\s*\{[^}]*color:\s*var\(--md-gold-ink\)~', $reader );
+	/** A fragment jump and ordinary scrolling agree about the current article section. */
+	public function test_article_map_tracks_the_visible_section_below_the_sticky_header(): void {
+		$script = dirname( __DIR__, 4 ) . '/tests/js/journal-toc.cjs';
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Exercise the shipped article map with viewport geometry.
+		$process = proc_open( array( 'node', $script ), array( 2 => array( 'pipe', 'w' ) ), $pipes );
+		$this->assertIsResource( $process );
+		$stderr = stream_get_contents( $pipes[2] );
+		fclose( $pipes[2] );
+		$this->assertSame( 0, proc_close( $process ), (string) $stderr );
 	}
 
 	/** The category title must resolve from the current term even when its article loop is empty. */
@@ -152,23 +136,13 @@ final class JournalChromeTest extends TestCase {
 		}
 	}
 
-	/**
-	 * The removed top bar's rules went with it.
-	 *
-	 * A stylesheet that still carries rules for markup no template emits is
-	 * dead weight in the compiled cache, and it is how a removed block quietly
-	 * comes back.
-	 */
-	public function test_the_reader_volume_no_longer_styles_the_removed_top_bar(): void {
-		$css = (string) preg_replace(
-			'/\/\*.*?\*\//s',
-			'',
-			(string) file_get_contents( $this->volume_path( 'blog.css' ) ) // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a repository file in a test.
-		);
-
-		$this->assertStringNotContainsString( '.reader-topbar', $css, 'the top bar is gone from the markup; its rules go too' );
-		$this->assertStringNotContainsString( '.reader-search', $css, 'and its journal-only search box' );
-		$this->assertStringNotContainsString( '.reader-back', $css, 'and its back link' );
+	/** The reading measure, native lists and related thumbnails survive the volume build. */
+	public function test_article_typography_and_related_card(): void {
+		$css = (string) file_get_contents( $this->volume_path( 'blog.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+		foreach ( array( '68ch', '.reader-layout', '.reader-topbar', '.reader-search', '.reader-back', 'list-style: disc', 'list-style: decimal', '.md-blog-single-content code', '.md-blog-single-related-arrow', '.md-blog-single-related-card' ) as $part ) {
+			$this->assertStringContainsString( $part, $css );
+		}
+		$this->assertMatchesRegularExpression( '~\.md-blog-single-related-arrow[^}]*display:\s*none~', $css );
 	}
 
 	/**

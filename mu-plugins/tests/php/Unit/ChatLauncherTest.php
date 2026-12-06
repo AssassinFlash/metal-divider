@@ -150,7 +150,7 @@ final class ChatLauncherTest extends TestCase {
 		$enqueue = $GLOBALS['md_mu_test_enqueues'][0];
 		self::assertSame( 'md-chat-launcher', $enqueue['handle'] );
 		self::assertSame( md_chat_launcher_script_url(), $enqueue['src'] );
-		self::assertSame( '20261205a', MD_CHAT_LAUNCHER_VERSION );
+		self::assertSame( '20261206a', MD_CHAT_LAUNCHER_VERSION );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local extension asset.
 		$script = (string) file_get_contents( dirname( __DIR__, 4 ) . '/lhc-extensions/mdvisitor/design/mdvisitortheme/js/mdvisitor-launcher.js' );
 		self::assertStringContainsString( "var CSS_VERSION = '" . MD_CHAT_LAUNCHER_VERSION . "';", $script );

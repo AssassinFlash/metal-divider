@@ -102,7 +102,7 @@ final class TemplateCompilerTest extends TestCase {
 		);
 		$ar_tm = array(
 			hash( 'sha256', 'Architectural screens' )      => 'فواصل معدنية معمارية',
-			hash( 'sha256', '<t1>Browse patterns →</t1>' ) => '<t1>تصفح الأنماط →</t1>',
+			hash( 'sha256', '<t1>Browse patterns →</t1>' ) => '<t1>تصفح الأنماط ←</t1>',
 			hash( 'sha256', '<t1><t2>Laser Cut Panels</t2></t1>' ) => '<t1><t2>ألواح مقطوعة بالليزر</t2></t1>',
 			hash( 'sha256', '<t1>Laser Cut Panels</t1>' )  => '<t1>ألواح مقطوعة بالليزر</t1>',
 		);
@@ -132,6 +132,7 @@ final class TemplateCompilerTest extends TestCase {
 
 		$ar_home = TemplateStore::get_template( 'home', $home_html, 'ar' );
 		$this->assertStringContainsString( 'تصفح الأنماط ←</a>', $ar_home );
+		$this->assertSame( $ar_home, TemplateStore::get_template( 'home', $ar_home, 'ar' ) );
 
 		// Verify header partial compiles localized Mega Menu `<template>` labels too.
 		$de_header = TemplateStore::get_partial( 'header', $header_html, 'de' );

@@ -22,6 +22,14 @@ use MetalDivider\Site\Tests\TestCase;
  */
 final class MobileChromeTest extends TestCase {
 
+	/** Embedded forms share their surrounding surface and all native selects reserve an arrow gutter. */
+	public function test_embedded_inquiry_surfaces_and_select_gutters(): void {
+		$css = $this->volume( 'inquiry.css' );
+		$this->assertDoesNotMatchRegularExpression( '/(?:^|})\s*(?:#theme-main )?\.md-inquiry-app(?: \.md-inquiry)?\s*\{[^}]*background(?:-color)?:\s*var\(--md-bg-card\)/', $css );
+		$this->assertMatchesRegularExpression( '/select[^{}]*\{[^}]*appearance:\s*none;[^}]*padding-inline-end:\s*44px;[^}]*background-position:\s*right 16px center/s', $css );
+		$this->assertMatchesRegularExpression( '/\[dir="rtl"\][^{}]*select[^{}]*\{[^}]*background-position:\s*left 16px center/', $css );
+	}
+
 	/** A pattern carried into the quote dialog uses the site's localized display face. */
 	public function test_the_quote_pattern_name_uses_the_site_display_face(): void {
 		$css = $this->volume( 'chrome.css' );
@@ -139,7 +147,7 @@ final class MobileChromeTest extends TestCase {
 		$gallery = $this->volume( 'project-gallery.css' );
 		$faqs    = $this->template( 'faqs.html' );
 
-		$this->assertStringContainsString( '.journal-search-form button', $blog );
+		$this->assertStringContainsString( '.journal-search button', $blog );
 		$this->assertStringContainsString( 'min-height: 44px', $blog );
 		$this->assertStringContainsString( 'font-size: 16px', $blog );
 

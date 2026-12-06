@@ -205,6 +205,18 @@ final class PdpStructureTest extends TestCase {
 		);
 	}
 
+	/** Four mounting assemblies use dark construction lines on the light drawing surface. */
+	public function test_cad_nodes_have_visible_construction_lines(): void {
+		preg_match_all( '~<div class="pdp-cad-drawing"[^>]*>\s*(<svg\b.*?</svg>)~s', $this->template(), $drawings );
+		$this->assertCount( 4, $drawings[1] );
+
+		foreach ( $drawings[1] as $svg ) {
+			$this->assertDoesNotMatchRegularExpression( '/(?:stroke|fill)="(?:white|#fff(?:fff)?|rgba?\(\s*255\s*,\s*255\s*,\s*255)[^"]*"/i', $svg );
+			$this->assertStringContainsString( 'stroke="#1C1B18"', $svg );
+			$this->assertStringContainsString( 'stroke="#8C6A3F"', $svg );
+		}
+	}
+
 	/**
 	 * The PDP template's source.
 	 *

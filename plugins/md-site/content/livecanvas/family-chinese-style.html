@@ -30,6 +30,7 @@
   <div class="md-family-shell">
     <div class="md-family-section-head"><h2>Representative patterns</h2><a class="md-family-link" href="/patterns/">Explore all 146 patterns <span class="md-icon-directional" aria-hidden="true">→</span></a></div>
     <div class="md-family-patterns md-ed-pattern-grid">[md_pattern_cards term="pattern-asian" limit="4" featured="0" source_module="family-pattern-library"]</div>
+  </div>
 <!-- md-section: chinese_space_applications -->
 
 <section
@@ -71,7 +72,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'restaurant' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'restaurant' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-2xl md:text-3xl lg:text-4xl font-bold transition-colors duration-300 leading-tight"
               >
                 01 / Restaurant & Private Dining
@@ -129,7 +130,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'hotel' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'hotel' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-2xl md:text-3xl lg:text-4xl font-bold transition-colors duration-300 leading-tight"
               >
                 02 / Hotel Lobby & Reception
@@ -187,7 +188,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'residential' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'residential' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-2xl md:text-3xl lg:text-4xl font-bold transition-colors duration-300 leading-tight"
               >
                 03 / Residential Entry & Foyer
@@ -417,7 +418,6 @@
     </div>
   </div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="specifications">
@@ -433,6 +433,7 @@
         </tbody>
       </table>
     </div>
+  </div>
 <!-- md-section: chinese_material_pairing -->
 <section
   id="chinese-material-pairing-template--21873710498045__chinese_material_pairing"
@@ -668,7 +669,7 @@
           @click="activeTab = 'lattice'"
           aria-selected="true"
           :aria-selected="activeTab === 'lattice'"
-          :class="activeTab === 'lattice' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'lattice' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           Lattice Screen
@@ -677,7 +678,7 @@
           role="tab"
           @click="activeTab = 'pattern'"
           :aria-selected="activeTab === 'pattern'"
-          :class="activeTab === 'pattern' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'pattern' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           Decorative Laser-Cut Screen
@@ -686,7 +687,7 @@
           role="tab"
           @click="activeTab = 'bespoke'"
           :aria-selected="activeTab === 'bespoke'"
-          :class="activeTab === 'bespoke' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'bespoke' ? 'text-[#6E522E] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           Bespoke Feature Wall
@@ -991,13 +992,13 @@
         </div>
       </div></div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="fixings">
   <div class="md-family-shell">
     <div class="md-family-section-head"><h2>Concealed fixing details</h2></div>
     [lc_get_partial slug="md-family-fixings"]
+  </div>
 <!-- md-section: chinese_manufacturing_stats -->
 <section
   id="chinese-manufacturing-stats-template--21873710498045__chinese_manufacturing_stats"
@@ -1638,7 +1639,6 @@
         </article></div>
   </div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="applications">
@@ -1661,10 +1661,11 @@
         <p>Each corner is welded and polished before the frame receives its finish.</p>
       </article>
     </div>
+  </div>
 <!-- md-section: chinese_featured_projects -->
 <section
   id="chinese-featured-projects-template--21873710498045__chinese_featured_projects"
-  class="relative overflow-hidden bg-gradient-to-b from-[#FAF9F6] to-[#FAF9F6] md-t3f9c748b"
+  class="relative overflow-hidden md-family-showcase"
 >
   <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 md-shell">
     <div class="mx-auto mb-12 max-w-[1200px] text-center md:mb-16">
@@ -1675,31 +1676,31 @@
 
         <p class="showcase-subheading mx-auto mt-5 max-w-[980px] font-['Inter'] text-[15px] leading-relaxed text-[#57534A] md:text-[18px]">Explore floral bronze latticework and large-format lobby screens.</p>
 
-      <div class="mx-auto h-[2px] w-16 bg-gradient-to-r from-transparent via-[#8C6A3F] to-transparent"></div>
+      <div class="mt-4 mx-auto h-[2px] w-16 bg-gradient-to-r from-transparent via-[#8C6A3F] to-transparent"></div>
     </div>
 
     <div class="mb-5 hidden justify-end gap-3 md:flex">
       <button type="button" class="showcase-nav-btn inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD7CE] text-[#57534A] transition-all duration-300 hover:border-[#8C6A3F]/50 hover:text-[#1C1B18]" data-showcase-direction="-1" disabled aria-label="Scroll to previous case">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <svg class="md-icon-directional" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <button type="button" class="showcase-nav-btn inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD7CE] text-[#57534A] transition-all duration-300 hover:border-[#8C6A3F]/50 hover:text-[#1C1B18]" data-showcase-direction="1" aria-label="Scroll to next case">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <svg class="md-icon-directional" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
 
-    <div id="chinese-featured-projects-track-template--21873710498045__chinese_featured_projects" data-showcase-track class="showcase-track flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 md:gap-8" aria-label="Chinese artistic screen project showcase carousel">
+    <div id="chinese-featured-projects-track-template--21873710498045__chinese_featured_projects" data-showcase-track class="showcase-track flex gap-6 overflow-x-auto snap-x snap-mandatory md:gap-8" aria-label="Chinese artistic screen project showcase carousel">
 
 
 
 
 
-        <article class="group snap-center shrink-0 w-[92vw] md:w-[1000px] overflow-hidden rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30" >
-          <div class="flex min-h-[420px] flex-col md:flex-row">
+        <article class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] overflow-hidden rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] transition-all duration-300 hover:border-[#8C6A3F]/30" >
+          <div class="flex w-full min-h-[420px] flex-col md:flex-row">
             <div class="relative flex min-h-[380px] flex-col justify-between p-6 md:w-3/5 md:p-8 bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-05-oriental-artistic-lattice-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-05-oriental-artistic-lattice-480w.webp 480w, /wp-content/uploads/2026/12/scene-05-oriental-artistic-lattice-768w.webp 768w, /wp-content/uploads/2026/12/scene-05-oriental-artistic-lattice-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-05-oriental-artistic-lattice-1440w.webp 1440w" sizes="(min-width: 768px) 599px, calc(92.1vw - 2px)" width="1024" height="768" alt="An ornamental lattice screen in an interior" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <div class="flex flex-wrap items-center gap-2">
@@ -1728,7 +1729,7 @@
               </div>
             </div>
 
-            <div class="flex flex-col justify-between border-l border-[#DCD7CE] bg-[#FAF9F6] p-6 md:w-2/5 md:p-8">
+            <div class="flex flex-col justify-between border-s border-[#DCD7CE] bg-[#FAF9F6] p-6 md:w-2/5 md:p-8">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="showcase-testimonial text-base leading-relaxed text-[#57534A] md:text-[17px]">Private dining and lobby zoning pairs 3.0mm brushed 304 stainless steel with matte bronze PVD and 25–40% open area to preserve sightline privacy while letting warm ambient lighting pass through.</p>
@@ -1739,7 +1740,7 @@
                 <div class="mt-1 text-sm uppercase tracking-[0.08em] text-[#57534A]">SS 304 · 3.0mm · Matte Bronze PVD</div>
                 <a href="/project-gallery/#project=scene-05-oriental-artistic-lattice" data-source-page="chinese-style-artistic-screens" data-source-module="chinese-featured-projects" data-source-button="view_project_photos" class="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-[#8C6A3F] px-6 py-3 font-semibold text-[#FAF9F6] shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)]">
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1750,13 +1751,13 @@
 
 
 
-        <article class="group snap-center shrink-0 w-[92vw] md:w-[1000px] overflow-hidden rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30" >
-          <div class="flex min-h-[420px] flex-col md:flex-row">
+        <article class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] overflow-hidden rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] transition-all duration-300 hover:border-[#8C6A3F]/30" >
+          <div class="flex w-full min-h-[420px] flex-col md:flex-row">
             <div class="relative flex min-h-[380px] flex-col justify-between p-6 md:w-3/5 md:p-8 bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-480w.webp 480w, /wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-768w.webp 768w, /wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-1536w.webp 1536w, /wp-content/uploads/2026/12/scene-09-travertine-colonnade-lobby-2048w.webp 2048w" sizes="(min-width: 768px) 599px, calc(92.1vw - 2px)" width="1024" height="525" alt="A colonnade and screens in a stone-finished lobby" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <div class="flex flex-wrap items-center gap-2">
@@ -1785,7 +1786,7 @@
               </div>
             </div>
 
-            <div class="flex flex-col justify-between border-l border-[#DCD7CE] bg-[#FAF9F6] p-6 md:w-2/5 md:p-8">
+            <div class="flex flex-col justify-between border-s border-[#DCD7CE] bg-[#FAF9F6] p-6 md:w-2/5 md:p-8">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="showcase-testimonial text-base leading-relaxed text-[#57534A] md:text-[17px]">Oversized lobby feature walls coordinate split-line modular panels with seamless 40×40mm TIG-welded perimeter framing and antique bronze PVD over composite hairline stainless steel.</p>
@@ -1796,7 +1797,7 @@
                 <div class="mt-1 text-sm uppercase tracking-[0.08em] text-[#57534A]">Modular Panels · Antique Bronze PVD</div>
                 <a href="/project-gallery/#project=scene-09-travertine-colonnade-lobby" data-source-page="chinese-style-artistic-screens" data-source-module="chinese-featured-projects" data-source-button="view_project_photos" class="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-[#8C6A3F] px-6 py-3 font-semibold text-[#FAF9F6] shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)]">
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1811,7 +1812,7 @@
 <!-- md-section: chinese_mid_cta -->
 <section
   id="chinese-mid-cta-template--21873710498045__chinese_mid_cta"
-  class="relative overflow-hidden md-tcc07631f"
+  class="md-family-shell relative overflow-hidden md-tcc07631f"
 >
   <div class="absolute inset-0"><video playsinline="playsinline" loop="loop" muted="muted" preload="none" class="h-full w-full object-cover" poster="/wp-content/plugins/md-site/assets/workshop/workshop-03-pvd-poster.jpg" data-md-lazy-video><source src="/wp-content/plugins/md-site/assets/workshop/workshop-03-pvd.mp4" type="video/mp4"><img src="/wp-content/plugins/md-site/assets/workshop/workshop-03-pvd-poster.jpg" alt="Vacuum PVD antique bronze and champagne gold stainless lattice finishing" width="720" height="1120"></video>
 <div class="absolute inset-0 bg-black/55"></div>
@@ -1820,11 +1821,11 @@
   </div>
 
   <div class="relative mx-auto max-w-[1400px] px-5 md:px-10 md-shell" x-data="{}">
-    <div class="relative mx-auto max-w-[1200px] py-16 text-center md:py-24"><div class="relative z-10"><span class="mb-3 block font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.22em] text-[#6E522E] md:mb-4 md:text-sm">THE NEXT STEP</span><h2 class="mx-auto max-w-[1120px] font-sans text-[32px] font-bold leading-[1.08] tracking-[-0.02em] text-[#1C1B18] md:text-[42px] lg:text-[56px] md-t722f84cd">
+    <div class="relative mx-auto max-w-[1200px] py-16 text-center md:py-24"><div class="relative z-10"><span class="mb-3 block font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.22em] text-[#E5C396] md:mb-4 md:text-sm">THE NEXT STEP</span><h2 class="mx-auto max-w-[1120px] font-sans text-[32px] font-bold leading-[1.08] tracking-[-0.02em] text-[#FAF9F6] md:text-[42px] lg:text-[56px] md-t722f84cd">
           Your heritage pattern spec, matched within 1 business day.
         </h2>
 
-        <p class="mx-auto mt-5 max-w-[980px] font-['Inter'] text-[15px] leading-relaxed text-[#1C1B18] md:text-[18px] md-t78970fa2">
+        <p class="mx-auto mt-5 max-w-[980px] font-['Inter'] text-[15px] leading-relaxed text-[#FAF9F6]/88 md:text-[18px] md-t78970fa2">
           Send drawing, dimensions, and pattern direction. Your engineer returns with finish options, minimum quantity, lead time, and quote.
         </p>
 
@@ -1834,7 +1835,7 @@
               data-source-page="chinese-style-artistic-screens"
               data-source-module="mid-cta"
               data-source-button="primary_cta"
-              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg bg-[#8C6A3F] px-8 py-4 font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)]"
+              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg bg-[#8C6A3F] px-8 py-4 font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)]"
             >
               Request Your Spec
             </a><a
@@ -1844,7 +1845,7 @@
               data-source-page="chinese-style-artistic-screens"
               data-source-module="mid-cta"
               data-source-button="secondary_cta"
-              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center gap-2.5 rounded-lg border-2 border-[#8C6A3F] bg-[#8C6A3F]/10 px-8 py-4 font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1C1B18] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#8C6A3F] hover:text-[#1C1B18]"
+              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center gap-2.5 rounded-lg border border-[#DCD7CE] bg-[#FAF9F6] px-8 py-4 font-['Inter'] text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1C1B18] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
             >
               <svg class="h-4 w-4 shrink-0 text-[#25D366] transition-colors" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                 <path d="M19.11 17.21c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.2-1.34-.81-.72-1.36-1.61-1.52-1.88-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.27 0 1.34.98 2.63 1.11 2.81.14.18 1.92 2.93 4.65 4.11.65.28 1.15.45 1.55.58.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.29.23-.64.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32z"/>
@@ -1856,7 +1857,6 @@
     </div>
   </div>
 </section>
-  </div>
 </section>
 
 <!-- md-section: chinese_faq -->
@@ -2262,7 +2262,7 @@ class="xo-section xo-section--template--21873710498045__chinese_contact md-t156d
 
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:gap-12">
         <div class="lg:col-span-3">
-          <div class="rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-sm md:p-8">
+          <div class="rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] p-6 md:p-8">
             <!-- Form wrapper: hidden on success -->
             <div data-form-wrapper>
               <h3 class="mb-1 font-sans text-xl text-[#1C1B18]">Send us your project brief</h3>

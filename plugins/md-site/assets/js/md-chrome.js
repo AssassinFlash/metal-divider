@@ -2625,48 +2625,75 @@
     });
   }
 
-  // The blog article's reading map: names the share links for screen
-  // readers, opens the TOC disclosure at desktop widths, and builds the
-  // section list from the article's own headings.
-  //
-  // This ran as an inline `<script>` inside the LiveCanvas template, which the
-  // site's CSP blocks (`script-src` carries no `'unsafe-inline'`) — every
-  // article paid for a console error and got none of the behaviour: zero
-  // sections in the map, zero share links with a name (measured 2026-10-27 at
-  // both 1440 and 390). The behaviour belongs in this file by the site's own
-  // ruling, not in the template.
+  // The table of contents follows the same anchor position as native fragment navigation.
   function setupBlogArticleMap() {
-    var content = document.querySelector('[data-journal-content]');
-    var nav = document.querySelector('[data-journal-toc]');
-    if (!content || !nav) return;
-    var list = nav.querySelector('[data-journal-toc-list]');
+    var root = document.getElementById('md-blog-single');
+    if (!root) return;
+    var content = root.querySelector('[data-journal-content]');
+    var nav = root.querySelector('[data-journal-toc]');
+    var toc = root.querySelector('.reader-toc');
+    var desktop = window.matchMedia('(min-width: 1000px)');
+    function sizeToc() { toc.open = desktop.matches; }
+    sizeToc();
+    desktop.addEventListener('change', sizeToc);
+
+    var overview = nav.querySelector('a[href="#md-blog-single-body"]');
+    var related = nav.querySelector('a[href="#md-blog-single-related"]');
+    if (!root.querySelector('.md-blog-single-related-card')) related.remove();
+    var previous = overview;
     var nextIndex = 1;
-    content.querySelectorAll('h2, h3').forEach(function (heading) {
+    var sections = [];
+    content.querySelectorAll('h2').forEach(function (heading) {
       var title = heading.textContent.trim();
       if (!title) return;
       if (!heading.id) {
         while (document.getElementById('journal-section-' + nextIndex)) nextIndex++;
         heading.id = 'journal-section-' + nextIndex++;
       }
-      var item = document.createElement('li');
       var link = document.createElement('a');
+      link.className = 'md-blog-single-map-section';
       link.href = '#' + encodeURIComponent(heading.id);
       link.textContent = title;
-      item.appendChild(link);
-      list.appendChild(item);
+      previous.insertAdjacentElement('afterend', link);
+      previous = link;
+      sections.push({ target: heading, link: link });
     });
-    nav.hidden = !list.children.length;
-    var markCurrent = function () {
-      list.querySelectorAll('a').forEach(function (link) {
-        if (link.hash === window.location.hash) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
+    sections.push({
+      target: root.querySelector('#md-blog-single-meta'),
+      link: nav.querySelector('a[href="#md-blog-single-meta"]')
+    });
+    var links = Array.from(nav.querySelectorAll('a'));
+    var marked;
+    function mark(link) {
+      if (marked === link) return;
+      if (marked) marked.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'location');
+      marked = link;
+    }
+    function markHash() {
+      mark(links.find(function (link) { return link.hash === window.location.hash; }) || overview);
+    }
+    function markPosition() {
+      var viewport = document.scrollingElement;
+      var edge = parseFloat(getComputedStyle(viewport).scrollPaddingTop) || 0;
+      var current = overview;
+      sections.forEach(function (section) {
+        var margin = parseFloat(getComputedStyle(section.target).scrollMarginTop) || 0;
+        if (section.target.getBoundingClientRect().top <= edge + margin + 1) current = section.link;
       });
-    };
-    markCurrent();
-    window.addEventListener('hashchange', markCurrent);
+      mark(current);
+    }
+    function readPosition() {
+      frame = 0;
+      markPosition();
+    }
+    var frame = 0;
+    window.addEventListener('scroll', function () {
+      if (!frame) frame = window.requestAnimationFrame(readPosition);
+    }, { passive: true });
+    window.addEventListener('hashchange', markHash);
+    if (window.location.hash) markHash();
+    else markPosition();
   }
 
   // Laser-cut panels' FAQ: category tabs, a text filter, collapsible groups and

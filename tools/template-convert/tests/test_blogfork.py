@@ -17,6 +17,7 @@ import pytest
 from md_template_convert.blogfork import (
     FACES,
     JOURNAL_TARGET,
+    fork_templates,
     fork_volumes,
     journal_geometry,
     restate_at_root,
@@ -215,14 +216,23 @@ DE_LINKER = (
     not (DE_LINKER / "windpress" / "journal.css").is_file(),
     reason=f"the de-linker design source is not checked out at {DE_LINKER}",
 )
-def test_regeneration_produces_valid_balanced_volumes(tmp_path: Path) -> None:
-    """When the real de-linker source is present on this Mac, the fork writes
-    all four volumes cleanly with balanced CSS blocks (committed blog volumes
-    now carry metal-divider's own post-fork dark-palette and i18n rules)."""
+def test_regeneration_reproduces_the_four_journal_faces(tmp_path: Path) -> None:
+    """The shipped templates, local hooks and palette all survive blog-fork."""
     target = _target(tmp_path)
-    fork_volumes(DE_LINKER, target)
-
-    for volume in FACES.values():
-        css = (target / "windpress" / volume).read_text(encoding="utf-8")
-        assert css.strip() != ""
-        assert check_volume(css) == []
+    (target / "livecanvas").mkdir()
+    committed = Path(__file__).resolve().parents[3] / "plugins/md-site/content"
+    for output in [
+        *fork_templates(DE_LINKER, target),
+        *fork_volumes(DE_LINKER, target),
+    ]:
+        text = output.read_text(encoding="utf-8")
+        if output.suffix == ".css":
+            assert check_volume(text) == []
+            assert "--proto-" not in text and "--lk-" not in text
+        else:
+            assert '<tangible class="live-refresh">' in text
+            assert "<script" not in text
+            assert "linker" not in text.lower()
+        assert text == (committed / output.relative_to(target)).read_text(
+            encoding="utf-8"
+        )

@@ -49,11 +49,11 @@ height: 48px;
 border-radius: 9999px;
 overflow: hidden;
 border: 2px solid rgba(20, 20, 20, 0.95);
-background: rgba(255, 255, 255, 0.04);
+background: var(--md-bg-card);
 box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 #home-specification-map-template--21844031930621__home_specification_map .spec-map__avatar + .spec-map__avatar {
-margin-left: -12px;
+margin-inline-start: -12px;
 }
 #home-specification-map-template--21844031930621__home_specification_map .spec-map__proof-list {
 display: flex;
@@ -67,8 +67,8 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 border-radius: 3px;
-border: 1px solid rgba(255, 255, 255, 0.1);
-background: rgba(255, 255, 255, 0.03);
+border: 1px solid var(--md-border);
+background: var(--md-bg-card);
 padding: 10px 16px;
 }
 #home-specification-map-template--21844031930621__home_specification_map .spec-map__card {
@@ -96,7 +96,7 @@ width: 56px;
 height: 56px;
 }
 #home-specification-map-template--21844031930621__home_specification_map .spec-map__avatar + .spec-map__avatar {
-margin-left: -14px;
+margin-inline-start: -14px;
 }
 #home-specification-map-template--21844031930621__home_specification_map .spec-map__card {
 gap: 20px;
@@ -119,7 +119,7 @@ max-width: 1400px;
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__header {
 align-items: end;
-border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+border-bottom: 1px solid var(--md-border);
 display: grid;
 gap: 28px;
 margin-bottom: 34px;
@@ -168,7 +168,7 @@ grid-template-columns: minmax(0, 1fr);
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__card {
 background: var(--md-bg-page);
-border: 1px solid rgba(255, 255, 255, 0.12);
+border: 1px solid var(--md-border);
 border-radius: 16px;
 color: var(--md-ink-primary);
 cursor: pointer;
@@ -176,7 +176,7 @@ display: grid;
 min-height: 100%;
 overflow: hidden;
 padding: 0;
-text-align: left;
+text-align: start;
 transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__card:hover,
@@ -236,7 +236,7 @@ margin: 0;
 background:
 radial-gradient(circle at 12% 0%, rgba(201, 169, 98, 0.10), transparent 30%),
 var(--md-bg-page);
-border: 1px solid rgba(255, 255, 255, 0.12);
+border: 1px solid var(--md-border);
 border-radius: 20px;
 display: grid;
 gap: 0;
@@ -313,7 +313,7 @@ padding: 9px 13px;
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__note {
 align-items: start;
-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+border-bottom: 1px solid var(--md-border);
 color: var(--md-ink-secondary);
 display: flex;
 flex: 1 1 260px;
@@ -350,8 +350,7 @@ outline-offset: 3px;
 }
 @media (min-width: 760px) {
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide {
-padding-left: 40px;
-padding-right: 40px;
+padding-inline: 40px;
 }
 #pattern-spec-decision-guide-template--21844031570173__pattern-spec-guide .psd__header {
 grid-template-columns: minmax(0, 0.92fr) minmax(320px, 0.58fr);
@@ -451,17 +450,17 @@ padding-top: 80px;
 padding-bottom: 80px;
 }
 }
-#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table { border-collapse: collapse; width: 100%; }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th {
-text-align: left; font-weight: 600; font-size: 12px;
+text-align: start; font-weight: 600; font-size: 12px;
 letter-spacing: 0.18em; text-transform: uppercase; color: var(--md-gold-ink);
-padding: 18px 24px; background: rgba(255,255,255,0.02);
-border-bottom: 1px solid rgba(255,255,255,0.1);
+padding: 18px 24px; background: var(--md-bg-band);
+border: 1px solid var(--md-border);
 cursor: pointer; user-select: none;
 transition: background 200ms ease;
 }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th:hover { background: rgba(201,169,98,0.06); }
-#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-left: 6px; }
+#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-inline-start: 6px; }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th:hover .sort-ic { opacity: 1; }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th[data-sort-dir="asc"] .sort-ic,
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table thead th[data-sort-dir="desc"] .sort-ic { opacity: 1; }
@@ -469,12 +468,11 @@ transition: background 200ms ease;
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table tbody tr { transition: background 150ms ease; }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table tbody tr:hover { background: rgba(201,169,98,0.04); }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table tbody td {
-padding: 22px 24px; border-bottom: 1px solid rgba(255,255,255,0.08);
+padding: 22px 24px; border: 1px solid var(--md-border);
 vertical-align: middle;
 }
-#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .spec-table tbody tr:last-child td { border-bottom: none; }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .scroll-thin::-webkit-scrollbar { height: 6px; }
-#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .scroll-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+#laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .scroll-thin::-webkit-scrollbar-track { background: var(--md-bg-band); }
 #laser-cut-panels-specs-template--21844033995005__laser-cut-panels-specs .scroll-thin::-webkit-scrollbar-thumb { background: rgba(201,169,98,0.5); border-radius: 3px; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope {
 padding-top: 60px;
@@ -486,17 +484,17 @@ padding-top: 80px;
 padding-bottom: 80px;
 }
 }
-#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table { border-collapse: collapse; width: 100%; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th {
-text-align: left; font-weight: 600; font-size: 12px;
+text-align: start; font-weight: 600; font-size: 12px;
 letter-spacing: 0.18em; text-transform: uppercase; color: var(--md-gold-ink);
-padding: 18px 24px; background: rgba(255,255,255,0.02);
-border-bottom: 1px solid rgba(255,255,255,0.1);
+padding: 18px 24px; background: var(--md-bg-band);
+border: 1px solid var(--md-border);
 cursor: pointer; user-select: none;
 transition: background 200ms ease;
 }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th:hover { background: rgba(201,169,98,0.06); }
-#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-left: 6px; }
+#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-inline-start: 6px; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th:hover .sort-ic { opacity: 1; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th[data-sort-dir="asc"] .sort-ic,
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table thead th[data-sort-dir="desc"] .sort-ic { opacity: 1; }
@@ -504,12 +502,11 @@ transition: background 200ms ease;
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table tbody tr { transition: background 150ms ease; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table tbody tr:hover { background: rgba(201,169,98,0.04); }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table tbody td {
-padding: 22px 24px; border-bottom: 1px solid rgba(255,255,255,0.08);
+padding: 22px 24px; border: 1px solid var(--md-border);
 vertical-align: middle;
 }
-#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .spec-table tbody tr:last-child td { border-bottom: none; }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .scroll-thin::-webkit-scrollbar { height: 6px; }
-#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .scroll-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+#perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .scroll-thin::-webkit-scrollbar-track { background: var(--md-bg-band); }
 #perforated-manufacturing-envelope-template--21844034814205__perforated_manufacturing_envelope .scroll-thin::-webkit-scrollbar-thumb { background: rgba(201,169,98,0.5); border-radius: 3px; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope {
 padding-top: 60px;
@@ -521,17 +518,17 @@ padding-top: 80px;
 padding-bottom: 80px;
 }
 }
-#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table { border-collapse: collapse; width: 100%; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th {
-text-align: left; font-weight: 600; font-size: 12px;
+text-align: start; font-weight: 600; font-size: 12px;
 letter-spacing: 0.18em; text-transform: uppercase; color: var(--md-gold-ink);
-padding: 18px 24px; background: rgba(255,255,255,0.02);
-border-bottom: 1px solid rgba(255,255,255,0.1);
+padding: 18px 24px; background: var(--md-bg-band);
+border: 1px solid var(--md-border);
 cursor: pointer; user-select: none;
 transition: background 200ms ease;
 }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th:hover { background: rgba(201,169,98,0.06); }
-#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-left: 6px; }
+#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th .sort-ic { opacity: 0.5; transition: opacity 200ms, transform 300ms; display: inline-block; vertical-align: middle; margin-inline-start: 6px; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th:hover .sort-ic { opacity: 1; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th[data-sort-dir="asc"] .sort-ic,
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table thead th[data-sort-dir="desc"] .sort-ic { opacity: 1; }
@@ -539,19 +536,18 @@ transition: background 200ms ease;
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table tbody tr { transition: background 150ms ease; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table tbody tr:hover { background: rgba(201,169,98,0.04); }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table tbody td {
-padding: 22px 24px; border-bottom: 1px solid rgba(255,255,255,0.08);
+padding: 22px 24px; border: 1px solid var(--md-border);
 vertical-align: middle;
 }
-#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .spec-table tbody tr:last-child td { border-bottom: none; }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .scroll-thin::-webkit-scrollbar { height: 6px; }
-#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .scroll-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+#expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .scroll-thin::-webkit-scrollbar-track { background: var(--md-bg-band); }
 #expanded-manufacturing-envelope-template--22084675240189__expanded-manufacturing-envelope .scroll-thin::-webkit-scrollbar-thumb { background: rgba(201,169,98,0.5); border-radius: 3px; }
-#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-switch][data-active] { background-color: var(--md-accent); color: var(--md-ink-primary); }
+#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-switch][data-active] { background-color: var(--md-accent); color: #fff; }
 #manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-switch]:not([data-active]) { color: var(--md-ink-secondary); }
 #manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-switch]:not([data-active]):hover { color: var(--md-ink-secondary); }
 #manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab][data-active] { border-color: var(--md-accent); background-color: rgba(201,169,98,0.1); color: var(--md-gold-ink); }
-#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab]:not([data-active]) { border-color: rgba(255,255,255,0.1); color: var(--md-ink-secondary); }
-#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab]:not([data-active]):hover { border-color: rgba(255,255,255,0.25); color: var(--md-ink-secondary); }
+#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab]:not([data-active]) { border-color: var(--md-border); color: var(--md-ink-secondary); }
+#manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab]:not([data-active]):hover { border-color: var(--md-border); color: var(--md-ink-secondary); }
 #manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-panel][hidden],
 #manufacturing-specs-template--21844034879741__manufacturing_specs [data-mfg-spec-tab-content][hidden] { display: none; }
 /* 移除 details 默认的小三角 */
@@ -591,9 +587,11 @@ color: var(--md-ink-secondary);
 #technical_specifications .faq-rich-answer p:last-child { margin-bottom: 0; }
 #technical_specifications .faq-rich-answer strong { color: var(--md-ink-primary); font-weight: 650; }
 #technical_specifications .faq-rich-answer ul,
-#technical_specifications .faq-rich-answer ol { margin: 12px 0 15px 18px; padding: 0; }
+#technical_specifications .faq-rich-answer ol { margin: 12px 0 15px; padding-inline-start: 20px; }
+#technical_specifications .faq-rich-answer ul { list-style: disc; }
+#technical_specifications .faq-rich-answer ol { list-style: decimal; }
 #technical_specifications .faq-rich-answer li { margin: 6px 0; }
 #technical_specifications .faq-rich-answer table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 12px; }
 #technical_specifications .faq-rich-answer th,
-#technical_specifications .faq-rich-answer td { border: 1px solid rgba(255,255,255,0.12); padding: 12px 16px; text-align: left; vertical-align: top; }
-#technical_specifications .faq-rich-answer th { color: var(--md-ink-primary); background: rgba(255,255,255,0.06); font-weight: 650; }
+#technical_specifications .faq-rich-answer td { border: 1px solid var(--md-border); padding: 12px 16px; text-align: start; vertical-align: top; }
+#technical_specifications .faq-rich-answer th { color: var(--md-ink-primary); background: var(--md-bg-band); font-weight: 650; }

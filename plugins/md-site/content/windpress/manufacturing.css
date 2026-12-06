@@ -52,8 +52,8 @@
 .md-qc-document .mfg-quality__doc-label, .mfg-quality__type { display: block; color: var(--md-gold-ink); font: 500 13px/1.5 var(--md-font-mono); }
 .md-qc-document h3 { margin: 8px 0 10px; }
 .md-qc-document.is-active { z-index: 3; }
-.md-qc-document.is-next { z-index: 2; transform: translateX(7%) rotate(6deg) scale(.96); }
-.md-qc-document.is-prev { z-index: 1; transform: translateX(-7%) rotate(-6deg) scale(.96); }
+.md-qc-document.is-next { z-index: 2; filter: brightness(.93); transform: translateX(7%) rotate(6deg) scale(.96); }
+.md-qc-document.is-prev { z-index: 1; filter: brightness(.86); transform: translateX(-7%) rotate(-6deg) scale(.96); }
 .md-qc-document.is-hidden { z-index: -1; opacity: 0; }
 .md-qc-info > p:not(.md-folio-kicker) { margin: 15px 0; }
 .md-qc-info .md-folio-controls { justify-content: start; }

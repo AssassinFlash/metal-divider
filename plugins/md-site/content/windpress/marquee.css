@@ -57,8 +57,8 @@ display: inline-flex;
 align-items: center;
 gap: 8px;
 padding: 10px 20px;
-background: rgba(255, 255, 255, 0.05);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 border-radius: 9999px;
 color: var(--md-ink-secondary);
 font-size: 12px;
@@ -69,8 +69,8 @@ cursor: pointer;
 transition: all 0.3s ease;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-button:hover {
-background: rgba(255, 255, 255, 0.08);
-border-color: rgba(255, 255, 255, 0.2);
+background: var(--md-bg-band);
+border-color: var(--md-border);
 color: var(--md-ink-primary);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tab-button.active {
@@ -146,8 +146,8 @@ gap: 8px;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .tag-item {
 padding: 6px 12px;
-background: rgba(255, 255, 255, 0.05);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 border-radius: 9999px;
 font-size: 10px;
 font-weight: 600;
@@ -190,8 +190,8 @@ width: 100%;
 aspect-ratio: 1;
 border-radius: 12px;
 overflow: hidden;
-background: rgba(255, 255, 255, 0.03);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 transition: all 0.3s ease;
 cursor: pointer;
 }
@@ -226,7 +226,7 @@ gap: 8px;
 aspect-ratio: 16/9; /* Wider for scenes */
 border-radius: 8px;
 overflow: hidden;
-border: 1px solid rgba(255, 255, 255, 0.05);
+border: 1px solid var(--md-border);
 background: rgba(0,0,0,0.2);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .project-thumb img {
@@ -257,7 +257,7 @@ letter-spacing: 0.05em;
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .patterns-cta {
 margin-top: 60px;
 padding: 40px;
-background: rgba(255, 255, 255, 0.03);
+background: var(--md-bg-card);
 border: 1px solid rgba(212, 175, 55, 0.2);
 border-radius: 20px;
 display: flex;
@@ -309,7 +309,7 @@ white-space: nowrap;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-primary {
 background: var(--md-accent);
-color: var(--md-ink-primary);
+color: #fff;
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-primary:hover {
 background: var(--md-accent);
@@ -317,13 +317,13 @@ transform: translateY(-2px);
 box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-secondary {
-background: rgba(255, 255, 255, 0.05);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--md-bg-card);
+border: 1px solid var(--md-border);
 color: var(--md-ink-secondary);
 }
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .btn-secondary:hover {
-background: rgba(255, 255, 255, 0.1);
-border-color: rgba(255, 255, 255, 0.2);
+background: var(--md-bg-band);
+border-color: var(--md-border);
 color: var(--md-ink-primary);
 }
 /* Pattern Preview Hint */
@@ -331,7 +331,7 @@ color: var(--md-ink-primary);
 #patterns-template--22465876033789__patterns_marquee_hqqfqz .pattern-preview-hint {
 position: absolute;
 top: 8px;
-right: 8px;
+inset-inline-end: 8px;
 background: var(--md-bg-card);
 backdrop-filter: blur(4px);
 -webkit-backdrop-filter: blur(4px);
@@ -403,7 +403,7 @@ transform: scale(1) translateY(0);
 .pattern-lightbox-close {
 position: absolute;
 top: 14px;
-right: 14px;
+inset-inline-end: 14px;
 width: 44px;
 height: 44px;
 border: 0;

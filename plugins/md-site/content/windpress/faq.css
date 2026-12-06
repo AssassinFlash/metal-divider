@@ -238,11 +238,11 @@ margin-top: 24px; margin-bottom: 12px; font-size: 1.05em;
 #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer li > strong:first-child {
 font-size: 0.95em;
 }
-#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer ul, #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer ul, #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
-#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer th { text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
-#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer td { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--md-ink-secondary); vertical-align: top; }
+#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer th { text-align: start; padding: 14px 16px; background: var(--md-bg-band); border: 1px solid var(--md-border); color: var(--md-ink-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+#home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer td { padding: 14px 16px; border: 1px solid var(--md-border); color: var(--md-ink-secondary); vertical-align: top; }
 @media (max-width: 749px) { #home-faq-template--21844031930621__faq_v1_wQVCUV .home-faq-answer table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; } }
 #laser-cut-faq-template--21873710563581__laser_cut_faq {
 padding-top: 60px;
@@ -265,19 +265,18 @@ font-size: 0.95em;
 }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer ul,
-#laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer tr:last-child td { border-bottom: none; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #laser-cut-faq-template--21873710563581__laser_cut_faq .lcfaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -307,19 +306,18 @@ font-size: 0.95em;
 }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer ul,
-#glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer tr:last-child td { border-bottom: none; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #glass-hybrid-faq-template--21873710530813__interior_room_partitions_faq .ghfaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -352,19 +350,18 @@ font-size: 0.95em;
 }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer ul,
-#outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer tr:last-child td { border-bottom: none; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #outdoor-faq-template--21873710596349__outdoor_faq .ofaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -394,19 +391,18 @@ font-size: 0.95em;
 }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer ul,
-#chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer tr:last-child td { border-bottom: none; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #chinese-faq-template--21873710498045__chinese_faq .cnfaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -436,19 +432,18 @@ font-size: 0.95em;
 }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer ul,
-#stainless-faq-template--21844035043581__stainless-faq .sfaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#stainless-faq-template--21844035043581__stainless-faq .sfaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#stainless-faq-template--21844035043581__stainless-faq .sfaq-answer tr:last-child td { border-bottom: none; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #stainless-faq-template--21844035043581__stainless-faq .sfaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -475,8 +470,8 @@ padding-bottom: 80px;
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .group-header .chev { transition: transform 300ms ease; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .group-header.is-collapsed .chev { transform: rotate(-90deg); }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .cat-tab { color: var(--md-ink-secondary); }
-#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .cat-tab:hover { color: var(--md-ink-primary); border-color: rgba(255,255,255,0.3); }
-#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .cat-tab.active { background: linear-gradient(to right, var(--md-accent), var(--md-accent)); color: var(--md-ink-primary); border-color: transparent; }
+#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .cat-tab:hover { color: var(--md-ink-primary); border-color: var(--md-border); }
+#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .cat-tab.active { background: linear-gradient(to right, var(--md-accent), var(--md-accent)); color: #fff; border-color: transparent; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer p { margin: 0 0 16px; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer p:last-child { margin-bottom: 0; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer strong { color: var(--md-ink-primary); }
@@ -484,7 +479,7 @@ padding-bottom: 80px;
 margin-top: 24px; margin-bottom: 12px; font-size: 1.05em;
 }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer ul,
-#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer ol { margin: 12px 0 16px; padding-left: 20px; }
+#laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer ol { margin: 12px 0 16px; padding-inline-start: 20px; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer li { margin-bottom: 8px; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer li > strong:first-child { font-size: 0.95em; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer table {
@@ -494,8 +489,8 @@ margin: 20px 0; font-size: inherit; scrollbar-width: none;
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer table::-webkit-scrollbar { display: none; }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer th,
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer td {
-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-padding: 14px 16px; text-align: left; white-space: nowrap;
+border: 1px solid var(--md-border);
+padding: 14px 16px; text-align: start; white-space: nowrap;
 }
 #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer th {
 color: var(--md-gold-ink); font-weight: 700;
@@ -521,19 +516,18 @@ font-size: 0.95em;
 }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer ul,
-#perforated-faq-template--21844034814205__perforated_faq .ofaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#perforated-faq-template--21844034814205__perforated_faq .ofaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#perforated-faq-template--21844034814205__perforated_faq .ofaq-answer tr:last-child td { border-bottom: none; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #perforated-faq-template--21844034814205__perforated_faq .ofaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -563,19 +557,18 @@ font-size: 0.95em;
 }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer em { color: var(--md-ink-secondary); font-style: italic; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer ul,
-#expanded-faq-template--22084675240189__expanded-faq .emfaq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#expanded-faq-template--22084675240189__expanded-faq .emfaq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer th {
-text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04);
-border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary);
+text-align: start; padding: 14px 16px; background: var(--md-bg-band);
+border: 1px solid var(--md-border); color: var(--md-ink-secondary);
 font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
 }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer td {
-padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+padding: 14px 16px; border: 1px solid var(--md-border);
 color: var(--md-ink-secondary); vertical-align: top;
 }
-#expanded-faq-template--22084675240189__expanded-faq .emfaq-answer tr:last-child td { border-bottom: none; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer a { color: var(--md-gold-ink); text-decoration: underline; text-underline-offset: 2px; }
 #expanded-faq-template--22084675240189__expanded-faq .emfaq-answer a:hover { color: var(--md-ink-primary); }
 @media (max-width: 749px) {
@@ -596,11 +589,11 @@ margin-top: 24px; margin-bottom: 12px; font-size: 1.05em;
 font-size: 0.95em;
 }
 #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer em { color: var(--md-ink-secondary); font-style: italic; }
-#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer ul, #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer ol { margin: 10px 0 14px; padding-left: 20px; }
+#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer ul, #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer ol { margin: 10px 0 14px; padding-inline-start: 20px; }
 #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer li { margin-bottom: 8px; line-height: 1.6; }
 #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: inherit; }
-#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer th { text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--md-ink-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
-#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer td { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--md-ink-secondary); vertical-align: top; }
+#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer th { text-align: start; padding: 14px 16px; background: var(--md-bg-band); border: 1px solid var(--md-border); color: var(--md-ink-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+#mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer td { padding: 14px 16px; border: 1px solid var(--md-border); color: var(--md-ink-secondary); vertical-align: top; }
 @media (max-width: 749px) { #mfg-faq-template--21844034879741__manufacturing_faq .mfg-faq-answer table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; } }
 html.md-js #faqs-download-template--21844278411517__faqs_download [x-cloak] { display: none !important; }
 #faqs-download-template--21844278411517__faqs_download .fd-answer p { margin: 0 0 16px; }
@@ -613,7 +606,7 @@ margin-bottom: 12px;
 font-size: 1.05em;
 }
 #faqs-download-template--21844278411517__faqs_download .fd-answer ul,
-#faqs-download-template--21844278411517__faqs_download .fd-answer ol { margin: 12px 0 16px; padding-left: 20px; }
+#faqs-download-template--21844278411517__faqs_download .fd-answer ol { margin: 12px 0 16px; padding-inline-start: 20px; }
 #faqs-download-template--21844278411517__faqs_download .fd-answer li { margin-bottom: 8px; }
 #faqs-download-template--21844278411517__faqs_download .fd-answer li > strong:first-child {
 font-size: 0.95em;
@@ -630,9 +623,9 @@ scrollbar-width: none;
 #faqs-download-template--21844278411517__faqs_download .fd-answer table::-webkit-scrollbar { display: none; }
 #faqs-download-template--21844278411517__faqs_download .fd-answer th,
 #faqs-download-template--21844278411517__faqs_download .fd-answer td {
-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+border: 1px solid var(--md-border);
 padding: 14px 16px;
-text-align: left;
+text-align: start;
 white-space: nowrap;
 }
 #faqs-download-template--21844278411517__faqs_download .fd-answer th {
@@ -642,6 +635,10 @@ font-weight: 700;
 
 /* FAQ mobile: category buttons become a horizontal chip rail, the search
    field is a 16px/48px control, and the stat cells stay readable at 320. */
+#faq-download-questions .cat-tab { padding-inline: 12px; border-radius: 4px; color: var(--md-ink-secondary); }
+#faq-download-questions .cat-tab:hover { color: var(--md-ink-primary); }
+#faq-download-questions .cat-tab[aria-pressed="true"],
+#faq-download-questions .cat-tab.active { background: var(--md-gold-soft); color: var(--md-gold-ink); font-weight: 600; }
 #faq-download-questions .md-faq-search {
   display: flex;
   flex-direction: column;
@@ -661,9 +658,9 @@ font-weight: 700;
   box-sizing: border-box;
   min-height: 48px;
   padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--md-line-strong);
+  border-radius: 4px;
+  background: var(--md-bg-card);
   color: var(--md-ink-primary);
   font: 400 16px/1.4 Inter, sans-serif;
 }
@@ -685,8 +682,7 @@ font-weight: 700;
 }
 @media (max-width: 1023px) {
   #faqs-download-template--21844278411517__faqs_download .px-5 {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
+    padding-inline: 20px !important;
   }
   #faq-download-questions nav[aria-label="FAQ categories"] {
     display: flex !important;
@@ -708,25 +704,15 @@ font-weight: 700;
     max-width: 280px !important;
     min-height: 44px !important;
     padding: 0 16px !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid var(--md-border);
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
+    background: var(--md-bg-card);
     color: var(--md-ink-secondary) !important;
     scroll-snap-align: start;
     white-space: nowrap !important;
   }
   #faq-download-questions button[aria-controls] {
-    padding-right: 64px !important;
-  }
-  #faq-download-questions .cat-tab.active,
-  #faq-download-questions .cat-tab:has(span.opacity-100) {
-    background: var(--md-accent) !important;
-    border-color: var(--md-accent) !important;
-    color: #fff !important;
-  }
-  #faq-download-questions .cat-tab.active span,
-  #faq-download-questions .cat-tab:has(span.opacity-100) span {
-    color: #fff !important;
+    padding-inline-end: 64px !important;
   }
   #faq-download-questions .cat-tab span.h-px {
     display: none !important;
@@ -767,26 +753,5 @@ font-weight: 700;
   }
 }
 
-/* --- RTL Overrides for FAQ --- */
-[dir="rtl"] #faqs-download-template--21844278411517__faqs_download {
-  text-align: right;
-}
-[dir="rtl"] #faq-download-questions .faq-item button {
-  text-align: right;
-}
-[dir="rtl"] #faq-download-questions .fd-answer {
-  text-align: right;
-}
-[dir="rtl"] #faq-download-questions .fd-answer :is(ul, ol) {
-  padding-left: 0;
-  padding-right: 24px;
-}
-[dir="rtl"] #faq-download-questions nav[aria-label="FAQ categories"] {
-  direction: rtl;
-}
-@media (max-width: 989px) {
-  [dir="rtl"] #faq-download-questions button[aria-controls] {
-    padding-right: 20px !important;
-    padding-left: 64px !important;
-  }
-}
+:is(.home-faq-answer, .lcfaq-answer, .ghfaq-answer, .ofaq-answer, .cnfaq-answer, .sfaq-answer, .emfaq-answer, .mfg-faq-answer, .fd-answer, #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer) ul { list-style: disc; }
+:is(.home-faq-answer, .lcfaq-answer, .ghfaq-answer, .ofaq-answer, .cnfaq-answer, .sfaq-answer, .emfaq-answer, .mfg-faq-answer, .fd-answer, #laser-cut-panels-faq-template--21844033995005__laser-cut-panels-faq .answer) ol { list-style: decimal; }

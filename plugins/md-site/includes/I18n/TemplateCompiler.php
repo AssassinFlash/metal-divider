@@ -366,9 +366,6 @@ final class TemplateCompiler {
 		if ( 'zh' === $target ) {
 			$compiled = TemplateStore::sanitize_zh_glossary_html( $compiled );
 		}
-		if ( Languages::is_rtl( $target ) ) {
-			$compiled = TemplateStore::mirror_rtl_arrows_html( $compiled );
-		}
 
 		return $compiled;
 	}
@@ -425,7 +422,15 @@ final class TemplateCompiler {
 				// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 
-			$tr                = $tm[ $hash ];
+			$tr = $tm[ $hash ];
+			// Translations may already have changed direction. The rendered template mirrors once.
+			if ( Languages::is_rtl( $target ) ) {
+				if ( str_contains( $src_text, '→' ) && ! str_contains( $src_text, '←' ) ) {
+					$tr = str_replace( '←', '→', $tr );
+				} elseif ( str_contains( $src_text, '←' ) && ! str_contains( $src_text, '→' ) ) {
+					$tr = str_replace( '→', '←', $tr );
+				}
+			}
 			$translated_list[] = 'zh' === $target ? TemplateStore::sanitize_zh_glossary_text( $tr ) : $tr;
 		}
 

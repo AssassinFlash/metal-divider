@@ -30,6 +30,7 @@
   <div class="md-family-shell">
     <div class="md-family-section-head"><h2>Representative patterns</h2><a class="md-family-link" href="/patterns/">Explore all 146 patterns <span class="md-icon-directional" aria-hidden="true">→</span></a></div>
     <div class="md-family-patterns md-ed-pattern-grid">[md_pattern_cards term="pattern-geometric" limit="4" featured="0" source_module="family-pattern-library"]</div>
+  </div>
 <!-- md-section: laser_cut_solutions -->
 
 <section
@@ -74,7 +75,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'linear' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'linear' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-3xl md:text-4xl font-bold transition-colors duration-300"
               >
                 01 / Linear Grid
@@ -140,7 +141,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'decorative' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'decorative' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-3xl md:text-4xl font-bold transition-colors duration-300"
               >
                 02 / Decorative Laser-Cut
@@ -206,7 +207,7 @@
               class="flex items-center justify-between mb-2"
             >
               <h3
-                :class="activeTab === 'chinese' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#57534A]'"
+                :class="activeTab === 'chinese' ? 'text-[#6E522E]' : 'text-[#57534A] group-hover:text-[#1C1B18]'"
                 class="font-sans text-3xl md:text-4xl font-bold transition-colors duration-300"
               >
                 03 / New Chinese Lattice
@@ -454,7 +455,6 @@
     </div>
   </div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="specifications">
@@ -470,6 +470,7 @@
         </tbody>
       </table>
     </div>
+  </div>
 <!-- md-section: laser_cut_finishes -->
 <section
   id="laser-cut-finishes-template--21873710563581__laser_cut_finishes"
@@ -567,19 +568,19 @@
     <!-- Tabs -->
     <div class="flex gap-8 border-b border-[#DCD7CE] mb-12 overflow-x-auto md-t312247e4"><button
           @click="activeTab = 'linear'"
-          :class="activeTab === 'linear' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'linear' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           Linear Grid
         </button><button
           @click="activeTab = 'decorative'"
-          :class="activeTab === 'decorative' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'decorative' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           Decorative Laser-Cut
         </button><button
           @click="activeTab = 'chinese'"
-          :class="activeTab === 'chinese' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#57534A]'"
+          :class="activeTab === 'chinese' ? 'text-[#1C1B18] border-[#8C6A3F]' : 'text-[#57534A] border-transparent hover:text-[#6E522E] hover:border-[#CBC4B8]'"
           class="pb-4 border-b-2 font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
         >
           New Chinese Lattice
@@ -885,13 +886,13 @@
         </div>
       </div></div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="fixings">
   <div class="md-family-shell">
     <div class="md-family-section-head"><h2>Concealed fixing details</h2></div>
     [lc_get_partial slug="md-family-fixings"]
+  </div>
 <!-- md-section: laser_cut_execution -->
 <section
   id="laser-cut-execution-template--21873710563581__laser_cut_execution"
@@ -915,7 +916,7 @@
               x-bind:aria-selected="activeTab === 'step_pattern_lock'"
               @click="activeTab = 'step_pattern_lock'"
               class="md-exec-tab min-h-[48px] border-b-2 px-5 py-3 font-['Inter'] text-[13px] md:text-sm font-semibold uppercase tracking-[0.06em] transition-all duration-200"
-              :class="activeTab === 'step_pattern_lock' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#57534A]'"
+              :class="activeTab === 'step_pattern_lock' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#6E522E]'"
 
             >
               Pattern Lock
@@ -927,7 +928,7 @@
               x-bind:aria-selected="activeTab === 'step_laser_cutting'"
               @click="activeTab = 'step_laser_cutting'"
               class="md-exec-tab min-h-[48px] border-b-2 px-5 py-3 font-['Inter'] text-[13px] md:text-sm font-semibold uppercase tracking-[0.06em] transition-all duration-200"
-              :class="activeTab === 'step_laser_cutting' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#57534A]'"
+              :class="activeTab === 'step_laser_cutting' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#6E522E]'"
 
             >
               Laser Cutting
@@ -939,7 +940,7 @@
               x-bind:aria-selected="activeTab === 'step_finish_check'"
               @click="activeTab = 'step_finish_check'"
               class="md-exec-tab min-h-[48px] border-b-2 px-5 py-3 font-['Inter'] text-[13px] md:text-sm font-semibold uppercase tracking-[0.06em] transition-all duration-200"
-              :class="activeTab === 'step_finish_check' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#57534A]'"
+              :class="activeTab === 'step_finish_check' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#6E522E]'"
 
             >
               Finish Check
@@ -951,7 +952,7 @@
               x-bind:aria-selected="activeTab === 'step_ready_for_site'"
               @click="activeTab = 'step_ready_for_site'"
               class="md-exec-tab min-h-[48px] border-b-2 px-5 py-3 font-['Inter'] text-[13px] md:text-sm font-semibold uppercase tracking-[0.06em] transition-all duration-200"
-              :class="activeTab === 'step_ready_for_site' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#57534A]'"
+              :class="activeTab === 'step_ready_for_site' ? 'border-[#8C6A3F] text-[#6E522E]' : 'border-transparent text-[#57534A] hover:text-[#6E522E]'"
 
             >
               Ready for Site
@@ -1304,7 +1305,6 @@
 
   </div>
 </section>
-  </div>
 </section>
 
 <section class="md-family-band" data-family-section="applications">
@@ -1327,10 +1327,11 @@
         <p>Allow a continuous web between openings and leave enough solid material at each fixing.</p>
       </article>
     </div>
+  </div>
 <!-- md-section: laser_cut_showcase -->
 <section
   id="laser-cut-showcase-template--21873710563581__laser_cut_showcase"
-  class="relative overflow-hidden bg-gradient-to-b from-[#FAF9F6] to-[#FAF9F6] md-t3f9c748b"
+  class="relative overflow-hidden md-family-showcase"
 >
   <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 md-shell">
     <div class="mx-auto max-w-[1200px] text-center mb-12 md:mb-16">
@@ -1352,7 +1353,7 @@
         disabled
         aria-label="Scroll to previous case"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <svg class="md-icon-directional" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <button
         type="button"
@@ -1360,14 +1361,14 @@
         data-showcase-direction="1"
         aria-label="Scroll to next case"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <svg class="md-icon-directional" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
 
     <div
       id="laser-cut-showcase-track-template--21873710563581__laser_cut_showcase"
       data-showcase-track
-      class="lcs-showcase-track flex gap-6 md:gap-8 overflow-x-auto snap-x snap-mandatory pb-6"
+      class="lcs-showcase-track flex gap-6 md:gap-8 overflow-x-auto snap-x snap-mandatory"
       aria-label="Project showcase carousel"
     >
 
@@ -1376,15 +1377,15 @@
 
 
         <article
-          class="group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30"
+          class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#8C6A3F]/30"
 
         >
-          <div class="flex flex-col md:flex-row min-h-[420px]">
+          <div class="flex w-full flex-col md:flex-row min-h-[420px]">
             <div class="md:w-3/5 relative p-6 md:p-8 flex flex-col justify-between min-h-[380px] bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-03-fine-dining-partition-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-03-fine-dining-partition-480w.webp 480w, /wp-content/uploads/2026/12/scene-03-fine-dining-partition-768w.webp 768w, /wp-content/uploads/2026/12/scene-03-fine-dining-partition-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-03-fine-dining-partition-1536w.webp 1536w, /wp-content/uploads/2026/12/scene-03-fine-dining-partition-2000w.webp 2000w" sizes="(min-width: 768px) 599px, calc(92vw - 2px)" width="1024" height="682" alt="A decorative partition beside restaurant seating" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <span class="inline-flex items-center rounded-[3px] md-arch-tag bg-[#8C6A3F] text-white px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em]">Hospitality · Decorative Laser-Cut</span>
@@ -1408,7 +1409,7 @@
               </div>
             </div>
 
-            <div class="md:w-2/5 bg-[#FAF9F6] border-l border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
+            <div class="md:w-2/5 bg-[#FAF9F6] border-s border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="text-base md:text-[17px] leading-relaxed text-[#57534A] md-t78970fa2">Boutique hospitality lobbies pair 2.0–3.0mm 304 stainless steel laser-cut geometric motifs with brushed hairline or vacuum PVD finishes to define arrival zones while keeping sightlines open.</p>
@@ -1425,7 +1426,7 @@
                   class="mt-5 inline-flex items-center px-6 py-3 min-h-[44px] bg-[#8C6A3F] text-[#FAF9F6] font-semibold rounded-lg shadow-[0_4px_16px_rgba(140,106,63,0.3)] hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1437,15 +1438,15 @@
 
 
         <article
-          class="group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30"
+          class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#8C6A3F]/30"
 
         >
-          <div class="flex flex-col md:flex-row min-h-[420px]">
+          <div class="flex w-full flex-col md:flex-row min-h-[420px]">
             <div class="md:w-3/5 relative p-6 md:p-8 flex flex-col justify-between min-h-[380px] bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-11-travertine-console-grid-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-11-travertine-console-grid-480w.webp 480w, /wp-content/uploads/2026/12/scene-11-travertine-console-grid-768w.webp 768w, /wp-content/uploads/2026/12/scene-11-travertine-console-grid-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-11-travertine-console-grid-1536w.webp 1536w, /wp-content/uploads/2026/12/scene-11-travertine-console-grid-2048w.webp 2048w" sizes="(min-width: 768px) 599px, calc(92vw - 2px)" width="1024" height="683" alt="Metal latticework above a travertine console" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <span class="inline-flex items-center rounded-[3px] md-arch-tag bg-[#8C6A3F] text-white px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em]">Hospitality · Linear Grid</span>
@@ -1469,7 +1470,7 @@
               </div>
             </div>
 
-            <div class="md:w-2/5 bg-[#FAF9F6] border-l border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
+            <div class="md:w-2/5 bg-[#FAF9F6] border-s border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="text-base md:text-[17px] leading-relaxed text-[#57534A] md-t78970fa2">Linear grid partitions divide lobby lounges from event halls using modular pre-drilled stainless frames and champagne gold PVD to streamline site assembly with local contractors.</p>
@@ -1486,7 +1487,7 @@
                   class="mt-5 inline-flex items-center px-6 py-3 min-h-[44px] bg-[#8C6A3F] text-[#FAF9F6] font-semibold rounded-lg shadow-[0_4px_16px_rgba(140,106,63,0.3)] hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1498,15 +1499,15 @@
 
 
         <article
-          class="group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30"
+          class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#8C6A3F]/30"
 
         >
-          <div class="flex flex-col md:flex-row min-h-[420px]">
+          <div class="flex w-full flex-col md:flex-row min-h-[420px]">
             <div class="md:w-3/5 relative p-6 md:p-8 flex flex-col justify-between min-h-[380px] bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-480w.webp 480w, /wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-768w.webp 768w, /wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-1536w.webp 1536w, /wp-content/uploads/2026/12/scene-18-banquet-bronze-lattice-2048w.webp 2048w" sizes="(min-width: 768px) 599px, calc(92vw - 2px)" width="1024" height="768" alt="Decorative lattice panels between banquet spaces" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <span class="inline-flex items-center rounded-[3px] md-arch-tag bg-[#8C6A3F] text-white px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em]">Dining · New Chinese Lattice</span>
@@ -1530,7 +1531,7 @@
               </div>
             </div>
 
-            <div class="md:w-2/5 bg-[#FAF9F6] border-l border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
+            <div class="md:w-2/5 bg-[#FAF9F6] border-s border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="text-base md:text-[17px] leading-relaxed text-[#57534A] md-t78970fa2">Private dining lattice partitions replace high-maintenance timber fretwork with antique bronze PVD on 304 stainless steel, holding sharp cut edges in humid restaurant interiors.</p>
@@ -1547,7 +1548,7 @@
                   class="mt-5 inline-flex items-center px-6 py-3 min-h-[44px] bg-[#8C6A3F] text-[#FAF9F6] font-semibold rounded-lg shadow-[0_4px_16px_rgba(140,106,63,0.3)] hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1559,15 +1560,15 @@
 
 
         <article
-          class="group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:border-[#8C6A3F]/30"
+          class="flex group snap-center shrink-0 w-[92vw] md:w-[1000px] bg-[#EDE9E0] border border-[#DCD7CE] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#8C6A3F]/30"
 
         >
-          <div class="flex flex-col md:flex-row min-h-[420px]">
+          <div class="flex w-full flex-col md:flex-row min-h-[420px]">
             <div class="md:w-3/5 relative p-6 md:p-8 flex flex-col justify-between min-h-[380px] bg-[#191815]">
 
                 <img src="/wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-1024w.webp" srcset="/wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-480w.webp 480w, /wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-768w.webp 768w, /wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-1024w.webp 1024w, /wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-1536w.webp 1536w, /wp-content/uploads/2026/12/scene-19-balcony-privacy-screen-1584w.webp 1584w" sizes="(min-width: 768px) 599px, calc(92vw - 2px)" width="1024" height="640" alt="Perforated metal privacy panels along a balcony" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/35 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#141414]/92 via-[#141414]/70 to-[#141414]/74"></div>
 
               <div class="relative z-10">
                 <span class="inline-flex items-center rounded-[3px] md-arch-tag bg-[#8C6A3F] text-white px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em]">Commercial · Decorative Laser-Cut</span>
@@ -1591,7 +1592,7 @@
               </div>
             </div>
 
-            <div class="md:w-2/5 bg-[#FAF9F6] border-l border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
+            <div class="md:w-2/5 bg-[#FAF9F6] border-s border-[#DCD7CE] p-6 md:p-8 flex flex-col justify-between">
               <div>
                 <div class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E522E]">Application &amp; Spec Note</div>
                 <p class="text-base md:text-[17px] leading-relaxed text-[#57534A] md-t78970fa2">Exterior civic feature screens use heavier 3.0–5.0mm 316 stainless steel with double-sided laser-cut graphics and welded perimeter stiffening for open-air structural stability.</p>
@@ -1608,7 +1609,7 @@
                   class="mt-5 inline-flex items-center px-6 py-3 min-h-[44px] bg-[#8C6A3F] text-[#FAF9F6] font-semibold rounded-lg shadow-[0_4px_16px_rgba(140,106,63,0.3)] hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   View gallery photograph
-                  <svg class="ml-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  <svg class="md-icon-directional ms-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                 </a>
               </div>
             </div>
@@ -1625,7 +1626,7 @@
 
 <section
   id="laser-cut-mid-cta-template--21873710563581__laser_cut_mid_cta"
-  class="relative overflow-hidden md-tcc07631f"
+  class="md-family-shell relative overflow-hidden md-tcc07631f"
 >
   <div class="absolute inset-0"><video playsinline="playsinline" loop="loop" muted="muted" preload="none" class="h-full w-full object-cover" poster="/wp-content/plugins/md-site/assets/workshop/workshop-01-laser-poster.jpg" data-md-lazy-video><source src="/wp-content/plugins/md-site/assets/workshop/workshop-01-laser.mp4" type="video/mp4"><img src="/wp-content/plugins/md-site/assets/workshop/workshop-01-laser-poster.jpg" alt="Geometric stainless steel screen fiber laser fabrication in Foshan" width="720" height="1120"></video>
 <div class="absolute inset-0 bg-black/55"></div>
@@ -1634,11 +1635,11 @@
   </div>
 
   <div class="relative mx-auto max-w-[1400px] px-5 md:px-10 md-shell" x-data="{}">
-    <div class="relative mx-auto max-w-[1200px] py-16 text-center md:py-24"><div class="relative z-10"><span class="mb-3 block font-['Inter'] text-xs font-semibold uppercase tracking-[0.22em] text-[#6E522E] md:mb-4 md:text-sm">READY TO MOVE FORWARD?</span><h2 class="mx-auto max-w-[1120px] font-sans text-[32px] font-bold leading-[1.08] tracking-[-0.02em] text-[#1C1B18] md:text-[42px] lg:text-[56px] md-t722f84cd">
+    <div class="relative mx-auto max-w-[1200px] py-16 text-center md:py-24"><div class="relative z-10"><span class="mb-3 block font-['Inter'] text-xs font-semibold uppercase tracking-[0.22em] text-[#E5C396] md:mb-4 md:text-sm">READY TO MOVE FORWARD?</span><h2 class="mx-auto max-w-[1120px] font-sans text-[32px] font-bold leading-[1.08] tracking-[-0.02em] text-[#FAF9F6] md:text-[42px] lg:text-[56px] md-t722f84cd">
           Your pattern direction, confirmed within 1 business day
         </h2>
 
-        <p class="mx-auto mt-5 max-w-[980px] font-['Inter'] text-[15px] leading-relaxed text-[#1C1B18] md:text-[18px] md-t78970fa2">
+        <p class="mx-auto mt-5 max-w-[980px] font-['Inter'] text-[15px] leading-relaxed text-[#FAF9F6]/88 md:text-[18px] md-t78970fa2">
           Send your dimensions, pattern preference, and finish direction. Our engineering team confirms the right laser-cut configuration within 1 business day.
         </p>
 
@@ -1648,7 +1649,7 @@
               data-source-page="laser-cut-geometric-metal-screens"
               data-source-module="mid-cta"
               data-source-button="primary_cta"
-              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg bg-[#8C6A3F] px-8 py-4 font-['Inter'] text-sm font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C6A3F]"
+              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg bg-[#8C6A3F] px-8 py-4 font-['Inter'] text-sm font-semibold uppercase tracking-[0.12em] text-white shadow-[0_4px_16px_rgba(140,106,63,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(140,106,63,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C6A3F]"
             >
               Get Your Custom Quote
             </a><a
@@ -1658,7 +1659,7 @@
               data-source-page="laser-cut-geometric-metal-screens"
               data-source-module="mid-cta"
               data-source-button="secondary_cta"
-              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg border border-[#DCD7CE] bg-[#EDE9E0] px-8 py-4 font-['Inter'] text-sm font-semibold uppercase tracking-[0.12em] text-[#1C1B18] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCD7CE] hover:bg-[#EDE9E0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C6A3F]"
+              class="inline-flex min-h-[52px] min-w-[240px] items-center justify-center rounded-lg border border-[#DCD7CE] bg-[#FAF9F6] px-8 py-4 font-['Inter'] text-sm font-semibold uppercase tracking-[0.12em] text-[#1C1B18] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCD7CE] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C6A3F]"
             >
               Chat on WhatsApp
             </a></div>
@@ -1666,7 +1667,6 @@
     </div>
   </div>
 </section>
-  </div>
 </section>
 
 <!-- md-section: laser_cut_faq -->
@@ -2014,7 +2014,7 @@ class="xo-section xo-section--template--21873710563581__laser_cut_contact md-t15
 
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:gap-12">
         <div class="lg:col-span-3">
-          <div class="rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-sm md:p-8">
+          <div class="rounded-2xl border border-[#DCD7CE] bg-[#EDE9E0] p-6 md:p-8">
             <!-- Form wrapper: hidden on success -->
             <div data-form-wrapper>
               <h3 class="mb-1 font-sans text-xl text-[#1C1B18]">Send Us Your Laser-Cut Screen Request</h3>

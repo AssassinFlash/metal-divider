@@ -22,7 +22,7 @@
 
 	var START_PATH = '/chat/index.php/chat/chatwidget/(department)/1';
 	var CSS_PATH = '/chat/extension/mdvisitor/design/mdvisitortheme/css/mdvisitor-launcher.css';
-	var CSS_VERSION = '20261205a';
+	var CSS_VERSION = '20261206a';
 
 	if ( location.pathname.indexOf( '/chat/' ) === 0 ) {
 		return;
@@ -278,8 +278,8 @@
 			measureQuoteBar();
 			new ResizeObserver( measureQuoteBar ).observe( quoteBar );
 		}
-		var submit = document.querySelector( '#md-inquiry .md-inquiry-submit' );
-		if ( submit && getPageDir( getPageLocale() ) === 'rtl' ) {
+		var submit = document.querySelector( '#md-inquiry .md-inquiry-actions' );
+		if ( submit ) {
 			var keepSubmitClear = function () {
 				var target = submit.getBoundingClientRect();
 				var dock = launcher.getBoundingClientRect();
@@ -289,6 +289,7 @@
 				launcher.style.setProperty( '--mdvl-submit-lift', ( overlaps ? Math.min( 0, target.top - base - 8 ) : 0 ) + 'px' );
 			};
 			keepSubmitClear();
+			new ResizeObserver( keepSubmitClear ).observe( submit.closest( 'form' ) );
 			window.addEventListener( 'scroll', keepSubmitClear, { passive: true } );
 			window.addEventListener( 'resize', keepSubmitClear );
 		}

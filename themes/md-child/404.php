@@ -165,7 +165,7 @@ defined( 'ABSPATH' ) || exit;
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_home'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_home_sub'] ); ?></span>
 					</span>
-					<span class="md-404__card-arrow" aria-hidden="true">&rarr;</span>
+					<span class="md-404__card-arrow" aria-hidden="true"><?php echo 'ar' === $lang ? '←' : '→'; ?></span>
 				</a>
 
 				<a class="md-404__card" href="<?php echo esc_url( $url( '/patterns/' ) ); ?>">
@@ -173,7 +173,7 @@ defined( 'ABSPATH' ) || exit;
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_patterns'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_pat_sub'] ); ?></span>
 					</span>
-					<span class="md-404__card-arrow" aria-hidden="true">&rarr;</span>
+					<span class="md-404__card-arrow" aria-hidden="true"><?php echo 'ar' === $lang ? '←' : '→'; ?></span>
 				</a>
 
 				<a class="md-404__card" href="<?php echo esc_url( $url( '/project-gallery/' ) ); ?>">
@@ -181,7 +181,7 @@ defined( 'ABSPATH' ) || exit;
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_gallery'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_gal_sub'] ); ?></span>
 					</span>
-					<span class="md-404__card-arrow" aria-hidden="true">&rarr;</span>
+					<span class="md-404__card-arrow" aria-hidden="true"><?php echo 'ar' === $lang ? '←' : '→'; ?></span>
 				</a>
 
 				<a
@@ -196,7 +196,7 @@ defined( 'ABSPATH' ) || exit;
 						<span class="md-404__card-title"><?php echo esc_html( $strings['cta_quote'] ); ?></span>
 						<span class="md-404__card-sub"><?php echo esc_html( $strings['cta_quote_sub'] ); ?></span>
 					</span>
-					<span class="md-404__card-arrow" aria-hidden="true">&rarr;</span>
+					<span class="md-404__card-arrow" aria-hidden="true"><?php echo 'ar' === $lang ? '←' : '→'; ?></span>
 				</a>
 			</div>
 		</div>

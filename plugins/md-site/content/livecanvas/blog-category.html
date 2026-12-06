@@ -1,53 +1,46 @@
 <tangible class="live-refresh">
-  <section id="md-blog-category" class="linker-journal md-ed-journal">
-    <div class="md-shell">
-      <header class="journal-intro">
-        <p class="md-ed-eyebrow">Journal topics</p>
-        <h1>[lc_the_archive_title strip_label="1"]</h1>
-        <p>Explore the articles filed under this topic.</p>
-      </header>
-      <div class="journal-topbar">
-        <nav class="journal-topics md-blog-cat-nav-inner" aria-label="Journal topics"><a class="journal-all" href="/blog/">All topics</a>[lc_get_cats title_li="Topics" taxonomy="category" orderby="name" order="ASC" depth="1" use_desc_for_title="0" show_option_none="" hide_title_if_empty="1"]</nav>
-        <form class="journal-search-form" role="search" method="get" action="/"><input type="hidden" name="post_type" value="post"><label class="sr-only" for="journal-category-search">Search the journal</label><input id="journal-category-search" type="search" name="s" value="[md_search_value]" placeholder="Search the journal"><button type="submit">Search</button>
-        </form>
+<section id="md-blog-category" class="md-journal">
+  <div class="journal-shell">
+    <aside class="journal-sidebar">
+      <a class="journal-home" href="/blog/"><span class="journal-mark" aria-hidden="true">M</span>Metal Divider Journal</a>
+      <nav class="md-blog-cat-nav-inner journal-topics" aria-label="Journal topics">
+        <a href="/blog/" class="journal-all">All topics</a>
+        <div class="categories"><p>Topics</p>[lc_get_cats title_li="0" taxonomy="category" orderby="name" order="ASC" depth="1" use_desc_for_title="0" show_option_none="0" hide_title_if_empty="1"]</div>
+      </nav>
+      <div class="journal-resources"><p>Resources</p>
+        <a href="/faqs/">FAQs <span aria-hidden="true">↗</span></a>
+        <a href="/patterns/">All patterns <span aria-hidden="true">↗</span></a>
       </div>
-      <section id="md-blog-browse" class="journal-feed" aria-label="Articles">
-        <div class="journal-grid">
-          <loop class="contents">
-            <article class="journal-card"><a href="{Field url}">
-                <div class="journal-card-image"><if field="image"><img src="{Field image_url size='large'}" srcset="{Field image_srcset}" sizes="(min-width: 1181px) 40vw, (min-width: 681px) 50vw, 100vw" alt="{Field image_alt}" loading="lazy"><else><img src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1536w.webp 1536w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1920w.webp 1920w" sizes="(min-width: 1440px) 755px, (min-width: 961px) 52vw, calc(100vw - 40px)" width="768" height="512" alt="Engineering drawing under review" loading="lazy" decoding="async"></else></if>
-                </div>
-                <div class="journal-card-body"><time datetime="{Field publish_date date_format='c'}"><field name="publish_date" date_format="M j, Y"></field></time>
-                  <h2><field name="title"></field>
-                  </h2>
-                  <div class="journal-card-excerpt"><field name="excerpt"></field>
-                  </div>
-                  <span class="md-ed-link">Read article <span class="md-icon-directional" aria-hidden="true">→</span></span>
-                </div>
-              </a>
-            </article>
-          </loop>
-        </div>
-        <if previous_total="" value="0">
-          <section class="journal-empty">
-            <img class="journal-archive-detail" src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w" sizes="(min-width: 960px) 32vw, 100vw" alt="" role="presentation" width="768" height="512" loading="lazy">
-            <div class="journal-empty-intro">
-              <p class="md-ed-eyebrow">Foshan engineering archive</p>
-              <h2>Start with the factory specifications.</h2>
-              <p>Download panel, finish and installation details for your next drawing review.</p>
-              <a class="md-ed-link" href="/inquiry/">Send a drawing for review <span class="md-icon-directional" aria-hidden="true">→</span></a>
-            </div>
-            <div class="md-spec-library">
-              <a class="md-spec-download" href="/wp-content/uploads/2026/10/perforated-data-sheet.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Perforated panel data sheet</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
-              <a class="md-spec-download" href="/wp-content/plugins/md-site/assets/specifications/metal-divider-cad-details.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>CAD fixing details</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
-              <a class="md-spec-download" href="/wp-content/uploads/2026/10/installation-guide.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Installation guide</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
-              <a class="md-spec-download" href="/wp-content/uploads/2026/10/finish-reference.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Finish reference</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
-            </div>
-            <a class="md-ed-link" href="/#specification-library">All engineering documents <span class="md-icon-directional" aria-hidden="true">→</span></a>
-          </section>
-        </if>
-        <nav class="md-blog-pagination journal-pagination" aria-label="Article pages">[lc_the_pagination]</nav>
-      </section>
+    </aside>
+    <div class="journal-main">
+      <div class="journal-topbar"><div class="journal-intro"><p class="journal-eyebrow">Metal Divider Journal</p><h1>[lc_the_archive_title strip_label="1"]</h1></div><form role="search" method="get" action="/" class="journal-search">
+        <input type="hidden" name="post_type" value="post">
+        <label for="journal-search" class="sr-only">Search the journal</label>
+        <input id="journal-search" type="search" name="s" value="[md_search_value]" placeholder="Search the journal">
+        <button type="submit" aria-label="Search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg></button>
+      </form></div>
+      <div class="journal-content"><div class="journal-stream"><section id="md-blog-browse" class="journal-feed" aria-label="All posts">
+            <h2>All posts</h2><div class="journal-grid"><loop class="contents"><article class="journal-card"><a href="{Field url}"><div class="journal-card-image"><if field="image"><img src="{Field image_url size='medium_large'}" srcset="{Field image_srcset size='medium_large'}" sizes="(min-width: 1280px) 360px, (min-width: 800px) 45vw, 100vw" alt="{Field image_alt}" loading="lazy"><else><img src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1536w.webp 1536w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1920w.webp 1920w" sizes="(min-width: 1280px) 360px, (min-width: 800px) 45vw, 100vw" width="768" height="512" alt="Engineering drawing under review" loading="lazy" decoding="async"></else></if></div><div class="journal-card-copy"><div class="journal-card-category"><loop type="taxonomy_term" taxonomy="category" post="current" count="1"><span><field name="title"></field></span></loop></div><h3><field name="title"></field></h3><span class="journal-card-date"><field name="publish_date" date_format="M j, Y"></field></span></div></a></article></loop></div>
+            <if previous_total="" value="0"><section class="journal-empty">
+  <img class="journal-archive-detail" src="/wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp" srcset="/wp-content/uploads/2026/12/doc-cad-blueprints-01-480w.webp 480w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-768w.webp 768w, /wp-content/uploads/2026/12/doc-cad-blueprints-01-1024w.webp 1024w" sizes="(min-width: 960px) 32vw, 100vw" alt="" role="presentation" width="768" height="512" loading="lazy">
+  <div class="journal-empty-intro">
+    <p class="md-ed-eyebrow">Foshan engineering archive</p>
+    <h2>Start with the factory specifications.</h2>
+    <p>Download panel, finish and installation details for your next drawing review.</p>
+    <a class="md-ed-link" href="/inquiry/">Send a drawing for review <span class="md-icon-directional" aria-hidden="true">→</span></a>
+  </div>
+  <div class="md-spec-library">
+    <a class="md-spec-download" href="/wp-content/uploads/2026/10/perforated-data-sheet.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Perforated panel data sheet</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
+    <a class="md-spec-download" href="/wp-content/plugins/md-site/assets/specifications/metal-divider-cad-details.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>CAD fixing details</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
+    <a class="md-spec-download" href="/wp-content/uploads/2026/10/installation-guide.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Installation guide</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
+    <a class="md-spec-download" href="/wp-content/uploads/2026/10/finish-reference.pdf" download><span class="md-ed-meta" translate="no">PDF</span><strong>Finish reference</strong><span class="md-doc-arrow" aria-hidden="true">↓</span></a>
+  </div>
+  <a class="md-ed-link" href="/#specification-library">All engineering documents <span class="md-icon-directional" aria-hidden="true">→</span></a>
+</section></if>
+            <div class="md-blog-pagination journal-pagination">[lc_the_pagination]</div>
+          </section></div></div>
     </div>
-  </section>
+  </div>
+
+</section>
 </tangible>

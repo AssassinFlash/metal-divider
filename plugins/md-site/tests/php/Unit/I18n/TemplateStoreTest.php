@@ -83,12 +83,14 @@ final class TemplateStoreTest extends TestCase {
 		$en_html = '<!-- HTML-first → keep -->'
 			. '<a href="/inquiry/" data-arrow="→">Request a Quote →</a>'
 			. '<p>Send project scope &rarr; receive engineering reply</p>'
+			. '<button><span>&larr;</span></button><button><span>→</span></button>'
 			. '<span>← Drag to explore →</span>'
 			. '<script>var s = "a → b";</script>';
 
 		$ar_html = '<!-- HTML-first → keep -->'
 			. '<a href="/inquiry/" data-arrow="→">اطلب عرض سعر →</a>'
 			. '<p>أرسل نطاق مشروعك &rarr; نعيد ردًا هندسيًا</p>'
+			. '<button><span>&larr;</span></button><button><span>→</span></button>'
 			. '<span>← اسحب للاستكشاف →</span>'
 			. '<script>var s = "a → b";</script>';
 
@@ -100,6 +102,7 @@ final class TemplateStoreTest extends TestCase {
 		$this->assertStringContainsString( 'data-arrow="→"', $rendered );
 		$this->assertStringContainsString( '>اطلب عرض سعر ←</a>', $rendered );
 		$this->assertStringContainsString( '<p>أرسل نطاق مشروعك ← نعيد ردًا هندسيًا</p>', $rendered );
+		$this->assertStringContainsString( '<button><span>→</span></button><button><span>←</span></button>', $rendered );
 		$this->assertStringContainsString( '<span>← اسحب للاستكشاف →</span>', $rendered );
 		$this->assertStringContainsString( '<script>var s = "a → b";</script>', $rendered );
 	}

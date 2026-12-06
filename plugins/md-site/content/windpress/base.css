@@ -242,7 +242,7 @@ main p[class*="watermark"] {
 }
 
 .md-icon-directional { display: inline-block; }
-[dir="rtl"] .md-icon-directional { transform: scaleX(-1); }
+[dir="rtl"] svg.md-icon-directional { transform: scaleX(-1); }
 
 [dir="rtl"],
 [dir="rtl"] *,
@@ -257,11 +257,7 @@ main p[class*="watermark"] {
   text-align: right;
 }
 
-[dir="rtl"] :is(.btn, .pag__route-arrow, .md-404__card-arrow, .ty-action__arrow, .xo-menu-hamburger-style1__arrow--mega-menu svg) {
-  /* Directional right-pointing arrows mirror naturally in RTL; container `.btn` keeps normal reading flow */
-}
-
-[dir="rtl"] :is(.pag__route-arrow, .md-404__card-arrow, .ty-action__arrow, .xo-menu-hamburger-style1__arrow--mega-menu svg, a[data-quote-source] > svg:last-child) {
+[dir="rtl"] :is(.xo-menu-hamburger-style1__arrow--mega-menu svg, a[data-quote-source] > svg.md-icon-directional:last-child) {
   transform: scaleX(-1);
 }
 

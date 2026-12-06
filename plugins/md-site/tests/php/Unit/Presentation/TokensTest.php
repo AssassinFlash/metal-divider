@@ -24,7 +24,7 @@ use WP_Post;
 final class TokensTest extends TestCase {
 
 	/** The normalized architectural palette and typographic scale. */
-	private const NORMALIZED_SHA256 = '722d8bdabd2772f332ed297a310f0757b0626ec4208a18baf31adb96ba44c053';
+	private const NORMALIZED_SHA256 = '655a50a1cefbcc97bf84ab4c375215144f1d9f33dc2a49eeceeb501acf48f254';
 
 	/**
 	 * The exported stylesheet carries the design tokens of the MASTER.md
