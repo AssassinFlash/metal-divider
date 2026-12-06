@@ -50,6 +50,17 @@ final class LandingControlsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '~\.sps-story-panel\[aria-hidden="true"\]\s*\{[^}]*max-height:\s*0;[^}]*overflow:\s*hidden;~', $this->volume( 'gallery.css' ) );
 	}
 
+	/** The catalog pager's current page needs stronger ink rules than its generic links and spans. */
+	public function test_current_catalog_page_has_white_ink_on_bronze(): void {
+		$css = $this->volume( 'pattern-grid.css' );
+		$hit = preg_match( '~#pattern-catalog-template--21844031570173__pattern-catalog-main \.pattern-catalog__pagination :is\(([^)]+)\)\s*\{([^}]+)\}~', $css, $rule );
+		$this->assertSame( 1, $hit, 'The actual WordPress page number must outrank the scoped span/link style.' );
+		$this->assertStringContainsString( '.page-numbers.current', $rule[1] );
+		$this->assertStringContainsString( '[aria-current="page"]', $rule[1] );
+		$this->assertStringContainsString( 'background: var(--md-accent);', $rule[2] );
+		$this->assertStringContainsString( 'color: #fff;', $rule[2] );
+	}
+
 	/** Catalog and series proof cards keep their primary and quote links in a single equal-height row. */
 	public function test_project_proof_actions_share_one_row(): void {
 		foreach ( array( 'shop', 'series-archive' ) as $face ) {
