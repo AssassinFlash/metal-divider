@@ -50,6 +50,16 @@ final class LandingControlsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '~\.sps-story-panel\[aria-hidden="true"\]\s*\{[^}]*max-height:\s*0;[^}]*overflow:\s*hidden;~', $this->volume( 'gallery.css' ) );
 	}
 
+	/** Catalog and series proof cards keep their primary and quote links in a single equal-height row. */
+	public function test_project_proof_actions_share_one_row(): void {
+		foreach ( array( 'shop', 'series-archive' ) as $face ) {
+			$markup = $this->markup( $face );
+			$this->assertSame( 3, preg_match_all( '~<div class="ppp__client">\s*<a class="ppp__cta"[^>]*>[^<]+</a>\s*<a class="md-catalog-action" href="\#open-quote"~', $markup ), $face );
+			$this->assertMatchesRegularExpression( '~\.ppp__card-inner \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);~', $this->volume( $face . '.css' ) );
+		}
+		$this->assertMatchesRegularExpression( '~\.ppp__client \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, [\d.]+fr\) minmax\(0, 1fr\);[^}]*align-items: stretch;~', $this->volume( 'pattern-grid.css' ) );
+	}
+
 	/** The custom quote and responsive pattern grid serve the actual card markup. */
 	public function test_custom_pattern_cards_and_hero_quote_have_room_for_their_content(): void {
 		$html = $this->markup( 'custom-screens' );

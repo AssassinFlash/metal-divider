@@ -1225,7 +1225,18 @@ font-weight: 700;
 .md-catalog-action:is(:hover, :focus-visible) { border-color: var(--md-accent); color: var(--md-gold-ink); }
 .md-catalog-action--primary { background: var(--md-accent); border-color: var(--md-accent); color: #fff; }
 .md-catalog-action--primary:is(:hover, :focus-visible) { background: var(--md-accent-hover); color: #fff; }
-.md-catalog-action--follow { margin-top: 18px; }
+.ppp__client {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.ppp__client > a {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ppp__client .md-catalog-action { padding-inline: 12px; }
 .md-catalog-action--block { width: 100%; }
 .md-catalog-sample-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
