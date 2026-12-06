@@ -1,5 +1,9 @@
 .md-manufacturing-hero { width: 100%; max-width: none; margin: 0; padding: 0; border-radius: 0 !important; }
 .md-mill-stage { position: relative; isolation: isolate; display: grid; align-items: center; min-height: max(88vh, 820px); overflow: hidden; background: #191815; color: #fff; }
+[dir="rtl"] .md-mill-stage { --md-mill-shade-angle: 270deg; }
+.md-manufacturing-hero .md-mill-stage::before {
+  background-image: linear-gradient(var(--md-mill-shade-angle, 90deg), rgb(17 16 14 / 85%), rgb(17 16 14 / 72%) 67%, rgb(17 16 14 / var(--md-mill-shade-end, 22%)));
+}
 .md-mill-stage::after { content: ""; position: absolute; z-index: -2; inset: 0; background-image: linear-gradient(to right, rgb(255 255 255 / 16%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 16%) 1px, transparent 1px); background-size: 36px 36px; }
 .md-mill-content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .7fr); gap: clamp(34px,7vw,106px); align-items: end; padding-block: calc(var(--md-header-h) + 78px) 80px; }
 .md-mill-tabs, .md-mill-switch, .md-method-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -63,7 +67,7 @@
   .md-mill-fit, .md-mill-quality, .md-mill-contact { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 680px) {
-  .md-mill-stage { min-height: 580px; }
+  .md-mill-stage { min-height: 580px; --md-mill-shade-end: 72%; }
   .md-mill-content { grid-template-columns: minmax(0,1fr); gap: 18px; padding-block: calc(var(--md-header-h) + 30px) 24px; }
   .md-mill-tabs { gap: 5px; margin-top: 18px; }
   .md-mill-tabs button { font-size: 13px; padding: 6px 10px; }
