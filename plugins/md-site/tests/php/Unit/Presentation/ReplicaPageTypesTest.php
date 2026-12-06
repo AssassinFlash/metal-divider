@@ -120,6 +120,16 @@ final class ReplicaPageTypesTest extends TestCase {
 		$this->assertSame( 40, substr_count( $faqs, 'class="faq-item"' ), 'and all forty questions' );
 	}
 
+	/** All eight lists take their separator from the same Tailwind utility. */
+	public function test_each_faq_category_draws_one_rule_between_questions(): void {
+		$faqs = $this->template( 'faqs' );
+		$this->assertSame( 8, substr_count( $faqs, '<div class="divide-y divide-[#DCD7CE]"><article class="faq-item"' ) );
+
+		$path = dirname( Templates::path( 'faqs' ) ) . '/../windpress/faq.css';
+		$css  = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A repository stylesheet.
+		$this->assertDoesNotMatchRegularExpression( '/\.divide-y[^{}]*\{[^{}]*border-top-width\s*:/', $css, 'A legacy top border would double the utility bottom border before the last question.' );
+	}
+
 	/**
 	 * The runtime falls back to the wide view when the page names no category
 	 * or names one that does not exist.

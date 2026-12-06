@@ -96,7 +96,6 @@ padding-bottom: 14px }
 .border-b,.border-y { border-bottom-width:1px }
 .border-b { border-bottom-width: 1px }
 .border-y { border-top-width:1px }
-.divide-y>:not([hidden])~:not([hidden]) { --tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse)) }
 .flex-shrink-0 { flex-shrink:0 }
 .flex-shrink-0 { flex-shrink: 0 }
 .flex-wrap { flex-wrap:wrap }
