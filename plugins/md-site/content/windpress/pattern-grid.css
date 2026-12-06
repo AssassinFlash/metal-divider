@@ -1050,15 +1050,6 @@ min-height: 48px;
 padding: 12px 16px;
 text-align: center;
 }
-body:has(#pattern-catalog-template--21844031570173__pattern-catalog-main) .md-back-to-top {
-background: var(--md-accent);
-bottom: calc(76px + env(safe-area-inset-bottom));
-color: #fff;
-height: 44px;
-left: auto;
-right: 20px;
-width: 44px;
-}
 /* The fixed quote bar's clearance, on the footer rather than on `body`.
    It was `body:has(…) { padding-bottom: 76px }` and it never applied:
    WordPress prints `body{padding:0px}` from its global styles as an

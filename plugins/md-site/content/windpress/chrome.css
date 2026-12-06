@@ -756,17 +756,12 @@ min-height: 48px;
 }
 }
 
-/* =========================
-   First-party floating chrome (ticket #67, spec #65)
-   The back-to-top control is a plain anchor in the footer partial; no
-   third-party script is loaded. The WhatsApp float that shared this row was
-   removed site-wide by the owner's ruling of 2026-10-30, so the control
-   sits at the corner on its own.
-   ========================= */
+/* The chat launcher occupies the inline end of the viewport. */
 .md-back-to-top{
 position: fixed;
-right: 30px;
-bottom: 96px;
+inset-inline-start: 24px;
+inset-inline-end: auto;
+bottom: calc(24px + env(safe-area-inset-bottom));
 z-index: 900;
 display: flex;
 align-items: center;
@@ -786,11 +781,11 @@ bottom: calc(88px + env(safe-area-inset-bottom)) !important;
 body:has(#cinematic-pdp-template--22148302078205__pattern_product_cinematic) .md-back-to-top {
 bottom: calc(152px + env(safe-area-inset-bottom));
 }
-@media (max-width: 990px){
-.md-back-to-top{
-right: 16px;
-bottom: 80px;
-}
+@media (max-width: 749px) {
+  body:has(#pattern-catalog-template--21844031570173__pattern-catalog-main) .md-back-to-top {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    background: var(--md-accent);
+  }
 }
 
 /* The global quote form and its optional selected pattern. */
@@ -1227,8 +1222,8 @@ top: calc(var(--md-header-h, 68px) + 16px);
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
   .md-back-to-top {
-    right: 16px;
-    bottom: calc(72px + env(safe-area-inset-bottom));
+    inset-inline-start: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
     width: 44px;
     height: 44px;
   }
@@ -1791,10 +1786,6 @@ details.md-lang-switcher--mobile[open] .md-lang-switcher__chevron {
 }
 [dir="rtl"] xo-modal[xo-name="search"] .xo-predictive-search__input {
   padding: 0;
-}
-[dir="rtl"] .md-back-to-top {
-  right: auto;
-  left: 20px;
 }
 [dir="rtl"] .xo-menu-hamburger-style1__arrow svg,
 [dir="rtl"] .xo-menu-horizontal-v1__arrow svg {

@@ -120,6 +120,15 @@ def test_a_negative_utility_is_checked_too() -> None:
     assert "-mt-8" in problems[0]
 
 
+def test_duplicate_rem_text_size_is_reported_alongside_its_px_rule() -> None:
+    css = (
+        ".text-2xl { font-size:24px }\n.text-2xl { font-size:1.5rem; line-height:2rem }"
+    )
+    problems = check_utility_rem(css)
+    assert len(problems) == 1
+    assert "line 2" in problems[0] and ".text-2xl" in problems[0]
+
+
 def test_a_px_utility_passes() -> None:
     assert check_utility_rem(".px-4 { padding-left:16px;padding-right:16px }\n") == []
 

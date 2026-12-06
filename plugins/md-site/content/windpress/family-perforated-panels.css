@@ -392,11 +392,6 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   outline: 2px solid #8C6A3F;
   outline-offset: 3px;
 }
-body:has(#perforated-faq-template--21844034814205__perforated_faq) .md-back-to-top {
-  left: 24px;
-  right: auto;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-}
 
 /* The open-area rail starts on the first marker. That marker declares 20%;
    the old utility pinned the fill at 50% until a click. */

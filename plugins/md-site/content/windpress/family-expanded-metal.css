@@ -509,11 +509,6 @@ padding-inline: 20px !important;
     padding-inline-end: 72px;
   }
 }
-body:has(#expanded-faq-template--22084675240189__expanded-faq) .md-back-to-top {
-  inset-inline-start: 24px;
-  inset-inline-end: auto;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-}
 
 
 .md-family--expanded-metal { --md-family-photo-focus: center 45%; }

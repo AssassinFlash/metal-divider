@@ -104,6 +104,26 @@ final class MobileChromeTest extends TestCase {
 		$this->assertStringContainsString( 'height: 44px', $css );
 	}
 
+	/** The footer languages sit above two floats anchored at opposite logical corners. */
+	public function test_footer_controls_clear_the_language_links_in_both_directions(): void {
+		$chrome = $this->volume( 'chrome.css' );
+		$back   = $this->rule_body( $chrome, '.md-back-to-top' );
+		$this->assertStringContainsString( 'inset-inline-start: 24px;', $back );
+		$this->assertStringContainsString( 'bottom: calc(24px + env(safe-area-inset-bottom));', $back );
+		$this->assertStringNotContainsString( '[dir="rtl"] .md-back-to-top', $chrome );
+		$bar = $this->rule_body( $this->volume( 'footer.css' ), '.md-footer__bar' );
+		$this->assertStringContainsString( 'padding-block: 22px calc(96px + env(safe-area-inset-bottom));', $bar );
+
+		foreach ( array( 'family-perforated-panels.css', 'family-expanded-metal.css', 'pattern-grid.css' ) as $file ) {
+			$this->assertStringNotContainsString( '.md-back-to-top {', $this->volume( $file ), $file );
+		}
+		$this->assertStringContainsString(
+			'bottom: calc(76px + env(safe-area-inset-bottom));',
+			$this->rule_body( $chrome, 'body:has(#pattern-catalog-template--21844031570173__pattern-catalog-main) .md-back-to-top' ),
+			'The mobile catalog shortcut clears its sticky quote bar.'
+		);
+	}
+
 	/**
 	 * The back-to-top control stays on screen when content passes under it.
 	 * Overlap is not a hide. An open surface still covers it (next test).

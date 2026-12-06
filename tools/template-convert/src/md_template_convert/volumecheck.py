@@ -147,6 +147,7 @@ def check_volumes(plugin_dir: Path) -> dict[str, list[str]]:
 # stylesheets, so the guard has to run on the files as shipped, which is what
 # this entry point already does for brace balance.
 UTILITY_REM_PREFIXES = (
+    "text-",
     "space-x-",
     "space-y-",
     "p-",
