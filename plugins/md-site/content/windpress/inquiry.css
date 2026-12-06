@@ -95,7 +95,7 @@ html[dir="rtl"] #md-inquiry .md-inquiry-metrics :is(dt, dd) { letter-spacing: no
  .md-inquiry-samples figcaption { margin-top: 14px; }
  .md-inquiry-app .md-inquiry-fields,.md-inquiry-app .md-inquiry-optional__body,.md-inquiry-app .md-inquiry-actions,.md-inquiry-faq,.md-inquiry-timeline { grid-template-columns: 1fr; }
  .md-inquiry-timeline li { display: grid; grid-template-columns: 92px 1fr; align-items: stretch; }
- .md-inquiry-timeline img { height: 100%; min-height: 124px; }
+ .md-inquiry-timeline li > figure { inline-size: 100%; aspect-ratio: auto; min-height: 124px; }
  .md-inquiry-timeline li > div { padding: 18px; }
 }
 

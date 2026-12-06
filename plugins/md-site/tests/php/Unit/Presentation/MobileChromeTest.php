@@ -1007,6 +1007,18 @@ CSS;
 		$this->assertMatchesRegularExpression( '~#md-footer \.md-footer__legal-btn\s*\{[^}]*min-height: 44px~', $base );
 	}
 
+	/** Tall entries keep their photograph inside the 92px column in either reading direction. */
+	public function test_phone_fabrication_photos_stay_in_their_grid_column(): void {
+		$css = $this->volume( 'inquiry.css' );
+		if ( 1 !== preg_match( '~@media\s*\(max-width:\s*680px\)\s*\{((?:[^{}]++|\{[^{}]*\})*)\}~', $css, $match ) ) {
+			$this->fail( 'Missing phone layout for the inquiry page.' );
+		}
+		$photo = $this->rule_body( $match[1], '.md-inquiry-timeline li > figure' );
+		$this->assertStringContainsString( 'inline-size: 100%', $photo );
+		$this->assertStringContainsString( 'aspect-ratio: auto', $photo );
+		$this->assertStringContainsString( 'align-items: stretch', $this->rule_body( $match[1], '.md-inquiry-timeline li' ) );
+	}
+
 	/** The narrow form stacks its controls and preserves reachable submit and WhatsApp actions. */
 	public function test_inquiry_controls_fit_the_narrow_viewport(): void {
 		$css = $this->volume( 'inquiry.css' );
