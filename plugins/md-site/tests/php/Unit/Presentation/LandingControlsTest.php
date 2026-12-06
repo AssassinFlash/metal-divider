@@ -50,6 +50,16 @@ final class LandingControlsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '~\.sps-story-panel\[aria-hidden="true"\]\s*\{[^}]*max-height:\s*0;[^}]*overflow:\s*hidden;~', $this->volume( 'gallery.css' ) );
 	}
 
+	/** The project story keeps the quote primary and the adjacent WhatsApp action secondary. */
+	public function test_project_story_whatsapp_uses_a_light_outlined_action(): void {
+		$markup = $this->markup( 'family-stainless-steel' );
+		$found  = preg_match( '~data-source-module="project-stories"\s+data-source-button="whatsapp_cta"\s+class="([^"]+)"~', $markup, $button );
+		$this->assertSame( 1, $found );
+		$this->assertStringContainsString( 'bg-[#FAF9F6]', $button[1] );
+		$this->assertStringContainsString( 'text-[#1C1B18]', $button[1] );
+		$this->assertStringContainsString( 'border-[#CBC4B8]', $button[1] );
+	}
+
 	/** The catalog pager's current page needs stronger ink rules than its generic links and spans. */
 	public function test_current_catalog_page_has_white_ink_on_bronze(): void {
 		$css = $this->volume( 'pattern-grid.css' );
@@ -451,6 +461,16 @@ final class LandingControlsTest extends TestCase {
 			$html,
 			'the slider row no longer carries the w-1 utility that pinned it to 3px'
 		);
+	}
+
+	/** All four phone captions occupy their own row below the draggable photograph. */
+	public function test_perforated_phone_captions_follow_the_comparison_image(): void {
+		$dom = new \DOMDocument();
+		$dom->loadHTML( $this->markup( 'family-perforated-panels' ), LIBXML_NOERROR | LIBXML_NOWARNING );
+		$xpath = new \DOMXPath( $dom );
+		$stage = '//*[@data-pa-left-panel]';
+		$this->assertSame( 4.0, $xpath->evaluate( 'count(' . $stage . '/following-sibling::*[1][@data-pa-mobile-detail]//*[@data-pa-mobile-panel])' ) );
+		$this->assertSame( 1.0, $xpath->evaluate( 'count(' . $stage . '//*[@data-pa-slider])' ) );
 	}
 
 	/**

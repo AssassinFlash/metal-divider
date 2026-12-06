@@ -346,11 +346,9 @@ padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
     width: calc(100vw - 88px) !important;
   }
   #perforated-applications-template--21844034814205__perforated-applications [data-pa-mobile-detail] {
-    background: rgba(15, 19, 25, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 20px;
+    background: var(--md-bg-card);
+    border-block-end: 1px solid var(--md-border);
   }
 }
 
