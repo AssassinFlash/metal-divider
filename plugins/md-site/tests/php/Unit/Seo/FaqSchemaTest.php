@@ -125,5 +125,16 @@ final class FaqSchemaTest extends TestCase {
 
 		$without_faq = '<h2 id="overview">Coastal exposure</h2><h3 id="sub">Subheading</h3><p>Technical note without any FAQ section.</p>';
 		$this->assertSame( '', FaqSchema::post_json_ld( $without_faq, 'https://metal-divider.com/blog/no-faq-article/' ) );
+
+		$with_accordion_faq = '<h2 id="questions-we-are-asked">Questions we are asked</h2>'
+			. '<div class="md-blog-faq-list">'
+			. '<details class="md-blog-faq-item" open><summary class="md-blog-faq-q"><span class="md-blog-faq-q-text">Does 316L still tea-stain?</span><span class="md-blog-faq-icon" aria-hidden="true"></span></summary><div class="md-blog-faq-a"><p>Yes, unwashed salt leaves surface brown staining<sup id="fnref-3"><a href="#fn-3">[3]</a></sup>.</p></div></details>'
+			. '<details class="md-blog-faq-item"><summary class="md-blog-faq-q"><span class="md-blog-faq-q-text">Can I test grades with a magnet?</span><span class="md-blog-faq-icon" aria-hidden="true"></span></summary><div class="md-blog-faq-a"><p>No. Use XRF and EN 10204 3.1 MTC.</p></div></details>'
+			. '</div>';
+		$acc_pairs          = FaqSchema::post_pairs( $with_accordion_faq );
+		$this->assertCount( 2, $acc_pairs );
+		$this->assertSame( 'Does 316L still tea-stain?', $acc_pairs[0]['question'] );
+		$this->assertSame( 'Yes, unwashed salt leaves surface brown staining.', $acc_pairs[0]['answer'] );
+		$this->assertSame( 'Can I test grades with a magnet?', $acc_pairs[1]['question'] );
 	}
 }

@@ -21,6 +21,20 @@ namespace MetalDivider\Site\Seo;
 final class FaqSchema {
 
 	/**
+	 * Multilingual regex markers identifying a genuine FAQ `<h2>` section heading.
+	 */
+	private const FAQ_HEADING_MARKERS = '/(?:\bfaq\b|frequently\s+asked|questions\s+we\s+are\s+asked|common\s+questions|常见问题|常见疑问|常问.*问题|preguntas\s+(?:frecuentes|que\s+nos\s+hacen|habituales)|perguntas\s+(?:frequentes|que\s+recebemos|comuns)|häufig\s+gestellte|häufige\s+fragen|questions\s+(?:fréquentes|courantes|qu[\x27’]on\s+nous\s+pose)|foire\s+aux\s+questions|الأسئلة\s+الشائعة|أسئلة\s+نُسأل|أسئلة\s+متكررة|pertanyaan\s+yang\s+sering|câu\s+hỏi\s+(?:thường\s+gặp|chúng\s+tôi\s+thường))/iu';
+
+	/**
+	 * Checks whether a plain-text `<h2>` heading introduces an FAQ section.
+	 *
+	 * @param string $heading_text Plain heading text (without HTML tags or Markdown hashes).
+	 */
+	public static function is_faq_heading( string $heading_text ): bool {
+		return 1 === preg_match( self::FAQ_HEADING_MARKERS, trim( $heading_text ) );
+	}
+
+	/**
 	 * The Q&A pairs of the single-source FAQ component.
 	 *
 	 * @param string $html The faqs face's markup (Templates::read of faqs.html).
@@ -88,14 +102,12 @@ final class FaqSchema {
 			return array();
 		}
 
-		$faq_markers = '/(?:\bfaq\b|frequently\s+asked|questions\s+we\s+are\s+asked|common\s+questions|常见问题|常见疑问|常问.*问题|preguntas\s+(?:frecuentes|que\s+nos\s+hacen|habituales)|perguntas\s+(?:frequentes|que\s+recebemos|comuns)|häufig\s+gestellte|häufige\s+fragen|questions\s+(?:fréquentes|courantes|qu[\x27’]on\s+nous\s+pose)|foire\s+aux\s+questions|الأسئلة\s+الشائعة|أسئلة\s+نُسأل|أسئلة\s+متكررة|pertanyaan\s+yang\s+sering|câu\s+hỏi\s+(?:thường\s+gặp|chúng\s+tôi\s+thường))/iu';
-
 		$section_html = '';
 		$total_h2     = count( $headings[0] );
 		for ( $idx = 0; $idx < $total_h2; $idx++ ) {
 			$heading_inner = self::text( (string) $headings[1][ $idx ][0] );
 			$full_h2       = (string) $headings[0][ $idx ][0];
-			if ( 1 !== preg_match( $faq_markers, $heading_inner ) && 1 !== preg_match( '/\bid="[^"]*faq[^"]*"/i', $full_h2 ) ) {
+			if ( ! self::is_faq_heading( $heading_inner ) && 1 !== preg_match( '/\bid="[^"]*faq[^"]*"/i', $full_h2 ) ) {
 				continue;
 			}
 			$start = (int) $headings[0][ $idx ][1] + strlen( $full_h2 );
@@ -116,6 +128,28 @@ final class FaqSchema {
 
 		if ( '' === trim( $section_html ) ) {
 			return array();
+		}
+
+		// Primary format: conditional `<details class="md-blog-faq-item">` Accordion cards.
+		if ( preg_match_all( '/<details\b[^>]*class="[^"]*md-blog-faq-item[^"]*"[^>]*>(.*?)<\/details>/isu', $section_html, $detail_matches, PREG_SET_ORDER ) >= 1 ) {
+			$pairs = array();
+			foreach ( $detail_matches as $detail_match ) {
+				$inner = (string) $detail_match[1];
+				if ( 1 !== preg_match( '/<summary\b[^>]*>(.*?)<\/summary>(.*)$/isu', $inner, $qa_parts ) ) {
+					continue;
+				}
+				$q_clean = (string) preg_replace( '/<sup\b[^>]*>.*?<\/sup>/isu', '', (string) $qa_parts[1] );
+				$a_clean = (string) preg_replace( '/<sup\b[^>]*>.*?<\/sup>/isu', '', (string) $qa_parts[2] );
+				$q_text  = self::text( $q_clean );
+				$a_text  = self::text( $a_clean );
+				if ( '' !== $q_text && '' !== $a_text ) {
+					$pairs[] = array(
+						'question' => $q_text,
+						'answer'   => $a_text,
+					);
+				}
+			}
+			return $pairs;
 		}
 
 		if ( preg_match_all( '/<h3\b[^>]*>(.*?)<\/h3>/isu', $section_html, $q_matches, PREG_OFFSET_CAPTURE ) < 1 ) {

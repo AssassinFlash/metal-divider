@@ -79,6 +79,13 @@ MD;
 		$this->assertStringContainsString( '<section class="md-blog-references" aria-label="References"><h2 id="references">References</h2><ol>', $html );
 		$this->assertStringContainsString( '<li id="fn-1">Euro Inox, <em>Safe Use of Stainless Steel</em> — <a href="https://www.edelstahl-rostfrei.de/test.pdf" target="_blank" rel="noopener noreferrer">https://www.edelstahl-rostfrei.de/test.pdf</a> <a class="md-fn-backref" href="#fnref-1" aria-label="Back to reference 1">↩</a></li>', $html );
 
+		// Conditional FAQ Accordion (`wpautop`-immune single-line `<details>`, first item `open`).
+		$this->assertStringContainsString( '<div class="md-blog-faq-list"><details class="md-blog-faq-item" open><summary class="md-blog-faq-q"><span class="md-blog-faq-q-text">Does 316L still tea-stain?</span><span class="md-blog-faq-icon" aria-hidden="true"></span></summary><div class="md-blog-faq-a"><p>Yes, unwashed salt crystals cause superficial brown staining without structural pitting.</p></div></details></div>', $html );
+
+		// Articles without an FAQ section emit zero `<details>` accordions.
+		$no_faq_html = BlogMarkdownCompiler::compile( "# Spec Guide\n\n## Coastal exposure\n\n### Subheading\n\nPlain technical note.\n", 'en' );
+		$this->assertStringNotContainsString( 'md-blog-faq-item', $no_faq_html );
+
 		// Localized References heading for Chinese.
 		$zh_html = BlogMarkdownCompiler::compile( $md, 'zh', $dims );
 		$this->assertStringContainsString( '<h2 id="references">参考标准与文献</h2>', $zh_html );
@@ -116,6 +123,8 @@ MD;
 			$this->assertSame( 6, substr_count( $html, '<figure class="md-blog-figure">' ), "Expected 6 inline figures in {$lang}" );
 			$this->assertSame( 9, substr_count( $html, '<li id="fn-' ), "Expected 9 endnote definitions in {$lang}" );
 			$this->assertSame( 16, substr_count( $html, '<sup id="fnref-' ), "Expected 16 inline endnote citations in {$lang}" );
+			$this->assertSame( 6, substr_count( $html, '<details class="md-blog-faq-item"' ), "Expected 6 FAQ Accordion items in {$lang}" );
+			$this->assertSame( 1, substr_count( $html, '<details class="md-blog-faq-item" open>' ), "Expected first FAQ Accordion item open by default in {$lang}" );
 			$this->assertDoesNotMatchRegularExpression( '/\|\s*<\/p>/', $html, "Unexpected stray trailing pipe in paragraph for {$lang}" );
 
 			$faq_pairs = \MetalDivider\Site\Seo\FaqSchema::post_pairs( $html );

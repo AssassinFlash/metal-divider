@@ -146,9 +146,56 @@ final class BlogMarkdownCompiler {
 		$citation_counts = array();
 		$heading_counts  = array();
 		$sec_index       = 0;
-		$blocks          = array();
-		$total           = count( $body_lines );
-		$i               = 0;
+		$blocks          = self::compile_blocks(
+			$body_lines,
+			$citation_counts,
+			$heading_counts,
+			$sec_index,
+			$image_dimensions,
+			true
+		);
+
+		// Append bidirectional References section when endnotes exist.
+		if ( array() !== $endnotes ) {
+			ksort( $endnotes );
+			$ref_heading = self::REFERENCES_HEADINGS[ $canonical_lang ] ?? self::REFERENCES_HEADINGS['en'];
+			$ref_items   = array();
+			foreach ( $endnotes as $num => $note_raw ) {
+				$note_html   = self::compile_endnote_text( $note_raw );
+				$backref     = '<a class="md-fn-backref" href="#fnref-' . $num . '" aria-label="Back to reference ' . $num . '">↩</a>';
+				$ref_items[] = '<li id="fn-' . $num . '">' . $note_html . ' ' . $backref . '</li>';
+			}
+			$blocks[] = '<section class="md-blog-references" aria-label="' . self::esc_attr( $ref_heading ) . '">'
+				. '<h2 id="references">' . self::esc_html( $ref_heading ) . '</h2>'
+				. '<ol>' . implode( '', $ref_items ) . '</ol>'
+				. '</section>';
+		}
+
+		return implode( "\n", $blocks );
+	}
+
+	/**
+	 * Compiles a slice of Markdown body lines into HTML blocks.
+	 *
+	 * @param array<int, string>                            $body_lines          Normalized Markdown lines.
+	 * @param array<int, int>                               $citation_counts     Mutable endnote citation counter.
+	 * @param array<string, int>                            $heading_counts      Mutable heading ID slug counter.
+	 * @param int                                           $sec_index           Mutable 1-based heading sequence.
+	 * @param array<string, array{width: int, height: int}> $image_dimensions    Image filename -> dimensions map.
+	 * @param bool                                          $allow_faq_accordion Whether `## FAQ` sections compile `###` items into `<details>` accordions.
+	 * @return array<int, string>
+	 */
+	private static function compile_blocks(
+		array $body_lines,
+		array &$citation_counts,
+		array &$heading_counts,
+		int &$sec_index,
+		array $image_dimensions,
+		bool $allow_faq_accordion = true
+	): array {
+		$blocks = array();
+		$total  = count( $body_lines );
+		$i      = 0;
 
 		while ( $i < $total ) {
 			$raw_line = $body_lines[ $i ];
@@ -209,6 +256,28 @@ final class BlogMarkdownCompiler {
 				$tag      = 'h' . $level;
 				$blocks[] = '<' . $tag . ' id="' . self::esc_attr( $id ) . '">' . self::compile_inline( $raw_text, $citation_counts ) . '</' . $tag . '>';
 				++$i;
+
+				if ( $allow_faq_accordion && 2 === $level && FaqSchema::is_faq_heading( self::plain_heading_text( $raw_text ) ) ) {
+					$section_end = $i;
+					while ( $section_end < $total ) {
+						$peek = trim( $body_lines[ $section_end ] );
+						if ( 1 === preg_match( '/^#{1,2}\s+/u', $peek ) || 1 === preg_match( '/^-{3,}$/', $peek ) ) {
+							break;
+						}
+						++$section_end;
+					}
+					$faq_blocks = self::compile_faq_section(
+						array_slice( $body_lines, $i, $section_end - $i ),
+						$citation_counts,
+						$heading_counts,
+						$sec_index,
+						$image_dimensions
+					);
+					foreach ( $faq_blocks as $fb ) {
+						$blocks[] = $fb;
+					}
+					$i = $section_end;
+				}
 				continue;
 			}
 
@@ -333,23 +402,103 @@ final class BlogMarkdownCompiler {
 			$blocks[] = '<p>' . self::compile_inline( implode( ' ', $para_lines ), $citation_counts ) . '</p>';
 		}
 
-		// Append bidirectional References section when endnotes exist.
-		if ( array() !== $endnotes ) {
-			ksort( $endnotes );
-			$ref_heading = self::REFERENCES_HEADINGS[ $canonical_lang ] ?? self::REFERENCES_HEADINGS['en'];
-			$ref_items   = array();
-			foreach ( $endnotes as $num => $note_raw ) {
-				$note_html   = self::compile_endnote_text( $note_raw );
-				$backref     = '<a class="md-fn-backref" href="#fnref-' . $num . '" aria-label="Back to reference ' . $num . '">↩</a>';
-				$ref_items[] = '<li id="fn-' . $num . '">' . $note_html . ' ' . $backref . '</li>';
+		return $blocks;
+	}
+
+	/**
+	 * Compiles an FAQ `<h2>` body slice into an optional intro plus a `wpautop`-immune
+	 * `<div class="md-blog-faq-list">` of `<details class="md-blog-faq-item">` Accordion cards.
+	 *
+	 * @param array<int, string>                            $section_lines    Lines inside the FAQ `<h2>` section.
+	 * @param array<int, int>                               $citation_counts  Mutable endnote citation counter.
+	 * @param array<string, int>                            $heading_counts   Mutable heading ID slug counter.
+	 * @param int                                           $sec_index        Mutable 1-based heading sequence.
+	 * @param array<string, array{width: int, height: int}> $image_dimensions Image filename -> dimensions map.
+	 * @return array<int, string>
+	 */
+	private static function compile_faq_section(
+		array $section_lines,
+		array &$citation_counts,
+		array &$heading_counts,
+		int &$sec_index,
+		array $image_dimensions
+	): array {
+		$q_indices = array();
+		foreach ( $section_lines as $idx => $line ) {
+			if ( 1 === preg_match( '/^###\s+.+$/u', trim( $line ) ) ) {
+				$q_indices[] = $idx;
 			}
-			$blocks[] = '<section class="md-blog-references" aria-label="' . self::esc_attr( $ref_heading ) . '">'
-				. '<h2 id="references">' . self::esc_html( $ref_heading ) . '</h2>'
-				. '<ol>' . implode( '', $ref_items ) . '</ol>'
-				. '</section>';
 		}
 
-		return implode( "\n", $blocks );
+		if ( array() === $q_indices ) {
+			return self::compile_blocks(
+				$section_lines,
+				$citation_counts,
+				$heading_counts,
+				$sec_index,
+				$image_dimensions,
+				false
+			);
+		}
+
+		$out = array();
+		if ( $q_indices[0] > 0 ) {
+			$intro_blocks = self::compile_blocks(
+				array_slice( $section_lines, 0, $q_indices[0] ),
+				$citation_counts,
+				$heading_counts,
+				$sec_index,
+				$image_dimensions,
+				false
+			);
+			foreach ( $intro_blocks as $ib ) {
+				$out[] = $ib;
+			}
+		}
+
+		$items   = array();
+		$q_total = count( $q_indices );
+		for ( $q_pos = 0; $q_pos < $q_total; $q_pos++ ) {
+			$start_line = $q_indices[ $q_pos ];
+			$end_line   = ( $q_pos + 1 ) < $q_total ? $q_indices[ $q_pos + 1 ] : count( $section_lines );
+			$q_raw      = (string) preg_replace( '/^###\s+/u', '', trim( $section_lines[ $start_line ] ) );
+			$a_lines    = array_slice( $section_lines, $start_line + 1, $end_line - $start_line - 1 );
+			$q_html     = self::compile_inline( trim( $q_raw ), $citation_counts );
+			$a_blocks   = self::compile_blocks(
+				$a_lines,
+				$citation_counts,
+				$heading_counts,
+				$sec_index,
+				$image_dimensions,
+				false
+			);
+			if ( array() === $a_blocks ) {
+				continue;
+			}
+			$open_attr = 0 === count( $items ) ? ' open' : '';
+			$items[]   = '<details class="md-blog-faq-item"' . $open_attr . '>'
+				. '<summary class="md-blog-faq-q"><span class="md-blog-faq-q-text">' . $q_html . '</span><span class="md-blog-faq-icon" aria-hidden="true"></span></summary>'
+				. '<div class="md-blog-faq-a">' . implode( '', $a_blocks ) . '</div>'
+				. '</details>';
+		}
+
+		if ( array() !== $items ) {
+			$out[] = '<div class="md-blog-faq-list">' . implode( '', $items ) . '</div>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Strips inline Markdown markers (`**`, `*`, `` ` ``, `[label](url)`, `[^n]`) from a heading string.
+	 *
+	 * @param string $raw_heading Raw Markdown heading text.
+	 */
+	private static function plain_heading_text( string $raw_heading ): string {
+		$plain = (string) preg_replace( '/\[\^\d+\]/', '', $raw_heading );
+		$plain = (string) preg_replace( '/\[([^\]]+)\]\([^)]+\)/u', '$1', $plain );
+		$plain = (string) preg_replace( '/[*_`]/', '', $plain );
+		return trim( $plain );
 	}
 
 	/**
@@ -459,16 +608,20 @@ final class BlogMarkdownCompiler {
 	 * @param array<string, array{width: int, height: int}> $image_dimensions Filename dimension map.
 	 */
 	private static function compile_image_figure( string $alt, string $url, string $title, array $image_dimensions ): string {
-		$src      = self::normalize_href( $url );
-		$basename = basename( (string) preg_replace( '/[?#].*$/', '', $src ) );
-		$dims     = $image_dimensions[ $basename ] ?? null;
-		$wh_attr  = '';
+		$src       = self::normalize_href( $url );
+		$basename  = basename( (string) preg_replace( '/[?#].*$/', '', $src ) );
+		$dims      = $image_dimensions[ $basename ] ?? null;
+		$wh_attr   = '';
+		$fig_class = 'md-blog-figure';
 		if ( is_array( $dims ) && $dims['width'] > 0 && $dims['height'] > 0 ) {
 			$wh_attr = ' width="' . (int) $dims['width'] . '" height="' . (int) $dims['height'] . '"';
+			if ( $dims['height'] > $dims['width'] ) {
+				$fig_class .= ' md-blog-figure--portrait';
+			}
 		}
 		$img = '<img src="' . self::esc_attr( $src ) . '" alt="' . self::esc_attr( $alt ) . '"' . $wh_attr . ' loading="lazy" decoding="async">';
 		$cap = '' !== trim( $title ) ? '<figcaption>' . self::esc_html( trim( $title ) ) . '</figcaption>' : '';
-		return '<figure class="md-blog-figure">' . $img . $cap . '</figure>';
+		return '<figure class="' . $fig_class . '">' . $img . $cap . '</figure>';
 	}
 
 	/**
