@@ -116,6 +116,7 @@ MD;
 			$this->assertSame( 6, substr_count( $html, '<figure class="md-blog-figure">' ), "Expected 6 inline figures in {$lang}" );
 			$this->assertSame( 9, substr_count( $html, '<li id="fn-' ), "Expected 9 endnote definitions in {$lang}" );
 			$this->assertSame( 16, substr_count( $html, '<sup id="fnref-' ), "Expected 16 inline endnote citations in {$lang}" );
+			$this->assertDoesNotMatchRegularExpression( '/\|\s*<\/p>/', $html, "Unexpected stray trailing pipe in paragraph for {$lang}" );
 
 			$faq_pairs = \MetalDivider\Site\Seo\FaqSchema::post_pairs( $html );
 			$this->assertCount( 6, $faq_pairs, "Expected 6 conditional FAQPage Q&A pairs extracted in {$lang}" );

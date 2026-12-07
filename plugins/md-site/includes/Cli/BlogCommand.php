@@ -337,7 +337,7 @@ final class BlogCommand {
 		$cat_slug     = (string) ( $meta['category'] ?? 'materials-finishes' );
 		$publish_date = (string) ( $meta['publish_date'] ?? '2026-12-07 09:00:00' );
 		$publish_gmt  = (string) ( $meta['publish_date_gmt'] ?? '2026-12-07 01:00:00' );
-		$author_id    = $this->resolve_author_id();
+		$author_id    = $this->resolve_author_id( $dry_run );
 		$images_cfg   = isset( $meta['images'] ) && is_array( $meta['images'] ) ? $meta['images'] : array();
 		$cover_rel    = (string) ( $meta['cover'] ?? '' );
 
@@ -644,16 +644,20 @@ final class BlogCommand {
 	}
 
 	/**
-	 * Resolves the canonical administrator author ID for engineering journal posts.
+	 * Resolves the canonical administrator author ID for engineering journal posts
+	 * and ensures its public `display_name` never leaks raw login identifiers (`md_admin`).
+	 *
+	 * @param bool $dry_run Whether `--dry-run` is active.
 	 */
-	private function resolve_author_id(): int {
+	private function resolve_author_id( bool $dry_run = false ): int {
+		$author_id = 0;
 		if ( \function_exists( 'get_current_user_id' ) ) {
 			$current = (int) \get_current_user_id();
 			if ( $current > 0 ) {
-				return $current;
+				$author_id = $current;
 			}
 		}
-		if ( \function_exists( 'get_users' ) ) {
+		if ( $author_id <= 0 && \function_exists( 'get_users' ) ) {
 			$admins = \get_users(
 				array(
 					'role'    => 'administrator',
@@ -664,9 +668,27 @@ final class BlogCommand {
 				)
 			);
 			if ( isset( $admins[0] ) && (int) $admins[0] > 0 ) {
-				return (int) $admins[0];
+				$author_id = (int) $admins[0];
 			}
 		}
-		return 1;
+
+		if ( ! $dry_run && $author_id > 0 && \function_exists( 'get_userdata' ) && \function_exists( 'wp_update_user' ) ) {
+			$user = \get_userdata( $author_id );
+			if ( false !== $user ) {
+				$display = trim( (string) $user->display_name );
+				$login   = trim( (string) $user->user_login );
+				if ( '' === $display || $display === $login || in_array( strtolower( $display ), array( 'md_admin', 'local-admin', 'admin' ), true ) ) {
+					\wp_update_user(
+						array(
+							'ID'           => $author_id,
+							'display_name' => 'Foshan Engineering Desk · Metal Divider',
+							'nickname'     => 'Foshan Engineering Desk · Metal Divider',
+						)
+					);
+				}
+			}
+		}
+
+		return $author_id > 0 ? $author_id : 1;
 	}
 }

@@ -14,7 +14,7 @@
 | Terraço costeiro ou fachada a até 5 km da arrebentação (ou 1 km de água do mar parada) | Evitar | Indicado | O sal marinho transportado pelo ar causa manchas de chá e pites no 304. Especifique 316L com soldas decapadas e fixadores A4. |
 | Respingo direto de água do mar ou imersão contínua | Evitar | Evitar | Além dos limites padrão do 304 e 316L. Requer ligas marítimas especializadas escolhidas por engenheiro de corrosão. |
 
-**Legenda:** Indicado = especificação padrão. Condicional = depende de rugosidade, drenagem e enxágue confirmado. Evitar = alto risco de manchas ou pites. Especialista = fora do escopo padrão do 304 e 316L. |
+**Legenda:** Indicado = especificação padrão. Condicional = depende de rugosidade, drenagem e enxágue confirmado. Evitar = alto risco de manchas ou pites. Especialista = fora do escopo padrão do 304 e 316L.
 
 ## Um primeiro filtro: por qual grau começar
 

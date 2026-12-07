@@ -14,7 +14,7 @@
 | Küstenterrasse oder Fassade innerhalb von 5 km zur Brandung (oder 1 km zu ruhigem Meerwasser) | Vermeiden | Geeignet | Luftgetragenes Meersalz verursacht Teeflecken und Lochfraß auf 304. 316L mit gebeizten Schweißnähten und A4-Befestigungselementen spezifizieren. |
 | Direkter Meerwasser-Spritzwasserbereich oder dauerhafte Immersion | Vermeiden | Vermeiden | Außerhalb der Grenzen von Standard-304 und -316L. Erfordert Speziallegierungen für den Meeresbereich, ausgewählt durch einen Korrosionsingenieur. |
 
-**Legende:** Geeignet = Standardspezifikation. Bedingt geeignet = abhängig von Rauheit, Entwässerung und bestätigtem Abspülen. Vermeiden = hohes Risiko für Fleckenbildung oder Lochfraß. Speziallösung = außerhalb des Anwendungsbereichs von Standard-304 und -316L. |
+**Legende:** Geeignet = Standardspezifikation. Bedingt geeignet = abhängig von Rauheit, Entwässerung und bestätigtem Abspülen. Vermeiden = hohes Risiko für Fleckenbildung oder Lochfraß. Speziallösung = außerhalb des Anwendungsbereichs von Standard-304 und -316L.
 
 ## Ein erster Filter: Mit welcher Werkstoffsorte beginnen
 

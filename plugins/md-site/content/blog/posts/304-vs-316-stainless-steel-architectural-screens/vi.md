@@ -14,7 +14,7 @@
 | Sân thượng hoặc mặt dựng ven biển trong vòng 5 km tính từ bãi sóng (hoặc 1 km tính từ nước biển tĩnh) | Tránh | Phù hợp | Muối biển trong không khí gây ố trà và rỗ trên 304. Chỉ định 316L với mối hàn được tẩy gỉ (pickled) và ốc vít A4. |
 | Bị nước biển bắn trực tiếp hoặc ngâm liên tục | Tránh | Tránh | Vượt quá giới hạn của 304 và 316L tiêu chuẩn. Cần hợp kim hàng hải chuyên dụng do kỹ sư ăn mòn lựa chọn. |
 
-**Chú thích:** Phù hợp = thông số kỹ thuật tiêu chuẩn. Có điều kiện = phụ thuộc vào độ nhám, thoát nước và việc rửa đã được xác nhận. Tránh = nguy cơ ố hoặc rỗ cao. Chuyên dụng = ngoài phạm vi của 304 và 316L tiêu chuẩn. |
+**Chú thích:** Phù hợp = thông số kỹ thuật tiêu chuẩn. Có điều kiện = phụ thuộc vào độ nhám, thoát nước và việc rửa đã được xác nhận. Tránh = nguy cơ ố hoặc rỗ cao. Chuyên dụng = ngoài phạm vi của 304 và 316L tiêu chuẩn.
 
 ## Bộ lọc đầu tiên: nên bắt đầu từ mác thép nào
 

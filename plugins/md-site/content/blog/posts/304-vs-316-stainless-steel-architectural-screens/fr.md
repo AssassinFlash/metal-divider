@@ -14,7 +14,7 @@
 | Terrasse ou façade côtière à moins de 5 km des vagues (ou 1 km d'eau de mer calme) | À éviter | Adapté | Le sel marin en suspension provoque des coulures de thé et des piqûres sur le 304. Spécifier du 316L avec soudures décapées et fixations A4. |
 | Éclaboussures directes d'eau de mer ou immersion continue | À éviter | À éviter | Au-delà des limites standard du 304 et du 316L. Nécessite des alliages marins spécialisés choisis par un ingénieur en corrosion. |
 
-**Légende :** Adapté = spécification standard. Sous conditions = dépend de la rugosité, du drainage et d'un rinçage confirmé. À éviter = risque élevé de coulures ou de piqûres. Spécialiste = hors du champ standard du 304 et du 316L. |
+**Légende :** Adapté = spécification standard. Sous conditions = dépend de la rugosité, du drainage et d'un rinçage confirmé. À éviter = risque élevé de coulures ou de piqûres. Spécialiste = hors du champ standard du 304 et du 316L.
 
 ## Un premier filtre : par quel grade commencer
 

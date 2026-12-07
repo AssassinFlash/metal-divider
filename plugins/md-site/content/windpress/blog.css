@@ -167,6 +167,11 @@
 #md-blog-single .md-blog-single-content .md-blog-references ol { margin-block: 16px 0; }
 #md-blog-single .md-blog-single-content .md-blog-references li { margin-bottom: 10px; overflow-wrap: anywhere; }
 #md-blog-single .md-blog-single-content .md-blog-references a.md-fn-backref { margin-inline-start: 6px; font-weight: 600; text-decoration: none; }
+@media (min-width:1000px) {
+  #md-blog-single .reader-left { max-height: calc(100dvh - var(--md-header-h, 86px) - var(--wp-admin--admin-bar--height, 0px) - 112px); padding-bottom: 24px; }
+}
 @media (max-width:999px) {
   #md-blog-single .reader-toc { max-width: 68ch; margin-inline: auto; }
+  #md-blog-single .reader-cover { aspect-ratio: 16 / 9; }
+  #md-blog-single .reader-title { margin-top: 0; border-radius: 0; }
 }
