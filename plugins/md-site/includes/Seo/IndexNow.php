@@ -160,6 +160,10 @@ final class IndexNow {
 			foreach ( \MetalDivider\Site\I18n\Languages::ALL as $lang ) {
 				$urls[] = \MetalDivider\Site\I18n\Languages::home_url( '/pattern/' . $slug . '/', $lang );
 			}
+		} elseif ( 'post' === (string) $post->post_type && '' !== $slug ) {
+			foreach ( \MetalDivider\Site\I18n\Languages::ALL as $lang ) {
+				$urls[] = \MetalDivider\Site\I18n\Languages::home_url( '/blog/' . $slug . '/', $lang );
+			}
 		}
 
 		$out  = array();

@@ -1,0 +1,170 @@
+{
+  "materials-finishes": {
+    "en": {
+      "name": "Materials & Finishes",
+      "description": "AISI 304 and 316L stainless steel metallurgy, coastal chloride corrosion scoring, brushed and mirror surface preparation, and vertical vacuum PVD color specification.",
+      "seo_title": "Stainless Steel Materials & PVD Finishes Guides | Metal Divider",
+      "seo_desc": "Engineering guides on AISI 304 vs 316L stainless steel screens, coastal salt-air corrosion thresholds, XRF verification, and vacuum PVD coating durability."
+    },
+    "zh": {
+      "name": "材质与表面工艺",
+      "description": "AISI 304 与 316L 建筑不锈钢选材边界、沿海氯离子腐蚀现场打分、拉丝镜面基底处理及立式真空 PVD 镀色控制规范。",
+      "seo_title": "304/316L 不锈钢材质与 PVD 表面工艺工程专栏 | Metal Divider",
+      "seo_desc": "佛山不锈钢建筑屏风源头工厂工程专栏：详解 304 与 316L 沿海耐蚀边界、茶渍预防、出厂手持 XRF 验真及真空 PVD 镀色规范。"
+    },
+    "es": {
+      "name": "Materiales y Acabados",
+      "description": "Selección metalúrgica de acero inoxidable AISI 304 y 316L, evaluación de exposición costera, preparación cepillada o espejo y recubrimiento PVD al vacío para celosías.",
+      "seo_title": "Guías de Acero Inoxidable 304/316L y Acabados PVD | Metal Divider",
+      "seo_desc": "Guías técnicas sobre celosías de acero inoxidable AISI 304 vs 316L, límites de corrosión marina, verificación XRF y acabados PVD al vacío."
+    },
+    "pt-br": {
+      "name": "Materiais e Acabamentos",
+      "description": "Metalurgia de aço inox AISI 304 e 316L, avaliação de corrosão costeira por cloretos, preparação escovada ou espelhada e revestimento PVD a vácuo para divisórias.",
+      "seo_title": "Guias de Aço Inox 304/316L e Acabamentos PVD | Metal Divider",
+      "seo_desc": "Guias de engenharia sobre divisórias metálicas em aço inox AISI 304 vs 316L, exposição marinha, inspeção XRF e durabilidade de revestimento PVD."
+    },
+    "de": {
+      "name": "Werkstoffe & Oberflächen",
+      "description": "AISI 304 und 316L Edelstahl-Werkstoffwahl, Chlorid- und Küstenkorrosionsbewertung, Schliff- und Spiegeloberflächen sowie Vakuum-PVD-Beschichtung für Raumteiler.",
+      "seo_title": "Edelstahl 304/316L Werkstoffe & PVD-Oberflächen | Metal Divider",
+      "seo_desc": "Technische Leitfäden zu AISI 304 vs. 316L Edelstahl-Raumteilern, Küstenkorrosion, XRF-Werkstoffprüfung und Vakuum-PVD-Oberflächen."
+    },
+    "fr": {
+      "name": "Matériaux et Finitions",
+      "description": "Métallurgie de l'acier inoxydable AISI 304 et 316L, évaluation de la corrosion côtière, préparation brossée ou miroir et revêtement PVD sous vide pour claustras inox.",
+      "seo_title": "Guides Inox 304/316L et Finitions PVD Architecturales | Metal Divider",
+      "seo_desc": "Guides techniques sur les claustras et brise-vue inox AISI 304 vs 316L, corrosion marine, contrôle XRF et finitions PVD sous vide."
+    },
+    "ar": {
+      "name": "المواد والتشطيبات",
+      "description": "اختيار درجات الستانلس ستيل AISI 304 و316L، وتقييم التعرض الساحلي للكلوريدات، وتجهيز الأسطح المصقولة والمرآة وطلاء PVD الفراغي للفواصل المعمارية.",
+      "seo_title": "أدلة ستانلس ستيل 304/316L وتشطيبات PVD المعمارية | Metal Divider",
+      "seo_desc": "أدلة هندسية لاختيار فواصل ستانلس ستيل AISI 304 و316L في الواجهات الساحلية وفحص XRF وطلاء PVD الفراغي."
+    },
+    "id": {
+      "name": "Material & Finishing",
+      "description": "Pemilihan baja tahan karat AISI 304 dan 316L, evaluasi korosi pesisir, persiapan permukaan hairline dan mirror, serta pelapisan vakum PVD untuk partisi arsitektural.",
+      "seo_title": "Panduan Material Stainless Steel 304/316L & PVD | Metal Divider",
+      "seo_desc": "Panduan teknis pemilihan partisi stainless steel AISI 304 vs 316L untuk area pesisir, uji XRF, dan ketahanan pelapisan vakum PVD."
+    },
+    "vi": {
+      "name": "Vật liệu & Hoàn thiện bề mặt",
+      "description": "Kỹ thuật chọn inox AISI 304 và 316L, đánh giá ăn mòn muối biển ven bờ, xử lý bề mặt xước mờ hoặc gương và mạ PVD chân không cho vách ngăn kiến trúc.",
+      "seo_title": "Hướng dẫn Vật liệu Inox 304/316L & Mạ PVD | Metal Divider",
+      "seo_desc": "Tài liệu kỹ thuật chọn vách ngăn inox cắt laser AISI 304 và 316L ven biển, kiểm tra phổ XRF xuất xưởng và độ bền lớp mạ PVD."
+    }
+  },
+  "engineering-mounting": {
+    "en": {
+      "name": "Engineering & Mounting",
+      "description": "Open-area sightline geometry, wind-load sheet gauge selection, 40×40 mm full-seam TIG welded perimeter frames, and concealed U-channel or Z-clip structural details.",
+      "seo_title": "Architectural Screen Engineering & Concealed Mounting | Metal Divider",
+      "seo_desc": "Structural specifications for stainless steel partition screens: open-area ratios, sheet thickness under wind load, 40×40 TIG frames, and concealed mounting."
+    },
+    "zh": {
+      "name": "结构与安装节点",
+      "description": "镂空率光学遮挡与抗风压板厚匹配、40×40 mm 氩弧满焊外框刚度及隐藏式天地 U 槽、背挂 Z 码安装节点规范。",
+      "seo_title": "建筑不锈钢屏风结构计算与隐藏安装节点专栏 | Metal Divider",
+      "seo_desc": "建筑不锈钢屏风工程安装指南：详解镂空率隐私与风荷载板厚规则、40×40 满焊框及无可见螺丝隐藏安装节点。"
+    },
+    "es": {
+      "name": "Ingeniería y Montaje",
+      "description": "Porcentaje de área abierta, espesor de chapa frente a carga de viento, marcos perimetrales soldados TIG 40×40 mm y detalles ocultos con canal U o anclaje Z-clip.",
+      "seo_title": "Ingeniería y Montaje Oculto de Celosías Inox | Metal Divider",
+      "seo_desc": "Especificaciones estructurales para celosías divisorias de acero inoxidable: área abierta, espesor por carga de viento, marcos TIG 40×40 y fijación oculta."
+    },
+    "pt-br": {
+      "name": "Engenharia e Fixação",
+      "description": "Taxa de área aberta, dimensionamento de espessura sob carga de vento, quadros soldados TIG 40×40 mm e detalhes ocultos de fixação em perfil U e Z-clip.",
+      "seo_title": "Engenharia e Fixação Oculta de Divisórias Inox | Metal Divider",
+      "seo_desc": "Especificações estruturais para divisórias metálicas em aço inox: área aberta, espessura de chapa, quadros TIG 40×40 e montagem oculta."
+    },
+    "de": {
+      "name": "Statik & Montage",
+      "description": "Öffnungsgrad und Sichtliniengeometrie, Blechstärke unter Windlast, vollverschweißte 40×40-mm-WIG-Rahmen sowie verdeckte U-Profil- und Z-Clip-Montagedetails.",
+      "seo_title": "Statik & Verdeckte Montage für Edelstahl-Raumteiler | Metal Divider",
+      "seo_desc": "Konstruktionsleitfäden für Edelstahl-Raumteiler und Fassadenpaneele: Öffnungsgrad, Blechdicke, 40×40-WIG-Rahmen und verdeckte Befestigung."
+    },
+    "fr": {
+      "name": "Ingénierie et Fixation",
+      "description": "Taux d'ouverture et occultation visuelle, épaisseur de tôle au vent, cadres inox 40×40 mm soudés TIG continu et détails de pose invisible par profilé U ou Z-clip.",
+      "seo_title": "Ingénierie et Pose Invisible de Claustras Inox | Metal Divider",
+      "seo_desc": "Spécifications structurelles pour claustras et brise-vue inox : taux d'ouverture, épaisseur sous charge de vent, cadre TIG 40×40 et fixation invisible."
+    },
+    "ar": {
+      "name": "الهندسة وتفاصيل التثبيت",
+      "description": "نسبة المساحة المفتوحة والخصوصية البصرية، وسماكة الألواح لمقاومة أحمال الرياح، وإطارات TIG الملحومة بالكامل 40×40 مم وتفاصيل التثبيت المخفي.",
+      "seo_title": "هندسة وتثبيت فواصل الستانلس ستيل المخفية | Metal Divider",
+      "seo_desc": "مواصفات هندسية لفواصل ومشربيات الستانلس ستيل: نسبة المساحة المفتوحة، وسماكة الصاج، وإطارات 40×40 الملحومة والتثبيت المخفي."
+    },
+    "id": {
+      "name": "Rekayasa & Pemasangan",
+      "description": "Rasio area terbuka dan privasi visual, ketebalan pelat terhadap beban angin, rangka las TIG penuh 40×40 mm, serta detail pemasangan tersembunyi U-channel dan Z-clip.",
+      "seo_title": "Rekayasa & Detail Pemasangan Partisi Stainless Steel | Metal Divider",
+      "seo_desc": "Spesifikasi struktural partisi stainless steel arsitektural: persentase bukaan, ketebalan pelat tahan angin, rangka TIG 40×40, dan braket tersembunyi."
+    },
+    "vi": {
+      "name": "Kết cấu & Lắp đặt",
+      "description": "Tỷ lệ độ thoáng và che chắn tầm nhìn, chọn độ dày tấm chịu tải gió, khung bao inox 40×40 mm hàn TIG kín mạch và chi tiết lắp đặt âm U-channel, Z-clip.",
+      "seo_title": "Kỹ thuật Kết cấu & Lắp đặt Âm Vách ngăn Inox | Metal Divider",
+      "seo_desc": "Hướng dẫn kết cấu vách ngăn inox kiến trúc: tỷ lệ đục lỗ, độ dày chịu gió, khung hàn TIG 40×40 và liên kết giấu vít."
+    }
+  },
+  "fabrication-specifying": {
+    "en": {
+      "name": "Fabrication & Specifying",
+      "description": "CNC fiber laser cutting versus turret punching and expanded metal, minimum web-width DFM tolerances, shop-drawing submittals, and export crating.",
+      "seo_title": "Stainless Steel Screen Fabrication & Specifying | Metal Divider",
+      "seo_desc": "Factory DFM guides on fiber laser cutting, perforated and expanded stainless panels, minimum bridge widths, drawing review, and export crating."
+    },
+    "zh": {
+      "name": "制造工艺与图纸深化",
+      "description": "光纤激光切割、数控冲孔与拉伸网成型工艺对比、最小桥宽防热变形公差、深化图纸审核及出口免熏蒸木箱验收规范。",
+      "seo_title": "不锈钢屏风制造工艺与工程图纸深化专栏 | Metal Divider",
+      "seo_desc": "佛山源头工厂制造与深化指南：光纤激光切割、穿孔板与拉伸网选型对比、最小桥宽极限及全球出口木箱包装验收。"
+    },
+    "es": {
+      "name": "Fabricación y Especificación",
+      "description": "Corte por láser de fibra CNC frente a punzonado y metal expandido, anchos mínimos de puente sin distorsión térmica, planos de taller y embalaje de exportación.",
+      "seo_title": "Fabricación CNC y Especificación de Celosías Inox | Metal Divider",
+      "seo_desc": "Guías DFM de fábrica sobre corte láser de fibra, paneles perforados y metal expandido en acero inoxidable, planos de taller y exportación."
+    },
+    "pt-br": {
+      "name": "Fabricação e Especificação",
+      "description": "Corte a laser de fibra CNC versus punçonamento e chapa expandida, largura mínima de ponte sem distorção térmica, desenhos executivos e embalagem de exportação.",
+      "seo_title": "Fabricação CNC e Especificação de Painéis Inox | Metal Divider",
+      "seo_desc": "Guias técnicos de fabricação a laser de fibra, painéis perfurados e chapa expandida em aço inox, tolerâncias DFM e envio internacional."
+    },
+    "de": {
+      "name": "Fertigung & Ausschreibung",
+      "description": "CNC-Faserlaserschneiden im Vergleich zu Revolverstanzen und Streckmetallplatten, minimale Stegbreiten, Werkplanung und Exportverpackung.",
+      "seo_title": "CNC-Fertigung & Ausschreibung von Edelstahlpaneelen | Metal Divider",
+      "seo_desc": "Fertigungsleitfäden zu Faserlaserschneiden, Lochblechen und Edelstahl-Streckmetallplatten, Stegbreiten-Toleranzen und Werkplanung."
+    },
+    "fr": {
+      "name": "Fabrication et Prescription",
+      "description": "Découpe laser fibre CNC face au poinçonnage et aux panneaux en métal déployé, largeurs minimales de pont sans déformation thermique, plans d'atelier et caisses export.",
+      "seo_title": "Fabrication CNC et Prescription de Panneaux Inox | Metal Divider",
+      "seo_desc": "Guides d'usine sur la découpe laser fibre, les panneaux perforés et le métal déployé inox, les tolérances DFM et la revue de plans."
+    },
+    "ar": {
+      "name": "التصنيع والمواصفات الفنية",
+      "description": "مقارنة قص الليزر بالألياف CNC مع التثقيب وألواح المعدن الممدد، وأقل عرض للجسور لمنع التشوه الحراري، ومراجعة المخططات التنفيذية والتغليف للتصدير.",
+      "seo_title": "تصنيع ومواصفات فواصل وألواح الستانلس ستيل | Metal Divider",
+      "seo_desc": "أدلة مصنع فوشان حول قص الليزر، والألواح المثقبة والمعدن الممدد من الستانلس ستيل، ومراجعة المخططات والشحن الدولي."
+    },
+    "id": {
+      "name": "Fabrikasi & Spesifikasi",
+      "description": "Perbandingan pemotongan laser serat CNC, perforasi turret, dan panel expanded metal stainless steel, batas lebar jembatan minimum, gambar kerja, dan peti ekspor.",
+      "seo_title": "Fabrikasi CNC & Spesifikasi Partisi Stainless Steel | Metal Divider",
+      "seo_desc": "Panduan DFM pabrik untuk laser cutting, panel perforasi, dan expanded metal stainless steel, review gambar kerja, serta pengemasan ekspor."
+    },
+    "vi": {
+      "name": "Gia công & Hồ sơ kỹ thuật",
+      "description": "So sánh cắt laser sợi quang CNC, đột dập CNC và tấm lưới thép kéo giãn inox, giới hạn cầu nối tối thiểu chống biến dạng nhiệt, bản vẽ shop drawing và đóng kiện xuất khẩu.",
+      "seo_title": "Gia công CNC & Hồ sơ Kỹ thuật Vách ngăn Inox | Metal Divider",
+      "seo_desc": "Hướng dẫn kỹ thuật từ nhà máy Phật Sơn về cắt laser inox, tấm đục lỗ, lưới kéo giãn, duyệt bản vẽ gia công và đóng kiện gỗ xuất khẩu."
+    }
+  }
+}

@@ -108,7 +108,7 @@ final class WhatsApp {
 			$lines = array();
 			if ( null !== $pattern ) {
 				$pattern_name = Pattern::clean_title( $pattern['name'] );
-				$suffix       = ( '' === $pattern['code'] || $pattern['code'] === $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
+				$suffix       = Pattern::code_repeats_name( $pattern['code'], $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
 				$lines[]      = \sprintf(
 					Translations::translate( "Hi Metal Divider, I'd like a quote for the %s pattern.", $target ),
 					$pattern_name . $suffix
@@ -127,7 +127,7 @@ final class WhatsApp {
 			// Metal Screen Pattern") is not a second fact. Either would put
 			// the suffix or the name twice in the customer's chat.
 			$pattern_name = Pattern::clean_title( $pattern['name'] );
-			$suffix       = ( '' === $pattern['code'] || $pattern['code'] === $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
+			$suffix       = Pattern::code_repeats_name( $pattern['code'], $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
 			$lines[]      = 'Pattern: ' . $pattern_name . $suffix;
 		}
 		$lines[] = 'Ref: ' . $page . '/' . Validator::source_token( $module ) . '/whatsapp';
@@ -157,7 +157,7 @@ final class WhatsApp {
 			}
 			if ( null !== $pattern ) {
 				$pattern_name  = Pattern::clean_title( $pattern['name'] );
-				$suffix        = ( '' === $pattern['code'] || $pattern['code'] === $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
+				$suffix        = Pattern::code_repeats_name( $pattern['code'], $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
 				$pattern_label = $pattern_name . $suffix;
 				if ( '' === $name ) {
 					$lines[] = \sprintf( Translations::translate( "Hi Metal Divider, I'd like a quote for the %s pattern.", $target ), $pattern_label );
@@ -181,7 +181,7 @@ final class WhatsApp {
 		}
 		if ( null !== $pattern ) {
 			$pattern_name = Pattern::clean_title( $pattern['name'] );
-			$suffix       = ( '' === $pattern['code'] || $pattern['code'] === $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
+			$suffix       = Pattern::code_repeats_name( $pattern['code'], $pattern_name ) ? '' : ' (' . $pattern['code'] . ')';
 			$lines[]      = 'I\'d like a quote for this pattern:';
 			$lines[]      = $pattern_name . $suffix;
 		}

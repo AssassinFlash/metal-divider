@@ -72,6 +72,18 @@ final class MultilingualTest extends TestCase {
 		$columns->render( 'inquiry_locale', 44 );
 		$out_empty = (string) \ob_get_clean();
 		$this->assertStringContainsString( '—', $out_empty, 'Empty locale renders dash' );
+
+		WP_Mock::userFunction( 'get_post_meta' )->with( 45, 'pattern_name', true )->andReturn( 'Floral Geo' );
+		WP_Mock::userFunction( 'get_post_meta' )->with( 45, 'pattern_code', true )->andReturn( 'FLORAL-GEO' );
+		\ob_start();
+		$columns->render( 'md_pattern', 45 );
+		$this->assertSame( 'Floral Geo', (string) \ob_get_clean(), 'Admin column collapses hyphenated SKU that repeats pattern name' );
+
+		WP_Mock::userFunction( 'get_post_meta' )->with( 46, 'pattern_name', true )->andReturn( 'Floral Geo' );
+		WP_Mock::userFunction( 'get_post_meta' )->with( 46, 'pattern_code', true )->andReturn( 'FG-316' );
+		\ob_start();
+		$columns->render( 'md_pattern', 46 );
+		$this->assertSame( 'Floral Geo <span class="md-inquiry-column-code">FG-316</span>', (string) \ob_get_clean() );
 	}
 
 	/**

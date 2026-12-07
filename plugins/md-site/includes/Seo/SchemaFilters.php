@@ -104,6 +104,7 @@ final class SchemaFilters {
 		// archive, which /patterns/ needs its own ItemList for.
 		add_action( 'wp_head', array( $this, 'catalog_item_list' ), 99 );
 		add_action( 'wp_head', array( $this, 'localized_faq_schema' ), 99 );
+		add_action( 'wp_head', array( $this, 'post_faq_schema' ), 99 );
 	}
 
 	/**
@@ -1705,6 +1706,33 @@ final class SchemaFilters {
 		$html          = \MetalDivider\Site\I18n\TemplateStore::get_template( 'faqs', $fallback_html, $current_lang );
 		$permalink     = (string) \get_permalink( $post_id );
 		$json_ld       = FaqSchema::json_ld( $html, $permalink );
+		if ( '' !== $json_ld ) {
+			echo "\n" . $json_ld . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD output.
+		}
+	}
+
+	/**
+	 * Conditionally emits `FAQPage` JSON-LD on single journal posts (`is_singular('post')`)
+	 * across all 9 languages when — and only when — the published post natively contains
+	 * an FAQ section (`FaqSchema::post_json_ld()`).
+	 */
+	public function post_faq_schema(): void {
+		if ( ! \function_exists( 'is_singular' ) || ! \is_singular( 'post' ) ) {
+			return;
+		}
+		$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
+		if ( $post_id <= 0 && \function_exists( 'get_the_ID' ) ) {
+			$post_id = (int) \get_the_ID();
+		}
+		if ( $post_id <= 0 || ! \function_exists( 'get_post' ) ) {
+			return;
+		}
+		$post = \get_post( $post_id );
+		if ( ! $post instanceof \WP_Post || 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return;
+		}
+		$permalink = \function_exists( 'get_permalink' ) ? (string) \get_permalink( $post_id ) : '';
+		$json_ld   = FaqSchema::post_json_ld( (string) $post->post_content, $permalink );
 		if ( '' !== $json_ld ) {
 			echo "\n" . $json_ld . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD output.
 		}

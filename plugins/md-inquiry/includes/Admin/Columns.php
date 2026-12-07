@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace MetalDivider\Inquiry\Admin;
 
+use MetalDivider\Inquiry\Pattern;
 use MetalDivider\Inquiry\Statuses;
 
 /**
@@ -72,7 +73,7 @@ final class Columns {
 					return;
 				}
 				echo \esc_html( $name );
-				if ( '' !== $code ) {
+				if ( ! Pattern::code_repeats_name( $code, $name ) ) {
 					echo ' <span class="md-inquiry-column-code">' . \esc_html( $code ) . '</span>';
 				}
 				return;

@@ -1,0 +1,107 @@
+{
+  "slug": "304-vs-316-stainless-steel-architectural-screens",
+  "category": "materials-finishes",
+  "publish_date": "2026-12-07 09:00:00",
+  "publish_date_gmt": "2026-12-07 01:00:00",
+  "cover": "2026/12/304-vs-316l-stainless-steel-architectural-screens-cover.webp",
+  "images": {
+    "2026/12/304-vs-316l-stainless-steel-architectural-screens-cover.webp": {
+      "width": 1920,
+      "height": 1080,
+      "title": "304 vs 316 and 316L Stainless Steel Architectural Screens Engineering Guide",
+      "alt": "AISI 304 vs 316 and 316L stainless steel architectural screen specification guide cover comparing coastal exposure and interior partition grades"
+    },
+    "2026/12/stainless-steel-screen-grade-four-step-decision-flowchart.webp": {
+      "width": 2048,
+      "height": 1075,
+      "title": "Four-Step Architectural Stainless Steel Screen Grade Decision Flowchart",
+      "alt": "Four-step architectural stainless steel screen grade decision flowchart from indoor pool atmosphere and coastal distance to IMOA site score and full-TIG weld selection"
+    },
+    "2026/12/304-vs-316-stainless-steel-salt-spray-chamber-corrosion-test.webp": {
+      "width": 988,
+      "height": 500,
+      "title": "304 vs 316 Stainless Steel Salt Spray Chamber Corrosion Test Comparison",
+      "alt": "Side-by-side salt-spray chamber test panels comparing surface rust on Grade 304 stainless steel against clean Grade 316 stainless steel"
+    },
+    "2026/12/interior-hospitality-grade-304-pvd-laser-cut-stainless-steel-screen.webp": {
+      "width": 1600,
+      "height": 1200,
+      "title": "Interior Hospitality Grade 304 PVD Laser-Cut Stainless Steel Screen",
+      "alt": "Climate-controlled restaurant dining room divided by a floor-to-ceiling Grade 304 PVD bronze laser-cut stainless steel screen in a 40x40 mm welded frame"
+    },
+    "2026/12/coastal-stainless-steel-screen-exposure-zones-soffit-tea-staining.webp": {
+      "width": 2048,
+      "height": 1399,
+      "title": "Coastal Stainless Steel Screen Exposure Zones and Sheltered Soffit Tea Staining",
+      "alt": "Architectural cross-section showing coastal distance zones from 0 to over 5 km and why rain-sheltered soffit screens accumulate salt and tea-stain faster than rain-washed facades"
+    },
+    "2026/12/tig-weld-pickling-passivation-and-handheld-xrf-316-verification.webp": {
+      "width": 2048,
+      "height": 1152,
+      "title": "TIG Weld Pickling Passivation and Handheld XRF 316L Verification",
+      "alt": "Factory weld-seam pickling and passivation alongside handheld XRF analyzer verifying 2.11 percent molybdenum on Grade 316 stainless steel"
+    },
+    "2026/12/exterior-uncoated-brushed-stainless-steel-laser-cut-privacy-screen.webp": {
+      "width": 1600,
+      "height": 1200,
+      "title": "Exterior Uncoated Brushed Stainless Steel Laser-Cut Courtyard Privacy Screen",
+      "alt": "Exterior courtyard privacy partition fabricated from uncoated fine-brushed stainless steel laser-cut panel in a welded perimeter frame adjacent to a fresh-water hose tap for routine salt rinse"
+    }
+  },
+  "locales": {
+    "en": {
+      "title": "304 vs 316 and 316L Stainless Steel for Architectural Screens: Coastal Exposure, Site Scoring, and Specification",
+      "seo_title": "304 vs 316 & 316L Stainless Steel Screens Guide | Metal Divider",
+      "seo_desc": "Specify AISI 304, 316, or 316L stainless steel screens using coastal distance rules, IMOA site scoring, pool chloramine limits, welded-frame sensitization, and XRF/MTC checks.",
+      "excerpt": "Engineering guide to choosing AISI 304, 316, or low-carbon 316L for laser-cut stainless steel screens across dry interiors, coastal facades, sheltered soffits, and welded 40×40 mm frames."
+    },
+    "zh": {
+      "title": "建筑不锈钢屏风 304、316 与 316L 选型指南：沿海暴露距离、现场风险打分与出厂验真规范",
+      "seo_title": "建筑不锈钢屏风 304 vs 316/316L 沿海选型与验真指南 | Metal Divider",
+      "seo_desc": "详解建筑不锈钢屏风 304、316 与 316L 沿海距离阈值、IMOA 现场环境打分、半遮蔽茶渍机理、40×40 满焊框防敏化及手持 XRF 与 EN 10204 3.1 质保书验真。",
+      "excerpt": "从沿海盐雾距离、IMOA 现场环境评分、泳池氯胺应力腐蚀边界到 40×40 mm 满焊外框低碳 316L 防晶间敏化与出厂手持 XRF 验真，一套可直接写入招标技术规范的选材指南。"
+    },
+    "es": {
+      "title": "Acero Inoxidable 304 vs 316 y 316L para Celosías Arquitectónicas: Exposición Costera, Evaluación de Sitio y Especificación",
+      "seo_title": "Guía de Celosías Inox 304 vs 316 y 316L Costeras | Metal Divider",
+      "seo_desc": "Cómo especificar celosías de acero inoxidable AISI 304, 316 o 316L según distancia al mar, puntuación IMOA, cloraminas de piscina, soldadura TIG 40×40 y control XRF.",
+      "excerpt": "Guía de ingeniería para especificar acero inoxidable AISI 304, 316 o 316L de bajo carbono en celosías arquitectónicas interiores, fachadas costeras y marcos soldados TIG 40×40 mm."
+    },
+    "pt-br": {
+      "title": "Aço Inox 304 vs 316 e 316L para Divisórias e Painéis Arquitetônicos: Exposição Costeira, Pontuação de Obra e Especificação",
+      "seo_title": "Guia de Divisórias em Aço Inox 304 vs 316 e 316L | Metal Divider",
+      "seo_desc": "Especifique divisórias metálicas em aço inox AISI 304, 316 ou 316L com limites costeiros, avaliação IMOA, piscinas cobertas, quadros soldados TIG e verificação XRF.",
+      "excerpt": "Guia técnico para selecionar aço inox AISI 304, 316 ou 316L em divisórias cortadas a laser para interiores secos, fachadas litorâneas e quadros soldados TIG 40×40 mm."
+    },
+    "de": {
+      "title": "Edelstahl 304 vs. 316 und 316L für Architektur-Raumteiler & Fassadenpaneele: Küstenbelastung, Standortbewertung und Ausschreibung",
+      "seo_title": "Edelstahl 304 vs. 316 & 316L Raumteiler Leitfaden | Metal Divider",
+      "seo_desc": "AISI 304 (1.4301) vs. 316/316L (1.4404) für Edelstahl-Raumteiler und Fassadenpaneele: Küstenabstand, IMOA-Bewertung, Schwimmhallen, WIG-Schweißrahmen und XRF/3.1-Prüfung.",
+      "excerpt": "Technischer Leitfaden zur Werkstoffwahl zwischen AISI 304, 316 und 316L (1.4404) bei lasergeschnittenen Edelstahl-Raumteilern, Küstenfassaden und 40×40-mm-WIG-Rahmen."
+    },
+    "fr": {
+      "title": "Inox 304 vs 316 et 316L pour Claustras et Brise-Vue Architecturaux : Exposition Côtière, Cotation de Site et Prescription",
+      "seo_title": "Guide Claustras Inox 304 vs 316 & 316L Bord de Mer | Metal Divider",
+      "seo_desc": "Prescrire l'acier inoxydable AISI 304, 316 ou 316L pour claustras et brise-vue : distance côtière, score IMOA, piscines, cadres soudés TIG 40×40 et contrôle XRF / EN 10204 3.1.",
+      "excerpt": "Guide d'ingénierie pour choisir entre inox AISI 304, 316 et 316L bas carbone sur les claustras découpés au laser en intérieur, façade marine et cadres soudés TIG 40×40 mm."
+    },
+    "ar": {
+      "title": "مقارنة ستانلس ستيل 304 و316 و316L للفواصل والمشربيات المعمارية: التعرض الساحلي وتقييم الموقع والمواصفات",
+      "seo_title": "دليل اختيار فواصل ستانلس ستيل 304 و316 و316L | Metal Divider",
+      "seo_desc": "دليل هندسي لاختيار درجات الستانلس ستيل AISI 304 و316 و316L للفواصل المعمارية حسب المسافة عن البحر ونظام IMOA والمسابح وإطارات TIG وفحص XRF.",
+      "excerpt": "دليل هندسي لتحديد درجات الستانلس ستيل AISI 304 أو 316 أو 316L منخفض الكربون لفواصل الليزر الداخلية والواجهات الساحلية وإطارات 40×40 مم الملحومة."
+    },
+    "id": {
+      "title": "Stainless Steel 304 vs 316 dan 316L untuk Partisi Arsitektural: Paparan Pesisir, Skor Lokasi, dan Spesifikasi",
+      "seo_title": "Panduan Partisi Stainless Steel 304 vs 316 & 316L | Metal Divider",
+      "seo_desc": "Cara menentukan spesifikasi partisi stainless steel AISI 304, 316, atau 316L berdasarkan jarak pantai, skor IMOA, area kolam renang, rangka las TIG 40×40, dan uji XRF.",
+      "excerpt": "Panduan rekayasa pemilihan AISI 304, 316, atau 316L rendah karbon untuk partisi stainless steel potong laser di interior, fasad pesisir, dan rangka las TIG 40×40 mm."
+    },
+    "vi": {
+      "title": "So sánh Inox 304, 316 và 316L cho Vách ngăn Kiến trúc: Môi trường Ven biển, Chấm điểm Công trình và Hồ sơ Kỹ thuật",
+      "seo_title": "Hướng dẫn Chọn Vách ngăn Inox 304 vs 316 & 316L | Metal Divider",
+      "seo_desc": "Quy chuẩn chọn inox AISI 304, 316 và 316L cho vách ngăn cắt laser theo khoảng cách biển, thang điểm IMOA, hồ bơi trong nhà, khung hàn TIG 40×40 và kiểm tra XRF / MTC 3.1.",
+      "excerpt": "Hướng dẫn kỹ thuật chọn mác inox AISI 304, 316 hoặc 316L cacbon thấp cho vách ngăn cắt laser nội thất, mặt dựng ven biển và khung bao hàn TIG 40×40 mm."
+    }
+  }
+}

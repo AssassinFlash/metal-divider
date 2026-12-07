@@ -102,4 +102,28 @@ final class FaqSchemaTest extends TestCase {
 	public function test_json_ld_empty_without_pairs(): void {
 		$this->assertSame( '', FaqSchema::json_ld( '<div>nothing</div>', 'https://metal-divider.com/faqs/' ) );
 	}
+
+	/**
+	 * Conditional blog post `FAQPage` extraction emits schema only when the post
+	 * natively contains an FAQ `<h2>` with `<h3>` Q&A pairs, and emits `''` otherwise.
+	 */
+	public function test_post_json_ld_is_strictly_conditional_on_native_faq_section(): void {
+		$with_faq = '<h2 id="overview">Coastal exposure</h2><p>Body paragraph.</p>'
+			. '<h2 id="frequently-asked-questions">Frequently asked questions</h2>'
+			. '<h3 id="q1">Does 316L still tea-stain?</h3><p>Yes, unwashed salt leaves surface brown staining<sup id="fnref-3"><a href="#fn-3">[3]</a></sup>.</p>'
+			. '<h3 id="q2">Can I test grades with a magnet?</h3><p>No. Use XRF and EN 10204 3.1 MTC.</p>'
+			. '<section class="md-blog-references" aria-label="References"><h2 id="references">References</h2><ol><li id="fn-3">ASSDA</li></ol></section>';
+
+		$json_ld = FaqSchema::post_json_ld( $with_faq, 'https://metal-divider.com/blog/304-vs-316-stainless-steel-architectural-screens/' );
+		$this->assertNotSame( '', $json_ld );
+		$decoded = json_decode( substr( $json_ld, strlen( '<script type="application/ld+json">' ), -strlen( '</script>' ) ), true );
+		$this->assertSame( 'FAQPage', $decoded['@type'] );
+		$this->assertSame( 'https://metal-divider.com/blog/304-vs-316-stainless-steel-architectural-screens/#faqpage', $decoded['@id'] );
+		$this->assertCount( 2, $decoded['mainEntity'] );
+		$this->assertSame( 'Does 316L still tea-stain?', $decoded['mainEntity'][0]['name'] );
+		$this->assertSame( 'Yes, unwashed salt leaves surface brown staining.', $decoded['mainEntity'][0]['acceptedAnswer']['text'] );
+
+		$without_faq = '<h2 id="overview">Coastal exposure</h2><h3 id="sub">Subheading</h3><p>Technical note without any FAQ section.</p>';
+		$this->assertSame( '', FaqSchema::post_json_ld( $without_faq, 'https://metal-divider.com/blog/no-faq-article/' ) );
+	}
 }

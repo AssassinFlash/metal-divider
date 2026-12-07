@@ -82,7 +82,8 @@ final class EmailsTest extends TestCase {
 		$body = ( new Emails( new Config() ) )->internal( self::record() )['body'];
 
 		$this->assertStringContainsString( 'A new inquiry arrived through the inquiry form.', $body );
-		$this->assertStringContainsString( 'Pattern: Apiary (APIARY)', $body );
+		$this->assertStringContainsString( "Pattern: Apiary\n", $body, 'a SKU that only repeats the name in caps is not printed twice' );
+		$this->assertStringNotContainsString( 'Apiary (APIARY)', $body );
 		$this->assertStringContainsString( 'Submitted: 2026-10-24 15:04:11 UTC', $body );
 		$this->assertStringContainsString( 'Source: pattern-pdp/hero/request_quote', $body );
 		$this->assertStringContainsString( 'Verification: verified', $body );
@@ -92,6 +93,18 @@ final class EmailsTest extends TestCase {
 		$this->assertStringContainsString( 'Quantity: 40 panels for a lobby feature wall.', $body );
 		$this->assertStringContainsString( 'post.php?post=123&action=edit', $body );
 		$this->assertStringNotContainsString( '<', $body, 'the mail is plain text, no markup' );
+
+		$hyphen_repeat                 = self::record();
+		$hyphen_repeat['pattern_name'] = 'Floral Geo';
+		$hyphen_repeat['pattern_code'] = 'FLORAL-GEO';
+		$hyphen_body                   = ( new Emails( new Config() ) )->internal( $hyphen_repeat )['body'];
+		$this->assertStringContainsString( "Pattern: Floral Geo\n", $hyphen_body );
+		$this->assertStringNotContainsString( 'FLORAL-GEO', $hyphen_body );
+
+		$distinct_code                 = self::record();
+		$distinct_code['pattern_code'] = 'MD-101';
+		$distinct_body                 = ( new Emails( new Config() ) )->internal( $distinct_code )['body'];
+		$this->assertStringContainsString( "Pattern: Apiary (MD-101)\n", $distinct_body );
 	}
 
 	/**
@@ -129,7 +142,8 @@ final class EmailsTest extends TestCase {
 		$body = ( new Emails( new Config() ) )->confirmation( self::record() )['body'];
 
 		$this->assertStringContainsString( 'Hello Jane Chan,', $body, 'the full name, international B2B' );
-		$this->assertStringContainsString( 'Thank you for your inquiry about Apiary (APIARY) — this email confirms we have received it.', $body );
+		$this->assertStringContainsString( 'Thank you for your inquiry about Apiary — this email confirms we have received it.', $body );
+		$this->assertStringNotContainsString( 'Apiary (APIARY)', $body );
 		$this->assertStringContainsString( 'replies within 1 business day', $body );
 		$this->assertStringNotContainsString( '24 hours', $body );
 		$this->assertStringContainsString( 'Reply directly to this email', $body );
@@ -139,6 +153,23 @@ final class EmailsTest extends TestCase {
 		$this->assertStringNotContainsString( '85264731687', $body );
 		$this->assertStringContainsString( 'Email: info@metal-divider.com', $body );
 		$this->assertStringNotContainsString( '<', $body, 'the mail is plain text, no markup' );
+
+		foreach ( array( 'en', 'zh', 'es', 'pt-br', 'de', 'fr', 'ar', 'id', 'vi' ) as $locale ) {
+			$localized                 = self::record();
+			$localized['locale']       = $locale;
+			$localized['pattern_name'] = 'Floral Geo';
+			$localized['pattern_code'] = 'FLORAL-GEO';
+			$localized_body            = ( new Emails( new Config() ) )->confirmation( $localized )['body'];
+			$this->assertStringContainsString( 'Floral Geo', $localized_body );
+			$this->assertStringNotContainsString( 'FLORAL-GEO', $localized_body, "Confirmation in {$locale} must not repeat hyphenated SKU" );
+		}
+
+		$distinct                 = self::record();
+		$distinct['pattern_code'] = 'MD-101';
+		$this->assertStringContainsString(
+			'Thank you for your inquiry about Apiary (MD-101) — this email confirms we have received it.',
+			( new Emails( new Config() ) )->confirmation( $distinct )['body']
+		);
 	}
 
 	/**

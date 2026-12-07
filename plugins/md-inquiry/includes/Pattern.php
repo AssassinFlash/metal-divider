@@ -97,6 +97,37 @@ final class Pattern {
 	}
 
 	/**
+	 * Normalizes a pattern title or SKU into a comparison key isomorphic with
+	 * `labelKey()` in `assets/inquiry.js`: decodes HTML entities, strips any
+	 * `|` / `｜` SEO suffix, lowercases in UTF-8, and collapses runs of hyphens,
+	 * underscores, and whitespace into a single space.
+	 *
+	 * @param string $value Raw pattern name or code.
+	 * @return string Normalized comparison key.
+	 */
+	public static function label_key( string $value ): string {
+		$decoded   = \html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$cleaned   = self::clean_title( $decoded );
+		$lower     = \mb_strtolower( $cleaned, 'UTF-8' );
+		$collapsed = \preg_replace( '/[-_\s]+/u', ' ', $lower );
+		return \trim( \is_string( $collapsed ) ? $collapsed : $lower );
+	}
+
+	/**
+	 * Checks whether a SKU / pattern code is empty or merely repeats the pattern
+	 * name under different casing or hyphen/underscore separators (for example
+	 * "Agave"/"Agave", "Apiary"/"APIARY", or "Floral Geo"/"FLORAL-GEO").
+	 *
+	 * @param string $code Raw pattern code / SKU.
+	 * @param string $name Raw or cleaned pattern name.
+	 * @return bool True when printing the code would duplicate the name (or be blank).
+	 */
+	public static function code_repeats_name( string $code, string $name ): bool {
+		$trimmed_code = \trim( $code );
+		return '' === $trimmed_code || self::label_key( $trimmed_code ) === self::label_key( $name );
+	}
+
+	/**
 	 * Assembles one product's context.
 	 *
 	 * @param int    $found_id   The product's ID.

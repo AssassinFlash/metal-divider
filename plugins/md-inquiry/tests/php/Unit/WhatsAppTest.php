@@ -51,15 +51,28 @@ final class WhatsAppTest extends TestCase {
 		$pattern = array(
 			'post_id' => 42,
 			'name'    => 'Apiary',
-			'code'    => 'APIARY',
+			'code'    => 'MD-101',
 			'url'     => 'https://metal-divider.com/pattern/apiary',
 			'thumb'   => '',
 		);
 
 		$expected = "Hi, I'm interested in a custom metal divider screen project.\n"
-			. "Pattern: Apiary (APIARY)\n"
+			. "Pattern: Apiary (MD-101)\n"
 			. 'Ref: pattern-pdp/hero/whatsapp';
 		$this->assertSame( $expected, WhatsApp::cta_text( 'hero', $pattern, 'pattern-pdp' ) );
+
+		$same_case = \array_merge( $pattern, array( 'code' => 'APIARY' ) );
+		$this->assertStringContainsString( "Pattern: Apiary\n", WhatsApp::cta_text( 'hero', $same_case, 'pattern-pdp' ) );
+
+		$hyphen_sku = \array_merge(
+			$pattern,
+			array(
+				'name' => 'Floral Geo | Architectural Metal Screen Pattern',
+				'code' => 'FLORAL-GEO',
+			)
+		);
+		$this->assertStringContainsString( "Pattern: Floral Geo\n", WhatsApp::cta_text( 'hero', $hyphen_sku, 'pattern-pdp' ) );
+		$this->assertStringNotContainsString( 'FLORAL-GEO', WhatsApp::cta_text( 'hero', $hyphen_sku, 'pattern-pdp', 'zh' ) );
 	}
 
 	/**
@@ -71,7 +84,7 @@ final class WhatsAppTest extends TestCase {
 		$pattern = array(
 			'post_id' => 42,
 			'name'    => 'Apiary',
-			'code'    => 'APIARY',
+			'code'    => 'MD-101',
 			'url'     => 'https://metal-divider.com/pattern/apiary',
 			'thumb'   => '',
 		);
@@ -82,14 +95,27 @@ final class WhatsAppTest extends TestCase {
 		);
 
 		$this->assertSame(
-			"Hi, I'm Jane Chan (Chan Design Studio).\nI'd like a quote for this pattern:\nApiary (APIARY)\n40 panels, please.\nRef: pattern-pdp/hero/request_quote",
+			"Hi, I'm Jane Chan (Chan Design Studio).\nI'd like a quote for this pattern:\nApiary (MD-101)\n40 panels, please.\nRef: pattern-pdp/hero/request_quote",
 			WhatsApp::form_text( 'Jane Chan', 'Chan Design Studio', '40 panels, please.', $pattern, $source )
 		);
 		$this->assertSame(
-			"I'd like a quote for this pattern:\nApiary (APIARY)\nRef: pattern-pdp/hero/request_quote",
+			"I'd like a quote for this pattern:\nApiary (MD-101)\nRef: pattern-pdp/hero/request_quote",
 			WhatsApp::form_text( '', '', '', $pattern, $source ),
 			'no name: no introduction line, and nothing else is invented'
 		);
+
+		$hyphen_sku = \array_merge(
+			$pattern,
+			array(
+				'name' => 'Floral Geo',
+				'code' => 'FLORAL-GEO',
+			)
+		);
+		$this->assertSame(
+			"I'd like a quote for this pattern:\nFloral Geo\nRef: pattern-pdp/hero/request_quote",
+			WhatsApp::form_text( '', '', '', $hyphen_sku, $source )
+		);
+		$this->assertStringNotContainsString( 'FLORAL-GEO', WhatsApp::form_text( '陈女士', '', '', $hyphen_sku, $source, 'zh' ) );
 	}
 
 	/**
@@ -140,6 +166,15 @@ final class WhatsAppTest extends TestCase {
 		$this->assertSame( 'Agave', Pattern::clean_title( 'Agave' ) );
 		$this->assertSame( 'Floral Geo', Pattern::clean_title( 'Floral Geo' ) );
 		$this->assertSame( '', Pattern::clean_title( '' ) );
+
+		$this->assertSame( 'floral geo', Pattern::label_key( 'Floral-Geo | Architectural Metal Screen Pattern' ) );
+		$this->assertSame( 'floral geo', Pattern::label_key( 'FLORAL_GEO' ) );
+		$this->assertTrue( Pattern::code_repeats_name( 'Agave', 'Agave' ) );
+		$this->assertTrue( Pattern::code_repeats_name( 'AGAVE', 'Agave | Architectural Metal Screen Pattern' ) );
+		$this->assertTrue( Pattern::code_repeats_name( 'FLORAL-GEO', 'Floral Geo' ) );
+		$this->assertTrue( Pattern::code_repeats_name( '   ', 'Agave' ) );
+		$this->assertFalse( Pattern::code_repeats_name( 'AG-01', 'Agave' ) );
+		$this->assertFalse( Pattern::code_repeats_name( 'AG-01', '' ) );
 	}
 
 	/**
@@ -171,9 +206,10 @@ final class WhatsAppTest extends TestCase {
 		$this->assertStringContainsString( 'rel="noopener nofollow"', $html );
 		$this->assertStringEndsWith( '">Chat on WhatsApp</a>', $html );
 		$this->assertStringNotContainsString( ' style=', $html );
-		$this->assertStringContainsString( \rawurlencode( 'Pattern: Apiary (APIARY)' ), $html );
+		$this->assertStringContainsString( \rawurlencode( 'Pattern: Apiary' ), $html );
+		$this->assertStringNotContainsString( \rawurlencode( 'Apiary (APIARY)' ), $html );
 		$this->assertStringContainsString( \rawurlencode( 'Ref: pattern-pdp/faq/whatsapp' ), $html );
-		$this->assertStringContainsString( '%0APattern%3A%20Apiary%20%28APIARY%29%0ARef%3A', $html );
+		$this->assertStringContainsString( '%0APattern%3A%20Apiary%0ARef%3A', $html );
 	}
 
 	/**

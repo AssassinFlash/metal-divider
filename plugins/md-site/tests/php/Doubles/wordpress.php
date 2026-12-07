@@ -27,6 +27,14 @@ if ( ! class_exists( 'WP_Post' ) ) {
 		public $post_status = '';
 		/** @var int */
 		public $menu_order = 0;
+		/** @var int */
+		public $post_author = 0;
+		/** @var string */
+		public $post_date = '';
+		/** @var string */
+		public $post_date_gmt = '';
+		/** @var string */
+		public $post_content_filtered = '';
 	}
 }
 

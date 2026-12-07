@@ -176,20 +176,26 @@ final class UrlLocalizer {
 			}
 		}
 
-		// Check for term translation on /pattern-category/<term-slug>/.
-		if ( str_starts_with( $clean_path, '/pattern-category/' ) ) {
-			$trimmed = trim( substr( $clean_path, strlen( '/pattern-category/' ) ), '/' );
-			if ( '' !== $trimmed && ! str_contains( $trimmed, '/' ) ) {
-				$term = \function_exists( 'get_term_by' ) ? \get_term_by( 'slug', $trimmed, 'product_cat' ) : null;
-				if ( $term instanceof \WP_Term ) {
-					$tr_id = Languages::term_translation( (int) $term->term_id, 'product_cat', $lang );
-					if ( $tr_id > 0 ) {
-						$tr_term = \function_exists( 'get_term' ) ? \get_term( $tr_id, 'product_cat' ) : null;
-						if ( $tr_term instanceof \WP_Term && ! empty( $tr_term->slug ) ) {
-							$clean_path = '/pattern-category/' . $tr_term->slug . '/';
+		// Check for term translation on /pattern-category/<term-slug>/ and /category/<term-slug>/.
+		foreach ( array(
+			'/pattern-category/' => 'product_cat',
+			'/category/'         => 'category',
+		) as $term_prefix => $taxonomy ) {
+			if ( str_starts_with( $clean_path, $term_prefix ) ) {
+				$trimmed = trim( substr( $clean_path, strlen( $term_prefix ) ), '/' );
+				if ( '' !== $trimmed && ! str_contains( $trimmed, '/' ) ) {
+					$term = \function_exists( 'get_term_by' ) ? \get_term_by( 'slug', $trimmed, $taxonomy ) : null;
+					if ( $term instanceof \WP_Term ) {
+						$tr_id = Languages::term_translation( (int) $term->term_id, $taxonomy, $lang );
+						if ( $tr_id > 0 ) {
+							$tr_term = \function_exists( 'get_term' ) ? \get_term( $tr_id, $taxonomy ) : null;
+							if ( $tr_term instanceof \WP_Term && ! empty( $tr_term->slug ) ) {
+								$clean_path = $term_prefix . $tr_term->slug . '/';
+							}
 						}
 					}
 				}
+				break;
 			}
 		}
 

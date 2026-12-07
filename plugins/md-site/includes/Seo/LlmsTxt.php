@@ -193,12 +193,16 @@ final class LlmsTxt {
 		\add_action( 'template_redirect', array( $this, 'output_http_link_header' ), 11, 0 );
 
 		\add_action( 'save_post_product', array( $this, 'invalidate_cache' ), 10, 0 );
+		\add_action( 'save_post_post', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'deleted_post', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'trashed_post', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'untrashed_post', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'edited_product_cat', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'created_product_cat', array( $this, 'invalidate_cache' ), 10, 0 );
 		\add_action( 'delete_product_cat', array( $this, 'invalidate_cache' ), 10, 0 );
+		\add_action( 'edited_category', array( $this, 'invalidate_cache' ), 10, 0 );
+		\add_action( 'created_category', array( $this, 'invalidate_cache' ), 10, 0 );
+		\add_action( 'delete_category', array( $this, 'invalidate_cache' ), 10, 0 );
 	}
 
 	/**
@@ -415,7 +419,7 @@ final class LlmsTxt {
 
 		$home_url = Languages::unfiltered_home_url( '/' );
 		$catalog  = $this->fetch_live_catalog();
-		$output   = self::build( $home_url, $catalog['series'], $catalog['patterns'] );
+		$output   = self::build( $home_url, $catalog['series'], $catalog['patterns'], $catalog['posts'] ?? array(), $catalog['categories'] ?? array() );
 
 		if ( $use_cache && \function_exists( 'set_transient' ) ) {
 			\set_transient( self::TRANSIENT_KEY, $output, self::CACHE_TTL );
@@ -441,7 +445,7 @@ final class LlmsTxt {
 
 		$home_url = Languages::unfiltered_home_url( '/' );
 		$catalog  = $this->fetch_live_catalog();
-		$output   = self::build_full( $home_url, $catalog['series'], $catalog['patterns'] );
+		$output   = self::build_full( $home_url, $catalog['series'], $catalog['patterns'], $catalog['posts'] ?? array(), $catalog['categories'] ?? array() );
 
 		if ( $use_cache && \function_exists( 'set_transient' ) ) {
 			\set_transient( self::FULL_TRANSIENT_KEY, $output, self::CACHE_TTL );
@@ -457,12 +461,14 @@ final class LlmsTxt {
 	 * URLs globally across all sections, and enforces the hard 40 KB byte budget
 	 * without ever truncating a Markdown link mid-line.
 	 *
-	 * @param string                                                                            $home_url Canonical site root URL.
-	 * @param array<int, array{name: string, url: string, description?: string}>                $series   Published English pattern series.
-	 * @param array<int, array{name: string, url: string, series?: string, open_area?: string}> $patterns Published English patterns.
+	 * @param string                                                                            $home_url   Canonical site root URL.
+	 * @param array<int, array{name: string, url: string, description?: string}>                $series     Published English pattern series.
+	 * @param array<int, array{name: string, url: string, series?: string, open_area?: string}> $patterns   Published English patterns.
+	 * @param array<int, array{title: string, url: string, summary?: string}>                   $posts      Published English journal guides.
+	 * @param array<int, array{name: string, url: string, description?: string}>                $categories Non-empty English journal categories.
 	 * @return string Complete Markdown text <= `self::MAX_BYTES`.
 	 */
-	public static function build( string $home_url, array $series, array $patterns ): string {
+	public static function build( string $home_url, array $series, array $patterns, array $posts = array(), array $categories = array() ): string {
 		$base = rtrim( trim( $home_url ), '/' );
 		if ( '' === $base ) {
 			$base = 'https://metal-divider.com';
@@ -576,6 +582,11 @@ final class LlmsTxt {
 			}
 		}
 
+		$journal_lines = self::build_journal_section_lines( $base, $posts, $categories, $seen_urls );
+		if ( array() !== $journal_lines ) {
+			$lines = array_merge( $lines, $journal_lines );
+		}
+
 		$pattern_entries = array();
 		foreach ( $patterns as $item ) {
 			$label = self::sanitize_label( $item['name'] );
@@ -665,12 +676,14 @@ final class LlmsTxt {
 	 * entries, 9 pattern series, and the complete GFM specification table of all
 	 * published English patterns.
 	 *
-	 * @param string                                                                                                                                                                                     $home_url Canonical site root URL.
-	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                                         $series   Published English pattern series.
-	 * @param array<int, array{name: string, url: string, code?: string, series?: string, open_area?: string, visual_density?: string, repeat_behavior?: string, best_fit?: string, spec_card?: string}> $patterns Published English patterns.
+	 * @param string                                                                                                                                                                                     $home_url   Canonical site root URL.
+	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                                         $series     Published English pattern series.
+	 * @param array<int, array{name: string, url: string, code?: string, series?: string, open_area?: string, visual_density?: string, repeat_behavior?: string, best_fit?: string, spec_card?: string}> $patterns   Published English patterns.
+	 * @param array<int, array{title: string, url: string, summary?: string}>                                                                                                                            $posts      Published English journal guides.
+	 * @param array<int, array{name: string, url: string, description?: string}>                                                                                                                         $categories Non-empty English journal categories.
 	 * @return string Complete UTF-8 Markdown specification feed.
 	 */
-	public static function build_full( string $home_url, array $series, array $patterns ): string {
+	public static function build_full( string $home_url, array $series, array $patterns, array $posts = array(), array $categories = array() ): string {
 		$base = rtrim( trim( $home_url ), '/' );
 		if ( '' === $base ) {
 			$base = 'https://metal-divider.com';
@@ -779,6 +792,11 @@ final class LlmsTxt {
 			foreach ( $series_lines as $series_line ) {
 				$lines[] = $series_line;
 			}
+		}
+
+		$journal_lines = self::build_journal_section_lines( $base, $posts, $categories, $seen_urls );
+		if ( array() !== $journal_lines ) {
+			$lines = array_merge( $lines, $journal_lines );
 		}
 
 		$pattern_entries = array();
@@ -1032,7 +1050,9 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>,
+	 *     posts?: list<array{title: string, url: string, summary: string}>,
+	 *     categories?: list<array{name: string, url: string, description: string}>
 	 * }
 	 */
 	private function fetch_live_catalog(): array {
@@ -1050,7 +1070,9 @@ final class LlmsTxt {
 		 *
 		 * @var array{
 		 *     series: list<array{name: string, url: string, description: string}>,
-		 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
+		 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>,
+		 *     posts?: list<array{title: string, url: string, summary: string}>,
+		 *     categories?: list<array{name: string, url: string, description: string}>
 		 * } $result
 		 */
 		$result = Languages::with_language(
@@ -1082,7 +1104,9 @@ final class LlmsTxt {
 	 *
 	 * @return array{
 	 *     series: list<array{name: string, url: string, description: string}>,
-	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>
+	 *     patterns: list<array{name: string, url: string, code: string, series: string, open_area: string, visual_density: string, repeat_behavior: string, best_fit: string, spec_card: string}>,
+	 *     posts: list<array{title: string, url: string, summary: string}>,
+	 *     categories: list<array{name: string, url: string, description: string}>
 	 * }
 	 */
 	private function query_english_catalog(): array {
@@ -1234,10 +1258,168 @@ final class LlmsTxt {
 			}
 		}
 
+		$journal_posts      = array();
+		$journal_categories = array();
+		if ( BlogState::has_published_posts() ) {
+			if ( \function_exists( 'get_posts' ) ) {
+				$raw_blog_posts = \get_posts(
+					array(
+						'post_type'        => 'post',
+						'post_status'      => 'publish',
+						'posts_per_page'   => -1,
+						'orderby'          => 'date',
+						'order'            => 'DESC',
+						'suppress_filters' => false,
+					)
+				);
+				foreach ( $raw_blog_posts as $bp ) {
+					$bpid = (int) $bp->ID;
+					if ( $bpid <= 0 || ! Languages::is_post_in_language( $bpid, 'post', Languages::SOURCE ) ) {
+						continue;
+					}
+					$burl = \function_exists( 'get_permalink' ) ? (string) \get_permalink( $bpid ) : '';
+					if ( '' === $burl ) {
+						continue;
+					}
+					$bdesc = \function_exists( 'get_post_meta' ) ? trim( (string) \get_post_meta( $bpid, '_seopress_titles_desc', true ) ) : '';
+					if ( '' === $bdesc ) {
+						$bdesc = trim( (string) $bp->post_excerpt );
+					}
+					$journal_posts[] = array(
+						'title'   => (string) $bp->post_title,
+						'url'     => $burl,
+						'summary' => $bdesc,
+					);
+				}
+			}
+			if ( \function_exists( 'get_terms' ) ) {
+				$raw_cats = \get_terms(
+					array(
+						'taxonomy'   => 'category',
+						'hide_empty' => true,
+						'orderby'    => 'name',
+						'order'      => 'ASC',
+					)
+				);
+				if ( is_array( $raw_cats ) ) {
+					foreach ( $raw_cats as $cat ) {
+						$cslug = (string) $cat->slug;
+						if ( '' === $cslug || 'uncategorized' === strtolower( $cslug ) || ! Languages::is_term_in_language( $cat, 'category', Languages::SOURCE ) ) {
+							continue;
+						}
+						$clink = \function_exists( 'get_term_link' ) ? \get_term_link( $cat ) : '';
+						if ( ! is_string( $clink ) || '' === $clink ) {
+							continue;
+						}
+						$journal_categories[] = array(
+							'name'        => (string) $cat->name,
+							'url'         => $clink,
+							'description' => (string) $cat->description,
+						);
+					}
+				}
+			}
+		}
+
 		return array(
-			'series'   => $series,
-			'patterns' => $patterns,
+			'series'     => $series,
+			'patterns'   => $patterns,
+			'posts'      => $journal_posts,
+			'categories' => $journal_categories,
 		);
+	}
+
+	/**
+	 * Builds the `## Technical Journal & Guides` section when at least one English blog post is published.
+	 *
+	 * @param string                                                             $base       Canonical root URL without trailing slash.
+	 * @param array<int, array{title: string, url: string, summary?: string}>    $posts      Published English journal articles.
+	 * @param array<int, array{name: string, url: string, description?: string}> $categories Non-empty English journal categories.
+	 * @param array<string, bool>                                                $seen_urls  Mutable global deduplication map.
+	 * @return list<string>
+	 */
+	private static function build_journal_section_lines( string $base, array $posts, array $categories, array &$seen_urls ): array {
+		if ( array() === $posts ) {
+			return array();
+		}
+
+		$items    = array();
+		$blog_url = $base . '/blog/';
+		$blog_key = self::canonical_url_key( $blog_url );
+		if ( '' !== $blog_key && ! isset( $seen_urls[ $blog_key ] ) ) {
+			$seen_urls[ $blog_key ] = true;
+			$items[]                = sprintf(
+				'- [Technical Journal & Engineering Guides](%s): B2B stainless steel grade selection, open-area engineering, PVD finishing, and concealed mounting specifications',
+				$blog_url
+			);
+		}
+
+		foreach ( $categories as $cat ) {
+			$label = self::sanitize_label( $cat['name'] );
+			$url   = self::normalize_canonical_url( $cat['url'] );
+			if ( '' === $label || '' === $url || ! self::is_allowed_english_journal_url( $url ) ) {
+				continue;
+			}
+			$key = self::canonical_url_key( $url );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+			$desc              = isset( $cat['description'] ) ? self::sanitize_label( $cat['description'] ) : '';
+			$items[]           = '' !== $desc
+				? sprintf( '- [Category — %s](%s): %s', $label, $url, $desc )
+				: sprintf( '- [Category — %s](%s)', $label, $url );
+		}
+
+		foreach ( $posts as $post ) {
+			$label = self::sanitize_label( $post['title'] );
+			$url   = self::normalize_canonical_url( $post['url'] );
+			if ( '' === $label || '' === $url || ! self::is_allowed_english_journal_url( $url ) ) {
+				continue;
+			}
+			$key = self::canonical_url_key( $url );
+			if ( '' === $key || isset( $seen_urls[ $key ] ) ) {
+				continue;
+			}
+			$seen_urls[ $key ] = true;
+			$summary           = isset( $post['summary'] ) ? self::sanitize_label( $post['summary'] ) : '';
+			$items[]           = '' !== $summary
+				? sprintf( '- [%s](%s): %s', $label, $url, $summary )
+				: sprintf( '- [%s](%s)', $label, $url );
+		}
+
+		if ( array() === $items ) {
+			return array();
+		}
+
+		return array_merge(
+			array(
+				'',
+				'## Technical Journal & Guides',
+				'',
+			),
+			$items
+		);
+	}
+
+	/**
+	 * Validates that a journal article or category URL is canonical, English-root, and unpaginated.
+	 *
+	 * @param string $url Normalized URL.
+	 */
+	private static function is_allowed_english_journal_url( string $url ): bool {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$path = \function_exists( 'wp_parse_url' ) ? \wp_parse_url( $url, PHP_URL_PATH ) : parse_url( $url, PHP_URL_PATH );
+		if ( ! is_string( $path ) || '' === $path ) {
+			return false;
+		}
+		if ( 1 === preg_match( '#^/(?:zh|zh-hans|es|pt-br|de|fr|ar|id|vi)(?:/|$)#i', $path ) ) {
+			return false;
+		}
+		if ( 1 === preg_match( '#/page/\d+(?:/|$)#i', $path ) ) {
+			return false;
+		}
+		return 1 === preg_match( '#^/(?:blog|category)/[a-z0-9-]+/?$#i', $path );
 	}
 
 	/**

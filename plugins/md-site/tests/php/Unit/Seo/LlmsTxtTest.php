@@ -43,12 +43,16 @@ final class LlmsTxtTest extends TestCase {
 		WP_Mock::expectActionAdded( 'wp_head', array( $llms, 'output_head_link' ), 5, 0 );
 		WP_Mock::expectActionAdded( 'template_redirect', array( $llms, 'output_http_link_header' ), 11, 0 );
 		WP_Mock::expectActionAdded( 'save_post_product', array( $llms, 'invalidate_cache' ), 10, 0 );
+		WP_Mock::expectActionAdded( 'save_post_post', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'deleted_post', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'trashed_post', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'untrashed_post', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'edited_product_cat', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'created_product_cat', array( $llms, 'invalidate_cache' ), 10, 0 );
 		WP_Mock::expectActionAdded( 'delete_product_cat', array( $llms, 'invalidate_cache' ), 10, 0 );
+		WP_Mock::expectActionAdded( 'edited_category', array( $llms, 'invalidate_cache' ), 10, 0 );
+		WP_Mock::expectActionAdded( 'created_category', array( $llms, 'invalidate_cache' ), 10, 0 );
+		WP_Mock::expectActionAdded( 'delete_category', array( $llms, 'invalidate_cache' ), 10, 0 );
 
 		$llms->register();
 		$this->assertConditionsMet();
@@ -996,5 +1000,44 @@ final class LlmsTxtTest extends TestCase {
 		$llms->output_http_link_header();
 		unset( $_SERVER['HTTP_ACCEPT'] );
 		$this->assertSame( array(), $sent );
+	}
+
+	/**
+	 * Verifies `build()` and `build_full()` render `## Technical Journal & Guides`
+	 * ahead of `## Pattern Library` when published English journal guides exist.
+	 */
+	public function test_build_includes_technical_journal_section_when_posts_exist(): void {
+		$posts = array(
+			array(
+				'title'   => '304 vs 316 and 316L Stainless Steel for Architectural Screens',
+				'url'     => 'https://metal-divider.com/blog/304-vs-316-stainless-steel-architectural-screens/',
+				'summary' => 'Coastal exposure, site scoring, and EN 10204 3.1 MTC verification.',
+			),
+		);
+		$cats  = array(
+			array(
+				'name'        => 'Materials & Finishes',
+				'url'         => 'https://metal-divider.com/category/materials-finishes/',
+				'description' => '304 and 316L stainless steel selection and PVD coatings.',
+			),
+		);
+		$pats  = array(
+			array(
+				'name'      => 'Alhambra',
+				'url'       => 'https://metal-divider.com/pattern/alhambra-architectural-metal-screen-pattern/',
+				'series'    => 'Geometric',
+				'open_area' => '49',
+			),
+		);
+
+		$index_doc = LlmsTxt::build( 'https://metal-divider.com', array(), $pats, $posts, $cats );
+		$full_doc  = LlmsTxt::build_full( 'https://metal-divider.com', array(), $pats, $posts, $cats );
+
+		$this->assertStringContainsString( '## Technical Journal & Guides', $index_doc );
+		$this->assertStringContainsString( '- [Technical Journal & Engineering Guides](https://metal-divider.com/blog/)', $index_doc );
+		$this->assertStringContainsString( '- [Category — Materials & Finishes](https://metal-divider.com/category/materials-finishes/)', $index_doc );
+		$this->assertStringContainsString( '- [304 vs 316 and 316L Stainless Steel for Architectural Screens](https://metal-divider.com/blog/304-vs-316-stainless-steel-architectural-screens/)', $index_doc );
+		$this->assertLessThan( strpos( $index_doc, '## Pattern Library' ), strpos( $index_doc, '## Technical Journal & Guides' ) );
+		$this->assertStringContainsString( '## Technical Journal & Guides', $full_doc );
 	}
 }

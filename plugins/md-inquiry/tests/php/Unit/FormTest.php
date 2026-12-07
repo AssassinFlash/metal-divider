@@ -241,6 +241,15 @@ final class FormTest extends TestCase {
 			'a distinct SKU stays visible on its own row'
 		);
 		$this->assertStringNotContainsString( 'Architectural Metal Screen Pattern', $html );
+
+		$this->product_title = 'Floral Geo | Architectural Metal Screen Pattern';
+		$this->product_sku   = 'FLORAL-GEO';
+		$hyphen_html         = $this->render( 'floral-geo-architectural-metal-screen-pattern', array() );
+		$this->assertMatchesRegularExpression(
+			'/<span data-md-inquiry-pattern-code class="md-inquiry-pattern__code" hidden>FLORAL-GEO<\/span>/',
+			$hyphen_html,
+			'a hyphenated uppercase SKU that repeats the multi-word pattern name stays hidden'
+		);
 	}
 
 	/**

@@ -126,6 +126,7 @@ final class SchemaFiltersTest extends TestCase {
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'unified_graph' ), 99 );
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'catalog_item_list' ), 99 );
 		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'localized_faq_schema' ), 99 );
+		WP_Mock::expectActionAdded( 'wp_head', array( $filters, 'post_faq_schema' ), 99 );
 
 		$filters->register();
 

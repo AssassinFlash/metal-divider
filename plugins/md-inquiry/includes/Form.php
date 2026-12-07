@@ -274,7 +274,7 @@ final class Form {
 			// "APIARY"). The text stays in the DOM — the behavior file and the
 			// record read it — but the row shows one label; inquiry.css hides
 			// [hidden] on this span.
-			$repeats = \strtolower( \trim( $pattern['code'] ) ) === \strtolower( \trim( $pattern['name'] ) );
+			$repeats = Pattern::code_repeats_name( $pattern['code'], $pattern['name'] );
 			$out    .= '<span data-md-inquiry-pattern-code class="md-inquiry-pattern__code"' . ( $repeats ? ' hidden' : '' ) . '>' . \esc_html( $pattern['code'] ) . '</span>';
 		}
 		$out .= '<span data-md-inquiry-pattern-eyebrow class="md-inquiry-pattern__note">' . \esc_html( $this->t( 'This pattern is attached to your inquiry.' ) ) . '</span>';

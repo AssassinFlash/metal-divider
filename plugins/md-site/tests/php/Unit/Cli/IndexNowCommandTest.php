@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace MetalDivider\Site\Tests\Unit\Cli;
 
 use MetalDivider\Site\Cli\IndexNowCommand;
+use MetalDivider\Site\Seo\BlogState;
 use MetalDivider\Site\Seo\IndexNow;
 use MetalDivider\Site\Tests\TestCase;
 use WP_Mock;
@@ -205,5 +206,51 @@ final class IndexNowCommandTest extends TestCase {
 		$this->assertStringContainsString( 'wp-cli log: key_configured: yes', $output );
 		$this->assertStringContainsString( 'trigger=cli:all urls=1557 batches=32/32 ok', $output );
 		$this->assertStringContainsString( 'wp-cli success: IndexNow status read.', $output );
+	}
+
+	/**
+	 * Verifies `collect_urls()` appends `/blog/`, non-empty categories, and published posts
+	 * across all 9 languages once `BlogState::has_published_posts()` is true.
+	 */
+	public function test_collect_urls_includes_blog_categories_and_posts_when_published(): void {
+		BlogState::force_for_tests( true );
+		try {
+			WP_Mock::userFunction( 'get_option' )->andReturnUsing(
+				static fn( string $name ) => 'home' === $name ? 'https://metal-divider.com' : false
+			);
+			WP_Mock::userFunction( 'get_page_by_path' )->andReturn( null );
+
+			$cat           = new WP_Term( new \stdClass() );
+			$cat->term_id  = 31;
+			$cat->taxonomy = 'category';
+			$cat->slug     = 'materials-finishes';
+			$cat->count    = 1;
+
+			WP_Mock::userFunction( 'get_terms' )->andReturnUsing(
+				static fn( array $args ) => 'category' === ( $args['taxonomy'] ?? '' ) ? array( $cat ) : array()
+			);
+			WP_Mock::userFunction( 'get_term_link' )->andReturn( '' );
+
+			$post            = new WP_Post( new \stdClass() );
+			$post->ID        = 901;
+			$post->post_type = 'post';
+			$post->post_name = '304-vs-316-stainless-steel-architectural-screens';
+
+			WP_Mock::userFunction( 'get_posts' )->andReturnUsing(
+				static fn( array $args ) => 'post' === ( $args['post_type'] ?? '' ) ? array( $post ) : array()
+			);
+			WP_Mock::userFunction( 'get_permalink' )->andReturn( '' );
+
+			$urls = ( new IndexNowCommand() )->collect_urls( 0 );
+
+			$this->assertContains( 'https://metal-divider.com/blog/', $urls );
+			$this->assertContains( 'https://metal-divider.com/ar/blog/', $urls );
+			$this->assertContains( 'https://metal-divider.com/category/materials-finishes/', $urls );
+			$this->assertContains( 'https://metal-divider.com/de/category/materials-finishes-de/', $urls );
+			$this->assertContains( 'https://metal-divider.com/blog/304-vs-316-stainless-steel-architectural-screens/', $urls );
+			$this->assertContains( 'https://metal-divider.com/zh/blog/304-vs-316-stainless-steel-architectural-screens/', $urls );
+		} finally {
+			BlogState::force_for_tests( null );
+		}
 	}
 }

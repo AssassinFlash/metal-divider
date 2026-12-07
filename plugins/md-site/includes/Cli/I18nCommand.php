@@ -89,13 +89,14 @@ final class I18nCommand {
 	 * ## OPTIONS
 	 *
 	 * [--only=<scope>]
-	 * : Execution scope: all, terms, pages, products, or templates.
+	 * : Execution scope: all, terms, pages, posts, products, or templates.
 	 * ---
 	 * default: all
 	 * options:
 	 *   - all
 	 *   - terms
 	 *   - pages
+	 *   - posts
 	 *   - products
 	 *   - templates
 	 * ---
@@ -151,9 +152,10 @@ final class I18nCommand {
 
 			WP_CLI::success(
 				sprintf(
-					'Translation completed: %d series terms, %d pages, %d products, %d templates.',
+					'Translation completed: %d terms, %d pages, %d posts, %d products, %d templates.',
 					$report['terms'],
 					$report['pages'],
+					$report['posts'],
 					$report['products'],
 					$report['templates']
 				)
@@ -504,7 +506,7 @@ final class I18nCommand {
 			}
 		}
 
-		$updated_terms = $this->sanitize_product_cat_terms( $dry_run );
+		$updated_terms = $this->sanitize_product_cat_terms( $dry_run ) + $this->sanitize_taxonomy_terms( 'category', $dry_run );
 
 		$updated_templates = 0;
 		foreach ( Languages::TARGETS as $target_lang ) {
@@ -789,6 +791,17 @@ final class I18nCommand {
 	 * @return int Count of term rows/meta entries updated.
 	 */
 	private function sanitize_product_cat_terms( bool $dry_run ): int {
+		return $this->sanitize_taxonomy_terms( 'product_cat', $dry_run );
+	}
+
+	/**
+	 * Sanitizes term names, descriptions, and SEO metadata for a taxonomy across all 9 languages.
+	 *
+	 * @param string $taxonomy Taxonomy slug (`product_cat` or `category`).
+	 * @param bool   $dry_run  Whether to preview without writing.
+	 * @return int Count of term rows/meta entries updated.
+	 */
+	private function sanitize_taxonomy_terms( string $taxonomy, bool $dry_run ): int {
 		if ( ! \function_exists( 'get_terms' ) ) {
 			return 0;
 		}
@@ -797,10 +810,10 @@ final class I18nCommand {
 		foreach ( Languages::ALL as $lang ) {
 			$terms = Languages::with_language(
 				$lang,
-				static function (): array {
+				static function () use ( $taxonomy ): array {
 					$raw = \get_terms(
 						array(
-							'taxonomy'   => 'product_cat',
+							'taxonomy'   => $taxonomy,
 							'hide_empty' => false,
 						)
 					);
@@ -823,7 +836,7 @@ final class I18nCommand {
 					if ( ! $dry_run && \function_exists( 'wp_update_term' ) ) {
 						\wp_update_term(
 							$tid,
-							'product_cat',
+							$taxonomy,
 							array(
 								'name'        => $new_name,
 								'description' => $new_desc,
@@ -1081,7 +1094,7 @@ final class I18nCommand {
 		if ( isset( $wpdb ) && $wpdb instanceof \wpdb && '' !== $wpdb->posts && \function_exists( 'get_post' ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$ids   = $wpdb->get_col(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('product', 'page') AND post_status IN ('publish', 'draft', 'pending', 'private') ORDER BY ID ASC"
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('product', 'page', 'post') AND post_status IN ('publish', 'draft', 'pending', 'private') ORDER BY ID ASC"
 			);
 			$posts = array();
 			foreach ( $ids as $id ) {
@@ -1096,7 +1109,7 @@ final class I18nCommand {
 		if ( \function_exists( 'get_posts' ) ) {
 			$rows = \get_posts(
 				array(
-					'post_type'        => array( 'product', 'page' ),
+					'post_type'        => array( 'product', 'page', 'post' ),
 					'post_status'      => array( 'publish', 'draft', 'pending', 'private' ),
 					'posts_per_page'   => -1,
 					'suppress_filters' => true,

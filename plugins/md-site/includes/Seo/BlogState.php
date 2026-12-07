@@ -24,9 +24,29 @@ use MetalDivider\Site\I18n\Languages;
 final class BlogState {
 
 	/**
+	 * Optional test override so unit tests can simulate published/empty journal states
+	 * without defining global `wp_count_posts` in WP_Mock across unrelated suites.
+	 *
+	 * @var bool|null
+	 */
+	private static ?bool $forced_for_tests = null;
+
+	/**
+	 * Forces `has_published_posts()` for unit tests (`null` restores normal runtime resolution).
+	 *
+	 * @param bool|null $value Forced state or null.
+	 */
+	public static function force_for_tests( ?bool $value ): void {
+		self::$forced_for_tests = $value;
+	}
+
+	/**
 	 * Whether at least one `post` entry has `post_status = 'publish'`.
 	 */
 	public static function has_published_posts(): bool {
+		if ( null !== self::$forced_for_tests ) {
+			return self::$forced_for_tests;
+		}
 		if ( ! \function_exists( 'wp_count_posts' ) ) {
 			return false;
 		}

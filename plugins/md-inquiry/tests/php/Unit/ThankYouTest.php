@@ -290,6 +290,7 @@ final class ThankYouTest extends TestCase {
 		return array(
 			'same name and code'    => array( 'Agave', 'Agave', '<p class="md-inquiry-thank-you-pattern">Agave</p>' ),
 			'case differs'          => array( 'Apiary', 'APIARY', '<p class="md-inquiry-thank-you-pattern">Apiary</p>' ),
+			'hyphenated sku repeat' => array( 'Floral Geo', 'FLORAL-GEO', '<p class="md-inquiry-thank-you-pattern">Floral Geo</p>' ),
 			'distinct pattern code' => array( 'Agave', 'AG-01', '<p class="md-inquiry-thank-you-pattern">Agave <span class="md-inquiry-thank-you-code">AG-01</span></p>' ),
 			'code only'             => array( '', 'AG-01', '<p class="md-inquiry-thank-you-pattern"><span class="md-inquiry-thank-you-code">AG-01</span></p>' ),
 			'name only'             => array( 'Agave', '', '<p class="md-inquiry-thank-you-pattern">Agave</p>' ),

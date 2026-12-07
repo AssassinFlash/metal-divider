@@ -134,6 +134,7 @@ final class Plugin {
 		\WP_CLI::add_command( 'md-site', new Cli\PresentCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\SeoCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\CatalogCommand() );
+		\WP_CLI::add_command( 'md-site', new Cli\BlogCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\PatternSyncCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\TileOrderCommand() );
 		\WP_CLI::add_command( 'md-site', new Cli\ThumbnailCommand() );

@@ -66,7 +66,104 @@ final class FaqSchema {
 	 */
 	public static function json_ld( string $html, string $faqs_url ): string {
 		$pairs = self::pairs( $html );
-		if ( array() === $pairs ) {
+		return self::encode_pairs( $pairs, $faqs_url );
+	}
+
+	/**
+	 * Extracts Q&A pairs from a published blog post's compiled HTML body when — and only
+	 * when — the article natively includes an FAQ `<h2>` section followed by `<h3>` questions.
+	 *
+	 * Articles without an FAQ section return `array()` so zero `FAQPage` JSON-LD is emitted.
+	 *
+	 * @param string $html Compiled `post_content` HTML.
+	 * @return array<int, array{question: string, answer: string}>
+	 */
+	public static function post_pairs( string $html ): array {
+		if ( '' === trim( $html ) ) {
+			return array();
+		}
+
+		$faq_heading_pattern = '/<h2\b[^>]*>(.*?)<\/h2>/isu';
+		if ( preg_match_all( $faq_heading_pattern, $html, $headings, PREG_OFFSET_CAPTURE ) < 1 ) {
+			return array();
+		}
+
+		$faq_markers = '/(?:\bfaq\b|frequently\s+asked|questions\s+we\s+are\s+asked|common\s+questions|常见问题|常见疑问|常问.*问题|preguntas\s+(?:frecuentes|que\s+nos\s+hacen|habituales)|perguntas\s+(?:frequentes|que\s+recebemos|comuns)|häufig\s+gestellte|häufige\s+fragen|questions\s+(?:fréquentes|courantes|qu[\x27’]on\s+nous\s+pose)|foire\s+aux\s+questions|الأسئلة\s+الشائعة|أسئلة\s+نُسأل|أسئلة\s+متكررة|pertanyaan\s+yang\s+sering|câu\s+hỏi\s+(?:thường\s+gặp|chúng\s+tôi\s+thường))/iu';
+
+		$section_html = '';
+		$total_h2     = count( $headings[0] );
+		for ( $idx = 0; $idx < $total_h2; $idx++ ) {
+			$heading_inner = self::text( (string) $headings[1][ $idx ][0] );
+			$full_h2       = (string) $headings[0][ $idx ][0];
+			if ( 1 !== preg_match( $faq_markers, $heading_inner ) && 1 !== preg_match( '/\bid="[^"]*faq[^"]*"/i', $full_h2 ) ) {
+				continue;
+			}
+			$start = (int) $headings[0][ $idx ][1] + strlen( $full_h2 );
+			$end   = ( $idx + 1 ) < $total_h2 ? (int) $headings[0][ $idx + 1 ][1] : strlen( $html );
+			$slice = substr( $html, $start, $end - $start );
+			// Stop before `<section class="md-blog-references"` or `<hr>` if present inside the slice.
+			$ref_pos = stripos( $slice, '<section' );
+			if ( false !== $ref_pos ) {
+				$slice = substr( $slice, 0, $ref_pos );
+			}
+			$hr_pos = stripos( $slice, '<hr' );
+			if ( false !== $hr_pos ) {
+				$slice = substr( $slice, 0, $hr_pos );
+			}
+			$section_html = $slice;
+			break;
+		}
+
+		if ( '' === trim( $section_html ) ) {
+			return array();
+		}
+
+		if ( preg_match_all( '/<h3\b[^>]*>(.*?)<\/h3>/isu', $section_html, $q_matches, PREG_OFFSET_CAPTURE ) < 1 ) {
+			return array();
+		}
+
+		$pairs   = array();
+		$q_total = count( $q_matches[0] );
+		for ( $q_idx = 0; $q_idx < $q_total; $q_idx++ ) {
+			$full_h3 = (string) $q_matches[0][ $q_idx ][0];
+			$q_text  = self::text( (string) $q_matches[1][ $q_idx ][0] );
+			$a_start = (int) $q_matches[0][ $q_idx ][1] + strlen( $full_h3 );
+			$a_end   = ( $q_idx + 1 ) < $q_total ? (int) $q_matches[0][ $q_idx + 1 ][1] : strlen( $section_html );
+			$a_raw   = substr( $section_html, $a_start, $a_end - $a_start );
+			// Strip superscript endnote markers `[1]` from plain-text FAQ schema answers.
+			$a_clean = (string) preg_replace( '/<sup\b[^>]*>.*?<\/sup>/isu', '', $a_raw );
+			$a_text  = self::text( $a_clean );
+			if ( '' !== $q_text && '' !== $a_text ) {
+				$pairs[] = array(
+					'question' => $q_text,
+					'answer'   => $a_text,
+				);
+			}
+		}
+
+		return $pairs;
+	}
+
+	/**
+	 * Builds conditional `FAQPage` JSON-LD `<script>` for a blog post when — and only when —
+	 * `post_pairs()` extracts at least one genuine Q&A pair from the post body.
+	 *
+	 * @param string $html     Compiled `post_content` HTML.
+	 * @param string $post_url Canonical post permalink.
+	 * @return string Complete `<script type="application/ld+json">` tag, or `''` when absent.
+	 */
+	public static function post_json_ld( string $html, string $post_url ): string {
+		return self::encode_pairs( self::post_pairs( $html ), $post_url );
+	}
+
+	/**
+	 * Encodes extracted Q&A pairs into a `FAQPage` JSON-LD script element.
+	 *
+	 * @param array<int, array{question: string, answer: string}> $pairs    Extracted Q&A pairs.
+	 * @param string                                              $page_url Canonical page URL.
+	 */
+	private static function encode_pairs( array $pairs, string $page_url ): string {
+		if ( array() === $pairs || '' === trim( $page_url ) ) {
 			return '';
 		}
 		$entities = array();
@@ -80,13 +177,17 @@ final class FaqSchema {
 				),
 			);
 		}
-		$json = array(
+		$base    = \function_exists( 'untrailingslashit' ) ? \untrailingslashit( $page_url ) : rtrim( $page_url, '/' );
+		$json    = array(
 			'@context'   => 'https://schema.org',
 			'@type'      => 'FAQPage',
-			'@id'        => untrailingslashit( $faqs_url ) . '/#faqpage',
+			'@id'        => $base . '/#faqpage',
 			'mainEntity' => $entities,
 		);
-		return '<script type="application/ld+json">' . (string) wp_json_encode( $json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
+		$encoded = \function_exists( 'wp_json_encode' )
+			? (string) \wp_json_encode( $json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
+			: (string) json_encode( $json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure PHP unit-test fallback.
+		return '<script type="application/ld+json">' . $encoded . '</script>';
 	}
 
 	/**

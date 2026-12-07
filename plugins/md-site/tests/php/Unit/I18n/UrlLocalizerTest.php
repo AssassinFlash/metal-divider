@@ -135,4 +135,52 @@ final class UrlLocalizerTest extends TestCase {
 			$this->assertStringContainsString( 'action="[md_archive_form_action]"', $out );
 		}
 	}
+
+	/**
+	 * Verifies `/category/<slug>/` links rewrite to `/<lang>/category/<slug>-<lang>/`
+	 * when WPML resolves a translated `category` term.
+	 */
+	public function test_rewrite_url_localizes_blog_category_term_slug(): void {
+		WP_Mock::userFunction( 'get_option' )->with( 'home' )->andReturn( 'https://metal-divider.com' );
+
+		$en_cat          = new \WP_Term( new \stdClass() );
+		$en_cat->term_id = 21;
+		$en_cat->slug    = 'materials-finishes';
+
+		$de_cat          = new \WP_Term( new \stdClass() );
+		$de_cat->term_id = 22;
+		$de_cat->slug    = 'materials-finishes-de';
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WPML public global test double.
+		$GLOBALS['sitepress'] = new class() {
+			/**
+			 * Stub WPML term object ID resolver.
+			 *
+			 * @param int    $id       Source term ID.
+			 * @param string $taxonomy Taxonomy name.
+			 * @param bool   $orig     Return original flag.
+			 * @param string $lang     Target WPML language code.
+			 */
+			public function get_object_id( int $id, string $taxonomy, bool $orig, string $lang ): int {
+				unset( $orig );
+				return ( 21 === $id && 'category' === $taxonomy && 'de' === $lang ) ? 22 : 0;
+			}
+		};
+
+		try {
+			WP_Mock::userFunction( 'get_term_by' )
+				->with( 'slug', 'materials-finishes', 'category' )
+				->andReturn( $en_cat );
+			WP_Mock::userFunction( 'get_term' )
+				->with( 22, 'category' )
+				->andReturn( $de_cat );
+
+			$this->assertSame(
+				'/de/category/materials-finishes-de/',
+				UrlLocalizer::rewrite_url( '/category/materials-finishes/', 'de' )
+			);
+		} finally {
+			unset( $GLOBALS['sitepress'] );
+		}
+	}
 }

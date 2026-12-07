@@ -317,6 +317,12 @@ final class Languages {
 		}
 
 		if ( ! \function_exists( 'has_filter' ) || ! \has_filter( 'wpml_object_id' ) ) {
+			$sitepress = $GLOBALS['sitepress'] ?? null;
+			if ( is_object( $sitepress ) && method_exists( $sitepress, 'get_object_id' ) ) {
+				$wpml_lang  = self::to_wpml( $code );
+				$translated = $sitepress->get_object_id( $term_id, $taxonomy, false, $wpml_lang );
+				return is_numeric( $translated ) ? (int) $translated : 0;
+			}
 			return self::SOURCE === self::from_wpml( $code ) ? $term_id : 0;
 		}
 
@@ -492,7 +498,7 @@ final class Languages {
 			if ( is_object( $details ) && isset( $details->language_code ) && '' !== (string) $details->language_code ) {
 				return (string) $details->language_code === $wpml_lang;
 			}
-			if ( 'product_cat' === $taxonomy && 1 === preg_match( '/-(zh|es|pt-br|de|fr|ar|id|vi)$/', (string) $term->slug ) ) {
+			if ( in_array( $taxonomy, array( 'product_cat', 'category' ), true ) && 1 === preg_match( '/-(zh|es|pt-br|de|fr|ar|id|vi)$/', (string) $term->slug ) ) {
 				return false;
 			}
 			return self::SOURCE === $canonical;

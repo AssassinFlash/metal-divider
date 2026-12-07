@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace MetalDivider\Inquiry\Mail;
 
 use MetalDivider\Inquiry\Config;
+use MetalDivider\Inquiry\Pattern;
 use MetalDivider\Inquiry\Translations;
 
 /**
@@ -79,7 +80,8 @@ final class Emails {
 		$lines = array( 'A new inquiry arrived through the inquiry form.', '' );
 		if ( null !== $pattern ) {
 			$display_pattern = '' !== $pattern_name ? $pattern_name : $pattern['name'];
-			$lines[]         = 'Pattern: ' . $display_pattern . ' (' . $pattern['code'] . ')';
+			$code_part       = Pattern::code_repeats_name( $pattern['code'], $display_pattern ) ? '' : ' (' . $pattern['code'] . ')';
+			$lines[]         = 'Pattern: ' . $display_pattern . $code_part;
 			$lines[]         = 'Pattern page: ' . $record['pattern_url'];
 		}
 		if ( '' !== ( $record['quote_intent'] ?? '' ) ) {

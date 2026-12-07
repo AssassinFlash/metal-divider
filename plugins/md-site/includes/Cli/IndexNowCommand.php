@@ -330,6 +330,66 @@ final class IndexNowCommand {
 			}
 		}
 
+		// 6. Published engineering journal (`/blog/`, non-empty categories, and published posts × 9 languages).
+		if ( \MetalDivider\Site\Seo\BlogState::has_published_posts() ) {
+			foreach ( Languages::ALL as $lang ) {
+				$urls[] = Languages::home_url( '/blog/', $lang );
+			}
+
+			$blog_categories = Languages::source_terms( 'category' );
+			foreach ( $blog_categories as $cat_term ) {
+				$cat_slug = strtolower( (string) $cat_term->slug );
+				if ( '' === $cat_slug || 'uncategorized' === $cat_slug || (int) $cat_term->count <= 0 ) {
+					continue;
+				}
+				foreach ( Languages::ALL as $lang ) {
+					$tr_cat_id = Languages::SOURCE === $lang
+						? (int) $cat_term->term_id
+						: Languages::term_translation( (int) $cat_term->term_id, 'category', $lang );
+					if ( $tr_cat_id > 0 && \function_exists( 'get_term_link' ) ) {
+						$cat_link = Languages::with_language(
+							$lang,
+							static function () use ( $tr_cat_id ): string {
+								$res = \get_term_link( $tr_cat_id, 'category' );
+								return is_string( $res ) ? $res : '';
+							}
+						);
+						if ( is_string( $cat_link ) && '' !== $cat_link ) {
+							$urls[] = $cat_link;
+							continue;
+						}
+					}
+					$localized_cat_slug = Languages::SOURCE === $lang ? $cat_slug : $cat_slug . '-' . $lang;
+					$urls[]             = Languages::home_url( '/category/' . $localized_cat_slug . '/', $lang );
+				}
+			}
+
+			$blog_posts = Languages::source_posts( 'post' );
+			foreach ( $blog_posts as $blog_post ) {
+				$bpid  = (int) $blog_post->ID;
+				$bslug = trim( (string) $blog_post->post_name );
+				if ( $bpid <= 0 || '' === $bslug ) {
+					continue;
+				}
+				foreach ( Languages::ALL as $lang ) {
+					$tr_post_id = Languages::SOURCE === $lang
+						? $bpid
+						: Languages::post_translation( $bpid, $lang );
+					if ( $tr_post_id > 0 && \function_exists( 'get_permalink' ) ) {
+						$post_link = Languages::with_language(
+							$lang,
+							static fn(): string => (string) \get_permalink( $tr_post_id )
+						);
+						if ( is_string( $post_link ) && '' !== $post_link ) {
+							$urls[] = $post_link;
+							continue;
+						}
+					}
+					$urls[] = Languages::home_url( '/blog/' . $bslug . '/', $lang );
+				}
+			}
+		}
+
 		// Deduplicate and reject excluded routes.
 		$seen = array();
 		$out  = array();

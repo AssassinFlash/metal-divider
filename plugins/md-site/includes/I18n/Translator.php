@@ -119,7 +119,7 @@ final class Translator {
 	 * Translates all layers across requested languages.
 	 *
 	 * @param array{only?: string, lang?: string, force?: bool, slugs?: list<string>} $options Execution options.
-	 * @return array{terms: int, pages: int, products: int, templates: int}
+	 * @return array{terms: int, pages: int, posts: int, products: int, templates: int}
 	 */
 	public function translate_all( array $options = array() ): array {
 		$only    = $options['only'] ?? 'all';
@@ -130,6 +130,7 @@ final class Translator {
 		$report  = array(
 			'terms'     => 0,
 			'pages'     => 0,
+			'posts'     => 0,
 			'products'  => 0,
 			'templates' => 0,
 		);
@@ -144,6 +145,10 @@ final class Translator {
 
 		if ( in_array( $only, array( 'all', 'pages' ), true ) ) {
 			$report['pages'] = $this->translate_pages( $lang, $force );
+		}
+
+		if ( in_array( $only, array( 'all', 'posts' ), true ) ) {
+			$report['posts'] = $this->translate_posts( $lang, $force, $slugs );
 		}
 
 		if ( in_array( $only, array( 'all', 'products' ), true ) ) {
@@ -277,6 +282,252 @@ final class Translator {
 					}
 					if ( isset( $translated['seo_desc'] ) ) {
 						\update_term_meta( $tr_id, '_seopress_titles_desc', $translated['seo_desc'] );
+					}
+					++$count;
+				}
+			}
+		}
+
+		$count += $this->translate_blog_categories( $targets, $force );
+
+		return $count;
+	}
+
+	/**
+	 * Translates non-Uncategorized journal `category` terms into `${slug}-${lang}` with WPML `tax_category` binding.
+	 *
+	 * @param array<int, string> $targets Canonical target languages.
+	 * @param bool               $force   Force update even when translation exists.
+	 * @return int Total translated category terms.
+	 */
+	private function translate_blog_categories( array $targets, bool $force ): int {
+		$cat_terms = array_filter(
+			Languages::source_terms( 'category' ),
+			static fn( WP_Term $term ): bool => 'uncategorized' !== strtolower( (string) $term->slug ) && '' !== trim( (string) $term->slug )
+		);
+		if ( array() === $cat_terms ) {
+			return 0;
+		}
+
+		$sitepress = $GLOBALS['sitepress'] ?? null;
+		$count     = 0;
+
+		foreach ( $targets as $lang ) {
+			foreach ( $cat_terms as $term ) {
+				$term_id = (int) $term->term_id;
+				$tr_id   = Languages::term_translation( $term_id, 'category', $lang );
+				if ( $tr_id > 0 && ! $force ) {
+					continue;
+				}
+
+				$name      = (string) $term->name;
+				$desc      = (string) $term->description;
+				$seo_title = \function_exists( 'get_term_meta' ) ? (string) \get_term_meta( $term_id, '_seopress_titles_title', true ) : '';
+				$seo_desc  = \function_exists( 'get_term_meta' ) ? (string) \get_term_meta( $term_id, '_seopress_titles_desc', true ) : '';
+
+				$texts_to_translate = array_filter(
+					array(
+						'name'      => $name,
+						'desc'      => $desc,
+						'seo_title' => $seo_title,
+						'seo_desc'  => $seo_desc,
+					),
+					static fn( string $s ): bool => '' !== trim( $s )
+				);
+
+				$translated = $this->batch_translate_map( $lang, $texts_to_translate );
+				$tr_name    = $translated['name'] ?? $name;
+				$tr_desc    = $translated['desc'] ?? $desc;
+				$tr_slug    = $term->slug . '-' . $lang;
+
+				if ( $tr_id <= 0 && \function_exists( 'wp_insert_term' ) ) {
+					$insert = \wp_insert_term(
+						$tr_name,
+						'category',
+						array(
+							'description' => $tr_desc,
+							'slug'        => $tr_slug,
+						)
+					);
+					if ( is_array( $insert ) ) {
+						$tr_id          = (int) $insert['term_id'];
+						$tr_taxonomy_id = (int) $insert['term_taxonomy_id'];
+						if ( is_object( $sitepress ) && method_exists( $sitepress, 'get_element_trid' ) && method_exists( $sitepress, 'set_element_language_details' ) ) {
+							$src_tt_id = (int) $term->term_taxonomy_id;
+							$trid      = $sitepress->get_element_trid( $src_tt_id, 'tax_category' );
+							if ( ! $trid ) {
+								$sitepress->set_element_language_details( $src_tt_id, 'tax_category', null, 'en' );
+								$trid = $sitepress->get_element_trid( $src_tt_id, 'tax_category' );
+							}
+							$sitepress->set_element_language_details( $tr_taxonomy_id, 'tax_category', $trid, Languages::to_wpml( $lang ), 'en' );
+						}
+					}
+				} elseif ( $tr_id > 0 && \function_exists( 'wp_update_term' ) ) {
+					\wp_update_term(
+						$tr_id,
+						'category',
+						array(
+							'name'        => $tr_name,
+							'description' => $tr_desc,
+						)
+					);
+				}
+
+				if ( $tr_id > 0 && \function_exists( 'update_term_meta' ) ) {
+					if ( isset( $translated['seo_title'] ) ) {
+						\update_term_meta( $tr_id, '_seopress_titles_title', $translated['seo_title'] );
+					}
+					if ( isset( $translated['seo_desc'] ) ) {
+						\update_term_meta( $tr_id, '_seopress_titles_desc', $translated['seo_desc'] );
+					}
+					++$count;
+				}
+			}
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Layer 2b: Translates published journal `post` articles across target languages,
+	 * preserving the canonical English `post_name` (`/<lang>/blog/<en-slug>/`).
+	 *
+	 * @param string|null        $target_lang Target language code or null for all.
+	 * @param bool               $force       Force re-translation.
+	 * @param array<int, string> $only_slugs  Optional list of English post slugs to filter.
+	 * @return int Total translated posts.
+	 */
+	public function translate_posts( ?string $target_lang = null, bool $force = false, array $only_slugs = array() ): int {
+		$targets = null !== $target_lang ? array( Languages::from_wpml( $target_lang ) ) : Languages::TARGETS;
+		$posts   = Languages::source_posts( 'post' );
+		if ( array() === $posts ) {
+			return 0;
+		}
+
+		if ( \function_exists( 'kses_remove_filters' ) ) {
+			\kses_remove_filters();
+		}
+
+		$sitepress = $GLOBALS['sitepress'] ?? null;
+		global $wpdb;
+		$count = 0;
+
+		foreach ( $targets as $lang ) {
+			foreach ( $posts as $post ) {
+				$slug = (string) $post->post_name;
+				if ( array() !== $only_slugs && ! in_array( $slug, $only_slugs, true ) ) {
+					continue;
+				}
+				$post_id = (int) $post->ID;
+				$tr_id   = Languages::post_translation( $post_id, $lang );
+				if ( $tr_id > 0 && ! $force ) {
+					continue;
+				}
+
+				$title     = (string) $post->post_title;
+				$excerpt   = (string) $post->post_excerpt;
+				$content   = (string) $post->post_content;
+				$seo_title = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, '_seopress_titles_title', true ) : '';
+				$seo_desc  = \function_exists( 'get_post_meta' ) ? (string) \get_post_meta( $post_id, '_seopress_titles_desc', true ) : '';
+
+				$texts_to_translate = array_filter(
+					array(
+						'title'     => $title,
+						'excerpt'   => $excerpt,
+						'seo_title' => $seo_title,
+						'seo_desc'  => $seo_desc,
+					),
+					static fn( string $s ): bool => '' !== trim( $s )
+				);
+
+				$translated = $this->batch_translate_map( $lang, $texts_to_translate );
+				$tr_title   = $translated['title'] ?? $title;
+				$tr_excerpt = $translated['excerpt'] ?? $excerpt;
+				$tr_content = '' !== trim( $content )
+					? UrlLocalizer::rewrite_html( $this->translate_html_document( $content, $lang ), $lang )
+					: '';
+
+				if ( $tr_id <= 0 && \function_exists( 'wp_insert_post' ) ) {
+					$insert_id = \wp_insert_post(
+						array(
+							'post_type'     => 'post',
+							'post_status'   => 'publish',
+							'post_author'   => (int) $post->post_author,
+							'post_title'    => $tr_title,
+							'post_name'     => $slug,
+							'post_content'  => $tr_content,
+							'post_excerpt'  => $tr_excerpt,
+							'post_date'     => $post->post_date,
+							'post_date_gmt' => $post->post_date_gmt,
+						)
+					);
+					if ( (int) $insert_id > 0 ) {
+						$tr_id = (int) $insert_id;
+						if ( isset( $wpdb ) && $wpdb instanceof \wpdb && '' !== $wpdb->posts ) {
+							$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+								$wpdb->posts,
+								array( 'post_name' => $slug ),
+								array( 'ID' => $tr_id )
+							);
+							if ( \function_exists( 'clean_post_cache' ) ) {
+								\clean_post_cache( $tr_id );
+							}
+						}
+						if ( is_object( $sitepress ) && method_exists( $sitepress, 'get_element_trid' ) && method_exists( $sitepress, 'set_element_language_details' ) ) {
+							$trid = $sitepress->get_element_trid( $post_id, 'post_post' );
+							if ( ! $trid ) {
+								$sitepress->set_element_language_details( $post_id, 'post_post', null, 'en' );
+								$trid = $sitepress->get_element_trid( $post_id, 'post_post' );
+							}
+							$sitepress->set_element_language_details( $tr_id, 'post_post', $trid, Languages::to_wpml( $lang ), 'en' );
+						}
+					}
+				} elseif ( $tr_id > 0 && \function_exists( 'wp_update_post' ) ) {
+					\wp_update_post(
+						array(
+							'ID'           => $tr_id,
+							'post_title'   => $tr_title,
+							'post_content' => $tr_content,
+							'post_excerpt' => $tr_excerpt,
+						)
+					);
+				}
+
+				if ( $tr_id > 0 && \function_exists( 'update_post_meta' ) ) {
+					foreach ( array( '_thumbnail_id', '_seopress_robots_index', '_seopress_social_fb_img', '_seopress_social_twitter_img' ) as $copy_key ) {
+						$val = \get_post_meta( $post_id, $copy_key, true );
+						if ( '' !== $val ) {
+							\update_post_meta( $tr_id, $copy_key, $val );
+						}
+					}
+					if ( isset( $translated['seo_title'] ) ) {
+						\update_post_meta( $tr_id, '_seopress_titles_title', $translated['seo_title'] );
+					}
+					if ( isset( $translated['seo_desc'] ) ) {
+						\update_post_meta( $tr_id, '_seopress_titles_desc', $translated['seo_desc'] );
+					}
+					if ( \function_exists( 'get_the_terms' ) && \function_exists( 'wp_set_post_terms' ) ) {
+						$src_cats    = \get_the_terms( $post_id, 'category' );
+						$tr_cat_ids  = array();
+						$primary_cat = 0;
+						if ( is_array( $src_cats ) ) {
+							foreach ( $src_cats as $src_cat ) {
+								if ( 'uncategorized' === strtolower( (string) $src_cat->slug ) ) {
+									continue;
+								}
+								$mapped = Languages::term_translation( (int) $src_cat->term_id, 'category', $lang );
+								if ( $mapped > 0 ) {
+									$tr_cat_ids[] = $mapped;
+									if ( 0 === $primary_cat ) {
+										$primary_cat = $mapped;
+									}
+								}
+							}
+						}
+						if ( array() !== $tr_cat_ids ) {
+							\wp_set_post_terms( $tr_id, $tr_cat_ids, 'category', false );
+							\update_post_meta( $tr_id, '_seopress_robots_primary_cat', (string) $primary_cat );
+						}
 					}
 					++$count;
 				}

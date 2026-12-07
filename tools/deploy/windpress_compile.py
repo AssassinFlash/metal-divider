@@ -195,9 +195,22 @@ def main() -> int:
         )
         return 2
 
+    try:
+        return _run_compile(login_url, before, started)
+    finally:
+        call(["close"])
+
+
+def _run_compile(login_url: str, before: int, started: float) -> int:
     if login_url:
         call(["open", login_url], timeout=300)
-        url = call(["get", "url"]).get("data") or ""
+        deadline = time.time() + 20
+        url = ""
+        while time.time() < deadline:
+            url = call(["get", "url"]).get("data") or ""
+            if "/wp-admin/" in url:
+                break
+            time.sleep(1)
         if "/wp-admin/" not in url:
             print(
                 "the login link did not reach wp-admin (at " + url + ")",

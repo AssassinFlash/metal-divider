@@ -1128,7 +1128,7 @@ final class Translations {
 	 */
 	private static function email_thank_you( ?array $pattern, string $locale ): string {
 		if ( null !== $pattern ) {
-			$code_part = '' !== $pattern['code'] ? ' (' . $pattern['code'] . ')' : '';
+			$code_part = Pattern::code_repeats_name( $pattern['code'], $pattern['name'] ) ? '' : ' (' . $pattern['code'] . ')';
 			return match ( $locale ) {
 				'zh'    => '感谢您关于图案 ' . $pattern['name'] . $code_part . ' 的询盘 — 本邮件确认我们已顺利收到您的信息。',
 				'es'    => 'Gracias por su consulta sobre el patrón ' . $pattern['name'] . $code_part . '; este correo confirma que la hemos recibido.',

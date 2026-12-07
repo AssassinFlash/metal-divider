@@ -467,6 +467,23 @@ final class AgentMarkdown {
 			return $this->render_catalog_archive();
 		}
 
+		if ( \function_exists( 'is_singular' ) && \is_singular( 'post' ) ) {
+			$post_id = \function_exists( 'get_queried_object_id' ) ? (int) \get_queried_object_id() : 0;
+			if ( $post_id <= 0 && \function_exists( 'get_the_ID' ) ) {
+				$post_id = (int) \get_the_ID();
+			}
+			return $post_id > 0 ? $this->render_blog_post( $post_id ) : null;
+		}
+
+		if ( \function_exists( 'is_category' ) && \is_category() ) {
+			$term = \function_exists( 'get_queried_object' ) ? \get_queried_object() : null;
+			return $term instanceof \WP_Term ? $this->render_blog_category( $term ) : null;
+		}
+
+		if ( \function_exists( 'is_home' ) && \is_home() && BlogState::has_published_posts() ) {
+			return $this->render_blog_index();
+		}
+
 		if (
 			( \function_exists( 'is_front_page' ) && \is_front_page() )
 			|| ( \function_exists( 'is_page' ) && \is_page() )
@@ -775,6 +792,176 @@ final class AgentMarkdown {
 		return array(
 			'markdown'  => implode( "\n", $lines ) . "\n",
 			'canonical' => $url,
+		);
+	}
+
+	/**
+	 * Renders a single engineering journal article (`is_singular('post')`) as clean Markdown.
+	 *
+	 * @param int $post_id Blog post ID.
+	 * @return array{markdown: string, canonical: string}|null
+	 */
+	private function render_blog_post( int $post_id ): ?array {
+		$post = \function_exists( 'get_post' ) ? \get_post( $post_id ) : null;
+		if ( ! $post instanceof \WP_Post || 'publish' !== $post->post_status ) {
+			return null;
+		}
+
+		$url = \function_exists( 'get_permalink' ) ? (string) \get_permalink( $post_id ) : '';
+		if ( '' === $url ) {
+			return null;
+		}
+
+		$lang      = Languages::current();
+		$all_langs = Languages::all();
+		$hreflang  = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$title     = self::decode_text( (string) $post->post_title );
+		$desc      = self::decode_text( $this->read_meta( $post_id, '_seopress_titles_desc' ) );
+		if ( '' === $desc && '' !== trim( (string) $post->post_excerpt ) ) {
+			$desc = self::decode_text( (string) $post->post_excerpt );
+		}
+
+		$raw_md  = trim( (string) $post->post_content_filtered );
+		$body_md = '' !== $raw_md
+			? BlogMarkdownCompiler::strip_leading_h1( $raw_md )
+			: self::html_to_markdown( (string) $post->post_content );
+
+		$lines   = array();
+		$lines[] = '# ' . $title;
+		$lines[] = '';
+		if ( '' !== $desc ) {
+			$lines[] = '> ' . $desc;
+		}
+		$lines[] = '> URL: ' . $url;
+		$lines[] = '> Language: ' . $hreflang;
+		if ( \function_exists( 'get_the_terms' ) ) {
+			$cats = \get_the_terms( $post_id, 'category' );
+			if ( is_array( $cats ) ) {
+				foreach ( $cats as $cat ) {
+					if ( 'uncategorized' !== strtolower( (string) $cat->slug ) ) {
+						$lines[] = '> Category: ' . self::decode_text( (string) $cat->name );
+						break;
+					}
+				}
+			}
+		}
+		if ( \function_exists( 'get_post_modified_time' ) ) {
+			$modified = (string) \get_post_modified_time( 'c', true, $post_id );
+			if ( '' !== $modified ) {
+				$lines[] = '> Last modified: ' . $modified;
+			}
+		}
+
+		if ( '' !== $body_md ) {
+			$lines[] = '';
+			$lines[] = $body_md;
+		}
+
+		$lines = array_merge( $lines, $this->factory_inquiry_footer( $lang ) );
+
+		return array(
+			'markdown'  => implode( "\n", $lines ) . "\n",
+			'canonical' => $url,
+		);
+	}
+
+	/**
+	 * Renders the engineering journal index (`is_home()` when published posts exist).
+	 *
+	 * @return array{markdown: string, canonical: string}
+	 */
+	private function render_blog_index(): array {
+		$lang      = Languages::current();
+		$all_langs = Languages::all();
+		$hreflang  = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$url       = Languages::home_url( '/blog/', $lang );
+
+		$lines   = array();
+		$lines[] = '# Technical Journal & Engineering Guides — Metal Divider';
+		$lines[] = '';
+		$lines[] = '> URL: ' . $url;
+		$lines[] = '> Language: ' . $hreflang;
+		$lines   = array_merge( $lines, $this->queried_blog_posts_list() );
+		$lines   = array_merge( $lines, $this->factory_inquiry_footer( $lang ) );
+
+		return array(
+			'markdown'  => implode( "\n", $lines ) . "\n",
+			'canonical' => $url,
+		);
+	}
+
+	/**
+	 * Renders a journal category archive (`is_category()`) as Markdown.
+	 *
+	 * @param \WP_Term $term Queried category term.
+	 * @return array{markdown: string, canonical: string}|null
+	 */
+	private function render_blog_category( \WP_Term $term ): ?array {
+		$link = \function_exists( 'get_term_link' ) ? \get_term_link( $term ) : '';
+		if ( ! is_string( $link ) || '' === $link ) {
+			return null;
+		}
+
+		$lang      = Languages::current();
+		$all_langs = Languages::all();
+		$hreflang  = $all_langs[ $lang ]['hreflang'] ?? 'en';
+		$title     = self::decode_text( (string) $term->name );
+		$desc      = self::decode_text( (string) $term->description );
+
+		$lines   = array();
+		$lines[] = '# ' . $title;
+		$lines[] = '';
+		if ( '' !== $desc ) {
+			$lines[] = '> ' . $desc;
+		}
+		$lines[] = '> URL: ' . $link;
+		$lines[] = '> Language: ' . $hreflang;
+		$lines   = array_merge( $lines, $this->queried_blog_posts_list() );
+		$lines   = array_merge( $lines, $this->factory_inquiry_footer( $lang ) );
+
+		return array(
+			'markdown'  => implode( "\n", $lines ) . "\n",
+			'canonical' => $link,
+		);
+	}
+
+	/**
+	 * Formats the current main query's published blog posts as a Markdown list.
+	 *
+	 * @return list<string>
+	 */
+	private function queried_blog_posts_list(): array {
+		$query = isset( $GLOBALS['wp_query'] ) && $GLOBALS['wp_query'] instanceof \WP_Query ? $GLOBALS['wp_query'] : null;
+		$posts = null !== $query && is_array( $query->posts ) ? $query->posts : array();
+
+		$items = array();
+		foreach ( $posts as $item ) {
+			$pid = is_object( $item ) ? (int) $item->ID : (int) $item;
+			if ( $pid <= 0 ) {
+				continue;
+			}
+			$purl = \function_exists( 'get_permalink' ) ? (string) \get_permalink( $pid ) : '';
+			if ( '' === $purl ) {
+				continue;
+			}
+			$ptitle  = self::decode_text( \function_exists( 'get_the_title' ) ? (string) \get_the_title( $pid ) : '' );
+			$summary = self::decode_text( $this->read_meta( $pid, '_seopress_titles_desc' ) );
+			$items[] = '' !== $summary
+				? '- [' . $ptitle . '](' . $purl . '): ' . $summary
+				: '- [' . $ptitle . '](' . $purl . ')';
+		}
+
+		if ( array() === $items ) {
+			return array();
+		}
+
+		return array_merge(
+			array(
+				'',
+				'## Articles',
+				'',
+			),
+			$items
 		);
 	}
 
